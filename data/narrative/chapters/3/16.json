@@ -1,0 +1,53 @@
+{
+  "chapter": "3.16",
+  "title": "16 - The Departed",
+  "summary": "When security blocks access to the parked flyers after [[character:marcus|Marcus]] opens [[location:thark]] to newcomers, he sends six cargo drones to pick up the waiting residents. The crowd boards within seconds. The squad leader calls off several guards who look ready to aim their weapons. This brings the number of cities boarded without violence to four. At the [[organization:poseidon-administrative-council|Council]]'s request, [[character:riker|Riker]] visits Marcus in [[technology:vr|VR]], where [[technology:jeeves]] serves him coffee. Riker shares Marcus's objections to the surveillance but relays the Council's complaint that he is disrupting its plans. Marcus argues that flying cities would move people off the mats and advance technology sooner. He says the Council favors industrial and commercial uses for floating cities because independent communities would be harder to control. Riker thinks [[character:sharma|Sharma]] would have opposed the Council's course, and Marcus implies she has died. Marcus compares his project to [[character:howard|Howard]]'s distillery and asks about Riker's part in [[character:cranston|Cranston]]'s removal. Riker dodges the question and urges Marcus to avoid getting anyone killed. The latest reports show Thark operating at capacity, two more cities nearing launch, and [[character:kal|Kal]] proposing design changes based on feedback from residents. Marcus worries about the Council’s next move.",
+  "date": "2215-03",
+  "location_id": "location:eta-cassiopeiae-3",
+  "introducing": [
+    {
+      "id": "location:thark",
+      "name": "Thark",
+      "kind": "locale",
+      "parent_location_id": "location:eta-cassiopeiae-3",
+      "parent_relation": "located_on",
+      "description": "The fourth airborne city on [[location:eta-cassiopeiae-3|Poseidon]] in Marcus's relocation effort. It houses residents moving away from the mats.",
+      "colony_of": ["species:human"],
+      "state": "Thark is fully operational and has reached capacity."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:marcus",
+      "current_state": "He is moving residents to airborne cities despite Council resistance. Four cities have taken people aboard without violence, but he fears the next confrontation could endanger residents."
+    },
+    {
+      "entity_id": "organization:poseidon-administrative-council",
+      "current_state": "It restricts travel and flyer use and directs work and housing assignments. Marcus reports penalties up to incarceration. The Council asks Riker to intervene because it sees Marcus's relocation effort as disrupting its plans."
+    },
+    {
+      "entity_id": "location:eta-cassiopeiae-3",
+      "state": "Marcus's relocation effort has brought residents aboard four airborne cities. Thark is at capacity, two more cities are nearing launch, and security has tried to cut off access to transport."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:marcus",
+      "role": "lead",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "technology:jeeves",
+    "character:sharma",
+    "character:howard",
+    "character:cranston",
+    "character:kal"
+  ]
+}

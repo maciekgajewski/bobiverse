@@ -1,0 +1,30 @@
+{
+  "chapter": "3.17",
+  "title": "17 - Underway",
+  "summary": "While making a delivery between star systems, [[character:icarus]] eases his acceleration after edging ahead of [[character:daedalus]], who wants their trajectories synchronized. Icarus has worked out a conservative minimum tau and expects them to reach it by arrival, although his calculations still leave the outcome uncertain. The two meet in [[technology:vr|VR]] and discuss why the Bobs have stayed in the region. Daedalus points out that even [[character:mario]] has remained relatively close by. They agree to head for Sagittarius A-Star after the delivery, assuming their current attempt succeeds.",
+  "date": "2232-01",
+  "location_id": "location:epsilon-eridani",
+  "updates": [
+    {
+      "entity_id": "character:icarus",
+      "current_state": "In transit on a delivery, he has eased his acceleration to stay in step with Daedalus. He expects to reach his conservative tau threshold by arrival and wants to visit the galactic center if the mission succeeds."
+    },
+    {
+      "entity_id": "character:daedalus",
+      "current_state": "In transit alongside Icarus, he wants to keep their trajectories synchronized and favors a conservative tau margin. He is willing to head for the galactic center once their delivery is complete."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:icarus",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:daedalus",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": ["technology:vr", "character:mario"]
+}

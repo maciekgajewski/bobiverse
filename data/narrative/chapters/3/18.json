@@ -1,0 +1,143 @@
+{
+  "chapter": "3.18",
+  "title": "18 - Arrival at 82 Eridani",
+  "summary": "[[character:mack]] reaches [[location:82-eridani]] with three colony ships, 25 years after the colonists voted on [[location:earth]] to change course. He finds [[character:verne]]’s stockpiles intact and sees no sign that [[character:ernesto-medeiros|Medeiros]] has returned. The Canadian settlers choose [[location:82-eridani-2]], while [[character:katsu-ito|Ito]] chooses a northern site for the Japanese settlers and secures the name [[location:82-eridani-1]] for their planet. Settlers complain about Asgard’s gravity and Takama’s jungle odor. Mack suggests following [[character:dexter]]’s example by giving the colonies control of printers and cargo ships. When [[character:christie-campbell|Campbell]] asks for relief from biting insects, Mack queues a smaller version of [[character:howard]]’s insect-hunting drones. [[location:82-eridani-2-moon-02]] has lower gravity, but Mack estimates it may take about 50 years to raise its atmospheric pressure enough for settlers.",
+  "date": "2220-10",
+  "location_id": "location:82-eridani",
+  "introducing": [
+    {
+      "id": "character:mack",
+      "name": "Mack",
+      "description": "A Bob assigned to escort three colony ships to [[location:82-eridani]] and remain to support the settlements.",
+      "current_state": "He is supporting the first settlements at 82 Eridani and has queued scaled-down insect-control drones for Asgard."
+    },
+    {
+      "id": "character:isaac",
+      "name": "Isaac",
+      "description": "A Bob accompanying colonists to [[location:82-eridani]]. He favors letting colony representatives select their worlds.",
+      "current_state": "He is due to leave after the colony ships have been unloaded."
+    },
+    {
+      "id": "character:jack",
+      "name": "Jack",
+      "description": "A Bob accompanying colonists to [[location:82-eridani]]. He favors a shared mythological theme for the system’s place names.",
+      "current_state": "He plans to leave once the colonists have disembarked and unloading is complete."
+    },
+    {
+      "id": "character:owen",
+      "name": "Owen",
+      "description": "A Bob accompanying colonists to [[location:82-eridani]]. He proposes names from Norse mythology for two of its habitable bodies.",
+      "current_state": "He is due to leave after the colony ships have been unloaded."
+    },
+    {
+      "id": "character:katsu-ito",
+      "name": "Katsu Ito",
+      "description": "A Harvard-educated leader of the Japanese settlers at [[location:82-eridani]].",
+      "current_state": "He has chosen a northern site on Takama-ga-hara and secured agreement on the planet’s name."
+    },
+    {
+      "id": "character:christie-campbell",
+      "name": "Christie Campbell",
+      "description": "Leader of the Vancouver Island settlers at [[location:82-eridani]].",
+      "current_state": "She has chosen Asgard for the Canadian contingent. Biting insects are prompting her to seek pest control, and she thinks some residents may eventually move to Valhalla."
+    },
+    {
+      "id": "event:first-settlements-at-82-eridani",
+      "name": "First Settlements at 82 Eridani",
+      "date": "2220-10",
+      "location_id": "location:82-eridani",
+      "description": "Three colony ships reached 82 Eridani after the settlers voted to redirect there. The Canadian and Japanese contingents established the system’s first human settlements on Asgard and Takama-ga-hara, respectively.",
+      "participant_ids": [
+        "character:mack",
+        "character:isaac",
+        "character:jack",
+        "character:owen",
+        "character:katsu-ito",
+        "character:christie-campbell"
+      ]
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "location:82-eridani",
+      "state": "Three colony ships have arrived and set up settlements on two worlds. Verne’s beacon-marked caches at planetary L4 points hold roughly two million tons of manufacturing stock. Mack sees no sign of Medeiros."
+    },
+    {
+      "entity_id": "location:82-eridani-1",
+      "name": "Takama-ga-hara",
+      "description": "The inner of two planets in [[location:82-eridani]]'s comfort zone, lying at the zone's inside edge. Its jungle is dense, with heavy cloud, mist, and large predators.",
+      "state": "The Japanese contingent has selected a northern settlement site where the ecosystem is less imposing. Settlers report a strong odor from the jungle.",
+      "colony_of": ["species:human"],
+      "possible_colony_target": false
+    },
+    {
+      "entity_id": "location:82-eridani-2",
+      "name": "Asgard",
+      "description": "The outer of two planets in [[location:82-eridani]]'s comfort zone, lying almost at the zone's outside edge. It has large bodies of water and two moons: a smaller one closer in and a larger, blue one farther out. Its climate is cooler than Takama-ga-hara’s, with steppe conditions predominating.",
+      "surface_gravity_g": 1.07,
+      "state": "The Canadian contingent has settled here. Residents complain about the heavier gravity and biting insects, and Mack has queued pest-control drones for printing.",
+      "colony_of": ["species:human"],
+      "possible_colony_target": false
+    },
+    {
+      "entity_id": "location:82-eridani-2-moon-02",
+      "name": "Valhalla",
+      "description": "The larger of [[location:82-eridani-2|82 Eridani 2]]'s two moons, orbiting farther from the planet. It shows a blue color, and [[character:milo]] suspects it may have open water. Its thin atmosphere needs a substantial pressure increase before settlement.",
+      "surface_gravity_g": 0.8,
+      "possible_colony_target": true,
+      "state": "Bill has methods for increasing its atmospheric pressure. Mack estimates it may take about 50 years to reach pressure comparable to Earth’s."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:mack",
+      "role": "lead",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:isaac",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:jack",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:owen",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:katsu-ito",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:christie-campbell",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:christie-campbell",
+      "role": "other",
+      "location_id": "location:82-eridani-2"
+    }
+  ],
+  "mentions": [
+    "location:earth",
+    "character:bill",
+    "location:ee-2",
+    "character:verne",
+    "technology:vr",
+    "character:ernesto-medeiros",
+    "location:klown-kar-planet",
+    "technology:manny",
+    "character:howard",
+    "character:dexter",
+    "location:vulcan",
+    "location:romulus",
+    "technology:3d-printers"
+  ]
+}
