@@ -1,0 +1,62 @@
+{
+  "chapter": "3.6",
+  "title": "6 - Launch",
+  "summary": "[[character:garfield]] reports that the short-range test of the [[technology:asteroid-mover|mover arrays]] is complete. [[location:ee-1|Epsilon Eridani 1]] is already in a different orbit, surrounded by 800 plates. A large former moon of [[location:ee-3|Epsilon Eridani 3]] follows about a million kilometers behind with a comparable array. Construction and control development took years. Each array has 40 supervisory [[technology:ami|AMIs]] to balance its fields, plus an AMI in each plate. Garfield estimates that the setup can deliver acceleration in the hundreds of g at minimum, with considerable uncertainty. In [[technology:vr|VR]], [[character:bill]] checks that his new clones [[character:daedalus]] and [[character:icarus]] understand the risk of the mission. Both are willing to proceed, and Icarus welcomes the chance to study astrophysics. Bill has misgivings about creating them for a possibly fatal mission but accepts their judgment and directs them to dock their ships and depart.",
+  "date": "2223-01",
+  "location_id": "location:epsilon-eridani",
+  "introducing": [
+    {
+      "id": "character:daedalus",
+      "name": "Daedalus",
+      "aliases": ["Dae"],
+      "parent_id": "character:bill",
+      "description": "A replicant cloned from [[character:bill]] to supervise one of two celestial bodies fitted with mover arrays for a high-risk mission.",
+      "current_state": "He is willing to attempt the mission and thinks the Bobs would be no worse off if it fails. Bill has cleared him to dock his ship and depart."
+    },
+    {
+      "id": "character:icarus",
+      "name": "Icarus",
+      "aliases": ["Ick", "Icky"],
+      "parent_id": "character:bill",
+      "description": "A replicant cloned from [[character:bill]] to supervise one of two celestial bodies fitted with mover arrays. Like Bill, he prefers research and is content to leave combat and exploration to others.",
+      "current_state": "Cleared to dock and depart, he sees the mission as an opportunity to spend time on astrophysics."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He has cleared his new clones Daedalus and Icarus to attach their ships and depart. He is uneasy about sending them on a potentially fatal mission but accepts their decision to proceed."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He reports that the short-range test is complete and estimates the mover setup can provide acceleration in the hundreds of g at minimum, with considerable uncertainty."
+    },
+    {
+      "entity_id": "location:ee-1",
+      "state": "It is in a new orbit around its star, surrounded by 800 mover plates. A similarly equipped former moon of [[location:ee-3|Epsilon Eridani 3]] trails it by roughly one million kilometers."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:daedalus",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:icarus",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": ["location:ee-3", "technology:ami", "technology:vr"]
+}

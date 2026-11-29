@@ -1,0 +1,51 @@
+{
+  "chapter": "3.3",
+  "title": "3 - Trouble Brewing",
+  "summary": "[[character:marcus|Marcus]] talks with [[character:kal|Kal]] and [[character:gina|Gina]] about the Poseidon Administrative Council's consolidation of power and the dim prospects for elections. Kal wants to assess the situation before taking any irreversible action. Marcus has spent about a decade transferring responsibilities to the administration and doubts he could keep control of the [[technology:autofactory|autofactories]] in a confrontation. Kal thinks Marcus could still distract the Council, and Gina warns that his public profile makes him easy to track. Marcus considers using his visible activities as a diversion and sees a possible use for a project of his own. He ends the discussion and calls [[character:howard|Howard]].",
+  "date": "2212-11",
+  "location_id": "location:eta-cassiopeiae-3",
+  "introducing": [
+    {
+      "id": "character:kal",
+      "name": "Kal",
+      "description": "An assistant governor of Southern Mat Three on [[location:eta-cassiopeiae-3|Poseidon]] and a friend of [[character:marcus|Marcus]].",
+      "current_state": "He is concerned about the Council's accumulation of power and wants to assess the situation before taking any step they cannot undo."
+    },
+    {
+      "id": "character:gina",
+      "name": "Gina",
+      "description": "A mid-ranking security officer and a friend of [[character:marcus|Marcus]].",
+      "current_state": "She is worried about the Council's growing power and cautions Marcus that his public visibility makes his actions easy to track."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:marcus",
+      "current_state": "He has handed responsibilities to Poseidon's administration for about a decade and helps the Council without holding an official post or authority. As concerns about elections grow, he considers using his public activities as a diversion."
+    },
+    {
+      "entity_id": "location:eta-cassiopeiae-3",
+      "state": "Kal and Gina are increasingly concerned about the administrative council's consolidation of power. Marcus sees little effort from the Council to arrange elections in the near future."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:marcus",
+      "role": "lead",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:kal",
+      "role": "other"
+    },
+    {
+      "character_id": "character:gina",
+      "role": "other"
+    },
+    {
+      "character_id": "character:spike",
+      "role": "other"
+    }
+  ],
+  "mentions": ["technology:autofactory", "character:howard"]
+}

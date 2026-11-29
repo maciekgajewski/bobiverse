@@ -1,0 +1,41 @@
+{
+  "chapter": "3.4",
+  "title": "4 - Attitude",
+  "summary": "[[character:howard|Howard]] waits for [[character:dr-sheehy|Bridget]] over coffee at Landing’s only mall. A teenager mocks their apparent age difference, and Howard, with Bridget urging him to ignore it, lets it go. Over burgers, Bridget says she thinks [[character:rosie|Rosie]] would prefer her to date another human. Howard has found [[character:howard-brodeur|Howie]] more distant lately, and Bridget thinks Rosie has influenced him. Howard offers to step aside if the relationship causes problems for her. Bridget says she has finished mourning [[character:stephane-brodeur|Stéphane]], insists on making her own choices, and takes Howard shopping for clothes.",
+  "date": "2217-11",
+  "location_id": "location:vulcan",
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He visits Bridget through an android modeled on [[character:robert-johansson|Original Bob]] at age 31. He can enjoy food without needing it. A stranger’s taunt bothers him, and he offers to step aside if the relationship causes problems for Bridget."
+    },
+    {
+      "entity_id": "character:dr-sheehy",
+      "current_state": "She is biologically in her late fifties, excluding time in stasis. She says she has finished mourning Stéphane and intends to keep seeing Howard despite her daughter’s disapproval."
+    },
+    {
+      "entity_id": "location:landing",
+      "state": "Its only shopping mall has a food court and shops selling clothes, electronics, and specialty goods."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:dr-sheehy",
+      "role": "other",
+      "location_id": "location:landing"
+    }
+  ],
+  "mentions": [
+    "character:robert-johansson",
+    "technology:manny",
+    "species:human",
+    "character:rosie",
+    "character:howard-brodeur",
+    "character:stephane-brodeur"
+  ]
+}

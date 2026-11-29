@@ -1,0 +1,46 @@
+{
+  "chapter": "3.9",
+  "title": "9 - Tension",
+  "summary": "At the mall, [[character:rosie|Rosie]] confronts [[character:howard|Howard]] over his relationship with her mother, [[character:dr-sheehy|Bridget]], arguing that a copy of a person is unsuitable as a partner. Howard insists that the decision is Bridget's. At home, Bridget says Rosie regularly objects, while [[character:lianne|Lianne]] and [[character:howard-brodeur|Howie]] generally look uncomfortable. Bridget tells Howard about the gossip, and the two laugh over speculation about [[technology:manny|Manny]]. She tells him she loves him and appreciates being able to share jokes she often held back with [[character:stephane-brodeur|Stéphane]]. Howard finds photos of his android online and sees roughly equal support and hostility in the comments he reads. He suspects the relationship is the main source of friction and wonders how to respond.",
+  "date": "2218-02",
+  "location_id": "location:vulcan",
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He will leave the decision about their relationship to Bridget. He suspects she is shielding him from gossip about them and is considering how to respond."
+    },
+    {
+      "entity_id": "character:rosie",
+      "description": "One of [[character:dr-sheehy|Bridget Sheehy]]'s daughters on [[location:vulcan]]. Her siblings are Lianne and Howie. She is Bridget's eldest daughter.",
+      "current_state": "She wants Howard to stop seeing her mother because she regards his existence as a copy of a human as grounds against the relationship."
+    },
+    {
+      "entity_id": "character:dr-sheehy",
+      "current_state": "She tells Howard about her children's unease and the gossip about his android. She loves him and values their shared sense of humor."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:rosie",
+      "role": "other",
+      "location_id": "location:landing"
+    },
+    {
+      "character_id": "character:dr-sheehy",
+      "role": "other",
+      "location_id": "location:vulcan"
+    }
+  ],
+  "mentions": [
+    "character:stephane-brodeur",
+    "species:human",
+    "character:lianne",
+    "character:howard-brodeur",
+    "technology:manny"
+  ]
+}

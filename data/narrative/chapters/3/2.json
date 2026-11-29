@@ -1,0 +1,46 @@
+{
+  "chapter": "3.2",
+  "title": "2 - We’ve Lost",
+  "summary": "[[character:howard|Howard]] makes an unannounced visit to [[character:dr-sheehy|Bridget]] on Vulcan and tells her that the Bobs failed to stop the Others at Delta Pavonis. Many Bobs were lost, though backups exist. [[character:riker|Riker]] has told [[character:dexter|Dexter]], who is expected to brief [[character:george-butterworth|Butterworth]] or his successor. Howard says the Others know only of Earth and Epsilon Eridani. He warns that nearly 200 systems lie closer to [[location:gliese-877|Gliese 877]] than Vulcan does and that those worlds remain at risk while the Others exist. He expects the Others to wipe out life on the [[location:delta-pavonis-4|Pav homeworld]], then strip metals from the planet and inner system and remove the bodies. [[character:jacques|Jacques]] planned to save 20,000 Pav, while Howard fears about a billion will die. With a moot due later that day, Howard seeks a few moments with Bridget, who holds him as he struggles to cry.",
+  "date": "2217-02",
+  "location_id": "location:vulcan",
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "Shaken by the Bobs’ defeat and the expected death toll among the Pav, he seeks comfort from Bridget before the day's moot."
+    },
+    {
+      "entity_id": "character:dr-sheehy",
+      "current_state": "She asks whether the Bobs and Vulcan are safe and what will happen to the Pav, whom she has read about in Jacques’ blog. She comforts Howard as he struggles with the news."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:dr-sheehy",
+      "role": "other",
+      "location_id": "location:vulcan"
+    }
+  ],
+  "mentions": [
+    "event:battle-for-delta-pavonis",
+    "species:pav",
+    "character:george-butterworth",
+    "technology:backup",
+    "character:riker",
+    "character:dexter",
+    "species:others",
+    "location:earth",
+    "location:epsilon-eridani",
+    "location:gliese-877",
+    "character:jacques",
+    "location:delta-pavonis-4",
+    "vessel:death-asteroid",
+    "technology:mechanical-ants",
+    "technology:manny"
+  ]
+}

@@ -89,9 +89,19 @@
         "2.70",
         "2.72",
         "2.74",
-        "2.77"
+        "2.77",
+        "3.2"
       ],
-      "note": "Bob gatherings. 2.39 VR, 43 Bobs (004); 2.44 baseball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 gloomy; 2.70 weekly; 2.72 VR; 2.74; 2.77.",
+      "note": "2.32; 2.34; 2.39 VR/43 (004); 2.44 ball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 grim; 2.70 weekly; 2.72 VR; 2.74; 2.77; 3.2: due (017)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:brontoburger",
+      "kind": "location",
+      "name": "BrontoBurger",
+      "aliases": [],
+      "mentions": ["3.4"],
+      "note": "3.4: Eatery in Landing’s mall where Howard and Bridget go for burgers (claim 011).",
       "promotion": null
     },
     {
@@ -128,6 +138,15 @@
       "aliases": [],
       "mentions": ["2.31"],
       "note": "2.31: the Bobs' sister's descendants, on Romulus; Julia is its spokesperson (claims 004-007, 013). Earlier: plain text in 1.54 data.",
+      "promotion": null
+    },
+    {
+      "id": "candidate:council-circle",
+      "kind": "location",
+      "name": "Council Circle",
+      "aliases": [],
+      "mentions": ["3.1"],
+      "note": "3.1: Camelot meeting spot frequented by council members (claim 023)",
       "promotion": null
     },
     {
@@ -401,6 +420,27 @@
       "promotion": null
     },
     {
+      "id": "candidate:poseidon-administrative-council",
+      "kind": "organization",
+      "name": "Poseidon Administrative Council",
+      "aliases": [],
+      "mentions": ["3.3"],
+      "note": "3.3: Poseidon's governing body draws on Marcus's help without giving him official authority (claim 016)",
+      "promotion": {
+        "chapter": "3.8",
+        "entity_id": "organization:poseidon-administrative-council"
+      }
+    },
+    {
+      "id": "candidate:revolutionary-council",
+      "kind": "organization",
+      "name": "Revolutionary Council",
+      "aliases": [],
+      "mentions": ["3.8"],
+      "note": "3.8: Marcus’s name for his Poseidon circle with Kal, Denu and Gina, whom he messages after the Council refuses flying cities (claim 020).",
+      "promotion": null
+    },
+    {
       "id": "candidate:richard",
       "kind": "character",
       "name": "Richard",
@@ -425,6 +465,15 @@
       "aliases": [],
       "mentions": ["2.49"],
       "note": "2.49: enclaves among Poseidon's first colonists, with Micronesia, the Maldives and Vanuatu (claim 030). Island nation on Earth below location granularity.",
+      "promotion": null
+    },
+    {
+      "id": "candidate:southern-mat-three",
+      "kind": "location",
+      "name": "Southern Mat Three",
+      "aliases": [],
+      "mentions": ["3.3"],
+      "note": "3.3: Named jurisdiction where Kal serves as an assistant governor (claim 009)",
       "promotion": null
     },
     {
