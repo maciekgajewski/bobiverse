@@ -100,12 +100,14 @@ toolchain caches under `/tmp`, and only flag pid files, land-verify
 artifacts, and temporary Playwright config files. Long-lived Codex
 `app-server` processes are not treated as stalled jobs. An in-progress worktree is
 ignored only when it has no unique unpublished commits, or those commits are
-already patch-equivalent to `origin/master`. That decision does not depend on
-whether its task files already exist on `origin/master`.
+already patch-equivalent to `origin/master`, and the worktree is clean. That
+decision does not depend on whether its task files already exist on
+`origin/master`.
 
 After the command has landed on `master`, the `grok-developer` crontab on piotr
-uses this line every 15 minutes. Output is appended to the alert directory so
-cron mail never fires:
+uses this line every 15 minutes. Output is appended to
+`~/bobiverse-alerts/cron.log`. Cron will not mail that output only if the alert
+directory already exists, which the install snippet's `mkdir -p` ensures:
 
 ```
 */15 * * * * /home/grok-developer/src/bobiverse/.venv/bin/python /home/grok-developer/src/bobiverse/scripts/stall_check.py >> ~/bobiverse-alerts/cron.log 2>&1

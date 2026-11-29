@@ -172,8 +172,11 @@ class StallCheckTest(unittest.TestCase):
             stall.run_command(self.repo, ["fetch", "origin"])
 
     def test_status_write_is_atomic(self) -> None:
-        stall.write_result(self.alerts, self.now, [])
-        original = (self.alerts / "status.json").read_text(encoding="utf-8")
+        stall.write_result(self.alerts, self.now, ["first"])
+        original_status = (self.alerts / "status.json").read_text(encoding="utf-8")
+        original_current = (self.alerts / "current.txt").read_text(encoding="utf-8")
+        stall_path = self.alerts / "stall-20261129T120000Z.txt"
+        original_stall = stall_path.read_text(encoding="utf-8")
         later = self.now + timedelta(minutes=1)
 
         def boom(src: str | Path, dst: str | Path) -> None:
@@ -182,7 +185,9 @@ class StallCheckTest(unittest.TestCase):
         with self.assertRaises(OSError):
             with unittest.mock.patch.object(stall.os, "replace", side_effect=boom):
                 stall.write_result(self.alerts, later, ["broken"])
-        self.assertEqual((self.alerts / "status.json").read_text(encoding="utf-8"), original)
+        self.assertEqual((self.alerts / "status.json").read_text(encoding="utf-8"), original_status)
+        self.assertEqual((self.alerts / "current.txt").read_text(encoding="utf-8"), original_current)
+        self.assertEqual(stall_path.read_text(encoding="utf-8"), original_stall)
         self.assertFalse((self.alerts / "stall-20261129T120100Z.txt").exists())
         self.assertEqual(list(self.alerts.glob(".*.tmp")), [])
 
@@ -201,6 +206,19 @@ class StallCheckTest(unittest.TestCase):
             )
         )
 
+    def test_read_status_flags_invalid_utf8(self) -> None:
+        self.alerts.mkdir()
+        (self.alerts / "status.json").write_bytes(b"\xff\xfe not utf-8")
+        defaults = ROOT / "scripts" / "stall_check.defaults.toml"
+        arguments = [
+            "--defaults", str(defaults), "--config", str(self.root / "missing.toml"),
+            "--alert-dir", str(self.alerts), "--read-status",
+        ]
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            code = stall.main(arguments)
+        self.assertEqual(code, 1)
+        self.assertIn("cannot be read", err.getvalue())
+
     def test_prompt_mentioning_stall_check_is_not_filtered(self) -> None:
         command = "codex exec -m gpt-5.6-terra Implement BOB stall_check.py and add tests"
         problems = stall.process_problems([(99, 121 * 60, command)], self.settings, self_pids={1, 2})
@@ -208,6 +226,11 @@ class StallCheckTest(unittest.TestCase):
         self_cmd = "/home/grok-developer/src/bobiverse/.venv/bin/python /home/grok-developer/src/bobiverse/scripts/stall_check.py"
         self.assertEqual(
             stall.process_problems([(7, 121 * 60, self_cmd)], self.settings, self_pids={1, 2}),
+            [],
+        )
+        flagged = "/home/grok-developer/src/bobiverse/.venv/bin/python -u /home/grok-developer/src/bobiverse/scripts/stall_check.py --dry-run"
+        self.assertEqual(
+            stall.process_problems([(8, 121 * 60, flagged)], self.settings, self_pids={1, 2}),
             [],
         )
         self.assertEqual(
@@ -261,7 +284,48 @@ class StallCheckTest(unittest.TestCase):
         task = self.repo / "docs" / "tasks" / "task.md"
         task.parent.mkdir(parents=True, exist_ok=True)
         task.write_text("# Task\n\nStatus: In progress\n", encoding="utf-8")
+        git(self.repo, "add", "docs")
+        old_date = "2026-11-28T00:00:00 +0000"
+        git(self.repo, "commit", "-q", "-m", "old task", env={"GIT_AUTHOR_DATE": old_date, "GIT_COMMITTER_DATE": old_date})
+        git(self.repo, "push", "-q", "origin", "master")
         self.assertEqual(stall.worktree_problems(self.repo, self.now, self.settings), [])
+
+    def test_landed_but_dirty_worktree_idle_more_than_eight_hours_alerts(self) -> None:
+        task = self.repo / "docs" / "tasks" / "task.md"
+        task.parent.mkdir(parents=True, exist_ok=True)
+        task.write_text("# Task\n\nStatus: In progress\n", encoding="utf-8")
+        git(self.repo, "add", "docs")
+        old_date = "2026-11-28T00:00:00 +0000"
+        git(self.repo, "commit", "-q", "-m", "old task", env={"GIT_AUTHOR_DATE": old_date, "GIT_COMMITTER_DATE": old_date})
+        git(self.repo, "push", "-q", "origin", "master")
+        dirty = self.repo / "scratch" / "notes.txt"
+        dirty.parent.mkdir()
+        dirty.write_text("local\n", encoding="utf-8")
+        old = (self.now - timedelta(hours=9)).timestamp()
+        os.utime(dirty, (old, old))
+        problems = stall.worktree_problems(self.repo, self.now, self.settings)
+        self.assertTrue(any("no commit" in problem for problem in problems), problems)
+
+    def test_unreadable_task_file_is_unevaluable_problem(self) -> None:
+        task = self.repo / "docs" / "tasks" / "task.md"
+        task.parent.mkdir(parents=True, exist_ok=True)
+        task.write_text("# Task\n\nStatus: In progress\n", encoding="utf-8")
+        original = Path.read_text
+
+        def guarded(self, *args, **kwargs):
+            if self.name == "task.md":
+                raise OSError("permission denied")
+            return original(self, *args, **kwargs)
+
+        with unittest.mock.patch.object(Path, "read_text", guarded):
+            problems = stall.worktree_problems(self.repo, self.now, self.settings)
+        self.assertTrue(
+            any(
+                "cannot evaluate tasks in worktree" in problem and "permission denied" in problem
+                for problem in problems
+            ),
+            problems,
+        )
 
     def test_runtime_files_ignore_caches_but_flag_leftover_configs(self) -> None:
         runtime = self.root / "runtime"

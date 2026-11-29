@@ -140,18 +140,39 @@ def list_processes() -> list[tuple[int, int, str]]:
     return found
 
 
+INTERPRETER_VALUE_OPTIONS = frozenset({"-c", "-m", "-W", "-X", "--check-hash-based-pycs"})
+
+
 def is_stall_check_invocation(command: str) -> bool:
-    """True only when argv[0] or argv[0:2] is this command, not a later argument."""
+    """True when this process is the stall_check command, not a later argument.
+
+    Interpreter flags such as ``python -u stall_check.py`` are skipped before
+    the script argument.  ``-c`` / ``-m`` are not this command.
+    """
     fields = command.split()
     if not fields:
         return False
     argv0 = Path(fields[0]).name
     if argv0 == "stall_check.py":
         return True
-    if len(fields) < 2:
+    if not (argv0 == "python" or argv0.startswith("python")):
         return False
-    interpreter = argv0 == "python" or argv0.startswith("python")
-    return interpreter and Path(fields[1]).name == "stall_check.py"
+    index = 1
+    while index < len(fields):
+        argument = fields[index]
+        if argument == "--":
+            index += 1
+            break
+        if argument == "-" or not argument.startswith("-"):
+            break
+        name = argument.split("=", 1)[0]
+        if name in {"-c", "-m"}:
+            return False
+        if name in INTERPRETER_VALUE_OPTIONS and "=" not in argument:
+            index += 2
+            continue
+        index += 1
+    return index < len(fields) and Path(fields[index]).name == "stall_check.py"
 
 
 def process_problems(
@@ -227,17 +248,18 @@ def runtime_file_problems(
     return problems
 
 
-def has_in_progress_task(worktree: Path) -> bool:
+def has_in_progress_task(worktree: Path) -> tuple[bool | None, str | None]:
     task_dir = worktree / "docs" / "tasks"
     if not task_dir.is_dir():
-        return False
+        return False, None
+    found = False
     for path in task_dir.glob("*.md"):
         try:
             if TASK_STATUS_RE.search(path.read_text(encoding="utf-8")):
-                return True
-        except OSError:
-            continue
-    return False
+                found = True
+        except OSError as error:
+            return None, f"cannot read task file {path}: {error}"
+    return found, None
 
 
 def has_unique_patches(worktree: Path) -> tuple[bool | None, str | None]:
@@ -255,7 +277,7 @@ def latest_activity(worktree: Path) -> tuple[float | None, str | None]:
     if error or timestamp is None or not timestamp.isdigit():
         return None, error or "invalid timestamp"
     latest = float(int(timestamp))
-    status, status_error = git_output(worktree, ["status", "--porcelain"])
+    status, status_error = git_output(worktree, ["status", "--porcelain", "--untracked-files=all"])
     if status_error:
         return None, status_error
     for line in (status or "").splitlines():
@@ -292,7 +314,11 @@ def worktree_problems(repo: Path, now: datetime, settings: Settings) -> list[str
     problems: list[str] = []
     threshold = settings.worktree_inactive_hours * 3600
     for worktree in worktrees:
-        if not has_in_progress_task(worktree):
+        in_progress, task_error = has_in_progress_task(worktree)
+        if task_error:
+            problems.append(f"cannot evaluate tasks in worktree {worktree}: {task_error}")
+            continue
+        if not in_progress:
             continue
         landed, land_error = is_ancestor(worktree, "HEAD", "origin/master")
         unique, unique_error = has_unique_patches(worktree)
@@ -303,7 +329,7 @@ def worktree_problems(repo: Path, now: datetime, settings: Settings) -> list[str
             problems.append(f"cannot cherry-pick compare in-progress worktree {worktree}: {unique_error}")
             continue
         if landed or not unique:
-            status, status_error = git_output(worktree, ["status", "--porcelain"])
+            status, status_error = git_output(worktree, ["status", "--porcelain", "--untracked-files=all"])
             if status_error:
                 problems.append(f"cannot read status for in-progress worktree {worktree}: {status_error}")
                 continue
@@ -407,9 +433,9 @@ def evaluate(
         roots = runtime_roots if runtime_roots is not None else [temp_path, home / "land-verify"]
         problems.extend(runtime_file_problems(roots, listed, now, settings))
         problems.extend(repo_problems(repo, now, settings))
+        problems.extend(free_space_problems(home, temp_path, settings, disk_usage))
     except Exception as error:  # A failed observation must be visible to the reader.
         problems.append(f"cannot evaluate stall checks: {error}")
-    problems.extend(free_space_problems(home, temp_path, settings, disk_usage))
     return problems
 
 
