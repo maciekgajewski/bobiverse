@@ -1,0 +1,129 @@
+{
+  "chapter": "3.8",
+  "title": "8 - Revolutionaries",
+  "summary": "[[character:marcus|Marcus]] uses his new android to meet his friends in person at [[character:kal|Kal]]'s apartment. With elections repeatedly delayed, they agree to pursue flying cities as an alternative to a violent uprising. The [[organization:poseidon-administrative-council|Poseidon Administrative Council]] rejects Marcus's proposal, arguing that residents need to stay where their labor is required. Brennan says the Council voted that its agreement with [[character:riker|Riker]] has no legal force. As Marcus walks through [[location:new-georgia|New Georgia]], Kal reports that the Council has cut off potential supplies and reassigned supporters, such as [[character:gina|Gina]] and [[character:denu|Denu]], and altered the printer schedules. Marcus sends [[technology:roamers|ROAMers]] through Kal's apartment, where they find and destroy three listening devices. He gives Kal an encrypted [[technology:subspace-communications|SCUT]] communicator with tamper-detecting nanites and plans to equip Gina and Denu as well. Kal now considers their group revolutionary.",
+  "date": "2214-06",
+  "location_id": "location:eta-cassiopeiae-3",
+  "introducing": [
+    {
+      "id": "character:denu",
+      "name": "Denu",
+      "description": "A friend of [[character:marcus|Marcus]] on Poseidon who supports the flying-city project and urges Marcus to make the case to the colony's Council.",
+      "current_state": "The Council has reassigned and relocated Denu, who is going along with the move for now."
+    },
+    {
+      "id": "character:vinnie",
+      "name": "Vinnie",
+      "description": "An associate of [[character:marcus|Marcus]] on Poseidon who raises policy and public morale with the colony's Council.",
+      "current_state": "He is frustrated by the Council's refusal to reconsider its policies and doubts it will yield without direct pressure."
+    },
+    {
+      "id": "organization:poseidon-administrative-council",
+      "name": "Poseidon Administrative Council",
+      "first_mentioned": "3.3",
+      "description": "Poseidon's governing body. It directs where residents live and work to meet staffing needs on the mats and floating cities. [[character:marcus|Marcus]] has helped it without holding an official post.",
+      "current_state": "It has delayed elections and rejected the flying cities. It restricts access to supplies, reassigns potential supporters and changes printer schedules."
+    },
+    {
+      "id": "character:benben",
+      "name": "Benben",
+      "description": "A member of the [[organization:poseidon-administrative-council|Poseidon Administrative Council]] who opposes Marcus's flying-city proposal."
+    },
+    {
+      "id": "character:murray",
+      "name": "Murray",
+      "description": "A member of the [[organization:poseidon-administrative-council|Poseidon Administrative Council]] who argues that the colony must assign residents to places that need their labor."
+    },
+    {
+      "id": "character:brennan",
+      "name": "Brennan",
+      "description": "A member of the [[organization:poseidon-administrative-council|Poseidon Administrative Council]] who defends its authority to direct residents' living and working arrangements."
+    },
+    {
+      "id": "location:west-mat-four",
+      "name": "West Mat Four",
+      "kind": "locale",
+      "parent_location_id": "location:eta-cassiopeiae-3",
+      "parent_relation": "located_on",
+      "description": "An inhabited floating mat on [[location:eta-cassiopeiae-3|Poseidon]] that hosts the town of New Georgia.",
+      "colony_of": ["species:human"]
+    },
+    {
+      "id": "location:new-georgia",
+      "name": "New Georgia",
+      "kind": "locale",
+      "parent_location_id": "location:west-mat-four",
+      "parent_relation": "contained_in",
+      "description": "A small town on [[location:west-mat-four|West Mat Four]] with a landing pad, familiar neighbors and uncrowded public spaces.",
+      "state": "Marcus sees the lack of choice about living there as the residents' main grievance."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:marcus",
+      "current_state": "He can now meet friends through a lifelike android. He intends to proceed with the flying cities despite the Council's refusal and is arranging secure communications after finding listening devices."
+    },
+    {
+      "entity_id": "character:kal",
+      "current_state": "After three listening devices are found at his apartment, he accepts an encrypted communicator from Marcus and considers their group revolutionary."
+    },
+    {
+      "entity_id": "character:gina",
+      "current_state": "She favors a change in leadership while hoping to avoid a full-scale revolt. She goes along with the Council's reassignment for now."
+    },
+    {
+      "entity_id": "location:eta-cassiopeiae-3",
+      "state": "More than 90 percent of the human population still lives on mats. The few floating cities serve industry and essential personnel, and the Council has refused to approve flying cities."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:marcus",
+      "role": "lead",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:kal",
+      "role": "other",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:denu",
+      "role": "other",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:gina",
+      "role": "other",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:vinnie",
+      "role": "other",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:benben",
+      "role": "other",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:murray",
+      "role": "other",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:brennan",
+      "role": "other",
+      "location_id": "location:eta-cassiopeiae-3"
+    }
+  ],
+  "mentions": [
+    "character:howard",
+    "technology:android-project",
+    "character:riker",
+    "technology:3d-printers",
+    "technology:roamers",
+    "technology:subspace-communications"
+  ]
+}

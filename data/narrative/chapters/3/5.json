@@ -1,0 +1,39 @@
+{
+  "chapter": "3.5",
+  "title": "5 - Bushwhacked",
+  "summary": "Carrying their kill back toward [[location:camelot]], [[character:bob-replicant|Bob]] and five other hunters are intercepted by [[character:fred-deltan|Fred]] and his band from [[location:caerleon]]. Eighteen Camelot hunters, including [[character:donald|Donald]], spring a counterambush. Bob warns the band against targeting Camelot hunters and floors Fred with a quick jab. The hunters confiscate the band's spears and let them go. Donald doubts Fred will give up, while Bob hopes the encounter will cost Fred the support of most of his followers.",
+  "date": "2224-03",
+  "location_id": "location:delta-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "Using [[technology:charlie|Charlie]] as Robert, he turns Fred's ambush around and lets the group go after disarming them. He hopes to deter most of Fred's followers, though he is less sure of the outcome than he lets on."
+    },
+    {
+      "entity_id": "character:fred-deltan",
+      "current_state": "Bob drops him during a renewed attempt to intercept Camelot hunters. He and his followers are released after their spears are taken."
+    },
+    {
+      "entity_id": "character:donald",
+      "current_state": "He joins the hunters who surround Fred's band. He is impressed by Robert's response but doubts Fred will be deterred."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:fred-deltan",
+      "role": "other",
+      "location_id": "location:delta-eridani-4"
+    },
+    {
+      "character_id": "character:donald",
+      "role": "other",
+      "location_id": "location:delta-eridani-4"
+    }
+  ],
+  "mentions": ["location:camelot", "location:caerleon"]
+}

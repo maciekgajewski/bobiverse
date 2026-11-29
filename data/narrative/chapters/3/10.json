@@ -1,0 +1,68 @@
+{
+  "chapter": "3.10",
+  "title": "10 - Hunted",
+  "summary": "While hunting as Robert, [[character:bob-replicant|Bob]] uses surveillance drones to spot [[character:fred-deltan|Fred]] and four other hunters tracking him. Unwilling to kill them or expose his disguise in a fight, he shuts off [[technology:charlie|Charlie]]’s scent and slips behind them undetected. Fred threatens one of his own hunters, then leaves with the group for [[location:caerleon]]. Bob follows for about half the distance and plans to survey the village by drone for clues to the hostility. At [[character:archimedes|Archimedes]]’ flintworking site, [[character:buster|Buster]] helps his father while Bob tells [[character:donald|Donald]] what happened. Donald suggests tracking Fred down to get answers. Bob is interested but wants to leave Donald out of it.",
+  "date": "2224-03",
+  "location_id": "location:camelot",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He feels at home with Archimedes’ family as Robert. After evading Fred to protect his disguise, he plans to scout Caerleon by drone and wants to question Fred without involving Donald."
+    },
+    {
+      "entity_id": "character:archimedes",
+      "current_state": "He works flint with Buster, who roughs out simpler tools for him to finish."
+    },
+    {
+      "entity_id": "technology:charlie",
+      "description": "A Deltan look-alike android operated by [[character:bob-replicant|Bob]] as a physical presence on [[location:delta-eridani-4|Eden]]. It relays touch and smell, translates expressions into Deltan gestures, and displays a local map. Its fur markings and scent are designed to let it blend in. Its operator can suppress its scent."
+    },
+    {
+      "entity_id": "character:fred-deltan",
+      "current_state": "He and four companions fail to catch Robert. He threatens a member of his own group during the search and stays with the group as they head toward Caerleon."
+    },
+    {
+      "entity_id": "character:donald",
+      "current_state": "After hearing about Fred’s pursuit from Bob, he proposes that they seek Fred out and ask questions."
+    },
+    {
+      "entity_id": "character:buster",
+      "description": "A Deltan of [[location:delta-eridani-4|Eden]] and the son of [[character:archimedes]]. As a teased cub he was the cover for his father's first arrows, which Archimedes passed off as small spears for him. He favors hunting with a bow and arrow. Bob considers him the top shot in Camelot and possibly in both villages.",
+      "current_state": "He prefers hunting to a career in flintworking but helps his father shape simpler tools so they can finish sooner and spend time together."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:archimedes",
+      "role": "other",
+      "location_id": "location:camelot"
+    },
+    {
+      "character_id": "character:fred-deltan",
+      "role": "other",
+      "location_id": "location:delta-eridani-4"
+    },
+    {
+      "character_id": "character:donald",
+      "role": "other",
+      "location_id": "location:camelot"
+    },
+    {
+      "character_id": "character:buster",
+      "role": "other",
+      "location_id": "location:camelot"
+    }
+  ],
+  "mentions": [
+    "character:marvin",
+    "technology:planetary-exploration-drone",
+    "technology:vr",
+    "technology:buster-drone",
+    "location:caerleon"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "chapter": "3.7",
+  "title": "7 - Date",
+  "summary": "[[character:howard|Howard]] adjusts [[technology:manny|Manny]] to look about the same age as [[character:dr-sheehy|Bridget]] for their cinema outing in [[location:landing|Landing]]. After the films, they learn that [[character:george-butterworth|George Butterworth]] has died. [[character:dr-onagi|Dr. Onagi]] hands them Butterworth’s farewell letter. In it, Butterworth explains that he had advanced, incurable dementia and had been advised that software could not correct it. He chose to die rather than become a replicant with the same impairment. Onagi says a fast-acting, painless neurotoxin killed him and that he had withdrawn consent for a scan. At Bridget’s home, Howard reflects on how grief accumulates for the Bobs and admits how much he fears outliving her. She asks him to stay and falls asleep against him.",
+  "date": "2217-11",
+  "location_id": "location:omicron2-eridani",
+  "introducing": [
+    {
+      "id": "character:dr-onagi",
+      "name": "Dr. Onagi",
+      "description": "A doctor on [[location:vulcan]] who relays the circumstances of [[character:george-butterworth|George Butterworth]]’s death and conveys his final wishes concerning a scan."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He has adjusted [[technology:manny|Manny]] to match Bridget’s apparent age. Butterworth’s death leaves him afraid of outliving Bridget and considering whether to prioritize giving Manny the ability to cry."
+    },
+    {
+      "entity_id": "character:dr-sheehy",
+      "current_state": "Grieving Butterworth’s death, she asks Howard to stay with her and falls asleep leaning on him."
+    },
+    {
+      "entity_id": "character:george-butterworth",
+      "current_state": "Retired from the USE, he died after choosing a fast-acting, painless neurotoxin. He had advanced, incurable dementia that experts said software could not correct, and he withdrew consent for a scan.",
+      "status_events": [
+        {
+          "kind": "died",
+          "date": "2217-11"
+        }
+      ]
+    },
+    {
+      "entity_id": "location:landing",
+      "state": "A local cinema screens themed pairs of films. The screenings are popular with residents, and a program of two zombie films sold out."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:dr-sheehy",
+      "role": "other",
+      "location_id": "location:landing"
+    },
+    {
+      "character_id": "character:dr-onagi",
+      "role": "other",
+      "location_id": "location:vulcan"
+    }
+  ],
+  "mentions": ["technology:manny", "technology:vr"]
+}

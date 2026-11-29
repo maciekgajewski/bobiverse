@@ -1,0 +1,81 @@
+{
+  "chapter": "3.1",
+  "title": "1 - Face-Off",
+  "summary": "Operating [[technology:charlie]] from orbit under the name Robert, [[character:bob-replicant|Bob]] helps [[character:donald]] and the other hunters bring down a pigoid. On their way to [[location:camelot]], [[character:fred-deltan|Fred]] and his companions from [[location:caerleon]] surround them and press them for a share. Bob dodges Fred's punch and drops him with a jab, and the hunters keep their catch. Donald reports the confrontation to [[character:jeffrey-deltan|Jeffrey]], who reports earlier incidents in which people were stabbed and intends to take the matter to the village council. Bob asks Donald to find about a dozen more people for a plan he has in mind.",
+  "date": "2224-03",
+  "location_id": "location:delta-eridani",
+  "introducing": [
+    {
+      "id": "character:bernie",
+      "name": "Bernie",
+      "species_id": "species:delta-eridani-natives",
+      "description": "A Deltan hunter in [[character:donald]]'s party from [[location:camelot]]."
+    },
+    {
+      "id": "character:fred-deltan",
+      "name": "Fred",
+      "species_id": "species:delta-eridani-natives",
+      "description": "A Deltan from [[location:caerleon]] who speaks for a group that waylays hunting parties to take their prey.",
+      "current_state": "His group targets hunters returning to Camelot. Donald says Fred's name has come up repeatedly, though other groups may also be involved."
+    },
+    {
+      "id": "organization:camelot-council",
+      "name": "Council",
+      "description": "The governing council of [[location:camelot]], where villagers can bring concerns about the settlement's safety."
+    },
+    {
+      "id": "character:jeffrey-deltan",
+      "name": "Jeffrey",
+      "species_id": "species:delta-eridani-natives",
+      "description": "A Deltan who leads the [[organization:camelot-council|village council]] at [[location:camelot]].",
+      "current_state": "He intends to bring the recent confrontations over hunting kills before the full council."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He joins Camelot's hunters as Robert through [[technology:charlie]] while remaining in orbit. After Fred attacks him, he has a plan and asks Donald to recruit about a dozen extra people."
+    },
+    {
+      "entity_id": "character:donald",
+      "current_state": "He is helping Bob respond to confrontations over hunting kills and thinks he can recruit the additional people Bob wants."
+    },
+    {
+      "entity_id": "location:camelot",
+      "state": "Hunting parties face attempts to seize their prey. Jeffrey suspects the groups responsible are from Caerleon and intends to bring the issue to the village council."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:bernie",
+      "role": "other",
+      "location_id": "location:delta-eridani-4"
+    },
+    {
+      "character_id": "character:donald",
+      "role": "other",
+      "location_id": "location:camelot"
+    },
+    {
+      "character_id": "character:fred-deltan",
+      "role": "other",
+      "location_id": "location:delta-eridani-4"
+    },
+    {
+      "character_id": "character:jeffrey-deltan",
+      "role": "other",
+      "location_id": "location:camelot"
+    }
+  ],
+  "mentions": [
+    "technology:translation-routine",
+    "character:archimedes",
+    "location:caerleon",
+    "technology:charlie"
+  ]
+}
