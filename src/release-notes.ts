@@ -24,6 +24,16 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "0.9.1",
+    summary:
+      "Book 2 is now in the companion, and the map is substantially fuller.",
+    highlights: [
+      "All 77 chapters of Book 2, For We Are Many, are included alongside Book 1, 138 chapters in all.",
+      "The 3D map grows from 277 to 421 nearby systems, after six story stars were placed (GJ 54, GJ 877, Gamma Pavonis, Delta Pavonis, HIP 14101 shown as GJ 3193, HIP 84051 shown as GJ 12454) and their 20-light-year neighbourhoods were added from the GCNS and CNS5 catalogues.",
+      "General data display improvements and fixes.",
+    ],
+  },
+  {
     version: "0.9.0",
     summary:
       "The first public release of this spoiler-free companion to the Bobiverse books.",
