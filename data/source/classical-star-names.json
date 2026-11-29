@@ -35696,16 +35696,7 @@
     "acknowledgement": "This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France (DOI: 10.26093/cds/vizier), and the IV/27A HD-DM-GC-HR-HIP-Bayer-Flamsteed Cross Index (Kostjuk, 2002).",
     "adql": "SELECT recno, HD, HR, HIP, Fl, Bayer, Cst, SimbadName\nFROM \"IV/27A/catalog\"\nWHERE HIP IS NOT NULL\nORDER BY recno",
     "catalogue": "classical_names",
-    "columns": [
-      "recno",
-      "HD",
-      "HR",
-      "HIP",
-      "Fl",
-      "Bayer",
-      "Cst",
-      "SimbadName"
-    ],
+    "columns": ["recno", "HD", "HR", "HIP", "Fl", "Bayer", "Cst", "SimbadName"],
     "endpoint": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
     "normalised_sha256": "64279ff81b83e607afa56b3655cad56baf1afea7c115461fb617f28c1d9f6faf",
     "release": "IV/27A (Kostjuk 2002)",
