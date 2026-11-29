@@ -60,6 +60,33 @@ available.
 Public releases (annotated tags, release notes, LAN check and the Sysadmin's
 release script) follow [`release-process.md`](release-process.md).
 
+## Local stall check
+
+`scripts/stall_check.py` is a local, read-only cron check for stalled work. It
+writes only under `~/bobiverse-alerts/`; it does not fetch, deploy, or use the
+LAN. The cheap reader is `--read-status`: it reads `status.json` alone, and treats
+a `last_run` older than 45 minutes as a problem. Process and leftover-file checks look only at this user's jobs, ignore
+toolchain caches under `/tmp`, and only flag pid files, land-verify
+artifacts, and temporary Playwright config files. Long-lived Codex
+`app-server` processes are not treated as stalled jobs. An in-progress worktree is ignored when its `HEAD` is already contained
+in `origin/master`, when its commits are patch-equivalent to
+`origin/master`, or when its in-progress task files already exist on
+`origin/master`. That keeps leftover checkouts and squash-landed
+branches from looking like stalls.
+
+After the command has landed on `master`, the `grok-developer` crontab on piotr
+uses this line every 15 minutes:
+
+```
+*/15 * * * * /home/grok-developer/src/bobiverse/.venv/bin/python /home/grok-developer/src/bobiverse/scripts/stall_check.py
+```
+
+Install it only when asked, without assuming a crontab already exists:
+
+```bash
+(crontab -l 2>/dev/null; printf '%s\n' '*/15 * * * * /home/grok-developer/src/bobiverse/.venv/bin/python /home/grok-developer/src/bobiverse/scripts/stall_check.py') | awk '!seen[$0]++' | crontab -
+```
+
 ## Data-only chapter PRs
 
 Since 2026-11-13 (the Captain's decision of 21:43 CET, relayed by the manager), the
