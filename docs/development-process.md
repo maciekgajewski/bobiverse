@@ -60,6 +60,35 @@ available.
 Public releases (annotated tags, release notes, LAN check and the Sysadmin's
 release script) follow [`release-process.md`](release-process.md).
 
+## Authorised no-PR landings
+
+When an authorised exceptional landing is required, run
+`python3 scripts/land_and_verify.py --branch <review-branch> [--repo <main-checkout>]`
+from the **main checkout**.  It fetches, requires a clean checkout (apart from the
+default untracked `stepper-shots/`), merges `master` into the review branch without
+rebasing, performs the no-ff landing and standard checks, pushes without history
+rewriting, and writes logs plus `summary.txt` outside the repository (by default
+under `~/land-verify/`).  Use `--expect-head <sha>` to pin the reviewed branch,
+`--protect <path>` for paths the update merge must not change, and `--dry-run` to
+inspect the preconditions and planned mutation-free sequence.
+`--repo` defaults to `~/src/bobiverse`.
+
+The command refuses linked worktrees, conflicts, dirty checkouts, and a remote
+advance before its push.  It can resume a completed local landing or a landing whose
+remote push already completed.  If a failure occurs before push after a local merge,
+the command prints recovery guidance: switch back to `master` if necessary and, only
+if the local no-ff merge must be undone, use `git reset --keep origin/master` from
+the main checkout.  Do not use a hard reset; do not run the printed recovery command
+unless its stated condition applies.
+
+`--e2e` is an explicit slower option: it uses disposable Playwright configurations
+written outside the repository, which resolve `@playwright/test` from the repo, on
+ports 4211 (e2e) and 4210 (CSP), and never port 5173.  LAN
+deployment remains off by default.  `--lan-deploy` only records and prints a request
+for Piotr Sysadmin to deploy the landed SHA to `bobiverse.local`; it executes no
+deployment.  Someone may act on that request only after Maciej has given explicit
+word for that deployment.
+
 ## Local stall check
 
 `scripts/stall_check.py` is a local, read-only cron check for stalled work. It
@@ -88,6 +117,7 @@ Install it only when asked, without assuming a crontab already exists:
 mkdir -p ~/bobiverse-alerts
 (crontab -l 2>/dev/null; printf '%s\n' '*/15 * * * * /home/grok-developer/src/bobiverse/.venv/bin/python /home/grok-developer/src/bobiverse/scripts/stall_check.py >> ~/bobiverse-alerts/cron.log 2>&1') | awk '!seen[$0]++' | crontab -
 ```
+
 
 ## Data-only chapter PRs
 
