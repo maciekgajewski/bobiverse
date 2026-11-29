@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
@@ -117,6 +119,31 @@ class PrettierJsonTest(unittest.TestCase):
         with patch.object(common, "PRETTIER_PATH", missing):
             with self.assertRaisesRegex(RuntimeError, "missing or not executable"):
                 common.prettier_json_bytes({"example": True})
+
+    def test_failed_prettier_leaves_destination_untouched(self) -> None:
+        original = b'{"keep": true}\n'
+        stderr = b"SyntaxError: Unexpected token (1:2)\n"
+        partial_stdout = b'{"partial":'
+        with tempfile.TemporaryDirectory() as tmpdir:
+            destination = Path(tmpdir) / "destination.json"
+            destination.write_bytes(original)
+            failed = subprocess.CompletedProcess(
+                args=["prettier", "--parser", "json"],
+                returncode=2,
+                stdout=partial_stdout,
+                stderr=stderr,
+            )
+            with patch.object(common.subprocess, "run", return_value=failed):
+                with self.assertRaises(RuntimeError) as raised:
+                    common.write_json(destination, {"example": True})
+            self.assertIn("SyntaxError: Unexpected token (1:2)", str(raised.exception))
+            self.assertEqual(destination.read_bytes(), original)
+            leftovers = [
+                path.name
+                for path in Path(tmpdir).iterdir()
+                if path.name != destination.name
+            ]
+            self.assertEqual(leftovers, [])
 
 
 if __name__ == "__main__":

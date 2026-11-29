@@ -6,6 +6,7 @@ import gzip
 import os
 import re
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -81,7 +82,24 @@ def prettier_json_bytes(value: Any, *, sort_keys: bool = True) -> bytes:
 def write_json(path: Path, value: Any) -> None:
     output = prettier_json_bytes(value)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(output)
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+        dir=path.parent,
+    )
+    tmp_path = Path(tmp_name)
+    try:
+        try:
+            os.write(fd, output)
+        finally:
+            os.close(fd)
+        os.replace(tmp_path, path)
+    except BaseException:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
 
 def read_json(path: Path) -> Any:
