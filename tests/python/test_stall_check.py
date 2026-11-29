@@ -171,6 +171,69 @@ class StallCheckTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             stall.run_command(self.repo, ["fetch", "origin"])
 
+    def test_status_write_is_atomic(self) -> None:
+        stall.write_result(self.alerts, self.now, [])
+        original = (self.alerts / "status.json").read_text(encoding="utf-8")
+        later = self.now + timedelta(minutes=1)
+
+        def boom(src: str | Path, dst: str | Path) -> None:
+            raise OSError("replace failed")
+
+        with self.assertRaises(OSError):
+            with unittest.mock.patch.object(stall.os, "replace", side_effect=boom):
+                stall.write_result(self.alerts, later, ["broken"])
+        self.assertEqual((self.alerts / "status.json").read_text(encoding="utf-8"), original)
+        self.assertFalse((self.alerts / "stall-20261129T120100Z.txt").exists())
+        self.assertEqual(list(self.alerts.glob(".*.tmp")), [])
+
+    def test_future_last_run_is_a_problem(self) -> None:
+        self.alerts.mkdir()
+        (self.alerts / "status.json").write_text(
+            '{"ok":true,"problems":[],"last_run":"2026-11-29T12:10:00Z"}\n',
+            encoding="utf-8",
+        )
+        previous = stall.previous_status_problem(self.alerts, self.now, self.settings)
+        self.assertIn("previous last_run is in the future: 2026-11-29T12:10:00Z", previous or "")
+        self.assertTrue(
+            any(
+                "last_run is in the future: 2026-11-29T12:10:00Z" in item
+                for item in stall.read_status(self.alerts, self.now, self.settings)
+            )
+        )
+
+    def test_prompt_mentioning_stall_check_is_not_filtered(self) -> None:
+        command = "codex exec -m gpt-5.6-terra Implement BOB stall_check.py and add tests"
+        problems = stall.process_problems([(99, 121 * 60, command)], self.settings, self_pids={1, 2})
+        self.assertTrue(any("process 99" in problem for problem in problems), problems)
+        self_cmd = "/home/grok-developer/src/bobiverse/.venv/bin/python /home/grok-developer/src/bobiverse/scripts/stall_check.py"
+        self.assertEqual(
+            stall.process_problems([(7, 121 * 60, self_cmd)], self.settings, self_pids={1, 2}),
+            [],
+        )
+        self.assertEqual(
+            stall.process_problems([(1, 121 * 60, "codex exec hung job")], self.settings, self_pids={1, 2}),
+            [],
+        )
+
+    def test_corrupt_previous_status_still_publishes(self) -> None:
+        self.alerts.mkdir()
+        (self.alerts / "status.json").write_bytes(b"\xff\xfe not utf-8")
+        problems = stall.evaluate(
+            self.repo,
+            self.alerts,
+            self.home,
+            self.now,
+            self.settings,
+            processes=[],
+            disk_usage=self.disk_ok,
+            runtime_roots=[],
+        )
+        self.assertTrue(any("previous status.json cannot be read" in item for item in problems), problems)
+        stall.write_result(self.alerts, self.now, problems)
+        status = json.loads((self.alerts / "status.json").read_text(encoding="utf-8"))
+        self.assertEqual(status["last_run"], "2026-11-29T12:00:00Z")
+        self.assertFalse(status["ok"])
+
     def test_codex_app_server_is_not_a_stalled_job(self) -> None:
         long = 121 * 60
         self.assertEqual(
@@ -180,7 +243,7 @@ class StallCheckTest(unittest.TestCase):
         problems = stall.process_problems([(2, long, "codex exec -m gpt-5.6-terra")], self.settings)
         self.assertTrue(problems)
 
-    def test_in_progress_task_already_on_origin_master_is_ignored(self) -> None:
+    def test_in_progress_task_already_on_origin_master_is_flagged_when_commits_are_unique(self) -> None:
         task = self.repo / "docs" / "tasks" / "shared.md"
         task.parent.mkdir(parents=True, exist_ok=True)
         task.write_text("# Shared\n\nStatus: In progress\n", encoding="utf-8")
@@ -191,7 +254,8 @@ class StallCheckTest(unittest.TestCase):
         git(self.repo, "add", "extra")
         old_date = "2026-11-28T00:00:00 +0000"
         git(self.repo, "commit", "-q", "-m", "unique old", env={"GIT_AUTHOR_DATE": old_date, "GIT_COMMITTER_DATE": old_date})
-        self.assertEqual(stall.worktree_problems(self.repo, self.now, self.settings), [])
+        problems = stall.worktree_problems(self.repo, self.now, self.settings)
+        self.assertTrue(any("no commit" in problem for problem in problems), problems)
 
     def test_in_progress_worktree_already_contained_in_origin_master_is_ignored(self) -> None:
         task = self.repo / "docs" / "tasks" / "task.md"

@@ -1,5 +1,5 @@
 # Local ~/.config/bobiverse/stall-check.toml values override these defaults.
-# All durations are minutes; disk space is MiB.
+# Units are in the key names: minutes, hours, or MiB.
 long_process_minutes = 120
 worktree_inactive_hours = 8
 fetch_max_age_hours = 8

@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -34,6 +35,8 @@ PROCESS_MARKERS = (
 )
 PID_RE = re.compile(r"^\s*(\d+)\s*$")
 TASK_STATUS_RE = re.compile(r"^Status:\s*In progress\s*$", re.MULTILINE)
+
+FUTURE_LAST_RUN_MINUTES = 5
 
 
 class UsageError(Exception):
@@ -91,7 +94,7 @@ def load_settings(defaults_path: Path, config_path: Path | None) -> Settings:
     return settings
 
 
-READ_ONLY_GIT = frozenset({"worktree", "log", "rev-parse", "status", "show", "merge-base", "cherry", "ls-tree"})
+READ_ONLY_GIT = frozenset({"worktree", "log", "rev-parse", "status", "show", "merge-base", "cherry"})
 SKIP_DIRECTORY_PREFIXES = (
     "playwright-transform-cache",
     "tsx-",
@@ -106,8 +109,10 @@ SKIP_DIRECTORY_PREFIXES = (
 def run_command(repo: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
     if not args or args[0] not in READ_ONLY_GIT:
         raise RuntimeError(f"refusing git command that is not a read-only inspection: {args}")
+    env = os.environ.copy()
+    env["GIT_OPTIONAL_LOCKS"] = "0"
     return subprocess.run(
-        ["git", *args], cwd=repo, text=True, capture_output=True, check=False
+        ["git", *args], cwd=repo, text=True, capture_output=True, check=False, env=env
     )
 
 
@@ -135,13 +140,32 @@ def list_processes() -> list[tuple[int, int, str]]:
     return found
 
 
-def process_problems(processes: Iterable[tuple[int, int, str]], settings: Settings) -> list[str]:
+def is_stall_check_invocation(command: str) -> bool:
+    """True only when argv[0] or argv[0:2] is this command, not a later argument."""
+    fields = command.split()
+    if not fields:
+        return False
+    argv0 = Path(fields[0]).name
+    if argv0 == "stall_check.py":
+        return True
+    if len(fields) < 2:
+        return False
+    interpreter = argv0 == "python" or argv0.startswith("python")
+    return interpreter and Path(fields[1]).name == "stall_check.py"
+
+
+def process_problems(
+    processes: Iterable[tuple[int, int, str]],
+    settings: Settings,
+    self_pids: set[int] | None = None,
+) -> list[str]:
     minimum = settings.long_process_minutes * 60
+    ignored = self_pids if self_pids is not None else {os.getpid(), os.getppid()}
     problems: list[str] = []
     for pid, elapsed, command in processes:
-        lowered = command.lower()
-        if "stall_check.py" in lowered:
+        if pid in ignored or is_stall_check_invocation(command):
             continue
+        lowered = command.lower()
         if elapsed > minimum and any(marker in lowered for marker in PROCESS_MARKERS):
             problems.append(f"process {pid} has run for {elapsed // 60} minutes: {command}")
     return problems
@@ -203,29 +227,17 @@ def runtime_file_problems(
     return problems
 
 
-def master_task_paths(repo: Path) -> tuple[set[str] | None, str | None]:
-    output, error = git_output(repo, ["ls-tree", "-r", "--name-only", "origin/master", "docs/tasks"])
-    if error:
-        return None, error
-    return {line for line in (output or "").splitlines() if line}, None
-
-
-def owned_in_progress_tasks(worktree: Path, on_master: set[str]) -> list[Path]:
+def has_in_progress_task(worktree: Path) -> bool:
     task_dir = worktree / "docs" / "tasks"
     if not task_dir.is_dir():
-        return []
-    found: list[Path] = []
+        return False
     for path in task_dir.glob("*.md"):
         try:
-            text = path.read_text(encoding="utf-8")
+            if TASK_STATUS_RE.search(path.read_text(encoding="utf-8")):
+                return True
         except OSError:
             continue
-        if not TASK_STATUS_RE.search(text):
-            continue
-        rel = path.relative_to(worktree).as_posix()
-        if rel not in on_master:
-            found.append(path)
-    return found
+    return False
 
 
 def has_unique_patches(worktree: Path) -> tuple[bool | None, str | None]:
@@ -276,15 +288,11 @@ def worktree_problems(repo: Path, now: datetime, settings: Settings) -> list[str
     output, error = git_output(repo, ["worktree", "list", "--porcelain"])
     if error:
         return [f"cannot list git worktrees: {error}"]
-    on_master, master_error = master_task_paths(repo)
-    if master_error or on_master is None:
-        return [f"cannot list task files on origin/master: {master_error}"]
     worktrees = [Path(line[9:]) for line in (output or "").splitlines() if line.startswith("worktree ")]
     problems: list[str] = []
     threshold = settings.worktree_inactive_hours * 3600
     for worktree in worktrees:
-        owned = owned_in_progress_tasks(worktree, on_master)
-        if not owned:
+        if not has_in_progress_task(worktree):
             continue
         landed, land_error = is_ancestor(worktree, "HEAD", "origin/master")
         unique, unique_error = has_unique_patches(worktree)
@@ -299,15 +307,7 @@ def worktree_problems(repo: Path, now: datetime, settings: Settings) -> list[str
             if status_error:
                 problems.append(f"cannot read status for in-progress worktree {worktree}: {status_error}")
                 continue
-            dirty_owned = False
-            for line in (status or "").splitlines():
-                if len(line) < 4:
-                    continue
-                name = line[3:].split(" -> ", 1)[-1].strip()
-                if (worktree / name).resolve() in {path.resolve() for path in owned}:
-                    dirty_owned = True
-                    break
-            if not dirty_owned:
+            if not status:
                 continue
         latest, activity_error = latest_activity(worktree)
         if activity_error or latest is None:
@@ -344,21 +344,33 @@ def repo_problems(repo: Path, now: datetime, settings: Settings) -> list[str]:
     return problems
 
 
+def last_run_timing_problem(last_run: datetime, now: datetime, settings: Settings, *, previous: bool) -> str | None:
+    delta = (now - last_run).total_seconds()
+    if delta < -FUTURE_LAST_RUN_MINUTES * 60:
+        label = "previous last_run" if previous else "last_run"
+        return f"{label} is in the future: {iso_time(last_run)}"
+    if delta > settings.stale_last_run_minutes * 60:
+        if previous:
+            return (
+                f"previous last_run was {iso_time(last_run)} "
+                f"({int(delta // 60)} minutes ago); the cron may have been down"
+            )
+        return f"last_run is stale: {iso_time(last_run)}"
+    return None
+
+
 def previous_status_problem(alert_dir: Path, now: datetime, settings: Settings) -> str | None:
     path = alert_dir / "status.json"
     if not path.is_file():
         return None
     try:
         status = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         return f"previous status.json cannot be read: {error}"
     previous = parse_time(status.get("last_run")) if isinstance(status, dict) else None
     if previous is None:
         return "previous status.json has an invalid last_run"
-    age = (now - previous).total_seconds()
-    if age > settings.stale_last_run_minutes * 60:
-        return f"previous last_run was {iso_time(previous)} ({int(age // 60)} minutes ago); the cron may have been down"
-    return None
+    return last_run_timing_problem(previous, now, settings, previous=True)
 
 
 def free_space_problems(home: Path, temp: Path, settings: Settings, disk_usage: Callable[[str], object] = shutil.disk_usage) -> list[str]:
@@ -386,33 +398,51 @@ def evaluate(
     temp_path: Path = Path("/tmp"),
 ) -> list[str]:
     problems: list[str] = []
-    prior = previous_status_problem(alert_dir, now, settings)
-    if prior:
-        problems.append(prior)
     try:
+        prior = previous_status_problem(alert_dir, now, settings)
+        if prior:
+            problems.append(prior)
         listed = list(list_processes() if processes is None else processes)
         problems.extend(process_problems(listed, settings))
         roots = runtime_roots if runtime_roots is not None else [temp_path, home / "land-verify"]
         problems.extend(runtime_file_problems(roots, listed, now, settings))
+        problems.extend(repo_problems(repo, now, settings))
     except Exception as error:  # A failed observation must be visible to the reader.
-        problems.append(f"cannot evaluate processes or runtime files: {error}")
-    problems.extend(repo_problems(repo, now, settings))
+        problems.append(f"cannot evaluate stall checks: {error}")
     problems.extend(free_space_problems(home, temp_path, settings, disk_usage))
     return problems
+
+
+def write_text_atomic(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, raw = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    tmp = Path(raw)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
 
 def write_result(alert_dir: Path, now: datetime, problems: list[str]) -> None:
     alert_dir.mkdir(parents=True, exist_ok=True)
     timestamp = iso_time(now)
     status = {"ok": not problems, "problems": problems, "last_run": timestamp}
-    (alert_dir / "status.json").write_text(json.dumps(status, separators=(",", ":")) + "\n", encoding="utf-8")
+    write_text_atomic(alert_dir / "status.json", json.dumps(status, separators=(",", ":")) + "\n")
     current = alert_dir / "current.txt"
     if problems:
         text = "Bobiverse stall check problems at " + timestamp + ":\n\n" + "\n".join(f"- {item}" for item in problems) + "\n"
-        (alert_dir / f"stall-{now.strftime('%Y%m%dT%H%M%SZ')}.txt").write_text(text, encoding="utf-8")
-        current.write_text(text, encoding="utf-8")
+        write_text_atomic(alert_dir / f"stall-{now.strftime('%Y%m%dT%H%M%SZ')}.txt", text)
+        write_text_atomic(current, text)
     else:
-        current.write_text(f"healthy {timestamp}\n", encoding="utf-8")
+        write_text_atomic(current, f"healthy {timestamp}\n")
 
 
 def read_status(alert_dir: Path, now: datetime, settings: Settings) -> list[str]:
@@ -421,7 +451,7 @@ def read_status(alert_dir: Path, now: datetime, settings: Settings) -> list[str]
         status = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return [f"status.json is missing: {path}"]
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         return [f"status.json cannot be read: {error}"]
     if not isinstance(status, dict):
         return ["status.json is not an object"]
@@ -431,8 +461,10 @@ def read_status(alert_dir: Path, now: datetime, settings: Settings) -> list[str]
     last_run = parse_time(status.get("last_run"))
     if last_run is None:
         problems.append("status.json has an invalid last_run")
-    elif (now - last_run).total_seconds() > settings.stale_last_run_minutes * 60:
-        problems.append(f"last_run is stale: {iso_time(last_run)}")
+    else:
+        timing = last_run_timing_problem(last_run, now, settings, previous=False)
+        if timing:
+            problems.append(timing)
     return problems
 
 
