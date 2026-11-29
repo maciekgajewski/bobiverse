@@ -66,6 +66,7 @@ class Landing:
     lan: str = "skipped"
     notes: list[str] = field(default_factory=list)
     steps: list[Step] = field(default_factory=list)
+    recovery_needed: bool = False
     end: str = ""
 
 
@@ -175,17 +176,39 @@ def blob(repo: Path, revision: str, path: str) -> bytes | None:
     return result.stdout if result.returncode == 0 else None
 
 
+def index_blob(repo: Path, path: str) -> bytes | None:
+    result = subprocess.run(["git", "show", f":{path}"], cwd=repo,
+                            capture_output=True, check=False, env=command_env(repo))
+    return result.stdout if result.returncode == 0 else None
+
+
+def reviewed_tip(repo: Path, branch: str, master: str) -> str:
+    """Find the reviewed tip before an update merge that brought in master."""
+    tip = git_text(repo, "rev-parse", "--verify", "--end-of-options", branch)
+    while run_git(repo, ["rev-parse", "--verify", "--quiet", f"{tip}^2"], check=False).returncode == 0:
+        first_parent = git_text(repo, "rev-parse", "--verify", "--end-of-options", f"{tip}^1")
+        if run_git(repo, ["merge-base", "--is-ancestor", master, first_parent], check=False).returncode == 0:
+            break
+        tip = first_parent
+    return tip
+
+
+def check_protected_paths(repo: Path, before: str, after: str, protect: list[str]) -> None:
+    for path in protect:
+        if blob(repo, after, path) != blob(repo, before, path):
+            raise RuntimeError(f"protected path changed while merging master into branch: {path}")
+
+
 def merge_master_into_branch(landing: Landing, protect: list[str], dry_run: bool) -> None:
     repo = landing.repo
     if run_git(repo, ["merge-base", "--is-ancestor", landing.master, landing.branch], check=False).returncode == 0:
-        landing.post_branch = git_text(repo, "rev-parse", landing.branch)
+        landing.post_branch = git_text(repo, "rev-parse", "--verify", "--end-of-options", landing.branch)
         landing.notes.append("merge-master-into-branch=already-ancestor")
         return
     if dry_run:
         landing.notes.append("dry-run: would merge master into review branch")
         landing.post_branch = landing.pre_branch
         return
-    before = {path: blob(repo, landing.pre_branch, path) for path in protect}
     other = branch_worktree(repo, landing.branch)
     target = other or repo
     if other is not None and other.resolve() != repo.resolve() and not clean_checkout(other, []):
@@ -193,30 +216,38 @@ def merge_master_into_branch(landing: Landing, protect: list[str], dry_run: bool
     switched = False
     try:
         if target == repo and git_text(repo, "branch", "--show-current") != landing.branch:
-            run_git(repo, ["switch", landing.branch])
+            run_git(repo, ["switch", "--", landing.branch])
             switched = True
-        result = run_git(target, ["merge", "--no-edit", landing.master], check=False)
+        result = run_git(target, ["merge", "--no-ff", "--no-commit", "--no-edit", "--", landing.master], check=False)
         if result.returncode:
             run_git(target, ["merge", "--abort"], check=False)
             raise RuntimeError("merging master into review branch needs manual conflict resolution")
+        for path in protect:
+            if index_blob(target, path) != blob(repo, landing.pre_branch, path):
+                run_git(target, ["merge", "--abort"], check=False)
+                raise RuntimeError(f"protected path changed while merging master into branch: {path}")
+        result = run_git(target, ["commit", "--no-edit"], check=False)
+        if result.returncode:
+            run_git(target, ["merge", "--abort"], check=False)
+            raise RuntimeError("merging master into review branch failed")
     finally:
         if switched:
-            run_git(repo, ["switch", landing.master], check=False)
-    landing.post_branch = git_text(repo, "rev-parse", landing.branch)
-    for path, expected in before.items():
-        if blob(repo, landing.post_branch, path) != expected:
-            raise RuntimeError(f"protected path changed while merging master into branch: {path}")
+            run_git(repo, ["switch", "--", landing.master], check=False)
+    landing.post_branch = git_text(repo, "rev-parse", "--verify", "--end-of-options", landing.branch)
+    check_protected_paths(repo, reviewed_tip(repo, landing.branch, landing.master), landing.post_branch, protect)
 
 
 def write_e2e_configs(repo: Path, out: Path) -> tuple[Path, Path]:
     """Write disposable configs whose embedded servers never use the development port."""
     out.mkdir(parents=True, exist_ok=True)
     root = str(repo.resolve())
-    main = out / "playwright-land.config.ts"
-    csp = out / "playwright-land-csp.config.ts"
+    main = out / "playwright-land.config.cjs"
+    csp = out / "playwright-land-csp.config.cjs"
     main.write_text(
-        "import { defineConfig, devices } from '@playwright/test';\n"
-        "export default defineConfig({\n"
+        "const { createRequire } = require('node:module');\n"
+        f"const requireFromRepo = createRequire({str((repo / 'package.json').resolve())!r});\n"
+        "const { defineConfig, devices } = requireFromRepo('@playwright/test');\n"
+        "module.exports = defineConfig({\n"
         f"  testDir: {str((repo / 'tests' / 'e2e').resolve())!r},\n"
         "  fullyParallel: false,\n"
         "  retries: 0,\n"
@@ -235,8 +266,10 @@ def write_e2e_configs(repo: Path, out: Path) -> tuple[Path, Path]:
         encoding="utf-8",
     )
     csp.write_text(
-        "import { defineConfig, devices } from '@playwright/test';\n"
-        "export default defineConfig({\n"
+        "const { createRequire } = require('node:module');\n"
+        f"const requireFromRepo = createRequire({str((repo / 'package.json').resolve())!r});\n"
+        "const { defineConfig, devices } = requireFromRepo('@playwright/test');\n"
+        "module.exports = defineConfig({\n"
         f"  testDir: {str((repo / 'tests' / 'e2e-csp').resolve())!r},\n"
         "  testMatch: 'csp.spec.ts',\n"
         "  fullyParallel: false,\n"
@@ -268,6 +301,8 @@ def run_fast_checks(landing: Landing, e2e: bool) -> bool:
     for name, command in FAST_CHECKS:
         if name == "tasks":
             commands.append((name, [python_bin(landing.repo), *command]))
+        elif name == "git-diff-check":
+            commands.append((name, ["git", "diff", "--check", f"{landing.remote}/{landing.master}..HEAD"]))
         else:
             commands.append((name, list(command)))
     configs: tuple[Path, Path] | None = None
@@ -321,7 +356,7 @@ def recovery(landing: Landing) -> str:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Safely land a reviewed branch from the main checkout.")
     parser.add_argument("--branch", required=True)
-    parser.add_argument("--repo", type=Path, required=True)
+    parser.add_argument("--repo", type=Path, default=Path.home() / "src" / "bobiverse")
     parser.add_argument("--expect-head")
     parser.add_argument("--protect", action="append", default=[])
     parser.add_argument("--ignore-untracked", action="append", default=["stepper-shots/"])
@@ -335,6 +370,28 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def validate_ref_names(repo: Path, branch: str, master: str, remote: str) -> None:
+    for label, value in (("--branch", branch), ("--master", master), ("--remote", remote)):
+        if not value or value.startswith("-"):
+            raise UsageError(f"{label} must be a non-empty name that does not start with '-'")
+    for label, value in (("--branch", branch), ("--master", master)):
+        if run_git(repo, ["check-ref-format", "--branch", value], check=False).returncode:
+            raise UsageError(f"invalid {label} refname: {value}")
+    if run_git(repo, ["check-ref-format", "--allow-onelevel", remote], check=False).returncode:
+        raise UsageError(f"invalid --remote name: {remote}")
+    if branch == master:
+        raise UsageError("--branch must not equal --master")
+
+
+def require_master_checkout(repo: Path, master: str) -> None:
+    current = git_text(repo, "branch", "--show-current")
+    if current != master:
+        raise RuntimeError(
+            f"main checkout must be on {master} before no-ff merge "
+            f"(on {current or '(detached)'})"
+        )
+
+
 def land(args: argparse.Namespace, landing: Landing | None = None) -> tuple[Landing, bool]:
     repo = args.repo.resolve()
     if not repo.is_dir() or not (repo / ".git").is_dir():
@@ -344,31 +401,32 @@ def land(args: argparse.Namespace, landing: Landing | None = None) -> tuple[Land
         raise UsageError("--out must be outside the repository")
     out.mkdir(parents=True, exist_ok=True)
     landing = landing or Landing(args.branch, args.expect_head, repo, out, args.master, args.remote, utc_now())
+    validate_ref_names(repo, args.branch, args.master, args.remote)
     if args.dry_run:
         landing.notes.append("dry-run: fetch skipped because it would update refs")
     else:
         run_git(repo, ["fetch", args.remote])
     if not clean_checkout(repo, args.ignore_untracked):
         raise RuntimeError("main checkout is dirty (only configured untracked paths may be ignored)")
-    if run_git(repo, ["show-ref", "--verify", "--quiet", f"refs/heads/{args.branch}"], check=False).returncode:
+    local_branch_exists = not run_git(repo, ["show-ref", "--verify", "--quiet", f"refs/heads/{args.branch}"], check=False).returncode
+    branch_ref = args.branch if local_branch_exists else f"{args.remote}/{args.branch}"
+    if not local_branch_exists:
         remote_ref = f"refs/remotes/{args.remote}/{args.branch}"
         if run_git(repo, ["show-ref", "--verify", "--quiet", remote_ref], check=False).returncode:
             raise UsageError(f"review branch does not exist: {args.branch}")
+    landing.pre_branch = git_text(repo, "rev-parse", "--verify", "--end-of-options", branch_ref)
+    if args.expect_head and landing.pre_branch != args.expect_head:
+        raise RuntimeError(f"--expect-head mismatch: expected {args.expect_head}, got {landing.pre_branch}")
+    if not local_branch_exists:
         if args.dry_run:
             landing.notes.append("dry-run: branch exists only on remote; would create tracking branch")
         else:
-            run_git(repo, ["branch", "--track", args.branch, f"{args.remote}/{args.branch}"])
-    branch_ref = args.branch
-    if args.dry_run and run_git(repo, ["show-ref", "--verify", "--quiet", f"refs/heads/{args.branch}"], check=False).returncode:
-        branch_ref = f"{args.remote}/{args.branch}"
-    landing.pre_branch = git_text(repo, "rev-parse", branch_ref)
-    if args.expect_head and landing.pre_branch != args.expect_head:
-        raise RuntimeError(f"--expect-head mismatch: expected {args.expect_head}, got {landing.pre_branch}")
-    landing.remote_before = git_text(repo, "rev-parse", f"{args.remote}/{args.master}")
+            run_git(repo, ["branch", "--track", "--", args.branch, f"{args.remote}/{args.branch}"])
+    landing.remote_before = git_text(repo, "rev-parse", "--verify", "--end-of-options", f"{args.remote}/{args.master}")
     landing.remote_after = landing.remote_before
-    local_before = git_text(repo, "rev-parse", args.master)
+    local_before = git_text(repo, "rev-parse", "--verify", "--end-of-options", args.master)
     resumed = (run_git(repo, ["merge-base", "--is-ancestor", args.branch, args.master], check=False).returncode == 0 and
-               run_git(repo, ["diff", "--quiet", args.master, args.branch], check=False).returncode == 0)
+               run_git(repo, ["diff", "--quiet", args.master, args.branch, "--"], check=False).returncode == 0)
     if local_before != landing.remote_before and not resumed:
         raise RuntimeError(f"{args.master} is not equal to {args.remote}/{args.master}")
     if resumed:
@@ -376,6 +434,7 @@ def land(args: argparse.Namespace, landing: Landing | None = None) -> tuple[Land
         landing.local_master = local_before
         landing.tree_same = "PASS (resume: existing landing)"
         landing.notes.append("resume: local master already contains review branch with TREE_SAME")
+        landing.recovery_needed = local_before != landing.remote_before
     else:
         merge_master_into_branch(landing, args.protect, args.dry_run)
         if args.dry_run:
@@ -384,39 +443,39 @@ def land(args: argparse.Namespace, landing: Landing | None = None) -> tuple[Land
             return landing, True
         if run_git(repo, ["merge-base", "--is-ancestor", args.master, args.branch], check=False).returncode:
             raise RuntimeError("updated review branch does not contain master")
-        current = git_text(repo, "branch", "--show-current")
-        if current != args.master:
-            raise RuntimeError(
-                f"main checkout must be on {args.master} before no-ff merge "
-                f"(on {current or '(detached)'})"
-            )
-        result = run_git(repo, ["merge", "--no-ff", "--no-edit", args.branch], check=False)
+        require_master_checkout(repo, args.master)
+        check_protected_paths(repo, reviewed_tip(repo, args.branch, args.master), landing.post_branch, args.protect)
+        result = run_git(repo, ["merge", "--no-ff", "--no-edit", "--", args.branch], check=False)
         if result.returncode:
             run_git(repo, ["merge", "--abort"], check=False)
             raise RuntimeError("no-ff merge into master failed")
         landing.local_master = git_text(repo, "rev-parse", "HEAD")
+        landing.recovery_needed = True
         landing.tree_same = "PASS" if run_git(repo, ["diff", "--quiet", "HEAD", landing.post_branch], check=False).returncode == 0 else "FAIL"
         if landing.tree_same != "PASS":
             raise RuntimeError("TREE_SAME failed: master and updated branch trees differ")
+    require_master_checkout(repo, args.master)
+    check_protected_paths(repo, reviewed_tip(repo, args.branch, args.master), landing.post_branch, args.protect)
     if not run_fast_checks(landing, args.e2e):
         return landing, False
     if args.dry_run:
         return landing, True
     run_git(repo, ["fetch", args.remote, args.master])
-    remote_now = git_text(repo, "rev-parse", f"{args.remote}/{args.master}")
+    remote_now = git_text(repo, "rev-parse", "--verify", "--end-of-options", f"{args.remote}/{args.master}")
     if remote_now != landing.remote_before and remote_now != landing.local_master:
         raise RuntimeError(f"{args.remote}/{args.master} advanced after landing; refusing push")
     if remote_now == landing.local_master:
         landing.push = "skipped (remote already at landing SHA)"
         landing.notes.append("resume: push already complete")
     else:
-        push = run_git(repo, ["push", args.remote, args.master], check=False)
+        push = run_git(repo, ["push", args.remote, f"{landing.local_master}:refs/heads/{args.master}"], check=False)
         if push.returncode:
             raise RuntimeError("push failed")
         landing.push = "PASS"
+    landing.recovery_needed = False
     remote_line = run_git(repo, ["ls-remote", args.remote, f"refs/heads/{args.master}"]).stdout.split()
-    landing.remote_after = remote_line[0] if remote_line else "missing"
-    if landing.remote_after != landing.local_master:
+    landing.remote_after = remote_line[0] if len(remote_line) >= 2 else "missing"
+    if landing.remote_after != landing.local_master or len(remote_line) < 2 or remote_line[1] != f"refs/heads/{args.master}":
         raise RuntimeError("remote verification failed: origin/master does not equal local HEAD")
     if args.keep_branch:
         landing.branch_deletion = "kept"
@@ -424,8 +483,11 @@ def land(args: argparse.Namespace, landing: Landing | None = None) -> tuple[Land
         checked = branch_worktree(repo, args.branch)
         if checked is not None and checked.resolve() != repo.resolve():
             raise RuntimeError(f"refusing to delete branch checked out in worktree: {checked}")
-        run_git(repo, ["branch", "-d", args.branch])
-        remote_delete = run_git(repo, ["push", args.remote, "--delete", args.branch], check=False)
+        branch_line = run_git(repo, ["ls-remote", args.remote, f"refs/heads/{args.branch}"]).stdout.split()
+        if len(branch_line) < 2 or branch_line[0] != landing.pre_branch or branch_line[1] != f"refs/heads/{args.branch}":
+            raise RuntimeError("remote review branch changed or is missing; refusing delete")
+        run_git(repo, ["branch", "-d", "--", args.branch])
+        remote_delete = run_git(repo, ["push", args.remote, "--delete", "--", args.branch], check=False)
         if remote_delete.returncode:
             raise RuntimeError("local branch deleted but remote branch deletion failed")
         landing.branch_deletion = "PASS"
@@ -451,10 +513,20 @@ def main(argv: list[str] | None = None) -> int:
         summary = format_summary(landing, passed)
         (landing.out / "summary.txt").write_text(summary, encoding="utf-8")
         print(summary, end="")
+        if not passed and landing.recovery_needed:
+            print(recovery(landing), file=sys.stderr)
         if args.lan_deploy:
             print(landing.lan)
         return 0 if passed else 1
     except UsageError as error:
+        if landing is not None:
+            landing.end = utc_now()
+            landing.notes.append(f"failure: {error}")
+            summary = format_summary(landing, False)
+            (landing.out / "summary.txt").write_text(summary, encoding="utf-8")
+            print(summary, end="", file=sys.stderr)
+            if landing.recovery_needed:
+                print(recovery(landing), file=sys.stderr)
         print(f"usage error: {error}", file=sys.stderr)
         return 2
     except Exception as error:  # a landing/check failure gets a durable summary when possible
@@ -464,7 +536,8 @@ def main(argv: list[str] | None = None) -> int:
             summary = format_summary(landing, False)
             (landing.out / "summary.txt").write_text(summary, encoding="utf-8")
             print(summary, end="", file=sys.stderr)
-            print(recovery(landing), file=sys.stderr)
+            if landing.recovery_needed:
+                print(recovery(landing), file=sys.stderr)
             return 1
         print(f"setup error: {error}", file=sys.stderr)
         return 2

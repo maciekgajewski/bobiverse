@@ -114,7 +114,7 @@ class LandAndVerifyTest(unittest.TestCase):
                 unittest.mock.patch.object(land, "run_git", side_effect=record), \
                 contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(land.main(["--branch", "review", "--repo", str(self.repo), "--out", str(self.root / "out") , "--keep-branch"]), 0)
-        self.assertEqual(seen[0], ["push", "origin", "master"])
+        self.assertEqual(seen[0], ["push", "origin", f"{sha(self.repo, 'master')}:refs/heads/master"])
 
     def test_refuses_origin_diverged_before_start(self) -> None:
         peer = self.root / "peer"
@@ -212,6 +212,160 @@ class LandAndVerifyTest(unittest.TestCase):
         self.assertIn("4211", text)
         self.assertIn("4210", text)
         self.assertNotIn("5173", text)
+
+
+    def test_repo_defaults_to_main_checkout(self) -> None:
+        args = land.parse_args(["--branch", "review"])
+        self.assertEqual(args.repo, Path.home() / "src" / "bobiverse")
+
+    def test_refuses_branch_equal_to_master(self) -> None:
+        out = self.root / "out-same-name"
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            rc = land.main(["--branch", "master", "--repo", str(self.repo), "--out", str(out)])
+        self.assertEqual(rc, 2)
+        self.assertEqual(git(self.repo, "branch", "--show-current").stdout.strip(), "master")
+        self.assertEqual(git(self.repo, "show-ref", "--verify", "--quiet", "refs/heads/master", check=False).returncode, 0)
+
+    def test_refuses_invalid_and_leading_dash_refs(self) -> None:
+        cases = [
+            ["--branch=-review"],
+            ["--branch", "bad..name"],
+            ["--branch", "review", "--master=-master"],
+            ["--branch", "review", "--master", "bad..master"],
+            ["--branch", "review", "--remote=-origin"],
+        ]
+        for extra in cases:
+            with self.subTest(extra=extra):
+                out = self.root / f"out-bad-{'/'.join(extra)}"
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    rc = land.main([*extra, "--repo", str(self.repo), "--out", str(out)])
+                self.assertEqual(rc, 2)
+
+    def test_resume_requires_checkout_on_master_before_checks(self) -> None:
+        rc, summary, _ = self.invoke("--keep-branch")
+        self.assertEqual(rc, 0)
+        git(self.repo, "switch", "-qc", "other")
+        checks = unittest.mock.Mock(return_value=True)
+        out = self.root / "out-resume-wrong-branch"
+        stderr = io.StringIO()
+        with unittest.mock.patch.object(land, "run_fast_checks", checks), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
+            rc = land.main(["--branch", "review", "--repo", str(self.repo), "--out", str(out), "--keep-branch"])
+        self.assertEqual(rc, 1)
+        combined = (out / "summary.txt").read_text(encoding="utf-8") + stderr.getvalue()
+        self.assertIn("must be on master", combined)
+        checks.assert_not_called()
+
+    def test_protect_still_enforced_on_rerun(self) -> None:
+        git(self.repo, "switch", "-q", "master")
+        (self.repo / "protected.txt").write_text("master change\n", encoding="utf-8")
+        git(self.repo, "add", "protected.txt")
+        git(self.repo, "commit", "-qm", "protected change")
+        git(self.repo, "push", "-q")
+        rc1, summary1, _ = self.invoke("--protect", "protected.txt", "--keep-branch")
+        self.assertEqual(rc1, 1)
+        self.assertIn("protected path changed", summary1)
+        self.assertNotEqual(git(self.repo, "merge-base", "--is-ancestor", "master", "review", check=False).returncode, 0)
+        rc2, summary2, _ = self.invoke("--protect", "protected.txt", "--keep-branch")
+        self.assertEqual(rc2, 1)
+        self.assertIn("protected path changed", summary2)
+        self.assertEqual(sha(self.repo, "master"), sha(self.repo, "origin/master"))
+
+    def test_protect_detects_leftover_merge_commit(self) -> None:
+        git(self.repo, "switch", "-q", "master")
+        (self.repo / "protected.txt").write_text("master change\n", encoding="utf-8")
+        git(self.repo, "add", "protected.txt")
+        git(self.repo, "commit", "-qm", "protected change")
+        git(self.repo, "push", "-q")
+        git(self.repo, "switch", "-q", "review")
+        git(self.repo, "merge", "--no-edit", "master")
+        git(self.repo, "switch", "-q", "master")
+        rc, summary, _ = self.invoke("--protect", "protected.txt", "--keep-branch")
+        self.assertEqual(rc, 1)
+        self.assertIn("protected path changed", summary)
+        self.assertEqual(sha(self.repo, "master"), sha(self.repo, "origin/master"))
+
+    def test_failed_fast_checks_write_summary_and_recovery(self) -> None:
+        out = self.root / "out-failed-checks"
+        stderr = io.StringIO()
+        with unittest.mock.patch.object(land, "run_fast_checks", return_value=False), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
+            rc = land.main(["--branch", "review", "--repo", str(self.repo), "--out", str(out), "--keep-branch"])
+        self.assertEqual(rc, 1)
+        summary = (out / "summary.txt").read_text(encoding="utf-8")
+        self.assertIn("result=FAIL", summary)
+        self.assertIn("reset --keep", stderr.getvalue())
+        self.assertIn("origin/master", stderr.getvalue())
+
+    def test_wrong_node_after_merge_writes_summary_and_recovery(self) -> None:
+        out = self.root / "out-wrong-node"
+        stderr = io.StringIO()
+        with unittest.mock.patch.object(land, "run_fast_checks", side_effect=land.UsageError("Node 22.23.1 is required (found v16.0.0)")), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
+            rc = land.main(["--branch", "review", "--repo", str(self.repo), "--out", str(out), "--keep-branch"])
+        self.assertEqual(rc, 2)
+        summary = (out / "summary.txt").read_text(encoding="utf-8")
+        self.assertIn("result=FAIL", summary)
+        self.assertIn("reset --keep", stderr.getvalue())
+
+    def test_successful_landing_prints_no_recovery(self) -> None:
+        out = self.root / "out-success-recovery"
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with unittest.mock.patch.object(land, "run_fast_checks", return_value=True), \
+                contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            rc = land.main(["--branch", "review", "--repo", str(self.repo), "--out", str(out), "--keep-branch"])
+        self.assertEqual(rc, 0)
+        self.assertNotIn("reset --keep", stdout.getvalue() + stderr.getvalue())
+
+    def test_post_push_failure_has_no_pre_push_recovery(self) -> None:
+        peer = self.root / "peer-review-advance"
+        git(self.root, "clone", "-q", str(self.origin), str(peer))
+        git(peer, "config", "user.name", "Test")
+        git(peer, "config", "user.email", "test@example.com")
+        git(peer, "switch", "-q", "review")
+        (peer / "extra.txt").write_text("later\n", encoding="utf-8")
+        git(peer, "add", ".")
+        git(peer, "commit", "-qm", "later review commit")
+        git(peer, "push", "-q")
+        out = self.root / "out-post-push"
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with unittest.mock.patch.object(land, "run_fast_checks", return_value=True), \
+                contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            rc = land.main(["--branch", "review", "--repo", str(self.repo), "--out", str(out)])
+        self.assertEqual(rc, 1)
+        summary = (out / "summary.txt").read_text(encoding="utf-8")
+        self.assertIn("refusing delete", summary)
+        self.assertNotIn("reset --keep", stdout.getvalue() + stderr.getvalue())
+        self.assertEqual(git(self.repo, "show-ref", "--verify", "--quiet", "refs/heads/review", check=False).returncode, 0)
+        self.assertEqual(sha(self.repo, "master"), sha(self.repo, "origin/master"))
+
+    def test_expect_head_mismatch_does_not_create_local_ref(self) -> None:
+        git(self.repo, "branch", "-D", "review")
+        self.assertNotEqual(git(self.repo, "show-ref", "--verify", "--quiet", "refs/heads/review", check=False).returncode, 0)
+        rc, summary, _ = self.invoke("--expect-head", "deadbeef", "--keep-branch")
+        self.assertEqual(rc, 1)
+        self.assertIn("expect-head mismatch", summary)
+        self.assertNotEqual(git(self.repo, "show-ref", "--verify", "--quiet", "refs/heads/review", check=False).returncode, 0)
+
+    def test_generated_e2e_config_loads_playwright_from_outside_repo(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            out = Path(raw)
+            main, csp = land.write_e2e_configs(ROOT, out)
+            node = str(land.NODE_BIN / "node") if (land.NODE_BIN / "node").exists() else "node"
+            for config, port in ((main, "4211"), (csp, "4210")):
+                result = subprocess.run(
+                    [node, "-e", "const cfg = require(process.argv[1]); process.stdout.write(cfg.webServer.url);", str(config)],
+                    cwd=out, text=True, capture_output=True, check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(port, result.stdout)
+                self.assertNotIn("5173", result.stdout)
+                text = config.read_text(encoding="utf-8")
+                self.assertNotIn("5173", text)
+
+    def test_git_diff_check_uses_landed_range(self) -> None:
+        source = (ROOT / "scripts" / "land_and_verify.py").read_text(encoding="utf-8")
+        self.assertIn('["git", "diff", "--check", f"{landing.remote}/{landing.master}..HEAD"]', source)
 
 
 if __name__ == "__main__":
