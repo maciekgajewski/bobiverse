@@ -3,11 +3,15 @@ from __future__ import annotations
 import hashlib
 import json
 import gzip
+import os
 import re
+import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
+PRETTIER_PATH = ROOT / "node_modules" / ".bin" / "prettier"
 SOURCE_DIR = ROOT / "data" / "source"
 CONFIG_PATH = ROOT / "data" / "config" / "map-display.json"
 CONFIG_SCHEMA_PATH = ROOT / "data" / "schema" / "map-display.schema.json"
@@ -44,11 +48,58 @@ GAIA_ACKNOWLEDGEMENT = (
 )
 
 
+def format_json_bytes(source: bytes) -> bytes:
+    if not PRETTIER_PATH.is_file() or not os.access(PRETTIER_PATH, os.X_OK):
+        raise RuntimeError(
+            f"Pinned Prettier binary is missing or not executable: {PRETTIER_PATH}"
+        )
+    try:
+        result = subprocess.run(
+            [str(PRETTIER_PATH), "--parser", "json"],
+            input=source,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            cwd=ROOT,
+            check=False,
+        )
+    except OSError as error:
+        raise RuntimeError(f"Unable to run pinned Prettier binary: {PRETTIER_PATH}") from error
+    if result.returncode != 0:
+        detail = result.stderr.decode("utf-8", errors="replace").strip()
+        raise RuntimeError(
+            f"Pinned Prettier failed with exit code {result.returncode}: {detail}"
+        )
+    if not result.stdout:
+        raise RuntimeError("Pinned Prettier wrote no JSON output")
+    return result.stdout
+
+
+def prettier_json_bytes(value: Any, *, sort_keys: bool = True) -> bytes:
+    payload = json.dumps(value, indent=2, sort_keys=sort_keys, ensure_ascii=False) + "\n"
+    return format_json_bytes(payload.encode("utf-8"))
+
+
 def write_json(path: Path, value: Any) -> None:
+    output = prettier_json_bytes(value)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+        dir=path.parent,
     )
+    tmp_path = Path(tmp_name)
+    try:
+        try:
+            os.write(fd, output)
+        finally:
+            os.close(fd)
+        os.replace(tmp_path, path)
+    except BaseException:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
 
 def read_json(path: Path) -> Any:

@@ -744,6 +744,14 @@ stable ID. The output contains:
 - source-manifest checksums.
 
 The runtime output remains below the reviewed system-count and file-size budgets.
+Tracked pipeline JSON is written through the repository's pinned Prettier `json`
+parser, so `format:check` passes without a later formatting step. The writer
+sorts keys and expands objects before formatting, which matches the generated
+extracts and the runtime catalogue. `system-review.json` keeps its existing
+field order, and `major-local-systems.json` also keeps some compact short
+objects, because generate and offline reconcile do not rewrite those files.
+Value checksums continue to use `canonical_json_bytes` / `value_sha256`, whose
+canonical layout is independent of the on-disk formatting.
 
 ## Required landmark fixtures
 
