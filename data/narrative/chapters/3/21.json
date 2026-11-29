@@ -1,0 +1,99 @@
+{
+  "chapter": "3.21",
+  "title": "21 - The Return",
+  "summary": "[[character:bill]] is visiting [[character:mack]] in [[technology:vr|VR]] when the connection drops. Through a [[technology:roamers|roamer]] aboard Mack’s damaged ship, Bill spots a Brazilian vessel and calls for help. The responding Bobs move Mack’s intact [[technology:replicant-matrix|matrix]] clear and wreck sensitive equipment, keeping their [[technology:subspace-communications|SCUT]] link until a second strike destroys the ship. [[character:isaac]] takes control of a nearby drone and heads for the matrix. At an emergency moot, [[character:loki]] identifies the attacker as the [[character:ernesto-medeiros|Medeiros]] who escaped from [[location:alpha-centauri]]. Bill suspects he wants the [[technology:autofactory|autofactories]] and orders the Bobs to send the printers and their heads separately toward the colonies, warn the settlers, and inventory any automation the colonies have.",
+  "date": "2223-06",
+  "location_id": "location:82-eridani",
+  "updates": [
+    {
+      "entity_id": "location:82-eridani-2",
+      "state": "Mack reports that the Canadian settlement is doing better as its biting insects come under control. Pest-control machines are popular in New Vancouver."
+    },
+    {
+      "entity_id": "location:82-eridani-1",
+      "state": "A common swamp plant causes seasonal odors at the Japanese settlement. Wind and weather affect the smell, and settlers are weighing ways to reduce it."
+    },
+    {
+      "entity_id": "location:82-eridani",
+      "state": "Colony needs and terraforming are drawing down Verne’s stockpiles. A Brazilian vessel has destroyed Mack’s ship. The Bobs plan to move fabrication equipment out of the attacker’s reach and warn both colonies."
+    },
+    {
+      "entity_id": "character:mack",
+      "current_state": "He goes offline after the attack on his ship. His matrix survives and drifts clear with two roamer escorts, and Isaac, running a drone, is racing to collect it."
+    },
+    {
+      "entity_id": "character:ernesto-medeiros",
+      "current_state": "A Medeiros copy, whose ship Loki recognizes as the one chased out of Alpha Centauri, destroys Mack's ship at 82 Eridani. Bill suspects he wants the system's autofactories."
+    },
+    {
+      "entity_id": "character:isaac",
+      "aliases": ["HIC71683-8"],
+      "parent_id": "character:bart",
+      "current_state": "He is remotely guiding a drone to recover Mack’s matrix."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He coordinates the response from outside 82 Eridani. He wants to retain industrial capacity for the colonies and orders the Bobs to scatter the printers and print heads along separate trajectories."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:mack",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:ernesto-medeiros",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:jacques",
+      "role": "other",
+      "location_id": "location:delta-pavonis"
+    },
+    {
+      "character_id": "character:oliver",
+      "role": "other",
+      "location_id": "location:alpha-centauri"
+    },
+    {
+      "character_id": "character:loki",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:isaac",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "character:verne",
+    "technology:vr",
+    "technology:guppi-interface",
+    "technology:subspace-communications",
+    "technology:roamers",
+    "technology:ami",
+    "technology:autofactory",
+    "technology:replicant-matrix",
+    "technology:suddar",
+    "technology:3d-printers",
+    "character:thor",
+    "event:second-battle-at-82-eridani",
+    "character:calvin",
+    "character:goku",
+    "character:hank",
+    "organization:brazilian-empire"
+  ]
+}

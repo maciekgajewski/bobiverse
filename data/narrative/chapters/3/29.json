@@ -1,0 +1,43 @@
+{
+  "chapter": "3.29",
+  "title": "29 - Looming Storm",
+  "summary": "During a court recess, [[character:ms-benning|Ms. Benning]] warns [[character:howard|Howard]] that opposing counsel is trying to provoke him. Mr. Kistler's questioning insinuated that Howard had drugged and manipulated [[character:dr-sheehy|Bridget]]. Howard used his [[technology:endocrine-control-system|endocrine controls]] to keep calm during questioning and reflects that the subsystem has survived cloning across generations of Heaven vessels. [[character:dr-onagi|Dr. Onagi]], whose hospital is also named in the suit, doubts that [[character:rosie|Bridget’s eldest daughter]] would accept an unfavorable ruling. Benning raises the possibility of sabotage and cautions Howard against rash action that could put him in contempt.",
+  "date": "2220-05",
+  "location_id": "location:vulcan",
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He dampens his reaction to hostile questioning with his endocrine controls. He fears that sabotage could undermine even a favorable ruling."
+    },
+    {
+      "entity_id": "character:ms-benning",
+      "current_state": "She warns Howard that opposing counsel is trying to provoke him and urges him to consider the risk of contempt before acting on their concerns about sabotage."
+    },
+    {
+      "entity_id": "character:dr-onagi",
+      "current_state": "He distrusts the plaintiffs and worries that Bridget's eldest daughter might resort to sabotage if they lose the case."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:ms-benning",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:dr-onagi",
+      "role": "other",
+      "location_id": "location:vulcan"
+    }
+  ],
+  "mentions": [
+    "character:dr-sheehy",
+    "technology:endocrine-control-system",
+    "character:rosie"
+  ]
+}

@@ -90,7 +90,8 @@
         "2.72",
         "2.74",
         "2.77",
-        "3.2"
+        "3.2",
+        "3.21"
       ],
       "note": "2.32; 2.34; 2.39 VR/43 (004); 2.44 ball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 grim; 2.70 weekly; 2.72 VR; 2.74; 2.77; 3.2: due (017)",
       "promotion": null
@@ -282,6 +283,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:fortress-of-solitude",
+      "kind": "location",
+      "name": "Fortress of Solitude",
+      "aliases": [],
+      "mentions": ["3.26"],
+      "note": "3.26: Marcus stores a backup at this facility in orbit around Eta Cassiopeiae B (claim 007).",
+      "promotion": null
+    },
+    {
       "id": "candidate:freida",
       "kind": "character",
       "name": "Freida",
@@ -363,6 +373,15 @@
       }
     },
     {
+      "id": "candidate:hulk-2",
+      "kind": "vessel",
+      "name": "Hulk-2",
+      "aliases": [],
+      "mentions": ["3.27"],
+      "note": "3.27: The second alien wreck is reported to be under dismantling for salvage (claim 020).",
+      "promotion": null
+    },
+    {
       "id": "candidate:jacques",
       "kind": "character",
       "name": "Jacques",
@@ -438,6 +457,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:mr-kistler",
+      "kind": "character",
+      "name": "Mr. Kistler",
+      "aliases": [],
+      "mentions": ["3.29"],
+      "note": "3.29: Counsel for Bridget’s children who questions Howard in their suit (claim 013).",
+      "promotion": null
+    },
+    {
       "id": "candidate:new-jerusalem",
       "kind": "location",
       "name": "New Jerusalem",
@@ -465,6 +493,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:new-vancouver",
+      "kind": "location",
+      "name": "New Vancouver",
+      "aliases": [],
+      "mentions": ["3.21"],
+      "note": "3.21: Settlement on Asgard where pest-control machines are popular (claim 005)",
+      "promotion": null
+    },
+    {
       "id": "candidate:new-zealand",
       "kind": "location",
       "name": "New Zealand",
@@ -489,6 +526,15 @@
       "aliases": [],
       "mentions": ["3.17"],
       "note": "3.17: Galactic arm visible in the annotated panorama (claim 005)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:p-eridani",
+      "kind": "location",
+      "name": "P Eridani",
+      "aliases": [],
+      "mentions": ["3.21"],
+      "note": "3.21: Hank is here, a little under 11 light-years from 82 Eridani by Bill’s account (claim 032)",
       "promotion": null
     },
     {
@@ -535,7 +581,7 @@
       "kind": "organization",
       "name": "Revolutionary Council",
       "aliases": [],
-      "mentions": ["3.8"],
+      "mentions": ["3.8", "3.26"],
       "note": "3.8: Marcus’s name for his Poseidon circle with Kal, Denu and Gina, whom he messages after the Council refuses flying cities (claim 020).",
       "promotion": null
     },

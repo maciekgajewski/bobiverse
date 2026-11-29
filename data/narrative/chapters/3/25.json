@@ -1,0 +1,112 @@
+{
+  "chapter": "3.25",
+  "title": "25 - Battle",
+  "summary": "With [[character:mack]] offline but his matrix intact, [[character:bill]] asks the colony leaders what equipment they can use to hold off [[character:ernesto-medeiros|Medeiros]]. The Bobs scatter their factory hardware, diverting two printers and two print heads toward each colony. A convoy bound for Asgard is disabled. Bill fears Medeiros can widen any manufacturing advantage. When [[character:captain-richards|Richards]] says Asgard has thousands of small pest-control craft, Bill proposes sending them against the [[technology:ship-busters|busters]]. Some craft broadcast telemetry to draw the enemy in while the rest swarm its exposed components. They leave two busters adrift. Richards proposes salvaging or deorbiting the debris and offers [[character:general-kiroshi|Kiroshi]] a squad once Asgard’s approaches are clear.",
+  "date": "2223-06",
+  "location_id": "location:82-eridani",
+  "introducing": [
+    {
+      "id": "character:captain-richards",
+      "name": "Captain Richards",
+      "description": "A captain of the Canadian colony on [[location:82-eridani-2|Asgard]].",
+      "current_state": "He helps deploy the colony’s pest-control craft against Medeiros’s busters and offers to send a squad to the Japanese colony once Asgard’s approaches are clear."
+    },
+    {
+      "id": "character:general-kiroshi",
+      "name": "General Kiroshi",
+      "description": "A general at the Japanese colony on [[location:82-eridani-1|Takama-ga-hara]].",
+      "current_state": "He reports that the colony can only print small items. He watches the Asgard operation remotely and expects attrition to keep Medeiros occupied."
+    },
+    {
+      "id": "technology:mosquito-killers",
+      "name": "mosquito killers",
+      "description": "Baseball-sized autonomous drones that the Canadian colony on [[location:82-eridani-2|Asgard]] printed by the thousands against its mosquito plague. They fly in air or space; too small for [[technology:subspace-communications|SCUT]], they run on preloaded [[technology:ami|AMI]] orders."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He coordinates the colonies’ response to Medeiros and proposes using Asgard’s pest-control drones to disable busters and open a route for the printers."
+    },
+    {
+      "entity_id": "character:mack",
+      "current_state": "He remains offline with his matrix intact. Bill considers bringing it down to a colony too risky while Medeiros is attacking traffic."
+    },
+    {
+      "entity_id": "character:christie-campbell",
+      "current_state": "As premier, she asks how the colonies can help and whether Medeiros can attack them."
+    },
+    {
+      "entity_id": "character:katsu-ito",
+      "current_state": "As president, he proposes using the colony androids and asks whether the mining drones could ram Medeiros’s ship."
+    },
+    {
+      "entity_id": "character:ernesto-medeiros",
+      "current_state": "He searches a factory site after the Bobs strip most of its equipment. Bill attributes the loss of the Asgard printer convoy to his busters and suspects he is trying to acquire printers while keeping them from the Bobs."
+    },
+    {
+      "entity_id": "location:82-eridani",
+      "state": "The Bobs have scattered their factory hardware, and the convoy bound for Asgard has been disabled. Asgard’s improvised drone swarm has disabled two of Medeiros’s busters."
+    },
+    {
+      "entity_id": "location:82-eridani-2",
+      "state": "Richards says most pest-control craft were on standby as the infestation appeared to recede. The colony has now deployed two thousand craft to challenge Medeiros’s busters."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:christie-campbell",
+      "role": "other",
+      "location_id": "location:82-eridani-2"
+    },
+    {
+      "character_id": "character:katsu-ito",
+      "role": "other",
+      "location_id": "location:82-eridani-1"
+    },
+    {
+      "character_id": "character:ernesto-medeiros",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:captain-richards",
+      "role": "other",
+      "location_id": "location:82-eridani-2"
+    },
+    {
+      "character_id": "character:general-kiroshi",
+      "role": "other",
+      "location_id": "location:82-eridani-1"
+    }
+  ],
+  "mentions": [
+    "technology:replicant-matrix",
+    "technology:subspace-communications",
+    "technology:mining-drones",
+    "technology:roamers",
+    "technology:autofactory",
+    "technology:3d-printers",
+    "technology:ship-busters",
+    "technology:suddar",
+    "technology:guppi-interface",
+    "location:alpha-centauri",
+    "organization:brazilian-empire",
+    "technology:ami"
+  ]
+}
