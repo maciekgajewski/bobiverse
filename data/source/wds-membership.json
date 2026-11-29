@@ -91401,10 +91401,7 @@
       "wds_coordinate": "07039+5242"
     },
     {
-      "component_ids": [
-        "stellar-component-004695",
-        "stellar-component-004696"
-      ],
+      "component_ids": ["stellar-component-004695", "stellar-component-004696"],
       "components": "",
       "discoverer": "LDS 838",
       "durchmusterung_id": "",
@@ -91460,10 +91457,7 @@
       "wds_coordinate": "04153-0739"
     },
     {
-      "component_ids": [
-        "stellar-component-002942",
-        "stellar-component-002941"
-      ],
+      "component_ids": ["stellar-component-002942", "stellar-component-002941"],
       "components": "BC",
       "discoverer": "STF 518",
       "durchmusterung_id": "-07  781",
@@ -91489,10 +91483,7 @@
       "wds_coordinate": "04153-0739"
     },
     {
-      "component_ids": [
-        "stellar-component-000072",
-        "stellar-component-002731"
-      ],
+      "component_ids": ["stellar-component-000072", "stellar-component-002731"],
       "components": "AB",
       "discoverer": "AGC   1",
       "durchmusterung_id": "-16 1591",
@@ -91518,10 +91509,7 @@
       "wds_coordinate": "06451-1643"
     },
     {
-      "component_ids": [
-        "stellar-component-000096",
-        "stellar-component-000938"
-      ],
+      "component_ids": ["stellar-component-000096", "stellar-component-000938"],
       "components": "AB",
       "discoverer": "SHB   1",
       "durchmusterung_id": "+05 1739",
@@ -91547,10 +91535,7 @@
       "wds_coordinate": "07393+0514"
     },
     {
-      "component_ids": [
-        "stellar-component-000291",
-        "stellar-component-000536"
-      ],
+      "component_ids": ["stellar-component-000291", "stellar-component-000536"],
       "components": "AB",
       "discoverer": "RHD   1",
       "durchmusterung_id": "-60 5483",
@@ -91576,10 +91561,7 @@
       "wds_coordinate": "14396-6050"
     },
     {
-      "component_ids": [
-        "stellar-component-003763",
-        "stellar-component-003762"
-      ],
+      "component_ids": ["stellar-component-003763", "stellar-component-003762"],
       "components": "AB",
       "discoverer": "SHJ 243",
       "durchmusterung_id": "-2612026",
@@ -91605,10 +91587,7 @@
       "wds_coordinate": "17153-2636"
     },
     {
-      "component_ids": [
-        "stellar-component-003763",
-        "stellar-component-003764"
-      ],
+      "component_ids": ["stellar-component-003763", "stellar-component-003764"],
       "components": "AC",
       "discoverer": "SHJ 243",
       "durchmusterung_id": "-2612036",
@@ -91634,10 +91613,7 @@
       "wds_coordinate": "17153-2636"
     },
     {
-      "component_ids": [
-        "stellar-component-004085",
-        "stellar-component-004084"
-      ],
+      "component_ids": ["stellar-component-004085", "stellar-component-004084"],
       "components": "AB",
       "discoverer": "STF2272",
       "durchmusterung_id": "+02 3482",
@@ -91663,10 +91639,7 @@
       "wds_coordinate": "18055+0230"
     },
     {
-      "component_ids": [
-        "stellar-component-001815",
-        "stellar-component-001814"
-      ],
+      "component_ids": ["stellar-component-001815", "stellar-component-001814"],
       "components": "AB",
       "discoverer": "STF2758",
       "durchmusterung_id": "+38 4343",

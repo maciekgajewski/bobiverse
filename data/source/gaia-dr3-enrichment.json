@@ -104163,8 +104163,6 @@
     "retrieved_at": "2026-11-24T18:53:19+00:00",
     "row_count": 5477,
     "table": "gaiadr3.gaia_source + pinned left joins",
-    "unmatched_source_ids": [
-      "368876661388665"
-    ]
+    "unmatched_source_ids": ["368876661388665"]
   }
 }
