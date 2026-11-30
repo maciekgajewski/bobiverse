@@ -1,0 +1,51 @@
+{
+  "chapter": "3.45",
+  "title": "45 - Pav Arrival",
+  "summary": "[[character:jacques]] spends a month in orbit around [[location:hip-84051-2]] reviewing Steve’s survey while the refugee ships approach. The young planet has no native flowering plants or warm-blooded animals, but Jacques judges it habitable for the [[species:pav|Pav]]. He is dispirited that they have had to flee [[location:delta-pavonis-4|their homeworld]] ahead of the [[species:others|Others]]. [[character:bill]] has reported progress in using genetic samples to regenerate plants and animals native to [[location:earth|Earth]]. Jacques expects the work to be harder with alien organisms. [[character:phineas]] tells Jacques that he and [[character:ferb]] have inspected their preserved samples and think they can adapt Bill’s methods to Pav biology. Jacques agrees to keep the refugees in stasis while the method is tested, since stasis protects them from deterioration. The prospect lifts his spirits.",
+  "date": "2247-05",
+  "location_id": "location:hip-84051",
+  "updates": [
+    {
+      "entity_id": "character:jacques",
+      "current_state": "He is orbiting HIP 84051-2. The Pav’s displacement has been weighing on him, but he takes heart from the prospect of testing regeneration on Pav samples before waking the refugees."
+    },
+    {
+      "entity_id": "location:hip-84051-2",
+      "state": "Jacques is in orbit as the refugee ships approach. He and Phineas agree to keep the Pav in stasis while they see whether Bill’s regeneration methods can be adapted to Pav biology."
+    },
+    {
+      "entity_id": "character:phineas",
+      "current_state": "He thinks Bill’s methods can be adapted to Pav biology and agrees with Jacques to keep the refugees in stasis while the idea is tested."
+    },
+    {
+      "entity_id": "character:ferb",
+      "current_state": "He and Phineas think Bill’s regeneration techniques could work on Pav biology after discussing them and examining their preserved samples."
+    },
+    {
+      "entity_id": "vessel:refuge-1",
+      "current_state": "The ship is approaching the refugees’ new home. The Pav are to remain in stasis while the regeneration technique is tested."
+    },
+    {
+      "entity_id": "vessel:refuge-2",
+      "current_state": "The ship is approaching the refugees’ new home. The Pav are to remain in stasis while the regeneration technique is tested."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:jacques",
+      "role": "lead",
+      "location_id": "location:hip-84051-2"
+    },
+    {
+      "character_id": "character:phineas",
+      "role": "other",
+      "location_id": "location:delta-pavonis"
+    }
+  ],
+  "mentions": [
+    "location:delta-pavonis-4",
+    "species:others",
+    "character:bill",
+    "species:pav"
+  ]
+}

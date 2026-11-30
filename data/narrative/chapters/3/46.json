@@ -1,0 +1,44 @@
+{
+  "chapter": "3.46",
+  "title": "46 - City",
+  "summary": "Inspired by the cities [[character:marcus|Marcus]] built on [[location:eta-cassiopeiae-3|Poseidon]], [[character:howard|Howard]] shows [[character:bridget|Bridget]] a design for an airborne habitat on [[location:odin|Odin]]. He expects that enclosed air at standard Earth pressure would lift it at the 1.5-bar level, dispensing with [[technology:surge-drive|SURGE]] coils. Pointing to the setback at [[location:delta-pavonis|Delta Pavonis]], he thinks gas giants could become refuges for [[species:human|humans]] threatened by the [[species:others|Others]]. He suggests they test the idea in android bodies. The prospect of watching Odin’s wildlife persuades Bridget to help.",
+  "date": "2221-06",
+  "location_id": "location:odin",
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He has designed a floating habitat for Odin and wants to test it with Bridget using android bodies. He sees the trial as his contribution to the war effort, since habitats like it might shelter humans from the Others."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She agrees to help with Howard’s floating habitat project and is keen to observe Odin’s native life from it."
+    },
+    {
+      "entity_id": "location:odin",
+      "state": "Howard proposes a carbon-fiber-reinforced prolate spheroid for the 1.5-bar atmospheric layer. He expects enclosed air at standard Earth pressure to keep the habitat aloft without powered lift from SURGE coils."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:hip-14101"
+    }
+  ],
+  "mentions": [
+    "character:marcus",
+    "location:eta-cassiopeiae-3",
+    "technology:surge-drive",
+    "technology:vr",
+    "technology:android-project",
+    "species:others",
+    "species:human",
+    "location:delta-pavonis",
+    "technology:3d-printers"
+  ]
+}

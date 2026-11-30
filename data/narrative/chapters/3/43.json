@@ -1,0 +1,30 @@
+{
+  "chapter": "3.43",
+  "title": "43 - Course Correction",
+  "summary": "As [[character:icarus]] nears [[location:epsilon-indi]], he checks in with [[character:daedalus]]. Icarus describes his own course from there as a quarter turn. Both are to follow smooth arcs to [[location:gliese-877]], and their timing matters more from this point onward. Daedalus confirms his trajectory and tau are on target. Icarus is eager to take on the [[species:others|Others]].",
+  "date": "2240-03",
+  "location_id": "location:epsilon-eridani",
+  "updates": [
+    {
+      "entity_id": "character:icarus",
+      "current_state": "He is approaching Epsilon Indi and preparing to follow a curved course to Gliese 877, with timing increasingly critical."
+    },
+    {
+      "entity_id": "character:daedalus",
+      "current_state": "He is on course for Gliese 877 and reports that his tau and other flight checks are within expected limits."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:icarus",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:daedalus",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": ["location:epsilon-indi", "location:gliese-877", "species:others"]
+}

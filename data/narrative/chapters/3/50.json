@@ -1,0 +1,47 @@
+{
+  "chapter": "3.50",
+  "title": "50 - A Space Odyssey",
+  "summary": "[[character:bob-replicant|Bob]] tells [[character:marvin|Marvin]] his plan to plant a black monolith with 1:4:9 proportions and an inscription at the heart of a powerful magnetic anomaly on the biggest moon. Marvin laughs but regrets that the [[species:delta-eridani-natives|Deltans]] will miss the film reference, and Bob suggests explaining it when they meet. In [[location:camelot|Camelot]], [[character:archimedes|Archimedes]] teaches flintworking to three apprentices from [[location:caerleon|Caerleon]], the remainder of a dozen who volunteered two months earlier, after his spearheads won over most skeptics. As tensions ease, trade grows between the villages. Archimedes still coughs after his abduction and thinks a bone in his side may have healed poorly. Bob hopes to arrange a [[technology:suddar|SUDDAR]] scan. They head up the mesa, where memories of a younger Archimedes make Bob reflect on his friend's age.",
+  "date": "2225-04",
+  "location_id": "location:delta-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He plans a monolith prank on the biggest moon with Marvin. Concerned by Archimedes’s lingering cough after his abduction, he hopes to arrange a SUDDAR scan."
+    },
+    {
+      "entity_id": "character:archimedes",
+      "current_state": "He teaches flintworking to the three remaining Caerleon apprentices. His cough after the beating is neither worsening nor clearly improving, and he suspects a bone in his side healed poorly."
+    },
+    {
+      "entity_id": "location:camelot",
+      "state": "Tensions with Caerleon have eased. Three Caerleon apprentices come here to learn flintworking, and commerce between the villages is growing through goods and labor."
+    },
+    {
+      "entity_id": "location:caerleon",
+      "state": "Three of the original twelve volunteers are still taking flintworking lessons. The village has plentiful tubers prized by the Deltans, and trade with Camelot is growing."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:marvin",
+      "role": "other",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:spike",
+      "role": "other"
+    },
+    {
+      "character_id": "character:archimedes",
+      "role": "other",
+      "location_id": "location:camelot"
+    }
+  ],
+  "mentions": ["species:delta-eridani-natives", "technology:suddar"]
+}

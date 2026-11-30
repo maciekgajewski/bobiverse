@@ -1,0 +1,34 @@
+{
+  "chapter": "3.49",
+  "title": "49 - Surveillance",
+  "summary": "[[character:mario]] sends [[character:riker]] the results of a slow probe approach to [[location:gliese-877]], then discusses them with him by video. The [[species:others|Others]] eventually start firing at debris, and the Dyson Sphere is still under construction. The probes see so few asteroid weapons or freighters that Riker thinks the [[location:delta-pavonis]] expedition could account for them all. Mario raises the possibility that other units are elsewhere and reports no harvesting in the nearby systems he watches. Riker plans another check of his detection array.",
+  "date": "2248-11",
+  "location_id": "location:sol",
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He reviews Mario’s reconnaissance report and plans to check his detection array again after hearing that monitoring has turned up no harvesting in the surrounding systems."
+    },
+    {
+      "entity_id": "character:mario",
+      "current_state": "He briefs Riker on the long-running probe mission to Gliese 877 and reports no harvesting in the surrounding systems he monitors. He considers it possible that additional enemy units are elsewhere."
+    },
+    {
+      "entity_id": "location:gliese-877",
+      "state": "The Dyson Sphere is still under construction. Reconnaissance detects very few asteroid weapons or freighters, and the Others eventually start shooting at detectable debris, including ordinary rocks."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:mario",
+      "role": "other",
+      "location_id": "location:gliese-54"
+    }
+  ],
+  "mentions": ["species:others", "location:delta-pavonis"]
+}

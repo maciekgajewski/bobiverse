@@ -1,0 +1,43 @@
+{
+  "chapter": "3.42",
+  "title": "42 - Results Negative",
+  "summary": "[[character:bill]] meets [[character:mack]] in [[technology:vr|VR]]. Mack reports two fruitless sweeps for [[character:ernesto-medeiros|Medeiros]] out to the system’s comet cloud, with the second offset to cover weak spots. [[character:calvin]] shares their doubts that the force they saw was all Medeiros had. Bill rules out [[location:alpha-centauri]] as the point of departure for a haul that large and thinks a single trip from a nearer system could not carry it either. Mack suggests two trips, outside help or local production. Mack wonders if Medeiros has cloaked an [[technology:autofactory]]. Bill thinks detection would then require a focused pulse aimed right at the target. Mack is building a new cohort and expects to organize defenses across the system. Bill recommends adding surveillance drones with both broad-range and focused scanning once the cohort is operational.",
+  "date": "2228-02",
+  "location_id": "location:82-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He doubts the observed force accounts for all of Medeiros’s assets and advises Mack to add drones capable of wide-area and focused scans once the new cohort is ready."
+    },
+    {
+      "entity_id": "character:mack",
+      "current_state": "He is close to full strength, with printers, resources and spare busters, and is building a new cohort. He expects to organize defenses across the system."
+    },
+    {
+      "entity_id": "location:82-eridani",
+      "state": "Two sweeps for Medeiros reach the outer comet cloud without finding him. The second is offset to cover potential gaps in the first."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:mack",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "character:ernesto-medeiros",
+    "technology:ship-busters",
+    "character:calvin",
+    "technology:roamers",
+    "location:alpha-centauri",
+    "technology:autofactory",
+    "technology:3d-printers"
+  ]
+}
