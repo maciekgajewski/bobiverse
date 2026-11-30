@@ -1,0 +1,48 @@
+{
+  "chapter": "3.28",
+  "title": "28 - Payback",
+  "summary": "[[character:bob-replicant|Bob]] corners [[character:fred-deltan|Fred]] near [[location:caerleon]] and threatens him. Fred refuses to yield and accuses Bob of judging him from a position of privilege. Hearing Fred’s companions approach after a drone diversion, Bob takes Fred’s spear and slips away. Back in [[location:camelot]], [[character:archimedes|Archimedes]] examines the poorly made weapon and suggests that inferior hunting gear could help explain why people from Caerleon steal food from Camelot’s hunters.",
+  "date": "2224-04",
+  "location_id": "location:delta-eridani-4",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "After failing to intimidate Fred, he escapes with Fred’s spear. He doubts his willingness to kill Fred and considers whether unreliable hunting gear might be contributing to the conflict."
+    },
+    {
+      "entity_id": "location:caerleon",
+      "state": "The village is busy. Its settlers were adolescents from the baby boom that followed the move to Camelot. Archimedes suspects poor hunting gear may help explain thefts from Camelot hunters."
+    },
+    {
+      "entity_id": "character:fred-deltan",
+      "current_state": "He resents being judged by Bob, whom he sees as having ample resources. He defies Bob’s threats and loses his spear when Bob leaves as his companions approach."
+    },
+    {
+      "entity_id": "character:archimedes",
+      "current_state": "He inspects Fred’s spear and finds the point poorly secured. He suspects that if Caerleon hunters use weapons of this quality, that could help explain the thefts from Camelot hunters."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:fred-deltan",
+      "role": "other",
+      "location_id": "location:caerleon"
+    },
+    {
+      "character_id": "character:archimedes",
+      "role": "other",
+      "location_id": "location:camelot"
+    }
+  ],
+  "mentions": [
+    "character:marvin",
+    "character:donald",
+    "species:delta-eridani-natives",
+    "technology:planetary-exploration-drone"
+  ]
+}

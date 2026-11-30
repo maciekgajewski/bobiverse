@@ -1,0 +1,56 @@
+{
+  "chapter": "3.27",
+  "title": "27 - Repairs",
+  "summary": "[[character:herschel]] and [[character:neil]] use [[technology:roamers]] to restart [[vessel:hulk-1]]’s power core from over a thousand kilometers away, leaving most of the wreck unpowered. The tests suggest a high output if it scales linearly. When they brief [[character:bill]], he points out that nobody would have known to restore them from [[technology:backup|backups]] if the experiment had killed them. He is working on better backup coordination after the [[event:battle-for-delta-pavonis|battle at Delta Pavonis]]. Herschel suspects the alien core draws on a variant of the Casimir effect. Hulk-2 is being dismantled for salvage. Neil proposes fitting Hulk-1 with [[technology:asteroid-mover|mover plates]] and stasis pods, and Herschel estimates that the converted ship could evacuate everyone still on [[location:earth]] in one voyage.",
+  "date": "2227-07",
+  "location_id": "location:delta-pavonis",
+  "updates": [
+    {
+      "entity_id": "character:herschel",
+      "description": "A Bob exploring two derelict [[species:others|Others]] freighters in the outer [[location:delta-pavonis]] system with [[character:neil|Neil]]. He is an eighth-generation replicant.",
+      "current_state": "With Hulk-1’s core running, he suspects it exploits a variant of the Casimir effect. He has briefed Bill and thinks the hull could be converted to take Earth’s remaining residents in a single voyage."
+    },
+    {
+      "entity_id": "character:neil",
+      "description": "A Bob exploring the derelict [[species:others|Others]] freighters at [[location:delta-pavonis]] with [[character:herschel|Herschel]]. He is an eighth-generation replicant.",
+      "current_state": "With the core online, he proposes fitting Hulk-1 with mover plates for propulsion and stasis pods for passengers."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "Its non-fusion core supplies power to engineering, with most of the vessel still unpowered. Its AI and drive systems are gone. Neil and Herschel pitch it to Bill as a giant colony ship."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He is working on a more coordinated backup system after the Delta Pavonis battle. Herschel and Neil have briefed him on the powered wreck and its potential as a colony transport."
+    },
+    {
+      "entity_id": "location:delta-pavonis-kuiper-belt",
+      "state": "Engineering systems aboard Hulk-1 have power again. The other wreck, Hulk-2, is being cut up for salvage."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:delta-pavonis-kuiper-belt"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:delta-pavonis-kuiper-belt"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "technology:roamers",
+    "technology:suddar",
+    "technology:backup",
+    "event:battle-for-delta-pavonis",
+    "technology:asteroid-mover",
+    "location:earth"
+  ]
+}

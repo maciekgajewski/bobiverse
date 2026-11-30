@@ -1,0 +1,71 @@
+{
+  "chapter": "3.26",
+  "title": "26 - Cities in Fight",
+  "summary": "Three disguised security ships destroy [[character:marcus|Marcus]]’s decoy. After four cities repel boarding attempts, the [[organization:poseidon-administrative-council|Council]] threatens to shoot down flying cities after a day unless residents return to the mats. At [[location:amhor|Amhor]], Marcus sends flyers to distract the incoming missiles’ [[technology:ami|AMIs]] so the city’s turrets can finish intercepting them. After [[location:thark|Thark]] is shot down, [[character:gina|Gina]] urges Marcus to act. He sends [[technology:stealth-buster|stealth busters]] against the Council ships he has located and deploys [[technology:roamers]] against security forces on the mats. The Council members remain unlocated. [[character:kal|Kal]] reports that about half of Thark’s residents have been rescued and about 150 are still missing.",
+  "date": "2215-09",
+  "location_id": "location:eta-cassiopeiae-3",
+  "introducing": [
+    {
+      "id": "event:fall-of-thark",
+      "name": "Fall of Thark",
+      "date": "2215-09",
+      "location_id": "location:thark",
+      "description": "The Poseidon Administrative Council brought down the airborne city of Thark. Escape pods got away before it hit the sea. With the search still underway, about half the residents had been rescued and around 150 were missing."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:marcus",
+      "current_state": "Officially dead since Council ships destroyed his decoy vessel, he keeps a backup in orbit around Eta Cassiopeiae B. After Thark falls, his busters disable the Council ships he has found and his roamers attack its security forces."
+    },
+    {
+      "entity_id": "character:kal",
+      "current_state": "He reports that the resistance controls the communications center and that Thark’s rescue operation is still searching for missing residents."
+    },
+    {
+      "entity_id": "character:gina",
+      "current_state": "She coordinates with local resistance and signals the all-clear within ten minutes of the roamer deployment. The resistance is still trying to locate the Council members."
+    },
+    {
+      "entity_id": "location:amhor",
+      "state": "Two ships fire missiles at it. Its concealed particle turrets down the first pair, and Marcus sends two flyers to distract the last pair long enough for the turrets to hit them."
+    },
+    {
+      "entity_id": "location:thark",
+      "state": "Shot down into the sea, with escape pods seen leaving before impact. Roughly half its population has been rescued and about 150 people are still missing.",
+      "description": "The fourth airborne city on [[location:eta-cassiopeiae-3|Poseidon]] in Marcus's relocation effort. It houses residents moving away from the mats. The Council shot it down in the [[event:fall-of-thark]]."
+    },
+    {
+      "entity_id": "organization:poseidon-administrative-council",
+      "current_state": "It threatens flying-city residents and brings down Thark. Marcus hits its located ships, and roamers attack its security forces on the mats. Its members’ public whereabouts are false and the resistance is still searching for them."
+    },
+    {
+      "entity_id": "location:eta-cassiopeiae-3",
+      "state": "Four flying cities repel boarding attempts, and Amhor survives a missile attack. The Council shoots down Thark, prompting Marcus to strike its located ships and deploy roamers on the mats."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:marcus",
+      "role": "lead",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:kal",
+      "role": "other",
+      "location_id": "location:amhor"
+    },
+    {
+      "character_id": "character:gina",
+      "role": "other",
+      "location_id": "location:amhor"
+    }
+  ],
+  "mentions": [
+    "location:eta-cassiopeiae-b",
+    "technology:android-project",
+    "technology:stealth-buster",
+    "technology:ami",
+    "technology:roamers"
+  ]
+}

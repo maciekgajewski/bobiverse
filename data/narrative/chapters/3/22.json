@@ -1,0 +1,52 @@
+{
+  "chapter": "3.22",
+  "title": "22 - Derelict",
+  "summary": "[[character:herschel]] and [[character:neil]] investigate two wrecked [[species:others|Others]] freighters that have been adrift for a decade. They send drones and [[technology:roamers]] ahead, then enter the less damaged ship through a breach. Neil finds an apparently intact power core. Wary of waking [[technology:mechanical-ants]], they withdraw their equipment before using [[technology:suddar|SUDDAR]] and taking detailed scans. The scans show that the equipment generates power without fusion, but the pair cannot tell how it works. Neil suggests contacting [[character:bill]], and Herschel resists giving up credit for the discovery.",
+  "date": "2227-03",
+  "location_id": "location:delta-pavonis-kuiper-belt",
+  "introducing": [
+    {
+      "id": "character:herschel",
+      "name": "Herschel",
+      "aliases": ["Hersch"],
+      "description": "A Bob exploring two derelict [[species:others|Others]] freighters in the outer [[location:delta-pavonis]] system with [[character:neil|Neil]].",
+      "current_state": "After pulling their own devices out of the wrecks for a cautious SUDDAR sweep and scans, he learns the core is not fusion-based. He refuses to hand the find to Bill and lose the credit."
+    },
+    {
+      "id": "location:delta-pavonis-kuiper-belt",
+      "name": "Delta Pavonis Kuiper Belt",
+      "kind": "kuiper_belt",
+      "parent_location_id": "location:delta-pavonis",
+      "parent_relation": "orbits",
+      "description": "An outer belt of [[location:delta-pavonis]] containing two derelict [[species:others|Others]] freighters and their debris.",
+      "state": "Two damaged freighters have drifted here for a decade. One is nearly severed, and the other has a large breach and an apparently intact power core."
+    },
+    {
+      "id": "character:neil",
+      "name": "Neil",
+      "description": "A Bob exploring the derelict [[species:others|Others]] freighters at [[location:delta-pavonis]] with [[character:herschel|Herschel]].",
+      "current_state": "He locates an apparent power core in an open compartment, identifies signs that it uses a process other than fusion, and proposes bringing Bill in."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:delta-pavonis-kuiper-belt"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:delta-pavonis-kuiper-belt"
+    }
+  ],
+  "mentions": [
+    "technology:surge-drive",
+    "species:others",
+    "event:battle-for-delta-pavonis",
+    "technology:roamers",
+    "technology:mechanical-ants",
+    "technology:suddar",
+    "character:bill"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "chapter": "3.23",
+  "title": "23 - Death",
+  "summary": "[[character:dr-onagi|Dr. Onagi]] tells [[character:howard|Howard]] that [[character:dr-sheehy|Bridget]] died after suddenly collapsing. The hospital preserved her body in stasis at her request, and [[character:ms-benning|Ms. Benning]] tells Howard that Bridget changed her will and that her children are seeking to end the preservation. At an informal hearing, [[character:ulrich-katz|Judge Katz]] orders the hospital to keep Bridget in stasis and bars any procedures until the court directs otherwise. Bridget authorized Howard to replicate her and set aside funds for the anticipated legal defense. Howard has built a scanner using information he and [[character:riker|Riker]] gathered, but he must wait for the court.",
+  "date": "2220-05",
+  "location_id": "location:omicron2-eridani",
+  "introducing": [
+    {
+      "id": "character:ulrich-katz",
+      "name": "Judge Ulrich Katz",
+      "description": "A judge on [[location:vulcan]] who oversees the dispute over preserving [[character:dr-sheehy|Bridget Brodeur]]’s body for replication.",
+      "current_state": "He denies the request to end stasis and orders the hospital to leave Bridget’s body undisturbed until the court gives further directions."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He learns that Bridget gave him permission to replicate her. He has built scanning equipment, but the court’s order prevents him from proceeding."
+    },
+    {
+      "entity_id": "character:dr-onagi",
+      "current_state": "He reports Bridget’s death, represents the hospital at the hearing, and is ordered to keep her body in stasis without further procedures."
+    },
+    {
+      "entity_id": "character:dr-sheehy",
+      "current_state": "She dies after a sudden collapse. She authorized Howard to replicate her and arranged funding to defend her wishes. Her body remains in stasis under court order.",
+      "status_events": [
+        {
+          "kind": "died",
+          "date": "2220-05"
+        }
+      ]
+    },
+    {
+      "entity_id": "character:ms-benning",
+      "current_state": "She briefs Howard on Bridget’s amended will and opposes the children’s request to end stasis. She considers the final outcome uncertain."
+    },
+    {
+      "entity_id": "character:howard-brodeur",
+      "current_state": "He attends the hearing with his sisters as they contest their mother’s preservation and quietly signals to Howard afterward."
+    },
+    {
+      "entity_id": "character:rosie",
+      "current_state": "She joins her siblings in seeking to end their mother’s stasis and disputes Howard’s place among Bridget’s loved ones at the hearing."
+    },
+    {
+      "entity_id": "character:lianne",
+      "current_state": "She joins her siblings in challenging their mother’s preservation and places a hand on Rosie’s arm after Rosie interrupts the judge."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:dr-onagi",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:ms-benning",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:howard-brodeur",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:rosie",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:lianne",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:ulrich-katz",
+      "role": "other",
+      "location_id": "location:vulcan"
+    }
+  ],
+  "mentions": ["character:riker"]
+}

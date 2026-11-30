@@ -1,0 +1,104 @@
+{
+  "chapter": "3.30",
+  "title": "30 - Armageddon",
+  "summary": "[[character:captain-richards|Richards]] warns [[character:bill|Bill]] that [[character:ernesto-medeiros|Medeiros]] appears to be rigging a metal ingot to strike a colony. Both settlements launch preprogrammed [[technology:ship-busters|busters]], leaving two enemy units tied to the ingot. A swarm of [[technology:mosquito-killers]] from [[location:82-eridani-1|Takama]] breach the Brazilian ship and disable its propulsion. At Richards’s suggestion, two drones carry [[technology:roamers]] from [[location:82-eridani-2|Asgard]] to seize the [[technology:replicant-matrix|matrix]]. The boarding machines defeat the defenders, then lose contact. [[character:garfield|Garfield]] recovers a view of the broken ship and suspects Medeiros destroyed it to avoid capture. [[character:mack|Mack]] is back online and plans to build up defenses before resuming direct colony support.",
+  "date": "2223-06",
+  "location_id": "location:82-eridani",
+  "introducing": [
+    {
+      "id": "event:defense-of-the-82-eridani-colonies",
+      "name": "Defense of the 82 Eridani Colonies",
+      "date": "2223-06",
+      "location_id": "location:82-eridani",
+      "description": "Both colonies launched busters against Medeiros after he put a metal ingot in motion. A swarm of pest-control drones disabled his ship, which broke apart during an attempt to recover his matrix.",
+      "participant_ids": [
+        "character:bill",
+        "character:garfield",
+        "character:captain-richards",
+        "character:ernesto-medeiros",
+        "character:general-kiroshi"
+      ]
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He coordinates the buster and drone strikes against Medeiros. With Mack active again, he backs the priority on defenses and suggests giving each colony world a small autofactory."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He recovers a camera view of the wreck from the surviving drone and suspects Medeiros destroyed his own ship to avoid capture."
+    },
+    {
+      "entity_id": "character:captain-richards",
+      "current_state": "He uses reconnaissance imagery to identify the ingot threat and proposes sending drones to recover Medeiros’s matrix after the swarm disables the ship."
+    },
+    {
+      "entity_id": "character:ernesto-medeiros",
+      "current_state": "His ship breaks apart during the attempt to seize his matrix. Garfield suspects deliberate self-destruction, and Mack plans defenses against the possibility that some version of Medeiros remains."
+    },
+    {
+      "entity_id": "character:general-kiroshi",
+      "current_state": "He assesses the colonies’ buster shortfall and reports the pest-control swarm available in Takama orbit for the attack."
+    },
+    {
+      "entity_id": "character:mack",
+      "current_state": "Back online, he remembers nothing of the strike on his ship. With the colonies' agreement, he prioritizes defense manufacturing and plans to build busters, a replacement ship, clones and more printers in that order."
+    },
+    {
+      "entity_id": "location:82-eridani",
+      "state": "Both colonies have working printers. Their coordinated defense disables Medeiros’s ship after he puts a metal ingot in motion. The ship breaks apart during an attempt to retrieve his matrix, and Mack is active again."
+    },
+    {
+      "entity_id": "location:82-eridani-2",
+      "state": "The colony sends all but two of its roamers to board Medeiros's disabled ship, keeping the pair for rebuilding."
+    },
+    {
+      "entity_id": "location:82-eridani-1",
+      "state": "The colony launches busters for the joint defense, and more than two hundred pest-control craft stationed in its orbit are available for the strike on Medeiros."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:captain-richards",
+      "role": "other",
+      "location_id": "location:82-eridani-2"
+    },
+    {
+      "character_id": "character:ernesto-medeiros",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:general-kiroshi",
+      "role": "other",
+      "location_id": "location:82-eridani-1"
+    },
+    {
+      "character_id": "character:mack",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    }
+  ],
+  "mentions": [
+    "technology:ship-busters",
+    "technology:mosquito-killers",
+    "technology:autofactory",
+    "technology:3d-printers",
+    "technology:roamers",
+    "organization:brazilian-empire",
+    "technology:subspace-communications",
+    "technology:replicant-matrix",
+    "location:alpha-centauri"
+  ]
+}

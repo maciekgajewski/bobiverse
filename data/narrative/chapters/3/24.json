@@ -1,0 +1,43 @@
+{
+  "chapter": "3.24",
+  "title": "24 - Explorations",
+  "summary": "[[character:herschel]] and [[character:neil]] inspect [[vessel:hulk-1|Hulk-1]], a disabled [[species:others|Others]] carrier. Herschel numbers its 864 bays with [[technology:roamers]], and the pair use [[technology:suddar|SUDDAR]] scans to pick a bay with unidentified contents. Inside they find several dozen tethered drones. After dismantling one, they disconnect another and confirm it remains inert. They trace the wiring to see whether the reactor can run without energizing the bays and plan to plant a nuclear charge as a precaution. Neil updates their schematic, and a simulated startup reaches a stable condition with no apparent problems.",
+  "date": "2227-04",
+  "location_id": "location:delta-pavonis-kuiper-belt",
+  "introducing": [
+    {
+      "id": "vessel:hulk-1",
+      "name": "Hulk-1",
+      "description": "A cylindrical [[species:others|Others]] carrier measuring 10 km in length and 1 km across. A central passage serves 864 bays, including one fitted with cradles and tether connections for apparent combat drones.",
+      "current_state": "Its power is off and its AI has been disabled. The explorers have numbered the bays and opened the first one. Their startup simulation settles without apparent problems, and they are ready to try restoring power."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He finishes numbering the carrier’s bays and disconnects a test drone under guard. After the startup simulation, he agrees they are ready to proceed."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He proposes dismantling a drone before testing another, oversees the safeguards, and verifies that the disconnected drone remains inert. His revised power schematic simulates a stable startup."
+    },
+    {
+      "entity_id": "location:delta-pavonis-kuiper-belt",
+      "state": "The disabled carrier Hulk-1 is here. Herschel and Neil are surveying its cargo and investigating how to restore power.",
+      "description": "An outer belt of [[location:delta-pavonis]] containing two derelict [[species:others|Others]] freighters and their debris. One of them is the carrier [[vessel:hulk-1|Hulk-1]]."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:delta-pavonis-kuiper-belt"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:delta-pavonis-kuiper-belt"
+    }
+  ],
+  "mentions": ["species:others", "technology:roamers", "technology:suddar"]
+}
