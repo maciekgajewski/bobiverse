@@ -88,8 +88,11 @@ per-chapter Visitors entry) and gave the go to implement.
   `ObjectInspector.tsx`: both insert before `{astronomySystem && (`. Keep BTD-39's
   Current state block first, then `{entity.entity_type !== "character" &&
 chronicleSection}`. The character insertion before Lineage does not conflict.
-- The constitution (`../design-principles.md` §2.6, §6 step 6) still calls the
-  chronicle future work; that wording is left for Maciej.
+- The constitution (`../design-principles.md` §2.5, §2.6, §6 step 6) no longer
+  lists the Chronicle as future work (manager's confirmation, 2026-11-30).
+- **Event updates** are credited to the chapter that reveals them: a later write
+  to an event's date or place moves its occurrence and place entries to that
+  chapter, and a participant added later gets an entry from that chapter.
 
 ## Out of scope
 
@@ -156,5 +159,5 @@ note. No generated artifacts.
 
 - Long Chronicles (Bob's is the longest) may need grouping later; out of scope
   until seen on a phone.
-- The open choices under "Implementation notes" (departure date, unmapped systems,
-  stars) await review.
+- The D7 choices (unmapped systems, repeated trips, stars, departure date) were
+  approved in review and are recorded in design §11.

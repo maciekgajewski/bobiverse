@@ -188,10 +188,19 @@ Manager on 2026-11-30.
   Planets, moons and locales keep the Visitors entry as designed, since D7 covered
   star systems only. The manager confirmed this reading on 2026-11-30.
 
+  As built and approved in review (2026-11-30): arrivals and departures use the
+  narrative `star_system` location rather than `characterTravelLegs`, so
+  **unmapped star systems** are included and **repeated cross-system trips** are
+  each listed (the travel-history route collapsing does not apply). A departure
+  carries the matching arrival's chapter and date, and system membership is the
+  location tree as of Read through. **Stars** (Sol and every `kind: "star"`)
+  follow the same no-visitors rule as star systems, since a stop "at Sol" names
+  the star; planets, moons and smaller locations keep their Visitors entries.
+
 ## 12. Conflicts surfaced
 
-- Constitution §2.6 and §6 step 6 list the chronicle as future work. Building it now
-  needs only Maciej's go, but those lines should be updated when it lands.
+- Constitution §2.6 and §6 step 6 listed the chronicle as future work; they are
+  updated with this change (manager's confirmation, 2026-11-30).
 - Under D2(b) the Chronicle and travel history gate differently; see §6.
 - Chronicle gating is spoiler semantics, so it is recorded in an ADR before coding,
   together with the D1 `milestone` field.

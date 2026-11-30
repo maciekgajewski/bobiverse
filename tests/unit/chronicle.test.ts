@@ -6,6 +6,7 @@ import {
 } from "../../src/narrative/chronicle";
 import {
   generateNarrativeWorld,
+  narrativeSchemaErrors,
   prepareNarrativeCorpus,
   preparedNarrativeChapters,
   type NarrativeRecord,
@@ -25,6 +26,8 @@ const eridani = "location:fixture-eridani";
 const eden = "location:fixture-eden";
 const landing = "event:fixture-landing";
 const memorial = "event:fixture-memorial";
+const moon = "location:fixture-eden-moon";
+const survey = "event:fixture-moon-survey";
 
 function chapter(
   id: string,
@@ -133,11 +136,38 @@ function fixtureChapters(): NarrativeRecord[] {
         },
         { entity_id: kai, name: "Fixture Kai Prime" },
       ],
-      appearances: [{ character_id: kai, role: "lead" }],
+      appearances: [
+        { character_id: kai, role: "lead" },
+        // A stop at the star, not the system: no visitor entry (D7), but a
+        // cross-system move from Fixture Eridani.
+        { character_id: alex, role: "other", location_id: "location:sol" },
+      ],
       mentions: [drive, ship],
     }),
     chapter("1.5", "2200-10", "location:earth", {
-      updates: [{ entity_id: kai, current_state: "Beyond Read through." }],
+      introducing: [
+        {
+          id: moon,
+          name: "Fixture Eden moon",
+          kind: "moon",
+          parent_location_id: eden,
+          parent_relation: "orbits",
+        },
+        {
+          id: survey,
+          name: "Fixture moon survey",
+          description: "A test event on a moon.",
+          date: "2200-09",
+          location_id: moon,
+          participant_ids: [kai],
+        },
+      ],
+      updates: [
+        { entity_id: kai, current_state: "Beyond Read through." },
+        // Later event writes: a new participant and a date.
+        { entity_id: landing, participant_ids: [alex, kai] },
+        { entity_id: memorial, date: "2200-07" },
+      ],
       appearances: [{ character_id: kai, role: "lead" }],
     }),
   ];
@@ -252,15 +282,18 @@ describe("D7: star systems versus planets", () => {
       "1.2 2200-03 Introduced",
       "1.3 2200-05 Event: [Fixture landing] on [Fixture Eden]",
       "1.3 2200-06 [Fixture Alex] arrives from [Solar System]",
+      "1.4 2200-08 [Fixture Alex] leaves for [Solar System]",
     ]);
     expect(at("1.4", "location:solar-system")).toEqual([
       "- - Known before the books",
       "1.3 2200-06 [Fixture Alex] leaves for [Fixture Eridani]",
       "1.4 2200-08 Event: [Fixture memorial] on [Earth]",
+      "1.4 2200-08 [Fixture Alex] arrives from [Fixture Eridani]",
     ]);
   });
 
   it("a star lists no routine visits either", () => {
+    // Fixture chapter 1.4 has an appearance at location:sol (the star).
     expect(
       chronicleEntries(corpus, "1.4", "location:sol").map((e) => e.kind),
     ).toEqual(["before_books"]);
@@ -290,6 +323,60 @@ describe("hard ceiling and ordering", () => {
     expect(at("1.3", alex)).toContain("1.2 2200-03 Child: [Fixture Kai]");
     expect(at("1.3", alex)).not.toContain("1.4 2200-02 State");
     expect(at("1.5", kai).at(-1)).toBe("1.5 2200-10 State at [Earth]");
+  });
+
+  it("excludes mentions, milestones, events, moon roll-ups and moves after Read through", () => {
+    // Mention (1.4).
+    expect(at("1.3", ship)).toEqual(["1.3 2200-06 Introduced"]);
+    expect(at("1.4", ship)).toContain("1.4 2200-08 Mentioned");
+    // Technology milestone (1.3).
+    expect(at("1.2", drive)).toEqual(["1.1 2200-01 Inception"]);
+    // Event (1.4): on the event, its participant and its place.
+    expect(chronicleEntries(corpus, "1.3", memorial)).toEqual([]);
+    expect(at("1.3", kai).join()).not.toContain("Fixture memorial");
+    expect(at("1.3", "location:earth").join()).not.toContain(
+      "Fixture memorial",
+    );
+    expect(at("1.3", "location:solar-system").join()).not.toContain(
+      "Fixture memorial",
+    );
+    // Moon roll-up into the star system (1.5).
+    expect(at("1.4", eridani).join()).not.toContain("Fixture moon survey");
+    expect(at("1.5", eridani)).toContain(
+      "1.5 2200-09 Event: [Fixture moon survey] on [Fixture Eden moon]",
+    );
+    expect(at("1.5", moon)).toContain(
+      "1.5 2200-09 Event: [Fixture moon survey]",
+    );
+    // Cross-system move (1.4).
+    expect(at("1.3", "location:solar-system").join()).not.toContain("arrives");
+    expect(at("1.3", eridani).join()).not.toContain("leaves for");
+  });
+
+  it("credits an event update to the chapter that reveals it", () => {
+    // A participant added in 1.5 to an event introduced in 1.3.
+    expect(at("1.4", kai).join()).not.toContain("Fixture landing");
+    expect(at("1.5", kai)).toContain(
+      "1.5 2200-05 Takes part in [Fixture landing] at [Fixture Eden]",
+    );
+    expect(at("1.5", alex)).toContain(
+      "1.3 2200-05 Takes part in [Fixture landing] at [Fixture Eden]",
+    );
+    expect(at("1.4", landing)).toEqual([
+      "1.3 2200-05 Takes place at [Fixture Eden] with [Fixture Alex]",
+    ]);
+    expect(at("1.5", landing)).toEqual([
+      "1.5 2200-05 Takes place at [Fixture Eden] with [Fixture Alex], [Fixture Kai Prime]",
+    ]);
+    // A date given in 1.5 to an event introduced undated in 1.4.
+    expect(at("1.4", "location:earth")).toContain(
+      "1.4 2200-08 Event: [Fixture memorial]",
+    );
+    expect(at("1.5", "location:earth")).toContain(
+      "1.5 2200-07 Event: [Fixture memorial]",
+    );
+    const [dated] = chronicleEntries(corpus, "1.5", memorial);
+    expect(dated!.datedByChapter).toBe(false);
   });
 
   it("orders by story date, not chapter order, and undated facts by chapter date", () => {
@@ -359,5 +446,95 @@ describe("real corpus performance (design §9)", () => {
     expect(worst).toBeLessThan(10);
     // Generous bound for loaded CI machines; about 8 ms locally.
     expect(indexMs).toBeLessThan(250);
+  });
+});
+
+describe("technology milestone field (ADR-0036)", () => {
+  it("is update metadata, never a projected property", () => {
+    const world = generateNarrativeWorld(corpus, "1.4");
+    const technology = world.entities.find((entity) => entity.id === drive);
+    expect(technology).toBeDefined();
+    expect(technology).not.toHaveProperty("milestone");
+  });
+
+  it("validates the label in the schema", () => {
+    const errors = (milestone: unknown) =>
+      narrativeSchemaErrors("technology_update", {
+        entity_id: drive,
+        milestone,
+        description: "The second test drive.",
+      });
+    expect(errors("x".repeat(80))).toEqual([]);
+    expect(errors("x".repeat(81))).not.toEqual([]);
+    expect(errors("")).not.toEqual([]);
+    expect(errors("Version [2")).not.toEqual([]);
+    expect(errors("Version 2]")).not.toEqual([]);
+    expect(errors(2)).not.toEqual([]);
+    expect(errors(null)).not.toEqual([]);
+    // Never stands alone: the update still writes name or description.
+    expect(
+      narrativeSchemaErrors("technology_update", {
+        entity_id: drive,
+        milestone: "Version 2",
+      }),
+    ).not.toEqual([]);
+  });
+
+  it("is rejected on any update other than a technology update", () => {
+    const withUpdate = (update: NarrativeRecord) => ({
+      chapter: "1.2",
+      title: "Fixture schema",
+      summary: "A fictional schema-validation fixture.",
+      date: "2200-03",
+      location_id: "location:earth",
+      updates: [update],
+    });
+    expect(
+      narrativeSchemaErrors(
+        "chapter_source",
+        withUpdate({ entity_id: alex, current_state: "Fine." }),
+      ),
+    ).toEqual([]);
+    expect(
+      narrativeSchemaErrors(
+        "chapter_source",
+        withUpdate({
+          entity_id: alex,
+          current_state: "Fine.",
+          milestone: "Version 2",
+        }),
+      ),
+    ).not.toEqual([]);
+    expect(
+      narrativeSchemaErrors(
+        "chapter_source",
+        withUpdate({
+          entity_id: guild,
+          description: "A renamed guild.",
+          milestone: "Version 2",
+        }),
+      ),
+    ).not.toEqual([]);
+  });
+
+  it("rejects inline links in the label when preparing the corpus", () => {
+    const raw = createNarrativeFixtureCorpus();
+    raw.chapters = fixtureChapters().slice(0, 2);
+    raw.chapters.push(
+      chapter("1.3", "2200-06", "location:earth", {
+        updates: [
+          {
+            entity_id: drive,
+            milestone: "Version [[technology:fixture-drive|2]]",
+            description: "The second test drive.",
+          },
+        ],
+      }),
+    );
+    raw.knownAstronomyObjectIds = [
+      ...raw.knownAstronomyObjectIds,
+      "stellar-system-005582",
+    ];
+    expect(() => prepareNarrativeCorpus(raw)).toThrow(/milestone/);
   });
 });

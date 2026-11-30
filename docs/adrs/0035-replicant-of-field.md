@@ -59,8 +59,11 @@ change, so it needs this ADR.
 4. **Display.** The eyebrow reads `Character · <label>` when the projected character
    carries `replicant_of` and the target is in a small presentation map
    (`character:robert-johansson` → "a Bob"). A target not in the map reads
-   "Character · Replicant". Accessible name and the compact inspector use the same
-   text. No other surface changes in this ADR.
+   "Character · Replicant". The compact (phone) inspector shows the same eyebrow.
+   The card's accessible name is unchanged: the section is labelled by its heading,
+   the entity name, alone (`aria-labelledby` in `ObjectInspector.tsx`), so the
+   eyebrow text, including the suffix, is read as content, not as part of the name.
+   No other surface changes in this ADR.
 
 ## Consequences
 

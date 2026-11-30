@@ -56,8 +56,8 @@ Two parts of it need an ADR (design §12):
   technology Chronicle is its inception alone.
 - Validation is the JSON Schema; no semantic check is needed because the label is
   standalone text.
-- The constitution (`../design-principles.md` §2.6 and §6 step 6) still lists the
-  chronicle as future work; that wording should be updated with Maciej.
+- The constitution (`../design-principles.md` §2.5, §2.6 and §6 step 6) now
+  describes the Chronicle as built.
 
 ## Alternatives considered
 

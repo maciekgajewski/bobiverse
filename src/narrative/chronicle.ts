@@ -114,8 +114,13 @@ interface Stop {
 
 interface EventRecord {
   record: NarrativeRecord;
-  introChapter: string;
   introDate: string;
+  /** The last chapter that wrote the date, place or participants. */
+  occurrenceChapter: string;
+  /** The last chapter that wrote the date or place. */
+  placeChapter: string;
+  /** The chapter that first listed each current participant. */
+  participantChapters: Map<string, string>;
 }
 
 interface ChronicleIndex {
@@ -319,8 +324,15 @@ function buildIndex(
       if (type === "event") {
         events.set(id, {
           record: { ...introduced },
-          introChapter: sourceChapter,
           introDate: date,
+          occurrenceChapter: sourceChapter,
+          placeChapter: sourceChapter,
+          participantChapters: new Map(
+            stringsOf(introduced.participant_ids).map((participant) => [
+              participant,
+              sourceChapter,
+            ]),
+          ),
         });
         continue;
       }
@@ -370,8 +382,28 @@ function buildIndex(
       const name = stringOf(update.name);
       if (name) names.set(id, name);
       if (type === "event") {
+        // An event update is credited to the chapter that reveals it.
         const event = events.get(id);
-        if (event) event.record = { ...event.record, ...update };
+        if (event) {
+          if (
+            Object.hasOwn(update, "date") ||
+            Object.hasOwn(update, "location_id")
+          ) {
+            event.placeChapter = sourceChapter;
+            event.occurrenceChapter = sourceChapter;
+          }
+          if (Object.hasOwn(update, "participant_ids")) {
+            event.occurrenceChapter = sourceChapter;
+            const listed = new Map<string, string>();
+            for (const participant of stringsOf(update.participant_ids))
+              listed.set(
+                participant,
+                event.participantChapters.get(participant) ?? sourceChapter,
+              );
+            event.participantChapters = listed;
+          }
+          event.record = { ...event.record, ...update };
+        }
         continue;
       }
       if (type === "technology") {
@@ -471,6 +503,8 @@ function buildIndex(
     return null;
   };
 
+  const laterChapter = (left: string, right: string) =>
+    compareNarrativeChapters(left, right) >= 0 ? left : right;
   for (const [eventId, event] of events) {
     const eventDate = stringOf(event.record.date);
     const date = eventDate ?? event.introDate;
@@ -481,7 +515,7 @@ function buildIndex(
     push(
       eventId,
       "occurrence",
-      event.introChapter,
+      event.occurrenceChapter,
       date,
       [
         text("Takes place"),
@@ -496,7 +530,10 @@ function buildIndex(
       push(
         participant,
         "event",
-        event.introChapter,
+        laterChapter(
+          event.participantChapters.get(participant) ?? event.occurrenceChapter,
+          event.placeChapter,
+        ),
         date,
         [text("Takes part in "), entity(eventId), ...at],
         { datedByChapter },
@@ -505,7 +542,7 @@ function buildIndex(
     push(
       locationId,
       "event",
-      event.introChapter,
+      event.placeChapter,
       date,
       [text("Event: "), entity(eventId)],
       { datedByChapter },
@@ -516,7 +553,7 @@ function buildIndex(
       push(
         system,
         "event",
-        event.introChapter,
+        event.placeChapter,
         date,
         [text("Event: "), entity(eventId), text(" on "), entity(locationId)],
         { datedByChapter },
