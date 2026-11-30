@@ -1,6 +1,6 @@
 # ADR-0035: explicit replicant_of field for Bobs and other replicant lines
 
-Status: Proposed
+Status: Accepted
 Date: 2026-11-30
 
 ## Context
@@ -28,9 +28,10 @@ parent) and is set only where the book says so (`docs/chapter-extraction.md`
 Maciej decided (relayed by the Piotr Developer Manager, 2026-11-30): option (b), an
 explicit Bob/replicant field; the Extractor fills it for all Bobs including Jacques;
 `parent_id` stays copy-source only, set only where the book says; the inspector shows
-"Character · Bob". This is a schema change, so it needs this ADR.
+"Character · Bob" (worded "Character · a Bob" on acceptance). This is a schema
+change, so it needs this ADR.
 
-## Decision (proposed)
+## Decision
 
 1. **Field.** Add optional `replicant_of: character_id` to `character` and
    `character_update`. It names the person whose mind the character is a replicant
@@ -38,7 +39,7 @@ explicit Bob/replicant field; the Extractor fills it for all Bobs including Jacq
    whatever his `parent_id`. The original himself does not carry it.
 2. **Timing.** It is identity, like `parent_id` and `description`, not state. It is
    not in `softCeilingProperties`. The hard ceiling governs it: a character's label
-   reads "Character · Bob" from the Read through that reveals it, at every soft
+   reads "Character · a Bob" from the Read through that reveals it, at every soft
    ceiling (rule (f) by analogy). No `effective_date` semantics are added. A new
    replicant is a new character (ADR-0033), so a character never _becomes_ a Bob at a
    story date. Only the reveal is timed.
@@ -55,9 +56,9 @@ explicit Bob/replicant field; the Extractor fills it for all Bobs including Jacq
    - no reverse rule: a Bob without `parent_id` (Jacques) is valid.
    - The default update policy applies (replace or clear with `null` for
      corrections), subject to the inheritance check.
-4. **Display.** The eyebrow reads `Character · <line>` when the projected character
+4. **Display.** The eyebrow reads `Character · <label>` when the projected character
    carries `replicant_of` and the target is in a small presentation map
-   (`character:robert-johansson` → "Bob"). A target not in the map reads
+   (`character:robert-johansson` → "a Bob"). A target not in the map reads
    "Character · Replicant". Accessible name and the compact inspector use the same
    text. No other surface changes in this ADR.
 
@@ -86,13 +87,15 @@ explicit Bob/replicant field; the Extractor fills it for all Bobs including Jacq
 - **Soft-ceiling (dated) field.** Rejected: identity does not change in story time,
   and dating it would make the label flicker when the reader moves the soft ceiling.
 
-## Decisions for Maciej
+## Acceptance
 
-1. Shape: `replicant_of: character_id` (recommended), boolean `is_bob`, or enum
-   `replicant_line`.
-2. Gating: hard ceiling only (recommended), or dated at the soft ceiling.
-3. Label for a non-Bob replicant: "Character · Replicant" (recommended), or no
-   suffix.
+Maciej accepted this ADR on 2026-11-30, relayed by the Piotr Developer Manager:
+
+1. Shape: `replicant_of: character_id`, as proposed.
+2. Gating: Read through (hard ceiling) only, as proposed.
+3. Labels: "Character · a Bob" for `character:robert-johansson` (changed from the
+   proposed "Character · Bob"), "Character · Replicant" for any other target, as
+   proposed.
 
 ## Follow-up
 

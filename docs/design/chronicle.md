@@ -1,6 +1,7 @@
 # Chronicle: per-entity history in the inspector (design)
 
-Status: Proposed, awaiting Maciej's review (2026-11-30)
+Status: Approved by Maciej on 2026-11-30 (relayed by the Piotr Developer Manager),
+with the D7 change recorded in §11
 Task: `BOB-20261130-KE9QPJ-chronicle.md`
 
 This is the per-entity **chronicle** that `design-principles.md` §2.6 lists as a
@@ -46,19 +47,20 @@ The Chronicle is derived, never authored, by one narrative-layer function
 through, as travel histories do (UI code must not rebuild activity itself,
 technical design §12).
 
-| Entry kind     | Source                                                                    | Types                            |
-| -------------- | ------------------------------------------------------------------------- | -------------------------------- |
-| Introduced     | `introducing`, or `first_mentioned` chapter if earlier                    | all                              |
-| State          | `current_state` / `state` write                                           | character, org, vessel, location |
-| Renamed, alias | `name`, `aliases` writes                                                  | all with those fields            |
-| Life status    | `status_events` (died, restored from backup)                              | character                        |
-| Lineage        | own `parent_id`; children whose `parent_id` points here                   | character                        |
-| Event          | events with it as participant or location (D7)                            | character, location              |
-| Occurrence     | the event's own date, location and participants                           | event                            |
-| Settlement     | `colony_of`, `possible_colony_target` changes; reverse for species        | location, species                |
-| Visitors       | appearances and chapter locations here, one entry per chapter listing who | location                         |
-| Mentioned      | `mentions`                                                                | all but technology               |
-| Milestone      | new field, see §4                                                         | technology                       |
+| Entry kind         | Source                                                                    | Types                            |
+| ------------------ | ------------------------------------------------------------------------- | -------------------------------- |
+| Introduced         | `introducing`, or `first_mentioned` chapter if earlier                    | all                              |
+| State              | `current_state` / `state` write                                           | character, org, vessel, location |
+| Renamed, alias     | `name`, `aliases` writes                                                  | all with those fields            |
+| Life status        | `status_events` (died, restored from backup)                              | character                        |
+| Lineage            | own `parent_id`; children whose `parent_id` points here                   | character                        |
+| Event              | events with it as participant or location (D7)                            | character, location              |
+| Occurrence         | the event's own date, location and participants                           | event                            |
+| Settlement         | `colony_of`, `possible_colony_target` changes; reverse for species        | location, species                |
+| Visitors           | appearances and chapter locations here, one entry per chapter listing who | location other than star system  |
+| Arrival, departure | interstellar travel legs ending or starting in the system (D7)            | star system                      |
+| Mentioned          | `mentions`                                                                | all but technology               |
+| Milestone          | new field, see §4                                                         | technology                       |
 
 `description` rewrites produce no entry: the description is the hard-ceiling fusion
 already shown above (rule (f)), and "description revised" tells the reader nothing.
@@ -159,29 +161,38 @@ by a unit test against the real corpus.
 - App/e2e (one spec, later): Jacques → Chronicle chapter link → Back returns to
   Jacques with the Chronicle intact.
 
-## 11. Decisions for Maciej
+## 11. Decisions (approved by Maciej, 2026-11-30)
 
-- **D1 Technology major updates:** (a) new `milestone` label on `technology_update`
-  set by the Extractor (recommended); (b) boolean `major: true` with generic text
-  "Major update"; (c) treat every description rewrite as major (noisy: up to 12 per
-  technology).
-- **D2 Soft ceiling:** (a) hide later entries; (b) show them after a dimmed divider
-  (recommended); (c) show them unmarked.
-- **D3 Appearances for characters:** (a) omit, with "at [place]" context
-  (recommended); (b) include all; (c) Chronicle replaces travel history.
-- **D4 Direction:** oldest first (recommended, "chronologically"), or newest first
-  like travel history.
-- **D5 Default:** collapsed (recommended, like Lineage and Travel history), or open.
-- **D6 Mentions:** list each as an entry (recommended, "full list"); group them in
-  one line per entry run ("Mentioned in 2.3, 2.7"); or omit.
-- **D7 Star systems:** include events and visitors at descendant planets and moons,
-  with "on [planet]" (recommended; the project idea's "chronicle of events in a star
-  system"), or only the system's own facts.
+Maciej approved D1–D6 as recommended and changed D7, relayed by the Piotr Developer
+Manager on 2026-11-30.
+
+- **D1 Technology major updates:** a new `milestone` label on `technology_update`,
+  set by the Extractor. It needs its own ADR before the schema changes (§12).
+  Rejected: a boolean `major: true`; treating every description rewrite as major.
+- **D2 Soft ceiling:** entries after the soft ceiling show below a dimmed divider.
+  Rejected: hiding them; showing them unmarked.
+- **D3 Appearances for characters:** plain appearances are left out, and other
+  entries in that chapter note "at [place]". Rejected: including every appearance;
+  replacing travel history.
+- **D4 Direction:** oldest first.
+- **D5 Default:** collapsed, like Lineage and Travel history.
+- **D6 Mentions:** one entry for each mention.
+- **D7 Star systems (changed):** a star system's Chronicle shows its own facts, the
+  events at the system or at its planets and moons (with "on [planet]"), and
+  **notable arrivals and departures** only. It does not list routine visits or
+  appearances. An arrival or departure is derived, not authored. It is an
+  interstellar leg from `characterTravelLegs` (consecutive travel stops definitely
+  ordered and in different mapped star systems) that ends in or starts from the
+  system ("[Riker] arrives from [Sol]", "[Bill] leaves for [Epsilon Eridani]").
+  Repeat appearances inside the same system are not legs and produce nothing.
+  Planets, moons and locales keep the Visitors entry as designed, since D7 covered
+  star systems only. The manager should confirm this reading of D7 for
+  non-system locations.
 
 ## 12. Conflicts surfaced
 
 - Constitution §2.6 and §6 step 6 list the chronicle as future work. Building it now
   needs only Maciej's go, but those lines should be updated when it lands.
 - Under D2(b) the Chronicle and travel history gate differently; see §6.
-- Chronicle gating is spoiler semantics, so once D1–D7 are decided it is recorded in
-  an ADR, together with the `milestone` field if D1(a) is chosen.
+- Chronicle gating is spoiler semantics, so it is recorded in an ADR before coding,
+  together with the D1 `milestone` field.
