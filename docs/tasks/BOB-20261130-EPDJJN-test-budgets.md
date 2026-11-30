@@ -2,7 +2,7 @@
 
 Status: In progress
 Phase: 2 (narrative foundation and chapter timeline)
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## Objective and user-visible outcome
 
@@ -10,8 +10,11 @@ Keep the existing e2e and unit-test assertions as Book 3 grows, by capping
 local three-browser Playwright workers and giving the heavy multi-step
 specs (and the star-guard unit test) explicit budgets with headroom. No
 reader-visible behaviour change is intended. A modest Chromium
-time-to-interactive increase from the 3.51–3.60 chapter batch is reported
-in the diagnosis, but this task does not attempt an application speed-up.
+time-to-interactive increase from the 3.51–3.60 chapter batch was first
+reported in the diagnosis. Follow-up profiling showed that ~10s Chromium
+DCL was Vite-dev / e2e startup, not production. The manager then approved
+folding a pure internal startup optimisation into this branch (no
+behaviour, schema, or UX change).
 
 ## Authorization
 
@@ -61,7 +64,9 @@ stays read-only; no book text leaves the machine.
 
 - Landing this branch or the 3.51–3.60 batch.
 - Changing assertions, sampling chapters, or weakening star-guard.
-- Application performance work (world-generation or startup speed-ups).
+- Broader application architecture or build-time precomputation (a short
+  design would be needed). Pure internal startup/validation/copy-on-write
+  optimisations were later folded in with manager approval.
 - Raising the global Playwright test timeout.
 - Changing CI worker settings.
 - LAN or production deploy.
@@ -110,9 +115,10 @@ stays read-only; no book text leaves the machine.
   variance grows.
 - Capping workers to 2 lengthens wall-clock for a full local 3-browser
   run but should reduce load-induced timeouts.
-- App startup itself slowed by ~1.1s on Chromium for the ten added
-  chapters. That is reported, not fixed here; later batches will add
-  more.
+- App startup itself appeared to slow by ~1.1s on Chromium for the ten
+  added chapters in the original Vite-dev diagnosis. Later profiling
+  showed production DCL is already ~1s; the 10–18s figure is the
+  Vite-dev projected-location constraint pass. Addressed in this branch.
 
 ## Diagnosis (local observations, piotr, 2026-11-30, Europe/Warsaw)
 
@@ -214,3 +220,65 @@ merge of this branch with `f3516df` (not committed).
 The official 3-browser e2e proof is moved to an `f3516df` scratch merge
 (a superset of 3.51–3.60). A 5dd0942 e2e started earlier was stopped
 so this work could proceed; that run is not the proof.
+
+### 2026-12-01 (review B1, nits, and startup optimisation)
+
+Independent review of `bfd60a0` raised blocker B1 and two nits. The
+manager approved folding the pure internal startup/perf work into this
+branch for a quick re-check.
+
+- B1: the every-chapter test now asserts
+  `generateNarrativeWorld(...).activity` against the soft-ceiling cut
+  on every chapter again. Four mid-book pairs share a header date
+  (`1.12→1.13`, `1.15→1.16`, `1.48→1.49`, `2.72→2.73`), so
+  book-boundary worlds alone could miss a changing cut. Production vs
+  reference order was already compared per chapter.
+- Nit: `chapter-titles.spec.ts` scopes the 45s budget to the desktop
+  layout only; the comment matches that observation (WebKit desktop
+  ~20.4–20.6s at 3.60). Phone stays on the 30s default.
+- Nit: the mid-corpus fresh-collect guard now uses a prefix past Book 1
+  (`2.10` when present) and compares full activity records, not just
+  keys.
+
+Profiling on `f3516df` (208 chapters, 3.70), piotr, Europe/Warsaw,
+distinguished Vite dev from production (vite preview on port 4350;
+Vite dev on 4351; never 5173):
+
+| Environment | Zero-state DCL | Canvas / TTI-like | Notes |
+| --- | --- | --- | --- |
+| Vite dev (before) | 18.4s | 19.2s | `validateSemantics` location-constraint pass 15.9s; 3.57M location clones |
+| Production preview (before) | 979ms | 1.75s | Ajv already skipped; constraints already skipped; Zod 97ms; remaining semantics 295ms |
+| Returning reader at 3.70, production | 610ms (warm cache) | 2.45s wall | `orderNarrativeActivity` 339ms; `projectRevealedEntities` 144ms of which 108ms was per-chapter location clones; travel histories 361ms |
+
+The ~10s Chromium TTI and the +1.14s for ten chapters were this
+dev-only O(D×N×L) constraint pass (`model.ts:2747`), not a production
+user-facing regression.
+
+Pure internal changes (zero behaviour / schema / UX change):
+
+- Browser app runtime (Vite dev, Playwright e2e, production) skips the
+  projected-location constraint pass. `narrative:validate` and Vitest
+  still run it (`shouldSkipProjectedLocationConstraints`, covered by
+  `tests/unit/browser-startup-validation.test.ts`).
+- Production browsers also skip remaining `validateSemantics` and Zod
+  nearby-systems validation (`shouldSkipNarrativeSemantics`,
+  `shouldValidateNearbySystems`); `npm run build` already ran both.
+- `projectRevealedEntities` snapshots only locations this chapter
+  mutates (`model.ts` copy-on-write), preserving before-images for
+  `normalizeOrbitalOrdersForMoment`. Existing unit tests, including
+  every-chapter world assertions, stay green.
+
+Local observations after the change (piotr, Europe/Warsaw):
+
+| Check | Before | After |
+| --- | --- | --- |
+| `npm test` (188 chapters, this branch) | 67.51s, 881 passed | 51.58s wall / 49.35s vitest, 886 passed (5 new policy tests) |
+| every-chapter, isolated 188 | 31.9s at 3.70 with book-boundary worlds only | 32.2s isolated at 188 with every-chapter worlds restored |
+| every-chapter, full `npm test` 188 | 39.5s | 43.5s (worlds restored on every chapter) |
+| star-guard real-corpus, full `npm test` 188 | 16.4s | 2.5s (same `validateNarrativeCorpus` pass; copy-on-write) |
+| `narrative:validate` 188 | not separately recorded here (~seconds plus the old constraint cost) | 1.98s |
+
+Vite-dev DCL, production DCL, and the official 3-browser e2e+CSP
+timeout count on a scratch merge with `f3516df` (208 chapters) are
+recorded after that proof run, below.
+

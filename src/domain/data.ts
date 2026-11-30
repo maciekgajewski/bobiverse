@@ -226,6 +226,26 @@ const dataSchema = z.object({
     .max(2_000),
 });
 
+type ViteImportMetaEnv = { readonly PROD?: boolean };
+
+function readViteImportMetaEnv(): ViteImportMetaEnv | undefined {
+  return (import.meta as ImportMeta & { readonly env?: ViteImportMetaEnv }).env;
+}
+
+/**
+ * Production Vite builds already ran `data:validate` during `npm run build`.
+ * Vitest, Vite dev, and the CLI still validate the imported catalogue.
+ *
+ * `env` is optional so unit tests can name the production path. Vite inlines
+ * a fresh `import.meta.env` per module, so assigning `import.meta.env.PROD`
+ * in a test file does not change this module.
+ */
+export function shouldValidateNearbySystems(
+  env: ViteImportMetaEnv | undefined = readViteImportMetaEnv(),
+): boolean {
+  return env?.PROD !== true;
+}
+
 export function validateNearbySystems(candidate: unknown): NearbySystemsData {
   const data = dataSchema.parse(candidate) as NearbySystemsData;
   if (
@@ -273,7 +293,12 @@ export const nearbySystemsResult: {
   error: string | null;
 } = (() => {
   try {
-    return { data: validateNearbySystems(rawData), error: null };
+    return {
+      data: shouldValidateNearbySystems()
+        ? validateNearbySystems(rawData)
+        : (rawData as NearbySystemsData),
+      error: null,
+    };
   } catch (error) {
     return {
       data: null,

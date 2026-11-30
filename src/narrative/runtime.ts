@@ -70,6 +70,10 @@ const rawNarrativeCorpus: NarrativeCorpus = (() => {
 let preparationError: string | null = null;
 export const narrativeCorpus = (() => {
   try {
+    // Browser app runtime (Vite dev, Playwright e2e, production) skips the
+    // projected-location constraint pass; production also skips the rest of
+    // semantic validation. Vitest and `narrative:validate` still run both.
+    // Policy: shouldSkipProjectedLocationConstraints / shouldSkipNarrativeSemantics.
     return prepareNarrativeCorpus(rawNarrativeCorpus);
   } catch (error) {
     preparationError =

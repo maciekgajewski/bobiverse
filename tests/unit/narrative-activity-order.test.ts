@@ -284,33 +284,31 @@ describe("narrative activity ordering", () => {
   it("matches the reference repeated-scan order for every chapter", () => {
     let compared = 0;
     const precedes = memoizedReferencePrecedes();
-    // Full world generation (entity projection plus schema) is the expensive
-    // part and is checked at the first and last chapter of each book — the
-    // prefix boundaries where the visible set and soft ceiling change most.
-    // Production vs reference *order* is still compared for every chapter.
-    const worldCheckChapters = new Set<string>();
-    for (let index = 0; index < chapters.length; index += 1) {
-      const chapter = String(chapters[index]!.chapter);
-      const prev =
-        index > 0 ? String(chapters[index - 1]!.chapter).split(".")[0] : null;
-      const next =
-        index + 1 < chapters.length
-          ? String(chapters[index + 1]!.chapter).split(".")[0]
-          : null;
-      const book = chapter.split(".")[0];
-      if (prev !== book || next !== book) worldCheckChapters.add(chapter);
-    }
     // collect() walks the prefix from scratch, so N prefixes would be
     // quadratic. Records are tagged with the chapter that produced them
     // and earlier prefixes do not depend on later chapters, so one full
-    // collect can be filtered. A mid-corpus fresh collect guards that.
+    // collect can be filtered. A mid-corpus fresh collect, taken past
+    // Book 1, guards that by comparing full records (not just keys).
     const allCollected = collectNarrativeActivity(
       corpus.zeroState,
       chapters,
       corpus.knownAstronomyObjectIds,
     );
-    const midCount = Math.min(20, chapters.length);
-    const midVisible = chapters.slice(0, midCount);
+    const midChapter =
+      chapters.find((chapter) => String(chapter.chapter) === "2.10") ??
+      chapters.find(
+        (chapter, index) =>
+          index > 0 &&
+          String(chapter.chapter).split(".")[0] !==
+            String(chapters[0]!.chapter).split(".")[0],
+      ) ??
+      chapters[Math.min(20, chapters.length) - 1]!;
+    const midVisible = chapters.slice(
+      0,
+      chapters.findIndex(
+        (chapter) => String(chapter.chapter) === String(midChapter.chapter),
+      ) + 1,
+    );
     const midIds = new Set(
       midVisible.map((chapter) => String(chapter.chapter)),
     );
@@ -319,12 +317,10 @@ describe("narrative activity ordering", () => {
         corpus.zeroState,
         midVisible,
         corpus.knownAstronomyObjectIds,
-      ).map(activityKey),
+      ),
       `filter-prefix-${String(midVisible.at(-1)!.chapter)}`,
     ).toEqual(
-      allCollected
-        .filter((record) => midIds.has(record.source_chapter))
-        .map(activityKey),
+      allCollected.filter((record) => midIds.has(record.source_chapter)),
     );
     for (let index = 0; index < chapters.length; index += 1) {
       const visible = chapters.slice(0, index + 1);
@@ -341,32 +337,34 @@ describe("narrative activity ordering", () => {
       );
       // The world keeps the same order, cut at the chapter's soft ceiling;
       // undated activity takes its source chapter's date (rule (c)).
-      if (worldCheckChapters.has(chapter)) {
-        const softCeiling = chapterSoftCeiling(corpus, chapter);
-        expect(
-          generateNarrativeWorld(corpus, chapter).activity.map(activityKey),
-          chapter,
-        ).toEqual(
-          reference
-            .filter((record) =>
-              isKnownAtCeiling(
-                record.effective_date ??
-                  chapterDates.get(record.source_chapter)!,
-                softCeiling,
-              ),
-            )
-            .map(activityKey),
-        );
-      }
+      // Every chapter is checked: four mid-book pairs share a header date
+      // (1.12→1.13, 1.15→1.16, 1.48→1.49, 2.72→2.73), so book-boundary
+      // worlds alone would miss a soft-ceiling cut that should change.
+      const softCeiling = chapterSoftCeiling(corpus, chapter);
+      expect(
+        generateNarrativeWorld(corpus, chapter).activity.map(activityKey),
+        chapter,
+      ).toEqual(
+        reference
+          .filter((record) =>
+            isKnownAtCeiling(
+              record.effective_date ?? chapterDates.get(record.source_chapter)!,
+              softCeiling,
+            ),
+          )
+          .map(activityKey),
+      );
       compared += 1;
     }
     expect(compared).toBe(chapters.length);
     // Local observation (piotr, isolated, Book 3 through 3.70, 208
-    // chapters): 58s with one collect+world per chapter; 31.9s after
-    // sharing one collect, incremental ready-set reference order, and
-    // book-boundary world checks. Every chapter's production vs reference
-    // order is still compared. 90s leaves headroom through about 3.76
-    // under load (the Extractor timed out the previous 58s path at 90s).
+    // chapters): 58s with one collect+world per chapter before the
+    // shared collect and incremental ready-set; 31.9s with those plus
+    // book-boundary-only world checks. Every-chapter world assertions
+    // are restored (review B1). Copy-on-write location projection is
+    // expected to keep this inside the 90s budget; a measured time is
+    // recorded in the task file after the run. 90s is kept for
+    // headroom through about 3.76 under load.
   }, 90_000);
 
   it("ignores input order apart from exact ties", () => {
