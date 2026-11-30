@@ -250,6 +250,7 @@ def write_e2e_configs(repo: Path, out: Path) -> tuple[Path, Path]:
         "module.exports = defineConfig({\n"
         f"  testDir: {str((repo / 'tests' / 'e2e').resolve())!r},\n"
         "  fullyParallel: false,\n"
+        "  workers: 2,\n"
         "  retries: 0,\n"
         "  reporter: [['list'], ['html', { open: 'never' }]],\n"
         "  use: { baseURL: 'http://127.0.0.1:4211', trace: 'retain-on-failure', "

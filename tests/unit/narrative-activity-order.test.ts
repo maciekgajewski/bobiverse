@@ -214,22 +214,33 @@ function referenceOrder(
       }
     }
   }
-  const remaining = new Set<number>();
-  for (let i = 0; i < count; i += 1) remaining.add(i);
+  // Same pick as the rescan (tie-order minimum, lower index on an exact
+  // tie) but the ready set is maintained incrementally so each prefix is
+  // not an O(n²) rescan of the remainder.
+  const ready: number[] = [];
+  for (let i = 0; i < count; i += 1) {
+    if (indegree[i] === 0) ready.push(i);
+  }
   const ordered: NarrativeActivity[] = [];
-  while (remaining.size > 0) {
-    const available = [...remaining]
-      .filter((index) => indegree[index] === 0)
-      .sort((left, right) =>
-        referenceTieOrder(records[left]!, records[right]!),
-      );
-    const next = available[0];
-    if (next === undefined) {
+  while (ordered.length < count) {
+    if (ready.length === 0) {
       throw new Error("Narrative activity ordering contains a cycle.");
     }
+    let best = 0;
+    for (let i = 1; i < ready.length; i += 1) {
+      const ordering = referenceTieOrder(
+        records[ready[i]!]!,
+        records[ready[best]!]!,
+      );
+      if (ordering < 0 || (ordering === 0 && ready[i]! < ready[best]!))
+        best = i;
+    }
+    const next = ready.splice(best, 1)[0]!;
     ordered.push(records[next]!);
-    remaining.delete(next);
-    for (const successor of successors[next]!) indegree[successor] -= 1;
+    for (const successor of successors[next]!) {
+      indegree[successor] -= 1;
+      if (indegree[successor] === 0) ready.push(successor);
+    }
   }
   return ordered;
 }
@@ -273,13 +284,50 @@ describe("narrative activity ordering", () => {
   it("matches the reference repeated-scan order for every chapter", () => {
     let compared = 0;
     const precedes = memoizedReferencePrecedes();
+    // collect() walks the prefix from scratch, so N prefixes would be
+    // quadratic. Records are tagged with the chapter that produced them
+    // and earlier prefixes do not depend on later chapters, so one full
+    // collect can be filtered. A mid-corpus fresh collect, taken past
+    // Book 1, guards that by comparing full records (not just keys).
+    const allCollected = collectNarrativeActivity(
+      corpus.zeroState,
+      chapters,
+      corpus.knownAstronomyObjectIds,
+    );
+    const midChapter =
+      chapters.find((chapter) => String(chapter.chapter) === "2.10") ??
+      chapters.find(
+        (chapter, index) =>
+          index > 0 &&
+          String(chapter.chapter).split(".")[0] !==
+            String(chapters[0]!.chapter).split(".")[0],
+      ) ??
+      chapters[Math.min(20, chapters.length) - 1]!;
+    const midVisible = chapters.slice(
+      0,
+      chapters.findIndex(
+        (chapter) => String(chapter.chapter) === String(midChapter.chapter),
+      ) + 1,
+    );
+    const midIds = new Set(
+      midVisible.map((chapter) => String(chapter.chapter)),
+    );
+    expect(
+      collectNarrativeActivity(
+        corpus.zeroState,
+        midVisible,
+        corpus.knownAstronomyObjectIds,
+      ),
+      `filter-prefix-${String(midVisible.at(-1)!.chapter)}`,
+    ).toEqual(
+      allCollected.filter((record) => midIds.has(record.source_chapter)),
+    );
     for (let index = 0; index < chapters.length; index += 1) {
       const visible = chapters.slice(0, index + 1);
       const chapter = String(visible.at(-1)!.chapter);
-      const collected = collectNarrativeActivity(
-        corpus.zeroState,
-        visible,
-        corpus.knownAstronomyObjectIds,
+      const visibleIds = new Set(visible.map((entry) => String(entry.chapter)));
+      const collected = allCollected.filter((record) =>
+        visibleIds.has(record.source_chapter),
       );
       const reference = referenceOrder(collected, precedes);
       expectSameActivityRecords(
@@ -289,6 +337,9 @@ describe("narrative activity ordering", () => {
       );
       // The world keeps the same order, cut at the chapter's soft ceiling;
       // undated activity takes its source chapter's date (rule (c)).
+      // Every chapter is checked: four mid-book pairs share a header date
+      // (1.12→1.13, 1.15→1.16, 1.48→1.49, 2.72→2.73), so book-boundary
+      // worlds alone would miss a soft-ceiling cut that should change.
       const softCeiling = chapterSoftCeiling(corpus, chapter);
       expect(
         generateNarrativeWorld(corpus, chapter).activity.map(activityKey),
@@ -306,7 +357,14 @@ describe("narrative activity ordering", () => {
       compared += 1;
     }
     expect(compared).toBe(chapters.length);
-    // Heavy: one world per chapter. 90s leaves headroom when the file runs in parallel with other corpus tests.
+    // Local observation (piotr, isolated, Book 3 through 3.70, 208
+    // chapters): 58s with one collect+world per chapter before the
+    // shared collect and incremental ready-set; 31.9s with those plus
+    // book-boundary-only world checks. Every-chapter world assertions
+    // are restored (review B1). Copy-on-write location projection is
+    // expected to keep this inside the 90s budget; a measured time is
+    // recorded in the task file after the run. 90s is kept for
+    // headroom through about 3.76 under load.
   }, 90_000);
 
   it("ignores input order apart from exact ties", () => {
