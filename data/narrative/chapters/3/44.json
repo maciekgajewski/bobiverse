@@ -1,0 +1,65 @@
+{
+  "chapter": "3.44",
+  "title": "44 - Debut",
+  "summary": "[[character:howard|Howard]] and [[character:bridget|Bridget]] use flying androids modeled on native predators to film airborne grazers on [[location:odin]]. They leave the bodies circling autonomously and join the moot in [[technology:vr|VR]], where Howard defuses the room’s surprise with a joke. Bridget meets [[character:henry-roberts|Henry Roberts]], who has little interest in copying himself and is traveling to [[location:omicron2-eridani]] to sail in an android body. Bridget wants to catalog life across human-settled worlds, and is taking her time about trying a human android, in part because she worries about encountering her children. [[character:bill|Bill]] reports that the [[species:others|Others]] are still harvesting [[location:delta-pavonis]], and the Bobs have no plan to stop them.",
+  "date": "2220-12",
+  "location_id": "location:odin",
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He records Odin’s airborne wildlife with Bridget from manta-shaped androids and helps ease her into the moot. He sees shipbuilding resources as the limit on expansion regardless of whose copies crew the ships."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She aims to catalog species across human-settled worlds and is comfortable using a manta android. Making copies of herself unsettles her, and she is wary of meeting her children in a human android."
+    },
+    {
+      "entity_id": "location:odin",
+      "state": "Howard and Bridget use androids modeled on native pack predators to film large airborne grazers at close range. The grazers track the androids as they circle."
+    },
+    {
+      "entity_id": "character:henry-roberts",
+      "current_state": "He has little interest in cloning and is bound for Omicron2 Eridani, where he plans to get an android body and build a sailboat on Romulus or Vulcan. He intends to sail there for ten to twenty years and considers sailing other settled worlds too."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He opens the moot and reports that the Others are still harvesting Delta Pavonis and the Bobs have neither a way to stop them nor a plan."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:henry-roberts",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "character:bob-replicant",
+    "technology:charlie",
+    "character:marcus",
+    "technology:vr",
+    "vessel:australian-probe",
+    "character:linus",
+    "location:epsilon-indi",
+    "species:others",
+    "location:omicron2-eridani",
+    "location:romulus",
+    "location:vulcan",
+    "location:delta-pavonis"
+  ]
+}

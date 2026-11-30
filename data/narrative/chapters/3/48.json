@@ -1,0 +1,78 @@
+{
+  "chapter": "3.48",
+  "title": "48 - Pav Decanting",
+  "summary": "[[character:jacques]] and [[character:phineas]] have housing for 20,000 [[species:pav|Pav]], growing crops and newly revived livestock. [[character:ferb]] plans to unload his passengers first, over three days, then hopes to help evacuate [[species:human|humans]] from [[location:solar-system|Sol]] before any attack by the [[species:others|Others]]. The team wakes [[character:da-hazjiar-los|Hazjiar]] and seven other refugees. Jacques meets them in a human-shaped android, following an earlier agreement with [[character:bill]] to present themselves as aliens. Later, Hazjiar reports that the settlers are doing well. Jacques offers to keep them informed about the Others and help if they wish to see [[location:delta-pavonis-4|Aszjan]] again. Hazjiar still has nightmares about the images she saw when first awakened. She will brief the Council and contact Jacques if needed.",
+  "date": "2256-07",
+  "location_id": "location:hip-84051",
+  "introducing": [
+    {
+      "id": "event:pav-resettlement",
+      "name": "Pav resettlement",
+      "date": "2256-07",
+      "location_id": "location:hip-84051-2",
+      "participant_ids": [
+        "character:jacques",
+        "character:phineas",
+        "character:ferb",
+        "character:da-hazjiar-los"
+      ],
+      "description": "Pav refugees begin waking from stasis at their new colony, where housing, crops and livestock are ready for them. Hazjiar helps discuss the revival plans and later reports that her people are settling in well."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "location:hip-84051-2",
+      "colony_of": ["species:pav"],
+      "possible_colony_target": false,
+      "state": "Pav refugees are settling in. The site has housing for 20,000, fenced grounds, growing Pav crops and revived livestock. Jacques reports nearby mineral deposits and expects the settlers to develop industry within a few years."
+    },
+    {
+      "entity_id": "character:jacques",
+      "aliases": ["Jock"],
+      "current_state": "He meets the revived Pav in a human-shaped android and offers Hazjiar updates on the Others and help with any future visit to Aszjan."
+    },
+    {
+      "entity_id": "character:phineas",
+      "current_state": "He reports the colony is ready and expects the drones doing most of the upkeep to need help from androids or awakened settlers soon."
+    },
+    {
+      "entity_id": "character:ferb",
+      "current_state": "He plans to unload his passengers over three days and wants to leave for Sol promptly to help evacuate humans if possible."
+    },
+    {
+      "entity_id": "character:da-hazjiar-los",
+      "current_state": "She says the Pav are settling in well but still has nightmares about Aszjan. She intends to report back to the Council and can reach Jacques through the communicator."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:jacques",
+      "role": "lead",
+      "location_id": "location:hip-84051-2"
+    },
+    {
+      "character_id": "character:phineas",
+      "role": "other",
+      "location_id": "location:hip-84051"
+    },
+    {
+      "character_id": "character:ferb",
+      "role": "other",
+      "location_id": "location:hip-84051"
+    },
+    {
+      "character_id": "character:da-hazjiar-los",
+      "role": "other",
+      "location_id": "location:hip-84051-2"
+    }
+  ],
+  "mentions": [
+    "location:delta-pavonis",
+    "location:solar-system",
+    "species:human",
+    "species:others",
+    "character:bill",
+    "technology:android-project",
+    "location:delta-pavonis-4"
+  ]
+}

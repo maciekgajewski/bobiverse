@@ -1,0 +1,46 @@
+{
+  "chapter": "3.41",
+  "title": "41 - Resurrection",
+  "summary": "[[character:howard|Howard]] finally has the scan of [[character:dr-sheehy|Dr. Sheehy]] after months of litigation. He has built a matrix and a ship for her, set up her [[technology:vr|VR]] and [[organization:bobnet|BobNet]] access, and switches her on after a joking reply from [[character:bill|Bill]]. [[character:bridget|Bridget]] wakes looking as she did when they met, and Howard tells her that her original died of heart failure and urges her to see herself as her own person. He has fallen out with her children. After a call with [[character:howard-brodeur|Howie]], who is distant, she thinks he is torn between accepting her and fear of [[character:rosie|Rosie]]. She swaps the [[location:vulcan|Vulcan]] view in her virtual home for Howard’s footage of [[location:odin|Odin]], says studying its life is what changed her mind about replication, and asks for a field trip.",
+  "date": "2220-10",
+  "location_id": "location:hip-14101",
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He brings Bridget online after equipping her with a ship, a matrix and a virtual environment. He is no longer speaking with her children and offers to introduce Howie to his own family."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:hip-14101"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "organization:bobnet",
+    "character:bill",
+    "technology:jeeves",
+    "character:howard-brodeur",
+    "location:vulcan",
+    "character:rosie",
+    "location:odin"
+  ],
+  "introducing": [
+    {
+      "id": "character:bridget",
+      "name": "Bridget",
+      "parent_id": "character:dr-sheehy",
+      "birth_chapter": "3.41",
+      "birth_date": "2220-10",
+      "description": "A replicant of [[character:dr-sheehy|Dr. Sheehy]], activated by [[character:howard]] from the scan of her body after she died of heart failure. A biologist, she accepted replication for the chance to study the life of [[location:odin]].",
+      "current_state": "Newly active, she is learning replicant VR from Howard. A call with Howie leaves her hurt but hopeful, and she wants a field trip to Odin."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "chapter": "3.47",
+  "title": "47 - Foreboding",
+  "summary": "[[character:riker]] serves [[character:bill]] a simulated whiskey from [[location:vulcan]], known for drinks in both physical and virtual form. They discuss the [[species:others|Others]]' inactivity. The Brodeur family's distillery is funding ships run by [[technology:ami|AMIs]] to open trade between systems, a project Riker thinks may be premature but sees as good for morale. Bill says the Others have made no further attempts against their outer monitoring drones and worries they might capture new technology from a probe inside [[location:gliese-877]]. Riker proposes sending as many probes as they can build on varied courses and at different speeds. They would use [[technology:surge-drive|SURGE]] and basic [[technology:suddar|SUDDAR]], with neither [[technology:subspace-communications|SCUT]] nor cloaking. A coating would make them look like asteroid debris to casual scans, radar and visual inspection. They would save readings for pickup on exit or transmit and destroy themselves if they detect something approaching. Bill backs taking the proposal to [[character:mario]], who can make the probes with his [[technology:autofactory|autofactories]] and agrees to start. Riker allows that the probes may see only further construction on the Dyson Sphere, but wants warning if a fleet is being readied.",
+  "date": "2240-12",
+  "location_id": "location:sol",
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "Uneasy about the Others' inactivity, he proposes sending disguised probes with commonplace hardware into Gliese 877 to check for fleet preparations."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He is concerned that an in-system probe could expose new technology to the Others and backs taking Riker's proposal for basic probes to Mario."
+    },
+    {
+      "entity_id": "character:mario",
+      "current_state": "He agrees to begin work on the reconnaissance probes. He has autofactories ready to make replacement monitors and expects fabrication to be straightforward and positioning to take some effort."
+    },
+    {
+      "entity_id": "organization:enniscorthy-distillery-company",
+      "current_state": "The Brodeur family business is financing the construction of AMI-operated ships intended to open trade routes between star systems."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:mario",
+      "role": "other",
+      "location_id": "location:gliese-54"
+    }
+  ],
+  "mentions": [
+    "location:vulcan",
+    "technology:vr",
+    "technology:ami",
+    "species:others",
+    "location:gliese-877",
+    "technology:surge-drive",
+    "technology:suddar",
+    "technology:subspace-communications",
+    "technology:autofactory"
+  ]
+}

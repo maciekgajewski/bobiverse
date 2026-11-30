@@ -101,7 +101,8 @@
         "2.77",
         "3.2",
         "3.21",
-        "3.33"
+        "3.33",
+        "3.44"
       ],
       "note": "2.32; 2.34; 2.39 VR/43 (004); 2.44 ball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 grim; 2.70 weekly; 2.72 VR; 2.74; 2.77; 3.2: due (017)",
       "promotion": null
@@ -252,7 +253,7 @@
       "kind": "location",
       "name": "Dyson Sphere",
       "aliases": [],
-      "mentions": ["2.38", "2.39", "2.55", "2.57", "2.77"],
+      "mentions": ["2.38", "2.39", "2.55", "2.57", "2.77", "3.47", "3.49"],
       "note": "Others' megastructure. Plain mentions 2.38, 2.39, 2.55, 2.57. 2.77: Andrew expects the Others to keep building it despite their Sol plans (claim 058).",
       "promotion": null
     },
@@ -659,12 +660,30 @@
       "promotion": null
     },
     {
+      "id": "candidate:somatic-regeneration-from-genetic-material",
+      "kind": "technology",
+      "name": "Somatic Regeneration from Genetic Material",
+      "aliases": [],
+      "mentions": ["3.45"],
+      "note": "3.45: Title of a blog series by Bill on regrowing organisms from samples; Phineas and Ferb think it could work for the Pav (claim 022).",
+      "promotion": null
+    },
+    {
       "id": "candidate:southern-mat-three",
       "kind": "location",
       "name": "Southern Mat Three",
       "aliases": [],
       "mentions": ["3.3"],
       "note": "3.3: Named jurisdiction where Kal serves as an assistant governor (claim 009)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:steve",
+      "kind": "character",
+      "name": "Steve",
+      "aliases": [],
+      "mentions": ["3.45"],
+      "note": "3.45: The Bob who explored HIP 84051 and wrote the detailed survey that Jacques studies (claim 013).",
       "promotion": null
     },
     {
