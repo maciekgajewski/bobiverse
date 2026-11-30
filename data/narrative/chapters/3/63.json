@@ -1,0 +1,58 @@
+{
+  "chapter": "3.63",
+  "title": "63 - Well, Hold On",
+  "summary": "In [[technology:vr|VR]], [[character:neil]] tells [[character:herschel]] and [[character:riker|Will]] that [[vessel:hulk-1|Bellerophon]] has slightly fewer than eight million usable stasis pods. That leaves about six million people without berths. After [[character:bill]] confirms that 32 [[technology:asteroid-mover|mover plates]] can support the freighter above the surface, Herschel proposes taking the remaining evacuees awake in the cargo bays. Bill thinks the ship can hold air, and the four decide to proceed because there is no time for the [[organization:united-nations|UN]] to decide. Herschel holds the freighter at 2,000 meters over [[location:earth]]. Neil gradually opens its main doors, taking half an hour to bring the interior to outside pressure, and Will dispatches a thousand transports through their squad leader. Sixteen people die during the first pickup, and Will alerts the other groups. The crew has found netting and reconfigured the bays for awake passengers, who will travel in free fall without sanitation facilities. With the returning transports inside, Herschel lifts off for the next of ten stops. The goal is to take the remaining [[species:human|humans]] in Sol out of reach of weapons used by the [[species:others|Others]].",
+  "date": "2257-04",
+  "location_id": "location:sol",
+  "updates": [
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He pilots Bellerophon on a ten-stop evacuation route, using its cargo bays to make room for people without stasis berths. He has lifted off from the first pickup."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He manages the ship's doors and coordinates transport traffic during the evacuation. The transports from the first pickup have cleared the entrance."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He looks less strained now that the evacuation plan can accommodate people without stasis berths. He has alerted the other pickup groups to the deaths at the first stop."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "Carried on 32 mover plates, it has left the first pickup with the transports aboard. It has slightly fewer than eight million usable stasis pods and cargo bays prepared for awake passengers."
+    },
+    {
+      "entity_id": "location:earth",
+      "state": "Evacuation is underway on a ten-stop route covering 21 enclaves. Sixteen people died during the first pickup, with nine stops still to go."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "technology:asteroid-mover",
+    "organization:united-nations",
+    "species:human",
+    "species:others"
+  ]
+}

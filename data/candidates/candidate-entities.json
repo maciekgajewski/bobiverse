@@ -43,8 +43,8 @@
       "id": "candidate:angelina",
       "kind": "character",
       "name": "Angelina",
-      "aliases": [],
-      "mentions": ["3.59"],
+      "aliases": ["Angeline"],
+      "mentions": ["3.59", "3.62"],
       "note": "3.59: Howie's bride at their Catholic wedding on Vulcan, attended by Bridget and Howard in androids.",
       "promotion": null
     },
@@ -124,7 +124,8 @@
         "3.51",
         "3.53",
         "3.57",
-        "3.60"
+        "3.60",
+        "3.63"
       ],
       "note": "2.32; 2.34; 2.39 VR/43 (004); 2.44 ball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 grim; 2.70 weekly; 2.72 VR; 2.74; 2.77; 3.2: due (017)",
       "promotion": null
@@ -166,11 +167,20 @@
       "promotion": null
     },
     {
+      "id": "candidate:canvas",
+      "kind": "technology",
+      "name": "Canvas",
+      "aliases": [],
+      "mentions": ["3.62"],
+      "note": "3.62: An airborne computer display Bridget uses to examine a diagram of Quilt’s native life (claim 006).",
+      "promotion": null
+    },
+    {
       "id": "candidate:casimir-power-core",
       "kind": "technology",
       "name": "Casimir power core",
       "aliases": [],
-      "mentions": ["3.51", "3.60"],
+      "mentions": ["3.51", "3.60", "3.64", "3.69"],
       "note": "3.51: Bill schedules a report from Garfield on the Casimir power core (claim 007)",
       "promotion": null
     },
@@ -190,6 +200,15 @@
       "aliases": [],
       "mentions": ["3.1"],
       "note": "3.1: Camelot meeting spot frequented by council members (claim 023)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:cuba",
+      "kind": "location",
+      "name": "Cuba",
+      "aliases": [],
+      "mentions": ["3.67"],
+      "note": "3.67: A beam strikes this Earth pickup area before evacuation. Drones show many bodies at the assembly sites (claim 017).",
       "promotion": null
     },
     {
@@ -284,7 +303,16 @@
       "kind": "location",
       "name": "Dyson Sphere",
       "aliases": [],
-      "mentions": ["2.38", "2.39", "2.55", "2.57", "2.77", "3.47", "3.49"],
+      "mentions": [
+        "2.38",
+        "2.39",
+        "2.55",
+        "2.57",
+        "2.77",
+        "3.47",
+        "3.49",
+        "3.70"
+      ],
       "note": "Others' megastructure. Plain mentions 2.38, 2.39, 2.55, 2.57. 2.77: Andrew expects the Others to keep building it despite their Sol plans (claim 058).",
       "promotion": null
     },
@@ -485,9 +513,12 @@
       "kind": "vessel",
       "name": "Jokers",
       "aliases": [],
-      "mentions": ["3.57"],
+      "mentions": ["3.57", "3.64"],
       "note": "3.57: Bill calls for the Jokers to deploy ahead of the approaching Others force (claim 021).",
-      "promotion": null
+      "promotion": {
+        "chapter": "3.68",
+        "entity_id": "vessel:jokers"
+      }
     },
     {
       "id": "candidate:maldives",
@@ -611,9 +642,12 @@
       "kind": "event",
       "name": "Others' attack on Sol",
       "aliases": [],
-      "mentions": ["3.57", "3.58", "3.60"],
+      "mentions": ["3.57", "3.58", "3.60", "3.63", "3.64", "3.66", "3.67"],
       "note": "3.57: Riker detects the incoming fleet. 3.58: evacuation planning. 3.60: the Bobs' opening strike hits ten death asteroids and twenty-two carriers before the Others' pulse.",
-      "promotion": null
+      "promotion": {
+        "chapter": "3.68",
+        "entity_id": "event:others-attack-on-sol"
+      }
     },
     {
       "id": "candidate:p-eridani",

@@ -1,0 +1,78 @@
+{
+  "chapter": "3.64",
+  "title": "64 - Battle Begins",
+  "summary": "After the [[species:others|Others]]' first wide-area scan, [[character:riker]] signals [[character:hannibal-jokers|Hannibal]], whose Jokers are approaching for a surprise strike. The first attack group loses roughly half its Bobs, while dreadnoughts launch concealed [[technology:h-bomb|fusion bombs]]. A second scan comes sooner than [[character:bill]]'s model, based on [[vessel:hulk-1|Bellerophon]]'s generator, predicted. [[character:garfield]] suspects the enemy traded drone capacity for extra power. Hannibal reports that his group was within range and believes the enemy detected it. Bill tells him to continue. [[character:thor]] proposes bluffing about their reserves, and Bill brings the main attack forward while trying to make it look like a limited response. About twenty bombs get past the missiles. The defenders target [[vessel:death-asteroid|death asteroid]] arrays that have yet to fire, and Bill estimates that about half the arriving bombs detonate. Roughly a third of the enemy force appears to be out of action. Remembering how quickly the Others adapted at [[location:delta-pavonis|Delta Pavonis]], Riker doubts they can do enough further damage. Bill asks him to check on the evacuation, which may be [[species:human|humanity]]'s only chance of survival.",
+  "date": "2257-04",
+  "location_id": "location:sol",
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He contacts the Jokers, then learns from Hannibal that the second scan likely exposed them. He leaves the battle discussion to check evacuation progress at Bill’s request."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He keeps the Jokers on their planned strike and advances the main assault while trying to make the defenses appear measured. After the bombing run, he asks Riker to check the evacuation."
+    },
+    {
+      "entity_id": "character:thor",
+      "current_state": "He suggests making the Others think the defenders may still have surprises in reserve."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He notices fewer enemy defenders than expected and suspects the cargo ships carry extra power cores at the expense of drone capacity."
+    },
+    {
+      "entity_id": "location:sol",
+      "state": "The battle continues after a second enemy scan likely exposes the Jokers. The defenders bring their assault forward, and roughly a third of the Others’ force appears to be out of action."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:thor",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:hannibal-jokers",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "technology:suddar",
+    "species:others",
+    "technology:plasma-spike",
+    "technology:ship-busters",
+    "technology:h-bomb",
+    "technology:backup",
+    "vessel:hulk-1",
+    "vessel:death-asteroid",
+    "technology:surge-drive",
+    "location:delta-pavonis",
+    "event:battle-for-delta-pavonis",
+    "species:human"
+  ],
+  "introducing": [
+    {
+      "id": "character:hannibal-jokers",
+      "name": "Hannibal",
+      "description": "A later Bob who leads the Jokers during the Others' attack on Sol. Not the Hannibal destroyed at [[location:82-eridani]] in 2185.",
+      "current_state": "He leads the Jokers toward the battle and reports that they were within range of the second enemy scan. He acknowledges Bill's instruction to continue with the planned strike."
+    }
+  ]
+}

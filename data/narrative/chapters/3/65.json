@@ -1,0 +1,47 @@
+{
+  "chapter": "3.65",
+  "title": "65 - Facilities",
+  "summary": "Weightlessness has made sanitation urgent aboard [[vessel:hulk-1|Bellerophon]]. [[character:neil]] uses [[technology:roamers]] to clean up after the passengers and plans to screen off a makeshift suction toilet. [[character:riker|Will]] puts collecting food from the [[technology:kudzu-gardens|orbital farms]] last before departure. Even groups with stasis berths were asked to supply their own water. Will says the farms can provide more until a recovery system is in place. [[character:bill]] sends a message warning that the defenders are being driven back and the evacuation could soon come under attack. [[character:herschel]] reports that they are on schedule, two-thirds finished, and roughly two hours from leaving. Will asks if they can cut that time. The final transport has taken off, and Herschel plans to head for the next pickup once it reaches the freighter's central passage.",
+  "date": "2257-04",
+  "location_id": "location:sol",
+  "updates": [
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He estimates the evacuation is two-thirds complete and on schedule. He is waiting for the last transport to reach Bellerophon's central passage before taking the freighter to the next pickup."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He has ROAMers cleaning up sanitation incidents in free fall and intends to add privacy screening to an improvised suction toilet."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He has put food collection last before departure and expects the farms to supplement the evacuees' water supplies if needed. He asks Herschel whether they can leave sooner."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "Weightlessness has caused nausea and sanitation problems among awake evacuees. Cleanup is underway, and the ship is waiting for the last transport at the current stop before it can move on."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "technology:roamers",
+    "technology:kudzu-gardens",
+    "character:bill"
+  ]
+}

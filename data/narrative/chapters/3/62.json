@@ -1,0 +1,58 @@
+{
+  "chapter": "3.62",
+  "title": "62 - Life in the Clouds",
+  "summary": "At home in [[location:tantor]], [[character:howard|Howard]] finds [[character:bridget|Bridget]] studying life native to [[location:klown-kar-planet|Quilt]]. Their domed city in the atmosphere of [[location:epsilon-indi-1|Big Top]] has grown to about a million people, and most residents of Quilt have welcomed the chance to leave its turbulent ecosystem. The couple regularly visits [[character:howard-brodeur|Howie]]’s family on [[location:vulcan|Vulcan]] through androids. Bridget brings up adoption after an earlier shuttle accident left many children without parents. Howard is startled and points out that they are machines. Bridget reminds him that they are citizens and taxpayers. He has yet to decide, though he expects he will become a father.",
+  "date": "2244-02",
+  "location_id": "location:epsilon-indi",
+  "introducing": [
+    {
+      "id": "location:tantor",
+      "name": "Tantor",
+      "kind": "locale",
+      "parent_location_id": "location:epsilon-indi-1",
+      "parent_relation": "located_on",
+      "colony_of": ["species:human"],
+      "description": "A floating city in the atmosphere of [[location:epsilon-indi-1|Big Top]]. Its dome separates the inhabited interior from the surrounding air and airborne wildlife.",
+      "state": "Tantor has about a million residents. Howard and Bridget share an apartment overlooking the city."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He lives with Bridget in Tantor and joins her on family visits via android. The idea of adopting startles him, but he expects he will become a father."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She examines what Howard takes to be a diagram of Quilt’s native life. She visits her grandchildren on Vulcan via android. She raises adoption and gives Howard time to consider it."
+    },
+    {
+      "entity_id": "location:klown-kar-planet",
+      "name": "Quilt",
+      "colony_of": ["species:human"],
+      "state": "The settled moon formerly called KKP now officially goes by Quilt. Most of its residents were happy to leave its fiercely competitive ecosystem for cities in Big Top’s clouds."
+    },
+    {
+      "entity_id": "location:epsilon-indi-1",
+      "name": "Big Top",
+      "state": "Big Top retains its name and hosts cities in its clouds. Airborne organisms and the predators that follow them are visible outside Tantor’s dome."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "character:howard-brodeur",
+    "location:vulcan",
+    "technology:android-project"
+  ]
+}
