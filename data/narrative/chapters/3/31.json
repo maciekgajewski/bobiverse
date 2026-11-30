@@ -1,0 +1,64 @@
+{
+  "chapter": "3.31",
+  "title": "31 - Cleanup",
+  "summary": "When Council ships fire missiles at Aanthor, Kaol and Ptarth, [[character:marcus|Marcus]] deploys [[technology:ship-busters|busters]] from Pelias. They bring down four ships with reactor strikes and destroy three. Cloaked drones follow the two escapees to an airbase concealed on a mat listed as a farm. [[character:gina|Gina]] leads a security squad in the raid while Marcus breaches the wall with a buster and sends in [[technology:roamers]]. Gina reports that [[character:brennan|Brennan]] is in custody and says he ordered the attacks. Marcus regains control of the printers and starts replacing depleted units while the group considers how to find the remaining Council members.",
+  "date": "2215-09",
+  "location_id": "location:eta-cassiopeiae-3",
+  "updates": [
+    {
+      "entity_id": "character:marcus",
+      "current_state": "His buster and roamer stocks are low, but he controls the system printers again and has started building replacements. He favors containment if fighting resumes before the replacements are ready."
+    },
+    {
+      "entity_id": "character:gina",
+      "current_state": "After leading the airbase raid, she intends to question the captured security personnel. She doubts the other Council members helped plan the attacks and is wary of further resistance."
+    },
+    {
+      "entity_id": "character:kal",
+      "current_state": "He sees locating the remaining Council members as a priority and is looking ahead to rebuilding Poseidon’s society."
+    },
+    {
+      "entity_id": "character:brennan",
+      "current_state": "He is in custody following the airbase raid. Gina identifies him as the person who ordered the missile attacks on the cities."
+    },
+    {
+      "entity_id": "organization:poseidon-administrative-council",
+      "current_state": "Brennan is in custody after the raid on the concealed airbase. The remaining unaccounted-for Council members are still being sought."
+    },
+    {
+      "entity_id": "location:eta-cassiopeiae-3",
+      "state": "Three flying cities withstand missile attacks with Marcus’s help. The resistance raids a concealed airbase and captures Brennan. Marcus has regained control of the system printers."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:marcus",
+      "role": "lead",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:gina",
+      "role": "other",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:kal",
+      "role": "other",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:denu",
+      "role": "other",
+      "location_id": "location:eta-cassiopeiae-3"
+    }
+  ],
+  "mentions": [
+    "organization:bobnet",
+    "technology:android-project",
+    "character:bill",
+    "technology:ship-busters",
+    "technology:roamers",
+    "technology:3d-printers",
+    "technology:ami"
+  ]
+}

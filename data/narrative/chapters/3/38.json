@@ -1,0 +1,45 @@
+{
+  "chapter": "3.38",
+  "title": "38 - Travelling",
+  "summary": "[[character:herschel]] finds that saturated anodes have stopped [[vessel:hulk-1|Bellerophon]]’s power core and begins a restart with [[character:neil]]. They debate why the [[species:others|Others]] fitted the ship with separate bays rather than one open hold for car-sized ingots like those in [[character:mario]]’s footage from [[location:beta-hydri]], and Herschel guesses that an agoraphobic species might prefer to manufacture inside its ships. When [[technology:guppi-interface|Guppy]] reports that the [[technology:ami|AMIs]] controlling the [[technology:asteroid-mover|mover plates]] have fallen out of sync, Neil counts it as the third outage that month. Herschel orders a restart and agrees to add eight plates. [[character:bill]]’s estimate of 24 assumed steady conditions, and Herschel wants more margin for internal [[technology:surge-drive|SURGE fields]], shifting loads, and core restarts.",
+  "date": "2236-09",
+  "location_id": "location:delta-pavonis",
+  "updates": [
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He identifies anode saturation and helps Neil begin restarting the core. After another propulsion outage, he orders a plate restart and agrees to add eight plates for more field strength."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He agrees to set up AMI monitoring for the power core. He reports the latest mover-plate outage as the third that month."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "description": "A cylindrical [[species:others|Others]] carrier measuring 10 km in length and 1 km across. A central passage serves 864 bays, including one fitted with cradles and tether connections for apparent combat drones. The passage is 100 meters wide, with cargo doors at both ends and powered bays usually arranged eight to a ring.",
+      "current_state": "In transit, its core needs periodic restarts and its propulsion has failed three times this month, most recently when the plate AMIs fell out of sync. The crew plans to add eight plates for more field strength."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:delta-pavonis"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:delta-pavonis"
+    }
+  ],
+  "mentions": [
+    "technology:roamers",
+    "technology:ami",
+    "species:others",
+    "character:mario",
+    "location:beta-hydri",
+    "technology:guppi-interface",
+    "technology:asteroid-mover",
+    "character:bill",
+    "technology:surge-drive"
+  ]
+}

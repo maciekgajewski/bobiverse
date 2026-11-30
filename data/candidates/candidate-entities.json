@@ -40,6 +40,15 @@
       }
     },
     {
+      "id": "candidate:annie",
+      "kind": "character",
+      "name": "Annie",
+      "aliases": [],
+      "mentions": ["3.34"],
+      "note": "3.34: Bob compares her with Cruella after Donald describes the healer’s objection to treating captors (claim 027)",
+      "promotion": null
+    },
+    {
       "id": "candidate:archimedes-son",
       "kind": "character",
       "name": "Archimedes' son",
@@ -91,7 +100,8 @@
         "2.74",
         "2.77",
         "3.2",
-        "3.21"
+        "3.21",
+        "3.33"
       ],
       "note": "2.32; 2.34; 2.39 VR/43 (004); 2.44 ball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 grim; 2.70 weekly; 2.72 VR; 2.74; 2.77; 3.2: due (017)",
       "promotion": null
@@ -190,6 +200,15 @@
       }
     },
     {
+      "id": "candidate:deep-copse",
+      "kind": "location",
+      "name": "Deep Copse",
+      "aliases": [],
+      "mentions": ["3.34"],
+      "note": "3.34: Grove of mature trees and sparse undergrowth that the rescuers cross to intercept the captors (claim 011)",
+      "promotion": null
+    },
+    {
       "id": "candidate:delta-pavonis",
       "kind": "location",
       "name": "Delta Pavonis",
@@ -200,6 +219,15 @@
         "chapter": "2.63",
         "entity_id": "location:delta-pavonis"
       }
+    },
+    {
+      "id": "candidate:derelict-project",
+      "kind": "event",
+      "name": "Derelict Project",
+      "aliases": [],
+      "mentions": ["3.33"],
+      "note": "3.33: Herschel and Neil lead a salvage and freighter conversion effort and report its progress to the moot (claim 020).",
+      "promotion": null
     },
     {
       "id": "candidate:dr-carlisle",
@@ -269,7 +297,7 @@
       "kind": "technology",
       "name": "fibrex",
       "aliases": [],
-      "mentions": ["3.13", "3.19"],
+      "mentions": ["3.13", "3.19", "3.35"],
       "note": "3.13: Transparent material used for the dome over the Helium prototype (claim 009). 3.19: Amhor’s dome material retains less infrared than standard glass (claim 007).",
       "promotion": null
     },
@@ -377,7 +405,7 @@
       "kind": "vessel",
       "name": "Hulk-2",
       "aliases": [],
-      "mentions": ["3.27"],
+      "mentions": ["3.27", "3.32", "3.33"],
       "note": "3.27: The second alien wreck is reported to be under dismantling for salvage (claim 020).",
       "promotion": null
     },
@@ -461,7 +489,7 @@
       "kind": "character",
       "name": "Mr. Kistler",
       "aliases": [],
-      "mentions": ["3.29"],
+      "mentions": ["3.29", "3.37"],
       "note": "3.29: Counsel for Bridget’s children who questions Howard in their suit (claim 013).",
       "promotion": null
     },
@@ -535,6 +563,15 @@
       "aliases": [],
       "mentions": ["3.21"],
       "note": "3.21: Hank is here, a little under 11 light-years from 82 Eridani by Bill’s account (claim 032)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:pelias",
+      "kind": "location",
+      "name": "Pelias",
+      "aliases": [],
+      "mentions": ["3.31"],
+      "note": "3.31: Inner moon used by Marcus to hide buster squads (claim 010)",
       "promotion": null
     },
     {

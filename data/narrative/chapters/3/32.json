@@ -1,0 +1,51 @@
+{
+  "chapter": "3.32",
+  "title": "32 - Found",
+  "summary": "[[character:bill]] and [[character:garfield]] build a small prototype from scans of [[vessel:hulk-1]]’s power core. It performs five times as well as their fusion reactors in the test, and Garfield suggests a pilot project. When [[character:riker|Will]] joins them, Bill explains that [[character:herschel]] and [[character:neil]] found two [[species:others|Others]] freighters disabled in the [[event:battle-for-delta-pavonis|defense of]] [[location:delta-pavonis]]. Bill thinks the wrecks drifted across the system without the Others noticing. The nearly severed ship is being stripped for materials. The surveyors are patching the other ship and plan to propel it with [[technology:asteroid-mover|mover plates]] and take it to [[location:earth]]. Will estimates that the carrier could easily hold 14 million people and contrasts using it with needing 1,500 ships or voyages.",
+  "date": "2227-09",
+  "location_id": "location:epsilon-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "His test with Garfield puts their small prototype fivefold ahead of their fusion reactors on the measured performance. He rules out an immediate wholesale switch to the new design."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "After testing a prototype based on the salvaged core scans with Bill, he suggests trying the design in a pilot project."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He sees the recovered carrier as an alternative to using 1,500 ships or making as many voyages and estimates that it could comfortably hold 14 million people."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "Its non-fusion core powers engineering. The surveyors are patching the breach and plan to fit mover plates for the voyage to Earth."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "species:others",
+    "character:herschel",
+    "character:neil",
+    "location:delta-pavonis",
+    "event:battle-for-delta-pavonis",
+    "technology:asteroid-mover",
+    "location:earth"
+  ]
+}
