@@ -1,0 +1,42 @@
+{
+  "chapter": "3.39",
+  "title": "39 - Retirement",
+  "summary": "After helping Poseidon’s residents assume control of the [[technology:autofactory|autofactories]], [[character:marcus]] has no duties left. [[character:gina]] arranged for him to be voted out and was elected chair herself, while the new council still debates the form of a permanent government. As residents move into airborne cities, the older waterborne cities are shifting to industrial use. [[character:kal]] finds Marcus by following recent social media posts. With no coordinated survey of the ocean’s wildlife underway, Marcus considers taking up oceanography. He points to [[character:garfield]]’s pterosaur-like android as an example and wonders how a dolphin-shaped body might perform.",
+  "date": "2218-02",
+  "location_id": "location:eta-cassiopeiae-3",
+  "updates": [
+    {
+      "entity_id": "character:marcus",
+      "current_state": "He has no remaining duties on Poseidon and finds it hard to be idle. He is considering oceanography and is curious about using a dolphin-shaped android."
+    },
+    {
+      "entity_id": "character:gina",
+      "current_state": "She has been elected chair of Poseidon’s new council, to her displeasure."
+    },
+    {
+      "entity_id": "location:eta-cassiopeiae-3",
+      "state": "Residents control the autofactories and increasingly live in airborne cities. Waterborne cities are being converted to industrial use, and the new council is still debating the shape of a permanent government."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:marcus",
+      "role": "lead",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:kal",
+      "role": "other",
+      "location_id": "location:eta-cassiopeiae-3"
+    }
+  ],
+  "mentions": [
+    "technology:android-project",
+    "character:howard",
+    "character:bob-replicant",
+    "character:bill",
+    "technology:autofactory",
+    "species:human",
+    "character:garfield"
+  ]
+}

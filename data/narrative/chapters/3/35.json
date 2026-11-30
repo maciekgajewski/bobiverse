@@ -1,0 +1,73 @@
+{
+  "chapter": "3.35",
+  "title": "35 - Cities Victorious",
+  "summary": "Serving as interim chair, [[character:marcus|Marcus]] hopes to hold elections soon. He visits [[location:new-thark|New Thark]], where residents are still moving in, and joins [[character:kal|Kal]], [[character:denu|Denu]], [[character:gina|Gina]] and [[character:vinnie|Vinnie]] to discuss what to do with the former [[organization:poseidon-administrative-council|Council]]. Five of its seven members are in custody. Four are due to stand trial over 150 deaths in the [[event:fall-of-thark|fall of Thark]]. The group considers assigning [[character:brennan|Brennan]] to the same fish-processing work proposed for the others. The two missing councilors may have escaped underwater, but the search is a low priority. With orbital [[technology:autofactory|autofactories]] running, Marcus estimates that roughly twelve more cities could accommodate all Poseidon's residents aloft.",
+  "date": "2215-10",
+  "location_id": "location:eta-cassiopeiae-3",
+  "introducing": [
+    {
+      "id": "location:new-thark",
+      "name": "New Thark",
+      "kind": "locale",
+      "parent_location_id": "location:eta-cassiopeiae-3",
+      "parent_relation": "located_on",
+      "colony_of": ["species:human"],
+      "description": "A third-generation airborne city on Poseidon. A dome covers 2 km² of usable area, split roughly evenly among residential, commercial and park space. Pods run below ground.",
+      "state": "People are still moving in, and most spaces in the docking bay are occupied. Kal lives here, and the interim government gathers at his home."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:marcus",
+      "current_state": "He serves as interim chair and wants to hold elections promptly. He favors keeping the search for the two missing councilors a low priority. He estimates about twelve more cities could house the whole colony aloft."
+    },
+    {
+      "entity_id": "character:gina",
+      "current_state": "As part of the interim government, she reports that five councilors are in custody. She doubts the missing two can rally devoted followers and considers assigning Brennan to fish-processing work with the others."
+    },
+    {
+      "entity_id": "character:brennan",
+      "current_state": "He remains in custody. Gina sees life imprisonment or deportation as costly retribution he is not worth, and the new government leans toward sending him to fish-processing work with the other four."
+    },
+    {
+      "entity_id": "organization:poseidon-administrative-council",
+      "current_state": "Five of its seven members are in custody. Four are due to face trial over the deaths at Thark. The other two may have escaped by submarine, and their whereabouts are unknown."
+    },
+    {
+      "entity_id": "location:thark",
+      "state": "The city was shot down into the sea. Gina says four captured councilors are due to stand trial over the deaths of 150 of its residents."
+    },
+    {
+      "entity_id": "location:eta-cassiopeiae-3",
+      "state": "An interim government is in place. The orbital factories are operating, and Marcus estimates that roughly twelve more airborne cities could accommodate the entire colony."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:marcus",
+      "role": "lead",
+      "location_id": "location:new-thark"
+    },
+    {
+      "character_id": "character:kal",
+      "role": "other",
+      "location_id": "location:new-thark"
+    },
+    {
+      "character_id": "character:denu",
+      "role": "other",
+      "location_id": "location:new-thark"
+    },
+    {
+      "character_id": "character:gina",
+      "role": "other",
+      "location_id": "location:new-thark"
+    },
+    {
+      "character_id": "character:vinnie",
+      "role": "other",
+      "location_id": "location:new-thark"
+    }
+  ],
+  "mentions": ["event:fall-of-thark", "technology:autofactory"]
+}

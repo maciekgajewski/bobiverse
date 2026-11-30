@@ -1,0 +1,77 @@
+{
+  "chapter": "3.33",
+  "title": "33 - Project",
+  "summary": "At the moot, [[character:bill]] reports that surveillance drones near [[location:gliese-877]] have been attacked and that the last two encounters were pursuits. [[character:mario]] will prioritize replacements, but Bill expects thinner coverage for years. [[character:herschel]] and [[character:neil]] have finished dismantling Hulk-2 and used its material to repair [[vessel:hulk-1|Bellerophon]]. They plan to take the freighter to [[location:earth]] using [[technology:asteroid-mover|mover plates]] and expect to make slightly more than five million stasis pods during the 3.6-year voyage as experienced aboard. [[character:riker|Riker]] estimates that Earth could produce at most about two million more, with salvaged metal already scarce enough to slow colony ship construction.",
+  "date": "2227-10",
+  "location_id": "location:delta-pavonis",
+  "updates": [
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He co-leads the freighter conversion. Neil starts their first formal moot report when Herschel freezes, then Herschel explains how they plan to propel the ship and make stasis pods."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He co-leads the freighter conversion and opens the team’s first formal moot report. He estimates just over five million pods can be made in 3.6 years aboard and doubts the proposed explanations for the lull in drone encounters."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "name": "Bellerophon",
+      "current_state": "Repairs use metal from Hulk-2, with surplus aboard for stasis pods. The team plans to reach Earth under mover-plate propulsion. Bill estimates 24 plates will suffice."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He reports surveillance drone losses around Gliese 877 and expects gaps in coverage for years. He estimates 24 mover plates will suffice to propel Bellerophon."
+    },
+    {
+      "entity_id": "location:gliese-877",
+      "state": "The Others are building a Dyson sphere and a battle group guards the inner system. Bob surveillance has suffered losses. Remaining drones favor the near side and vary their positions. Bill expects reduced coverage for years despite priority replacements."
+    },
+    {
+      "entity_id": "location:delta-pavonis-kuiper-belt",
+      "state": "Hulk-2 has been dismantled. Material from it has gone into repairs on Bellerophon, with surplus loaded for the planned voyage to Earth."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He estimates that Earth could make at most about two million stasis pods for Bellerophon. Salvaged metal is growing scarce and already slowing colony ship production."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:delta-pavonis-kuiper-belt"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:delta-pavonis-kuiper-belt"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:thor",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "technology:jeeves",
+    "technology:ami",
+    "technology:asteroid-mover",
+    "technology:3d-printers",
+    "location:delta-pavonis-4",
+    "event:devastation-of-delta-pavonis-4",
+    "species:others",
+    "character:mario",
+    "location:earth",
+    "species:human"
+  ]
+}

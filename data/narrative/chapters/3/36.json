@@ -1,0 +1,56 @@
+{
+  "chapter": "3.36",
+  "title": "36 - Announcement",
+  "summary": "[[character:riker]] tells the [[organization:united-nations|UN]] that [[vessel:hulk-1|Bellerophon]] can carry everyone still on [[location:earth]], provided enough stasis pods are built. [[character:herschel]] and [[character:neil]] are making pods during the voyage, with 3.5 years available on board. [[character:swarna-misra]] asks whether slowing down would give them more working time. Riker favors an earlier arrival because the [[species:others|Others]]’ plans are uncertain. He plans to use the scrap aboard for pod production after arrival and wants to raise lift capacity from about 300,000 people per trip to a million. When [[character:hubert|Hubert]] suggests making more [[technology:3d-printers|printers]], Riker explains that they are especially difficult to fabricate, take a long time and have a high rejection rate. He explains that prioritizing either pods or shuttles risks a shortage of the other. He has stopped building colony ships to reserve material for shuttles and pods, while returning ships can keep the evacuation going.",
+  "date": "2227-10",
+  "location_id": "location:sol",
+  "introducing": [
+    {
+      "id": "character:hubert",
+      "name": "Representative Hubert",
+      "description": "A delegate to the [[organization:united-nations|UN]] representing Earth's North African enclave.",
+      "current_state": "He is concerned that pod production may fall short by the carrier's arrival. He asks whether making more printers would improve output."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He has stopped colony ship construction to save materials for pods and shuttles. He favors bringing the carrier in quickly and wants lift capacity of one million people per trip, up from about 300,000."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "The carrier is en route to Earth with ample material for pod production. Its crew has three and a half years aboard to build pods, and Riker plans to use its scrap for further production after arrival."
+    },
+    {
+      "entity_id": "character:swarna-misra",
+      "current_state": "She asks whether a slower voyage would give the carrier crew more time aboard to make stasis pods."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:swarna-misra",
+      "role": "other",
+      "location_id": "location:earth"
+    },
+    {
+      "character_id": "character:hubert",
+      "role": "other",
+      "location_id": "location:earth"
+    }
+  ],
+  "mentions": [
+    "organization:united-nations",
+    "species:human",
+    "character:herschel",
+    "character:neil",
+    "species:others",
+    "technology:3d-printers",
+    "technology:ami",
+    "technology:roamers"
+  ]
+}

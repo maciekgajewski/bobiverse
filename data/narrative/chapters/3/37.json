@@ -1,0 +1,66 @@
+{
+  "chapter": "3.37",
+  "title": "37 - Court Battle",
+  "summary": "[[character:ms-benning|Ms. Benning]] expects [[character:ulrich-katz|Judge Katz]] to uphold [[character:dr-sheehy|Bridget]]’s wishes despite her children’s claim of undue influence. Her will is registered, and nobody disputes that it is genuine. [[character:rosie|Rosie]]’s expression reminds Howard of [[character:dr-onagi|Dr. Onagi]]’s suspicions, so [[character:howard|Howard]] messages for help and [[character:bill|Bill]] replies. Katz rules that Bridget had the right to decide for herself. Rosie sends a text and then tells Howard she has already made sure he cannot get her mother. Howard reveals that a drone Bill dispatched scanned her while the court sat, and that Bill confirmed a device inside the hospital’s stasis pod disabled it around the time of her message. Howard expects an investigation and is prepared to answer for defying the court order.",
+  "date": "2220-09",
+  "location_id": "location:omicron2-eridani",
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "The ruling upholds Bridget’s choice, and Bill scanned her during the hearing despite the sabotaged pod. Howard expects an investigation and is willing to answer for defying the court order."
+    },
+    {
+      "entity_id": "character:ms-benning",
+      "current_state": "She has successfully defended Bridget’s right to make her own choice against the children’s challenge."
+    },
+    {
+      "entity_id": "character:rosie",
+      "current_state": "She claims she has thwarted Howard despite the ruling. She pales when he brings up the sabotage at the hospital."
+    },
+    {
+      "entity_id": "character:howard-brodeur",
+      "current_state": "He attends the hearing with his sisters and appears badly shaken to Howard as they await the ruling."
+    },
+    {
+      "entity_id": "character:ulrich-katz",
+      "current_state": "He rules in favor of honoring Bridget’s own decision."
+    },
+    {
+      "entity_id": "character:dr-sheehy",
+      "current_state": "The court upholds the choice she made before her death. Bill scanned her during the hearing, while a hidden device damaged and shut down the hospital pod preserving her body."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:ms-benning",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:rosie",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:lianne",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:howard-brodeur",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:ulrich-katz",
+      "role": "other",
+      "location_id": "location:vulcan"
+    }
+  ],
+  "mentions": ["character:dr-onagi", "character:bill"]
+}

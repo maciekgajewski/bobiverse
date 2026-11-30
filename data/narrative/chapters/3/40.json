@@ -1,0 +1,40 @@
+{
+  "chapter": "3.40",
+  "title": "40 - Recovery",
+  "summary": "During a tropical storm on [[location:delta-eridani-4|Eden]], [[character:archimedes]] handles the flint point from [[character:fred-deltan|Fred]]’s spear and tells [[character:bob-replicant|Bob]] he has an idea for teaching flintworking in hopes of ending the fighting. [[character:belinda]] keeps the work outside the tent. Once the rain clears, Archimedes roughs out twelve blanks despite a lingering cough from his abduction. Bob checks surveillance during a hunt and sees no activity from [[location:caerleon]]. Archimedes expects to finish in a few days, and Bob plans to consult [[character:donald]] about how to make the offer safely.",
+  "date": "2225-01",
+  "location_id": "location:delta-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He uses orbital observations to forecast local weather as Robert. He backs Archimedes’ plan to teach flintworking and intends to discuss it with Donald after finding no sign of activity from Caerleon."
+    },
+    {
+      "entity_id": "character:archimedes",
+      "current_state": "Still coughing after his abduction, he has roughed out twelve flint blanks and expects to finish them in a few days. He wants to teach flintworking and is unsure how to offer the pieces safely."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:belinda",
+      "role": "other",
+      "location_id": "location:camelot"
+    },
+    {
+      "character_id": "character:archimedes",
+      "role": "other",
+      "location_id": "location:camelot"
+    }
+  ],
+  "mentions": [
+    "location:delta-eridani-4",
+    "character:fred-deltan",
+    "location:caerleon",
+    "character:donald"
+  ]
+}

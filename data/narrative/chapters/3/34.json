@@ -1,0 +1,85 @@
+{
+  "chapter": "3.34",
+  "title": "34 - Kidnapping",
+  "summary": "After a party from [[location:caerleon]] seizes [[character:archimedes]], [[character:bob-replicant|Bob]] tracks them with surveillance drones and guides [[character:donald]]’s party through Deep Copse to intercept them on the trail. [[character:buster]] shoots and kills [[character:fred-deltan|Fred]]. Bob breaks the spear line and drives the remaining captors away from Archimedes, whom he and Buster carry back to [[location:camelot]]. A week later Archimedes is recovering, though his vision remains blurred. Donald reports on Caerleon’s inferior tools and struggling hunters. Archimedes suggests offering instruction directly, reasoning that hunger may make the other village more receptive this time.",
+  "date": "2224-09",
+  "location_id": "location:delta-eridani-4",
+  "introducing": [
+    {
+      "id": "character:lisa",
+      "name": "Lisa",
+      "species_id": "species:delta-eridani-natives",
+      "description": "A Deltan child and a granddaughter of [[character:archimedes]]."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "As Robert, he helps get Archimedes home and argues for treating wounded captors. He thinks sharing toolmaking skills could ease Caerleon’s problems."
+    },
+    {
+      "entity_id": "character:buster",
+      "current_state": "He shoots Fred during the rescue and helps carry his injured father home. He suspects the fighting has made Caerleon reluctant to ask for help."
+    },
+    {
+      "entity_id": "character:archimedes",
+      "current_state": "He is recovering from the beating with blurred vision and several more weeks of soft food expected. He favors offering to teach a few people from Caerleon."
+    },
+    {
+      "entity_id": "character:donald",
+      "current_state": "He organizes the pursuit and later reports that survivors were questioned after treatment. He judges Caerleon’s equipment poor even by the example of one of its better knives."
+    },
+    {
+      "entity_id": "character:fred-deltan",
+      "current_state": "He dies after Buster strikes him in the chest with an arrow during the rescue.",
+      "status_events": [
+        {
+          "date": "2224-09",
+          "kind": "died"
+        }
+      ]
+    },
+    {
+      "entity_id": "location:caerleon",
+      "state": "Donald reports poor knives and spears, limited hunting success and gorilloids returning nearby. The rescuers consider offering toolmaking instruction after retrieving Archimedes from a party headed here."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:buster",
+      "role": "other",
+      "location_id": "location:camelot"
+    },
+    {
+      "character_id": "character:archimedes",
+      "role": "other",
+      "location_id": "location:camelot"
+    },
+    {
+      "character_id": "character:donald",
+      "role": "other",
+      "location_id": "location:camelot"
+    },
+    {
+      "character_id": "character:fred-deltan",
+      "role": "other",
+      "location_id": "location:delta-eridani-4"
+    },
+    {
+      "character_id": "character:lisa",
+      "role": "other",
+      "location_id": "location:camelot"
+    }
+  ],
+  "mentions": [
+    "technology:planetary-exploration-drone",
+    "technology:buster-drone",
+    "technology:charlie",
+    "character:belinda"
+  ]
+}
