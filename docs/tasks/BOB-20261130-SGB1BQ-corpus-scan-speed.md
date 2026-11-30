@@ -1,6 +1,6 @@
 # BOB-20261130-SGB1BQ: Speed up corpus-scan unit tests
 
-Status: Ready
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-11-30
 
@@ -137,7 +137,8 @@ showed 168 chapters and 2477 activities in the last chapter:
   compares production order and world activity to that reference for
   every chapter. A new mid-corpus prefix test (first 20 chapters) and
   the existing fixtures, including the cycle case, check that the two
-  reference implementations agree. Timeout 120 s → 60 s.
+  reference implementations agree. Timeout 120 s → 60 s, then 90 s in
+  the approved fold-in (see below).
 
 ### Timings (local observations)
 
@@ -164,10 +165,39 @@ After, full `npm test` on this branch (default reporter):
 - Every-chapter activity-order test: 44.857 s against a 60 s limit.
 - Full `npm test`: 60.52 s (881 tests; one added equivalence check).
 
-### Fast checks
+### Fast checks (reviewed head `a99ca00`)
 
 All rc=0: `python3 scripts/tasks.py check`, `format:check`, `lint`,
 `typecheck`, `npm test`, `data:test`, `data:validate`,
 `narrative:manifest`, `narrative:validate`, `build`, and
-`git diff --check`. No e2e (no UI code changed). The branch is pushed
-for review and is not landed.
+`git diff --check`. No e2e (no UI code changed).
+
+### Approved fold-in
+
+The review of `a99ca00` was approved with two fold-ins, applied before
+landing:
+
+1. Raise the every-chapter activity-order limit from 60 s to 90 s. The
+   reviewer measured 40.1 s under full parallel vitest load (local
+   observation). The earlier local full-`npm test` figure on this
+   branch was 44.857 s.
+2. In the mid-corpus reference-agreement test and the every-chapter
+   production-versus-reference check, compare output records by object
+   identity (`toBe` on the same `collected` records), not just by
+   activity keys, so swaps between exact ties are pinned. The
+   world-activity assertion is unchanged: those records are
+   `structuredClone` copies, so they cannot share identity with the
+   reference list.
+
+Post-fold-in fast checks (local observations, default reporter, this
+fold-in tree; logs in `/home/grok-developer/land-verify/corpus-scan-speed-foldin/`):
+
+- Star-guard real-corpus test: 12.277 s against a 20 s limit.
+- Every-chapter activity-order test: 45.803 s against a 90 s limit.
+- Full `npm test`: 61.89 s (881 tests).
+
+All fast-check commands rc=0: `python3 scripts/tasks.py check`,
+`format:check`, `lint`, `typecheck`, `npm test`, `data:test`,
+`data:validate`, `narrative:manifest`, `narrative:validate`, `build`,
+and `git diff --check`. No e2e (tests and this task file only). Status
+is Done; landing on master follows this fold-in.

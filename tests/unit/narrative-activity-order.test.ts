@@ -237,6 +237,17 @@ function referenceOrder(
 const activityKey = (activity: NarrativeActivity) =>
   `${activity.entity_id}|${activity.source_chapter}|${activity.effective_date ?? ""}`;
 
+function expectSameActivityRecords(
+  actual: readonly NarrativeActivity[],
+  expected: readonly NarrativeActivity[],
+  message?: string,
+): void {
+  expect(actual, message).toHaveLength(expected.length);
+  actual.forEach((record, index) => {
+    expect(record, message).toBe(expected[index]);
+  });
+}
+
 function activity(
   entityId: string,
   sourceChapter: string,
@@ -271,11 +282,11 @@ describe("narrative activity ordering", () => {
         corpus.knownAstronomyObjectIds,
       );
       const reference = referenceOrder(collected, precedes);
-      const expected = reference.map(activityKey);
-      expect(
-        orderNarrativeActivity(collected).map(activityKey),
+      expectSameActivityRecords(
+        orderNarrativeActivity(collected),
+        reference,
         chapter,
-      ).toEqual(expected);
+      );
       // The world keeps the same order, cut at the chapter's soft ceiling;
       // undated activity takes its source chapter's date (rule (c)).
       const softCeiling = chapterSoftCeiling(corpus, chapter);
@@ -295,8 +306,8 @@ describe("narrative activity ordering", () => {
       compared += 1;
     }
     expect(compared).toBe(chapters.length);
-    // Heavy: one world per chapter. 60s leaves headroom when the file runs in parallel with other corpus tests.
-  }, 60_000);
+    // Heavy: one world per chapter. 90s leaves headroom when the file runs in parallel with other corpus tests.
+  }, 90_000);
 
   it("ignores input order apart from exact ties", () => {
     const visible = chapters.slice(0, 20);
@@ -318,8 +329,9 @@ describe("narrative activity ordering", () => {
       corpus.knownAstronomyObjectIds,
     );
     const precedes = memoizedReferencePrecedes();
-    expect(referenceOrder(collected, precedes).map(activityKey)).toEqual(
-      referenceOrderRepeatedScan(collected, precedes).map(activityKey),
+    expectSameActivityRecords(
+      referenceOrder(collected, precedes),
+      referenceOrderRepeatedScan(collected, precedes),
     );
   });
 
