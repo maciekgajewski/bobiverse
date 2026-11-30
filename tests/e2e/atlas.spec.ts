@@ -533,7 +533,12 @@ function nearbySystemComponentId(name: string): string {
 test("canvas picking still selects a star just outside its visible glyph", async ({
   page,
 }) => {
-  test.setTimeout(45_000);
+  // Local observation: isolated Chromium finishes this
+  // search-plus-zoom-plus-two-picks sequence in ~30s, but the previous 45s
+  // budget expires mid-click when Playwright runs the chromium, firefox and
+  // webkit projects in parallel. CI runs one browser per job with
+  // --workers=1. Assertions are unchanged.
+  test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await seedChapter(page, "1.61");
   await page.setViewportSize({ width: 1440, height: 1000 });

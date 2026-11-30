@@ -207,21 +207,21 @@ describe("unmapped catalogued-star guard", () => {
       "location:gliese-877",
       "location:hip-84051",
     ];
+    // The six IDs are already absent from the allowlist, so filtering each
+    // one out would leave the corpus unchanged. A second (or sixth)
+    // validateNarrativeCorpus would only repeat the check above; the
+    // membership assertions below are what would fail if a mapping were
+    // reverted onto the allowlist.
     for (const locationId of nowMappedIds) {
       expect(
         narrativeCorpus!.unmappedStarAllowlist.some(
           (entry) => entry.location_id === locationId,
         ),
       ).toBe(false);
-      const corpus = structuredClone(narrativeCorpus!);
-      corpus.unmappedStarAllowlist = corpus.unmappedStarAllowlist.filter(
-        (entry) => entry.location_id !== locationId,
-      );
-      expect(() => validateNarrativeCorpus(corpus)).not.toThrow();
     }
 
     expect(
       narrativeCorpus!.unmappedStarAllowlist.map((entry) => entry.location_id),
     ).toEqual(["location:gamma-leporis-a"]);
-  }, 60_000);
+  }, 20_000);
 });
