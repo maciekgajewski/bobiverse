@@ -1,0 +1,55 @@
+{
+  "chapter": "3.59",
+  "title": "59 - Reconciliation",
+  "summary": "[[character:bridget]] tells [[character:howard]] that [[character:howard-brodeur|Howie]] has invited them to his wedding. She thinks having [[character:riker]]'s relatives speak to Howie helped reopen contact. [[character:rosie]] refuses to attend if either of them comes, but Howie wants his children to know their grandmother. Bridget asks [[character:dexter|Dexter]] for an android in her likeness and keeps her apartment in [[location:landing|Landing]] as a base on [[location:vulcan|Vulcan]]. A shared pod driven by an [[technology:ami|AMI]] takes the pair to the church, where Howie marries Angelina. At the reception, Howie embraces Bridget and greets Howard warmly. Bridget approaches [[character:lianne]] and later tells Howard that Rosie has broken off contact with her siblings and is moving to [[location:romulus|Romulus]]. Howard urges Bridget to stop making all the concessions herself.",
+  "date": "2230-10",
+  "location_id": "location:odin",
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He attends Howie’s wedding with Bridget by android and encourages Howie to stay in touch. He advises Bridget against making further concessions to Rosie on her own."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She keeps her Landing apartment, where she and Howard can store their androids. She reconnects with Howie at his wedding and approaches Lianne, but remains distressed over Rosie’s estrangement."
+    },
+    {
+      "entity_id": "character:howard-brodeur",
+      "current_state": "He marries Angelina, welcomes Bridget at the reception and greets Howard warmly. He wants his children to know their grandmother."
+    },
+    {
+      "entity_id": "character:rosie",
+      "current_state": "Bridget reports that Rosie refuses to attend the wedding if Bridget or Howard goes, has cut ties with her siblings and is emigrating to Romulus."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:howard-brodeur",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:lianne",
+      "role": "other",
+      "location_id": "location:vulcan"
+    }
+  ],
+  "mentions": [
+    "character:riker",
+    "character:dexter",
+    "technology:android-project",
+    "location:landing",
+    "technology:ami",
+    "location:romulus"
+  ]
+}

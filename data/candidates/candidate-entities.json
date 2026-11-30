@@ -40,6 +40,15 @@
       }
     },
     {
+      "id": "candidate:angelina",
+      "kind": "character",
+      "name": "Angelina",
+      "aliases": [],
+      "mentions": ["3.59"],
+      "note": "3.59: Howie's bride at their Catholic wedding on Vulcan, attended by Bridget and Howard in androids.",
+      "promotion": null
+    },
+    {
       "id": "candidate:annie",
       "kind": "character",
       "name": "Annie",
@@ -79,6 +88,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:beatrice",
+      "kind": "character",
+      "name": "Beatrice",
+      "aliases": [],
+      "mentions": ["3.54"],
+      "note": "3.54: A great-granddaughter of Justin Hendricks who lets Riker in at the 75th-birthday reunion on Romulus; met before on a video call.",
+      "promotion": null
+    },
+    {
       "id": "candidate:bob-moot",
       "kind": "event",
       "name": "Bob-moot",
@@ -102,7 +120,11 @@
         "3.2",
         "3.21",
         "3.33",
-        "3.44"
+        "3.44",
+        "3.51",
+        "3.53",
+        "3.57",
+        "3.60"
       ],
       "note": "2.32; 2.34; 2.39 VR/43 (004); 2.44 ball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 grim; 2.70 weekly; 2.72 VR; 2.74; 2.77; 3.2: due (017)",
       "promotion": null
@@ -141,6 +163,15 @@
       "aliases": [],
       "mentions": ["2.19"],
       "note": "Seeded from Maciej's 2.11-2.20 review (ADR-0032 Decided 3).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:casimir-power-core",
+      "kind": "technology",
+      "name": "Casimir power core",
+      "aliases": [],
+      "mentions": ["3.51", "3.60"],
+      "note": "3.51: Bill schedules a report from Garfield on the Casimir power core (claim 007)",
       "promotion": null
     },
     {
@@ -298,7 +329,7 @@
       "kind": "technology",
       "name": "fibrex",
       "aliases": [],
-      "mentions": ["3.13", "3.19", "3.35"],
+      "mentions": ["3.13", "3.19", "3.35", "3.56", "3.59"],
       "note": "3.13: Transparent material used for the dome over the Helium prototype (claim 009). 3.19: Amhor’s dome material retains less infrared than standard glass (claim 007).",
       "promotion": null
     },
@@ -340,6 +371,15 @@
         "chapter": "2.60",
         "entity_id": "location:gamma-pavonis"
       }
+    },
+    {
+      "id": "candidate:gamma-pavonis-3",
+      "kind": "location",
+      "name": "Gamma Pavonis 3",
+      "aliases": [],
+      "mentions": ["3.53"],
+      "note": "3.53: Claude considers this planet ideal for human settlement (claim 008).",
+      "promotion": null
     },
     {
       "id": "candidate:gl-902",
@@ -438,6 +478,15 @@
       "aliases": [],
       "mentions": ["3.12"],
       "note": "3.12: Riker says she died long ago (claim 031)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:jokers",
+      "kind": "vessel",
+      "name": "Jokers",
+      "aliases": [],
+      "mentions": ["3.57"],
+      "note": "3.57: Bill calls for the Jokers to deploy ahead of the approaching Others force (claim 021).",
       "promotion": null
     },
     {
@@ -544,7 +593,7 @@
       "kind": "location",
       "name": "NN 4285",
       "aliases": [],
-      "mentions": ["2.59", "2.60", "2.64"],
+      "mentions": ["2.59", "2.60", "2.64", "3.51"],
       "note": "2.59: small, dim M star; the Others' new expedition from GL 877 appears bound for it (004-006). 2.60: Claude links the choice to Gamma's low metallicity (024). 2.64: Bill recaps it (006).",
       "promotion": null
     },
@@ -555,6 +604,15 @@
       "aliases": [],
       "mentions": ["3.17"],
       "note": "3.17: Galactic arm visible in the annotated panorama (claim 005)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:others-attack-on-sol",
+      "kind": "event",
+      "name": "Others' attack on Sol",
+      "aliases": [],
+      "mentions": ["3.57", "3.58", "3.60"],
+      "note": "3.57: Riker detects the incoming fleet. 3.58: evacuation planning. 3.60: the Bobs' opening strike hits ten death asteroids and twenty-two carriers before the Others' pulse.",
       "promotion": null
     },
     {
@@ -637,7 +695,7 @@
       "kind": "technology",
       "name": "Rocky",
       "aliases": [],
-      "mentions": ["2.44"],
+      "mentions": ["2.44", "3.55"],
       "note": "2.44: Garfield's winged android, his answer to Bullwinkle, flown by moving his mind into it; wrecked in a crash on its first test flight on Ragnarök (claims 029-035).",
       "promotion": null
     },

@@ -1,0 +1,52 @@
+{
+  "chapter": "3.56",
+  "title": "56 - City In The Clouds",
+  "summary": "Eight [[technology:asteroid-mover|mover plates]] lower [[location:rivendell|Rivendell]], a second prototype of [[character:howard|Howard]] and [[character:bridget|Bridget]]’s floating city. It is several times the size of the aerial cities [[character:marcus|Marcus]] built and has kitchens and sanitation to simulate human occupancy. Howard suspects the first prototype melted deeper in Odin’s atmosphere. At his command, [[technology:guppi-interface|Guppy]] releases the plates. The city steadies after a brief wobble, with pressure steady and structural stress within limits. Howard and Bridget take control of their androids, step out onto a lawn, and watch the layers of airborne life through the dome. A jolt draws their attention to a blimp clinging to the dome, and Bridget laughs at its apparent attraction to the city.",
+  "date": "2226-12",
+  "location_id": "location:odin",
+  "introducing": [
+    {
+      "id": "location:rivendell",
+      "name": "Rivendell",
+      "kind": "locale",
+      "parent_location_id": "location:odin",
+      "parent_relation": "located_on",
+      "description": "A buoyant prototype city in Odin’s atmosphere. Its transparent fibrex dome shelters buildings and a lawn, with kitchens, sanitation and other infrastructure for a trial of human occupancy.",
+      "state": "The second prototype floats in equilibrium after its lowering plates detach. Guppy reports steady pressure and structural stress within limits. Howard and Bridget inspect it through androids, and a blimp latches onto the dome."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He oversees deployment of the second floating-city prototype and explores it with Bridget in an android. He suspects the earlier prototype has melted deeper in Odin’s atmosphere."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She suggested equipping Rivendell as if people would live there. After getting used to the android’s movements, she watches Odin’s wildlife from inside the dome with Howard."
+    },
+    {
+      "entity_id": "location:odin",
+      "state": "The second floating-city prototype has reached equilibrium in the clouds. Its dome overlooks altitude bands of airborne life, including drifting krill, predators of different sizes, and mantas trailing blimps."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:hip-14101"
+    }
+  ],
+  "mentions": [
+    "technology:asteroid-mover",
+    "character:marcus",
+    "species:human",
+    "technology:vr",
+    "technology:guppi-interface",
+    "technology:android-project"
+  ]
+}
