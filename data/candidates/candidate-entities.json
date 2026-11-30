@@ -23,7 +23,7 @@
       "kind": "character",
       "name": "Alaina",
       "aliases": [],
-      "mentions": ["2.65"],
+      "mentions": ["2.65", "3.76"],
       "note": "2.65: Bob pictures his parents as grandparents to Andrea and Alaina (claim 006). Canon 1.1 prose: his twin sister; first_mentioned 1.1 if promoted.",
       "promotion": null
     },
@@ -125,7 +125,10 @@
         "3.53",
         "3.57",
         "3.60",
-        "3.63"
+        "3.63",
+        "3.73",
+        "3.74",
+        "3.76"
       ],
       "note": "2.32; 2.34; 2.39 VR/43 (004); 2.44 ball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 grim; 2.70 weekly; 2.72 VR; 2.74; 2.77; 3.2: due (017)",
       "promotion": null
@@ -207,7 +210,7 @@
       "kind": "location",
       "name": "Cuba",
       "aliases": [],
-      "mentions": ["3.67"],
+      "mentions": ["3.67", "3.71"],
       "note": "3.67: A beam strikes this Earth pickup area before evacuation. Drones show many bodies at the assembly sites (claim 017).",
       "promotion": null
     },
@@ -317,6 +320,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:earth-moon-l5",
+      "kind": "location",
+      "name": "Earth–Moon L5",
+      "aliases": [],
+      "mentions": ["3.75"],
+      "note": "3.75: The Earth–Moon Lagrange point serves as the collection site for battle debris that did not fall to Earth (claim 018).",
+      "promotion": null
+    },
+    {
       "id": "candidate:exodus-43",
       "kind": "vessel",
       "name": "Exodus-43",
@@ -410,6 +422,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:genetic-banks",
+      "kind": "technology",
+      "name": "Genetic Banks",
+      "aliases": [],
+      "mentions": ["3.76"],
+      "note": "3.76: Archive for preserving terrestrial life. The Bobs now gather subatomic scans in place of physical samples (claim 012).",
+      "promotion": null
+    },
+    {
       "id": "candidate:gl-902",
       "kind": "location",
       "name": "GL 902",
@@ -449,12 +470,30 @@
       "promotion": null
     },
     {
+      "id": "candidate:harvey",
+      "kind": "character",
+      "name": "Harvey",
+      "aliases": [],
+      "mentions": ["3.76"],
+      "note": "3.76: Tenth-generation Bob stationed at Earth who arranges the androids used for the visit (claim 006).",
+      "promotion": null
+    },
+    {
       "id": "candidate:hawaii",
       "kind": "location",
       "name": "Hawaii",
       "aliases": [],
       "mentions": ["2.59"],
       "note": "2.59: one of Bill's guesses for the setting of Claude's VR beach, which he decides is made up (claim 024).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:homo-sideria",
+      "kind": "species",
+      "name": "Homo sideria",
+      "aliases": [],
+      "mentions": ["3.73", "3.76"],
+      "note": "3.73: Garfield uses this name for the Bobs and sees them as more than digitized humans (claim 015)",
       "promotion": null
     },
     {
@@ -656,6 +695,15 @@
       "aliases": [],
       "mentions": ["3.21"],
       "note": "3.21: Hank is here, a little under 11 light-years from 82 Eridani by Bill’s account (claim 032)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:pav-council",
+      "kind": "organization",
+      "name": "Pav Council",
+      "aliases": [],
+      "mentions": ["3.74"],
+      "note": "3.74: Hazjiar plans to brief the colony’s council after hearing that the Others were defeated and the Bobs intend to step back (claim 020).",
       "promotion": null
     },
     {

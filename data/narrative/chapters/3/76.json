@@ -1,0 +1,73 @@
+{
+  "chapter": "3.76",
+  "title": "76 - Pilgrimage",
+  "summary": "[[character:bob-replicant|Bob]] returns to [[location:earth|Earth]] and stands on the ice above the former site of [[location:las-vegas|Las Vegas]], where [[character:robert-johansson|his human life]] ended in a [[event:bob-road-incident|road collision]]. He uses an android that Harvey arranged to print from [[character:howard|Howard]]’s latest published design. As glaciers approach the equator, the Bobs debate warming the planet with orbital mirrors and preserve scans of terrestrial life in the Genetic Banks. At his lab in [[location:epsilon-eridani|Epsilon Eridani]], [[character:bill|Bill]] expects to be able to reconstruct plants and animals from those scans within a few years. Bob recalls talking with his mother and [[character:andrea-johansson|Andrea]] on his last day as a human. He regrets missing a final chance to talk to his father and Alaina, and reflects that the employees he dined with may have been his closest friends. Bill and [[character:riker|Will]] join him by android. Bill is on [[location:ee-2|Ragnarök]], and Will is en route to [[location:82-eridani|82 Eridani]]. Will reports that [[location:82-eridani-2-moon-02|Valhalla]]’s atmospheric pressure has reached a workable level and that passengers aboard [[vessel:hulk-1|Bellerophon]] will find three viable settlement options when they reach the system. He thinks the dispersal of [[species:human|humanity]] gives it a good chance of survival. Bob takes up the newer Bobs’ idea of Homo sideria and decides to set out on his own. He asks his friends to store his android and plans to build stations to keep in touch over [[organization:bobnet|BobNet]]. After saying goodbye, he activates the [[technology:surge-drive|SURGE drive]] of [[vessel:heaven-1b|Heaven-1B]] and leaves Earth orbit.",
+  "date": "2263-10",
+  "location_id": "location:earth",
+  "introducing": [
+    {
+      "id": "vessel:heaven-1b",
+      "name": "Heaven-1B",
+      "description": "[[character:bob-replicant|Bob]]’s interstellar spacecraft, equipped with a [[technology:surge-drive|SURGE drive]].",
+      "current_state": "After waiting in geosynchronous orbit roughly 35,000 km above Bob’s surface position, the ship leaves Earth orbit with Bob aboard."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "location:earth",
+      "state": "Snow persists and glaciers are advancing toward the equator. The Bobs have debated whether to supply heat with orbital mirrors or let the climate evolve on its own."
+    },
+    {
+      "entity_id": "location:las-vegas",
+      "state": "The former city site is roughly two hundred meters beneath the ice surface where Bob stops."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He joins Bob’s visit to Earth remotely from Ragnarök. He expects that within a few years he will be able to reconstruct plants and animals from subatomic scans alone."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He is traveling to 82 Eridani and keeps his tau low so he can keep up with events. He thinks humanity is likely to survive now that its population is dispersed."
+    },
+    {
+      "entity_id": "location:82-eridani-2-moon-02",
+      "state": "Will reports that its atmosphere has reached a workable pressure."
+    },
+    {
+      "entity_id": "location:82-eridani",
+      "state": "Will expects Bellerophon’s passengers to be able to settle on any of three worlds when they arrive."
+    },
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He visits the former Las Vegas site and sets off alone to explore. He has asked Bill and Will to store his android and plans to build stations to stay connected to BobNet."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:earth"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "character:robert-johansson",
+    "event:bob-road-incident",
+    "character:howard",
+    "organization:bobnet",
+    "location:epsilon-eridani",
+    "character:andrea-johansson",
+    "vessel:hulk-1",
+    "species:human",
+    "technology:surge-drive"
+  ]
+}
