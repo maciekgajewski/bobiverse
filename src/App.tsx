@@ -171,10 +171,12 @@ function rootInspectorHistory(selection: SelectionIdentity): InspectorHistory {
 
 /**
  * The stack after following a link inside the open card to `next`: the
- * entries up to the current card that are still eligible, then `next`
- * unless it is already on top. Any forward branch is discarded, as for a
- * relationship link. `rewritten` reports a dropped earlier entry, which is a
- * rewrite of browser history rather than one step.
+ * entries up to the current card that are still eligible, with adjacent
+ * duplicates left by the pruning collapsed (so Back is never a no-op), then
+ * `next` unless it is already on top. Any forward branch is discarded, as
+ * for a relationship link. `rewritten` reports a dropped earlier entry,
+ * which is a generation-guarded rewrite of browser history rather than one
+ * step.
  */
 function pushInspectorHistory(
   history: InspectorHistory,
@@ -189,7 +191,14 @@ function pushInspectorHistory(
       : current
         ? [current]
         : [];
-  const base = prefix.filter(isEligible);
+  // Pruning can leave two visits to the same card side by side (Jacques,
+  // Mario, Chapter 2.59, Mario -> Jacques, Mario, Mario); keep one.
+  const base = prefix
+    .filter(isEligible)
+    .filter(
+      (entry, index, eligible) =>
+        index === 0 || !sameSelection(eligible[index - 1]!, entry),
+    );
   const rewritten = base.length !== prefix.length;
   const last = base.at(-1);
   if (last && sameSelection(last, next))
@@ -1310,8 +1319,11 @@ export default function App() {
   // A chapter link inside a card (recency, first mention, lineage birth
   // chapter, travel stop) is one inspector history step, like a
   // relationship link, so Back returns to the card it was followed from
-  // (BOB-20261130-PTEHZH). The timeline, the stepper, the chapter picker and
-  // the map badge keep `selectTimelineChapter`. Read through never moves.
+  // (BOB-20261130-PTEHZH). The timeline, the stepper and the map badge keep
+  // `selectTimelineChapter`; the chapter picker goes through `selectKnowledge`
+  // and the read-through confirmation. Read through never moves here.
+  // Entries the new view makes ineligible are pruned under the
+  // generation-guarded rewrite (`pushInspectorHistory`).
   const selectCardChapter = (chapter: string) => {
     const next = selectKnowledgeChapter(progress, chapter, narrativeChapters);
     const chapterSelection: SelectionIdentity = {

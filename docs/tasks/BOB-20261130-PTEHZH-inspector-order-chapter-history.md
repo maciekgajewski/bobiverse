@@ -82,7 +82,10 @@ No book text and no `data/` changes.
 3. Jacques → inline link to Mario → Mario's travel-history chapter link
    pushes one entry per step (three in total). Back is enabled and returns to
    Mario, Forward returns to the chapter, two Backs reach Jacques, and Read
-   through is unchanged.
+   through is unchanged. When a card chapter link moves the view so that
+   earlier entries become ineligible, they are pruned and the adjacent
+   duplicates this leaves are collapsed, so no Back step stays on the same
+   card.
 4. The chapter stepper still pushes no entry, also after a card chapter link.
 5. Existing back-nav and chapter-link tests pass unchanged or are updated
    only where they asserted the old behaviour.
@@ -144,3 +147,12 @@ On desktop and on a phone, with Read through at 2.68 or later:
   this branch does not touch) runs at 28-32 s against its 30 s budget and
   failed 4 of 6 runs; on the base code it also failed 1 of 6 at 31.9 s. It is
   a time-budget issue, not a regression.
+- Independent review of `19c0bf8`: approved, to land after the test-budget
+  branch and a full 3-browser e2e. Fold-ins: `pushInspectorHistory` collapses
+  adjacent duplicates left by pruning ineligible entries (Jacques, Mario,
+  Chapter 2.59, Mario, then Chapter 2.57 gives Jacques, Mario, 2.57, not a
+  doubled Mario), with a component test of that walk that fails when either
+  the eligibility filter or the dedupe is removed; doc tidy-ups in
+  `phase-2-desktop-ui.md` §9, ADR-0030's amendment and the `App.tsx` comment
+  (the chapter picker goes through `selectKnowledge` and the read-through
+  confirmation; pruning is a generation-guarded rewrite).

@@ -91,7 +91,12 @@ as matching Maciej's direction; task `BOB-20261116-ZBZF9F` implements it.
   chapter links inside cards push one entry. Before this, they shared
   `selectTimelineChapter` and replaced the stack with the chapter card, so
   Back and Forward were disabled after following one. The stepper, the
-  timeline and the chapter picker are unchanged.
+  timeline and the map badge still use `selectTimelineChapter`; the chapter
+  picker goes through `selectKnowledge` and the read-through confirmation.
+  All are unchanged. When the moved view makes earlier entries ineligible,
+  they are pruned under the generation-guarded rewrite, and adjacent
+  duplicates the pruning leaves are collapsed so Back never stays on the
+  same card.
 
 ## Follow-up
 
