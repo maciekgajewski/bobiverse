@@ -1,0 +1,76 @@
+{
+  "chapter": "3.12",
+  "title": "12 - Funeral for Julia",
+  "summary": "[[character:justin-hendricks|Justin]], now a captain with the New Jerusalem Space Corps, calls [[character:riker|Riker]] to say his mother is in the hospital. [[character:howard|Howard]] lends Riker [[technology:manny|Manny]], and Riker travels from Vulcan to Romulus by cargo drone in a little over an hour. Justin says [[character:julia-hendricks|Julia]] suffered an aneurysm, that her doctors expect her never to regain consciousness, and that she did not want life support if she had no prospect of recovery. At her bedside Riker touches her for the first time and discovers he can cry through the android. Justin thinks few people will choose replication because the Bobs' workload makes it look like a lifetime of compulsory labor. Riker says no one has requested it since Howard revived the process. Julia's funeral follows within days. Justin gives the eulogy and Riker helps carry the coffin. Afterward, Riker visits Howard in [[technology:vr|VR]]. Howard describes his relationship with [[character:dr-sheehy|Bridget]] as close companionship without sex, and the two reflect on the grief of outliving people they love.",
+  "date": "2218-10",
+  "location_id": "location:vulcan",
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "Grieving Julia, he has used an android for the first time to visit her in the hospital and serve as a pallbearer at her funeral. He returns to his own VR in the Solar System."
+    },
+    {
+      "entity_id": "character:justin-hendricks",
+      "parent_id": "character:julia-hendricks",
+      "current_state": "A New Jerusalem Space Corps captain and a father, he tells Riker about his mother's prognosis and delivers her eulogy."
+    },
+    {
+      "entity_id": "character:dexter",
+      "current_state": "He remains in [[location:omicron2-eridani]] as its resident Bob. He has worked to make the colonies less dependent on replicants, and only about two matters a week now require his attention."
+    },
+    {
+      "entity_id": "location:omicron2-eridani",
+      "state": "Twelve enclaves have settlements across Vulcan and Romulus, each with at least one spacecraft. The New Jerusalem Space Corps operates six freight and transport ships loosely derived from the second Heaven design."
+    },
+    {
+      "entity_id": "character:julia-hendricks",
+      "current_state": "She dies after suffering an aneurysm at home on Romulus while caring for Justin's children.",
+      "status_events": [
+        {
+          "kind": "died",
+          "date": "2218-10"
+        }
+      ]
+    },
+    {
+      "entity_id": "character:howard",
+      "current_state": "He lends Riker Manny. He describes his relationship with Bridget as close and nonsexual and thinks Rosie is unlikely to seek him out for another confrontation after Bridget spoke to her children."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:justin-hendricks",
+      "role": "other",
+      "location_id": "location:romulus"
+    },
+    {
+      "character_id": "character:julia-hendricks",
+      "role": "other",
+      "location_id": "location:romulus"
+    },
+    {
+      "character_id": "character:howard",
+      "role": "other",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:spike",
+      "role": "other"
+    }
+  ],
+  "mentions": [
+    "technology:manny",
+    "character:cranston",
+    "character:andrea-johansson",
+    "technology:vr",
+    "character:dr-sheehy",
+    "character:rosie",
+    "species:human",
+    "character:george-butterworth"
+  ]
+}

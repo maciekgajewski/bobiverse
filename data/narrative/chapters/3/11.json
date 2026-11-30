@@ -1,0 +1,46 @@
+{
+  "chapter": "3.11",
+  "title": "11 - Remains",
+  "summary": "[[character:bill]] pauses work on [[technology:bullwinkle]] and directs his [[technology:roamers]] to carry on while he meets [[character:mario]] in [[technology:vr|VR]], where Mario asks [[technology:jeeves]] for coffee. Mario’s scouts near [[location:gliese-877]] have found five more worlds that the [[species:others|Others]] depopulated. One had a civilization between the late industrial and early atomic stages. Mario sees no resolution in which the Others survive, but says the lack of metal in the area limits what his group can do. Bill doubts that [[character:daedalus]] and [[character:icarus]] will succeed. He agrees to approach [[character:claude]], who is taking a group of the [[event:battle-for-delta-pavonis|Delta Pavonis defenders]] to [[location:gamma-pavonis]]. Bill worries that the loss has left Claude focused on defending Gamma Pavonis, and Mario estimates that Bill has a few years to make his case before they arrive.",
+  "date": "2223-03",
+  "location_id": "location:epsilon-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He agrees to seek Claude’s cooperation against the Others. He worries that Claude has taken the defeat hard and is focused on defending Gamma Pavonis."
+    },
+    {
+      "entity_id": "character:mario",
+      "current_state": "His scouts have found five more worlds depopulated by the Others. With no metal available nearby, he asks Bill to seek help from Claude’s group."
+    },
+    {
+      "entity_id": "character:claude",
+      "current_state": "He is traveling to Gamma Pavonis with many of the Bobs who defended Delta Pavonis. According to Bill, Claude has been talking about defending their destination."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:mario",
+      "role": "other",
+      "location_id": "location:gliese-54"
+    }
+  ],
+  "mentions": [
+    "technology:bullwinkle",
+    "technology:roamers",
+    "technology:vr",
+    "technology:jeeves",
+    "location:gliese-877",
+    "species:others",
+    "character:daedalus",
+    "character:icarus",
+    "location:delta-pavonis",
+    "event:battle-for-delta-pavonis",
+    "location:gamma-pavonis"
+  ]
+}

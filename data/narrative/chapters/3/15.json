@@ -1,0 +1,80 @@
+{
+  "chapter": "3.15",
+  "title": "15 - Enclaves",
+  "summary": "As returning transports and new ships carry more refugees away, [[character:charles]] tells [[character:riker]] in [[technology:vr|VR]] that dwindling supplies of easily recovered metal are slowing construction. Riker estimates that even a fleet of 100 could take 560 years to finish the evacuation. The enclaves may have only another 50 to 100 years under current conditions. Moving underground or into the ice could extend their survival indefinitely, but would leave them dependent on the Bobs and [[technology:kudzu-gardens|orbital farms]]. The conversation reminds Riker how much he misses [[character:homer]] and how many people he has lost, including [[character:george-butterworth|Butterworth]] and [[character:julia-hendricks]]. He takes a mass stasis proposal to the [[organization:united-nations|UN]]. Making 14 million pods could take about 50 years and would divert all future shipbuilding and require dismantling a dozen returning ships. Ships returning after those twelve could still carry evacuees. [[character:swarna-misra]] declines to endorse the proposal, fearing that perhaps half the population would die waiting for pods and that the rest could spend centuries in stasis. [[character:minister-macintyre|Minister MacIntyre]] questions whether the Bobs would revive them. The current evacuation schedule continues pending further debate.",
+  "date": "2227-04",
+  "location_id": "location:sol",
+  "introducing": [
+    {
+      "id": "character:swarna-misra",
+      "name": "Swarna Misra",
+      "description": "A [[organization:united-nations|UN]] delegate whom [[character:riker]] considers especially level-headed. She weighs evacuation policy against its effects on the survivors’ ability to make decisions about their lives.",
+      "current_state": "She declines to endorse mass stasis. She estimates that perhaps seven million people would die before pods were ready and that those who enter stasis could remain there for centuries."
+    },
+    {
+      "id": "character:minister-macintyre",
+      "name": "Minister MacIntyre",
+      "description": "New Zealand’s representative at the [[organization:united-nations|UN]] and successor to [[character:ambassador-gerrold|Gerrold]] after the VEHEMENT affair. He is nearly as hostile to [[character:riker]] as his predecessor was.",
+      "current_state": "He asks what guarantees the survivors would have of being revived from stasis and takes Riker’s reply as a threat."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He continues the evacuation and has put mass stasis before the UN for debate. He estimates that a fleet of 100 ships would move about 25,000 people a year, too slowly for the enclaves under current conditions."
+    },
+    {
+      "entity_id": "character:charles",
+      "current_state": "He is diverting more drones to salvage and has roamers gathering surface scraps. Printers sometimes sit idle awaiting material, and he estimates output is about 20 percent below potential."
+    },
+    {
+      "entity_id": "location:earth",
+      "state": "Nearly one million people have left. Charles estimates the remaining enclaves may stay viable for another 50 to 100 years. Moving below ground or into ice could sustain them longer at the cost of relying on outside industry and food production."
+    },
+    {
+      "entity_id": "organization:united-nations",
+      "current_state": "It continues the existing evacuation schedule while further debate on the mass stasis proposal is pending."
+    },
+    {
+      "entity_id": "character:ambassador-gerrold",
+      "current_state": "Minister MacIntyre has succeeded him as New Zealand’s representative."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:charles",
+      "role": "other",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:swarna-misra",
+      "role": "other",
+      "location_id": "location:earth"
+    },
+    {
+      "character_id": "character:minister-macintyre",
+      "role": "other",
+      "location_id": "location:earth"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "technology:3d-printers",
+    "species:human",
+    "event:solar-system-war",
+    "technology:roamers",
+    "character:oliver",
+    "location:alpha-centauri",
+    "species:others",
+    "technology:kudzu-gardens",
+    "character:homer",
+    "character:george-butterworth",
+    "character:julia-hendricks",
+    "organization:vehement"
+  ]
+}

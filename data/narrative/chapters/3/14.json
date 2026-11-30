@@ -1,0 +1,79 @@
+{
+  "chapter": "3.14",
+  "title": "14 - Friends",
+  "summary": "[[character:howard|Howard]] joins [[character:dr-sheehy|Bridget]] and four of her longtime friends for dinner. [[character:arnie|Arnie]] brings up Howard’s android body, and Howard uses humor to put the group at ease before explaining how the Bobs try to make their androids feel and behave like people. He asks them to see him as an amputee with an unusually complete prosthesis. When [[character:kumar|Kumar]] asks whether the Bobs might use their military advantage to take power, Howard rejects the idea. He says they intend to confront the [[species:others|Others]] and would be more likely to leave afterward than to govern. Later, Bridget tells Howard she wants people to get used to him and treat him like anyone else. He agrees to help and keeps thinking about Kumar’s question.",
+  "date": "2218-05",
+  "location_id": "location:vulcan",
+  "introducing": [
+    {
+      "id": "character:kumar",
+      "name": "Kumar",
+      "description": "A friend of [[character:dr-sheehy|Bridget Sheehy]] from her time working as a biologist. He and Reeda are a couple in her social circle on Vulcan."
+    },
+    {
+      "id": "character:reeda",
+      "name": "Reeda",
+      "description": "Kumar’s partner and a friend of [[character:dr-sheehy|Bridget Sheehy]] from her time working as a biologist."
+    },
+    {
+      "id": "character:arnie",
+      "name": "Arnie",
+      "description": "Sylvie’s partner and a friend of [[character:dr-sheehy|Bridget Sheehy]] from her time working as a biologist."
+    },
+    {
+      "id": "character:sylvie",
+      "name": "Sylvie",
+      "description": "Arnie’s partner and a friend of [[character:dr-sheehy|Bridget Sheehy]] from her time working as a biologist."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He agrees to help Bridget make his android presence feel ordinary to people around them. Kumar’s question about the Bobs taking power leaves him uneasy about his own answer that they would probably leave once the Others are dealt with."
+    },
+    {
+      "entity_id": "character:dr-sheehy",
+      "current_state": "She thinks her friends have grown comfortable with Howard and wants people, including some individuals she has in mind, to see him as an ordinary person."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:dr-sheehy",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:kumar",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:reeda",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:arnie",
+      "role": "other",
+      "location_id": "location:vulcan"
+    },
+    {
+      "character_id": "character:sylvie",
+      "role": "other",
+      "location_id": "location:vulcan"
+    }
+  ],
+  "mentions": [
+    "technology:manny",
+    "technology:android-project",
+    "species:human",
+    "species:others",
+    "character:bob-replicant",
+    "technology:vr"
+  ]
+}

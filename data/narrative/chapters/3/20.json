@@ -1,0 +1,53 @@
+{
+  "chapter": "3.20",
+  "title": "20 - Life",
+  "summary": "After losing earlier probes, [[character:howard|Howard]] flies a [[technology:surge-drive|SURGE]] drone into [[location:odin|Odin]]’s clouds and films a flock of large, tentacled organisms. He recalls the drone when its readings become worrying and calls [[character:dr-sheehy|Bridget]] with the footage. He prints a headset and gloves from old gaming plans and uses them to bring her into his beach simulation, where she explores his survey of Odin’s ecosystem. Howard has given her a younger avatar in hopes of making replication more appealing despite his promise to stop pressing her. Bridget sees what he is doing and declines. After she leaves the simulation, he switches to [[technology:manny|Manny]] and she embraces him.",
+  "date": "2219-06",
+  "location_id": "location:hip-14101",
+  "introducing": [
+    {
+      "id": "location:odin",
+      "name": "Odin",
+      "kind": "planet",
+      "parent_location_id": "location:hip-14101",
+      "parent_relation": "orbits",
+      "body_class": "gas_giant",
+      "description": "A gas giant near the outer edge of its system’s habitable zone. Slightly smaller than Saturn, it has much more active weather because it orbits nearer its star. Its reactive atmosphere is layered by latitude and altitude and sustains an ecosystem with sunlight-driven producers and animal consumers.",
+      "visual_description": "Breaks in the cloud cover reveal immense, colored clouds of organic matter hundreds of kilometers below.",
+      "state": "[[character:howard]] is cataloging its airborne life. A SURGE drone has filmed a flock of tentacled organisms perhaps 50 meters long in the upper-middle cloud layer."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "location:hip-14101",
+      "description": "A star system with an appealing star and plenty of metal. A Jovian on the far rim of the habitable zone leaves no room for a terrestrial planet. [[character:howard]] surveys its gas giant with successive atmospheric probes. The Jovian, [[location:odin|Odin]], supports a diverse atmospheric ecosystem.",
+      "state": "[[character:howard]] has confirmed airborne life on [[location:odin|Odin]] and is cataloging its ecosystem."
+    },
+    {
+      "entity_id": "character:howard",
+      "current_state": "He is cataloging Odin’s native life. He wants Bridget to consider replication and has tried to make it appealing by showing her a younger version of herself in VR."
+    },
+    {
+      "entity_id": "character:dr-sheehy",
+      "current_state": "She is keen to examine Odin’s wildlife and declines replication after trying Howard’s VR interface. She reconnects with him through an embrace once she returns to her living room."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:hip-14101"
+    },
+    {
+      "character_id": "character:dr-sheehy",
+      "role": "other",
+      "location_id": "location:vulcan"
+    }
+  ],
+  "mentions": [
+    "technology:surge-drive",
+    "technology:manny",
+    "technology:vr",
+    "organization:free-american-independent-theocratic-hegemony"
+  ]
+}

@@ -154,7 +154,7 @@
       "kind": "technology",
       "name": "Cupid Bug hunter",
       "aliases": [],
-      "mentions": ["2.31"],
+      "mentions": ["2.31", "3.18"],
       "note": "2.31: Howard's small autonomous drone for hunting the adult Cupid Bug, to join the Landing surveillance system (claims 036-038, 051, 053).",
       "promotion": null
     },
@@ -228,6 +228,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:exodus-43",
+      "kind": "vessel",
+      "name": "Exodus-43",
+      "aliases": [],
+      "mentions": ["3.18"],
+      "note": "3.18: one of the three colony ships at 82 Eridani; the colony leaders meet in its common area after waking.",
+      "promotion": null
+    },
+    {
       "id": "candidate:exodus-7",
       "kind": "vessel",
       "name": "Exodus-7",
@@ -255,12 +264,30 @@
       "promotion": null
     },
     {
+      "id": "candidate:fibrex",
+      "kind": "technology",
+      "name": "fibrex",
+      "aliases": [],
+      "mentions": ["3.13", "3.19"],
+      "note": "3.13: Transparent material used for the dome over the Helium prototype (claim 009). 3.19: Amhor’s dome material retains less infrared than standard glass (claim 007).",
+      "promotion": null
+    },
+    {
       "id": "candidate:florianopolis",
       "kind": "location",
       "name": "Florianópolis",
       "aliases": [],
       "mentions": ["2.18", "2.21", "2.23"],
       "note": "2.18: Brazilian city named in passing; attack city only implied (claim 021). Earlier: plain text in the 2.7 data (bombings), so first_mentioned should be 2.7 if promoted.",
+      "promotion": null
+    },
+    {
+      "id": "candidate:freida",
+      "kind": "character",
+      "name": "Freida",
+      "aliases": [],
+      "mentions": ["3.19"],
+      "note": "3.19: planning technician on Amhor who asks Marcus what the group will do.",
       "promotion": null
     },
     {
@@ -306,6 +333,15 @@
       }
     },
     {
+      "id": "candidate:harvard",
+      "kind": "organization",
+      "name": "Harvard",
+      "aliases": [],
+      "mentions": ["3.18"],
+      "note": "3.18: Katsu Ito received his education there (claim 018).",
+      "promotion": null
+    },
+    {
       "id": "candidate:hawaii",
       "kind": "location",
       "name": "Hawaii",
@@ -339,6 +375,24 @@
       }
     },
     {
+      "id": "candidate:japan",
+      "kind": "location",
+      "name": "Japan",
+      "aliases": [],
+      "mentions": ["3.18"],
+      "note": "3.18: origin of one colony ship and the enclave led by Katsu Ito (005, 018).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:jenny",
+      "kind": "character",
+      "name": "Jenny",
+      "aliases": [],
+      "mentions": ["3.12"],
+      "note": "3.12: Riker says she died long ago (claim 031)",
+      "promotion": null
+    },
+    {
       "id": "candidate:maldives",
       "kind": "location",
       "name": "Maldives",
@@ -366,12 +420,48 @@
       "promotion": null
     },
     {
+      "id": "candidate:milky-way",
+      "kind": "location",
+      "name": "Milky Way",
+      "aliases": [],
+      "mentions": ["3.17"],
+      "note": "3.17: Galaxy shown in the panoramic display during transit (claim 005)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:minnesota",
+      "kind": "location",
+      "name": "Minnesota",
+      "aliases": [],
+      "mentions": ["3.14"],
+      "note": "3.14: Howard recalls a human childhood in Minnesota (claim 012)",
+      "promotion": null
+    },
+    {
       "id": "candidate:new-jerusalem",
       "kind": "location",
       "name": "New Jerusalem",
       "aliases": [],
-      "mentions": ["2.45", "2.58"],
+      "mentions": ["2.45", "2.58", "3.12"],
       "note": "2.45: Cranston's territory, where Howard's whiskey arrives despite his ban. 2.58: a democracy with religious and civil authority separated again after Cranston resigns. Kind and host system unstated.",
+      "promotion": null
+    },
+    {
+      "id": "candidate:new-jerusalem-space-corps",
+      "kind": "organization",
+      "name": "New Jerusalem Space Corps",
+      "aliases": [],
+      "mentions": ["3.12"],
+      "note": "3.12: Justin is a captain in its six-ship freight and transport fleet, loosely based on the second Heaven design (claim 007)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:new-male",
+      "kind": "location",
+      "name": "New Malé",
+      "aliases": [],
+      "mentions": ["3.13"],
+      "note": "3.13: Population center roughly three miles from Marcus’s demonstration site on the Great Northern Mat (claim 005).",
       "promotion": null
     },
     {
@@ -379,7 +469,7 @@
       "kind": "location",
       "name": "New Zealand",
       "aliases": [],
-      "mentions": ["2.18", "2.28", "2.43"],
+      "mentions": ["2.18", "2.28", "2.43", "3.15"],
       "note": "2.18: delegate affiliation. 2.28: source of Homer's control signal; VEHEMENT tech centre (claims 039, 041-042). 2.43: both ship-buster strikes (claims 021, 026). Plain text in 1.41, 1.49 data.",
       "promotion": null
     },
@@ -390,6 +480,15 @@
       "aliases": [],
       "mentions": ["2.59", "2.60", "2.64"],
       "note": "2.59: small, dim M star; the Others' new expedition from GL 877 appears bound for it (004-006). 2.60: Claude links the choice to Gamma's low metallicity (024). 2.64: Bill recaps it (006).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:orion-cygnus-arm",
+      "kind": "location",
+      "name": "Orion-Cygnus arm",
+      "aliases": [],
+      "mentions": ["3.17"],
+      "note": "3.17: Galactic arm visible in the annotated panorama (claim 005)",
       "promotion": null
     },
     {
@@ -459,6 +558,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:sagittarius-a-star",
+      "kind": "location",
+      "name": "Sagittarius A-Star",
+      "aliases": [],
+      "mentions": ["3.17"],
+      "note": "3.17: Proposed destination for Icarus and Daedalus after their delivery (claim 021)",
+      "promotion": null
+    },
+    {
       "id": "candidate:saint-lucia",
       "kind": "location",
       "name": "Saint Lucia",
@@ -499,7 +607,7 @@
       "kind": "location",
       "name": "Vancouver Island",
       "aliases": [],
-      "mentions": ["2.21"],
+      "mentions": ["2.21", "3.18"],
       "note": "2.21: destination of the bombed food delivery (claims 007-008); place on Earth below location granularity, plain text in summary and states.",
       "promotion": null
     },

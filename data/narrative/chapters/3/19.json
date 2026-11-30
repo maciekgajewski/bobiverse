@@ -1,0 +1,73 @@
+{
+  "chapter": "3.19",
+  "title": "19 - Cities Attacked",
+  "summary": "[[character:vinnie]] tells the group on [[location:amhor]] that the [[organization:poseidon-administrative-council|Council]] has declared the flying-city residents deserters, issued arrest warrants and begun seizing assets it can reach. [[character:kal]] adds that trade and contact have been cut off. [[character:marcus]] finds that he has lost access to the colony’s operations channels. He intends to avoid initiating hostilities and has warned the Council that other Bobs would intervene if it uses force. [[character:denu]] argues that the cities are well placed to feed themselves. Marcus’s drones show security forces taking positions around orbital stockpiles, and he believes the Council has laid claim to the orbital [[technology:autofactory|autofactories]]. His own [[technology:3d-printers|printers]] give him a way to rebuild industry, but getting fabrication and mining running would take time. While he talks through the threat to their access to space, his decoy’s signal drops and he concludes the Council has destroyed it.",
+  "date": "2215-09",
+  "location_id": "location:eta-cassiopeiae-3",
+  "introducing": [
+    {
+      "id": "location:amhor",
+      "name": "Amhor",
+      "kind": "locale",
+      "parent_location_id": "location:eta-cassiopeiae-3",
+      "parent_relation": "located_on",
+      "description": "An inhabited flying city on [[location:eta-cassiopeiae-3|Poseidon]]. Its dome shelters a grassy perimeter and an air circulation system keeps the interior comfortable.",
+      "colony_of": ["species:human"],
+      "state": "Residents who can work from the grass often do so. The Council has cut trade and contact with the flying cities and issued warrants for residents’ arrest."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:marcus",
+      "current_state": "The Council has cut his access to the colony’s operations channels. He intends to avoid initiating hostilities. At Amhor, he loses his decoy’s signal and concludes it has been destroyed."
+    },
+    {
+      "entity_id": "character:vinnie",
+      "current_state": "At Amhor, he brings news that the Council has declared flying-city residents deserters and begun seizing assets it can reach."
+    },
+    {
+      "entity_id": "character:kal",
+      "current_state": "At Amhor, he is designing a new way to harvest fish and reports that the Council has halted trade and contact with the cities."
+    },
+    {
+      "entity_id": "organization:poseidon-administrative-council",
+      "current_state": "It has declared flying-city residents deserters, cut trade and contact, issued arrest warrants and begun seizing reachable assets. Its forces are positioned around orbital stockpiles, and Marcus believes it has claimed the autofactories there."
+    },
+    {
+      "entity_id": "character:denu",
+      "current_state": "Denu questions the embargo’s leverage, saying the flying cities house a third of Poseidon’s population, produce half its food calories and drew most technical workers in the first month."
+    },
+    {
+      "entity_id": "location:eta-cassiopeiae-3",
+      "state": "The Council has suspended trade and contact with the flying cities and placed security forces around orbital supplies. Denu says the cities house a third of the population and provide half its food calories."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:marcus",
+      "role": "lead",
+      "location_id": "location:amhor"
+    },
+    {
+      "character_id": "character:vinnie",
+      "role": "other",
+      "location_id": "location:amhor"
+    },
+    {
+      "character_id": "character:kal",
+      "role": "other",
+      "location_id": "location:amhor"
+    },
+    {
+      "character_id": "character:denu",
+      "role": "other",
+      "location_id": "location:amhor"
+    }
+  ],
+  "mentions": [
+    "technology:autofactory",
+    "technology:ship-busters",
+    "technology:roamers",
+    "technology:3d-printers"
+  ]
+}

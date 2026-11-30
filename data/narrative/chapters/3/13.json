@@ -1,0 +1,84 @@
+{
+  "chapter": "3.13",
+  "title": "13 - Flying Cities",
+  "summary": "Appearing in his android after roughly fifteen years of work on the project, [[character:marcus|Marcus]] unveils [[location:helium|Helium]] near New Malé on the [[location:great-northern-mat|Great Northern Mat]]. Its [[technology:surge-drive|SURGE]] coils lift the platform without putting occupants in free fall. He wants residents to be able to move out from under the [[organization:poseidon-administrative-council|Council]] while keeping their jobs. The visitors board the prototype, and [[character:gina|Gina]] identifies facilities a larger city will need. Marcus plans to make the project public and submit the designs to the government. Gina warns that the Council may come after him personally. He decides to be less open about his own movements, mindful that the Council has had access to [[technology:autofactory|autofactories]] and [[technology:3d-printers|printers]] long enough to build equipment he may know nothing about.",
+  "date": "2215-02",
+  "location_id": "location:eta-cassiopeiae-3",
+  "introducing": [
+    {
+      "id": "location:great-northern-mat",
+      "name": "Great Northern Mat",
+      "kind": "locale",
+      "parent_location_id": "location:eta-cassiopeiae-3",
+      "parent_relation": "located_on",
+      "description": "An inhabited vegetation mat on [[location:eta-cassiopeiae-3|Poseidon]], where New Malé is a population center.",
+      "colony_of": ["species:human"]
+    },
+    {
+      "id": "character:yoshi",
+      "name": "Yoshi",
+      "description": "A senior engineer specializing in infrastructure on [[location:eta-cassiopeiae-3|Poseidon]] and a workplace friend of [[character:kal|Kal]].",
+      "current_state": "He attends the Helium demonstration and asks Marcus how the platform stays aloft without putting the occupants in free fall."
+    },
+    {
+      "id": "location:helium",
+      "name": "Helium",
+      "kind": "locale",
+      "parent_location_id": "location:eta-cassiopeiae-3",
+      "parent_relation": "located_on",
+      "description": "Marcus’s prototype flying city on Poseidon. The circular platform is about 100 feet across, with a clear dome that regulates the interior climate. SURGE coils in hemispherical housings beneath the deck provide lift while leaving the occupied area outside their field.",
+      "state": "Marcus demonstrates the prototype over the Great Northern Mat and brings visitors aboard. It has a bare metal deck and still lacks facilities needed for a community."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:marcus",
+      "current_state": "He demonstrates Helium and plans a larger city whose designs he intends to make public. After Gina warns that the Council may target him, he decides to be less open about his whereabouts and activities."
+    },
+    {
+      "entity_id": "character:vinnie",
+      "current_state": "He attends the Helium demonstration and expects the Council to try to stop the project."
+    },
+    {
+      "entity_id": "character:gina",
+      "current_state": "She identifies facilities needed for an inhabited flying city and warns that opening it to residents could admit Council spies. She believes the authorities will target Marcus if his project threatens their power."
+    },
+    {
+      "entity_id": "location:eta-cassiopeiae-3",
+      "state": "Marcus has demonstrated an airborne platform intended as a prototype for housing outside the Council’s control. Its successor is intended to support a community whose residents can keep their existing jobs."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:marcus",
+      "role": "lead",
+      "location_id": "location:great-northern-mat"
+    },
+    {
+      "character_id": "character:yoshi",
+      "role": "other",
+      "location_id": "location:great-northern-mat"
+    },
+    {
+      "character_id": "character:vinnie",
+      "role": "other",
+      "location_id": "location:great-northern-mat"
+    },
+    {
+      "character_id": "character:kal",
+      "role": "other",
+      "location_id": "location:great-northern-mat"
+    },
+    {
+      "character_id": "character:gina",
+      "role": "other",
+      "location_id": "location:great-northern-mat"
+    }
+  ],
+  "mentions": [
+    "technology:surge-drive",
+    "organization:poseidon-administrative-council",
+    "technology:autofactory",
+    "technology:3d-printers"
+  ]
+}
