@@ -960,6 +960,14 @@ first activation; later activation, restart, transfer, or recovery does not. The
 is invalid in zero state, is independently optional from `birth_date`, and follows
 ordinary set, replace, clear, reader-order, and story-time projection semantics.
 
+A character may carry optional `replicant_of`
+([ADR-0035](adrs/0035-replicant-of-field.md)), the original it is a replicant of.
+It is identity gated by Read through only, never by the soft ceiling. Validation
+enforces a resolving, non-self target that is itself an original, and that a copy of
+a replicant carries its parent's value. The shared inspector's type label reads
+"Character · a Bob" for `character:robert-johansson` and "Character · Replicant"
+for any other target (`replicantLineLabel`).
+
 For a selected character with a projected parent, the shared wide and compact
 inspector derives a linear direct-parent-first ancestor list from the current
 `NarrativeWorld`. It stops at missing or repeated IDs and never reads raw chapter

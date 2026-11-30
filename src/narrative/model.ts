@@ -83,6 +83,11 @@ export interface NarrativeEntity extends NarrativeRecord {
     effective_date: string;
   };
   status_event?: NarrativeStatusEvent;
+  /**
+   * ADR-0035: the original this character is a replicant of. Identity: the
+   * latest write read, never cut by the soft ceiling. Null once cleared.
+   */
+  replicant_of?: string | null;
 }
 
 export const narrativeActivityReasons = [
@@ -1390,6 +1395,81 @@ function isMentionTargetId(value: string): boolean {
   );
 }
 
+/**
+ * ADR-0035: a `replicant_of` target must resolve like `parent_id`. It is kept
+ * out of `collectReferences`: it classifies the character and is not a
+ * reference the chapter makes, so it neither makes a supplemental mention of
+ * the original redundant nor needs one.
+ */
+function assertReplicantTargetResolves(
+  record: NarrativeRecord,
+  availableIds: ReadonlySet<string>,
+  label: string,
+): void {
+  const target = record.replicant_of;
+  if (typeof target === "string" && !availableIds.has(target))
+    throw new Error(`${label} references unavailable entity ${target}.`);
+}
+
+/** Reading-order `parent_id` and `replicant_of` of every character (ADR-0035). */
+interface ReplicantIdentity {
+  readonly parents: Map<string, string>;
+  readonly lines: Map<string, string>;
+}
+
+function applyReplicantIdentityWrites(
+  identity: ReplicantIdentity,
+  records: readonly unknown[],
+  idField: "id" | "entity_id",
+): void {
+  for (const candidate of records) {
+    if (!candidate || typeof candidate !== "object") continue;
+    const record = candidate as NarrativeRecord;
+    const id = record[idField];
+    if (typeof id !== "string" || !id.startsWith("character:")) continue;
+    for (const [field, values] of [
+      ["parent_id", identity.parents],
+      ["replicant_of", identity.lines],
+    ] as const) {
+      if (!Object.hasOwn(record, field)) continue;
+      const value = record[field];
+      if (typeof value === "string") values.set(id, value);
+      else values.delete(id);
+    }
+  }
+}
+
+/**
+ * ADR-0035 rules on the characters as projected after a chapter (or the zero
+ * state): a character is not a replicant of itself, the target is an original
+ * (carries no `replicant_of`), and a child whose parent carries
+ * `replicant_of` carries the same value. A replicant without `parent_id` is
+ * valid.
+ */
+function assertReplicantIdentity(
+  identity: ReplicantIdentity,
+  label: string,
+): void {
+  for (const [id, line] of identity.lines) {
+    if (line === id)
+      throw new Error(
+        `${label}: ${id} cannot be replicant_of itself (ADR-0035).`,
+      );
+    const targetLine = identity.lines.get(line);
+    if (targetLine !== undefined)
+      throw new Error(
+        `${label}: ${id} is replicant_of ${line}, which is itself replicant_of ${targetLine}; the target must be an original (ADR-0035).`,
+      );
+  }
+  for (const [child, parent] of identity.parents) {
+    const line = identity.lines.get(parent);
+    if (line === undefined || identity.lines.get(child) === line) continue;
+    throw new Error(
+      `${label}: ${child} has parent ${parent}, which is replicant_of ${line}, so ${child} must also be replicant_of ${line} (ADR-0035).`,
+    );
+  }
+}
+
 function assertReferencesResolve(
   record: NarrativeRecord,
   availableIds: ReadonlySet<string>,
@@ -2415,7 +2495,18 @@ function validateNarrativeCorpusSemantics(
       assetIds,
       `Zero-state entity ${entity.id}`,
     );
+    assertReplicantTargetResolves(
+      entity,
+      availableIds,
+      `Zero-state entity ${entity.id}`,
+    );
   }
+  const replicantIdentity: ReplicantIdentity = {
+    parents: new Map(),
+    lines: new Map(),
+  };
+  applyReplicantIdentityWrites(replicantIdentity, zeroStateEntities, "id");
+  assertReplicantIdentity(replicantIdentity, "Zero state");
   const books = asRecord(corpus.books.books, "Book catalogue books");
   const chapters = [...corpus.chapters].sort((left, right) =>
     compareChapter(chapterId(left), chapterId(right)),
@@ -2505,6 +2596,11 @@ function validateNarrativeCorpusSemantics(
         { ...introduced, colony_of: undefined },
         new Set([...availableIds, ...introducedThisChapter]),
         assetIds,
+        `Introduction ${entityId}`,
+      );
+      assertReplicantTargetResolves(
+        introduced,
+        new Set([...availableIds, ...introducedThisChapter]),
         `Introduction ${entityId}`,
       );
       if (
@@ -2617,7 +2713,11 @@ function validateNarrativeCorpusSemantics(
           `Update ${targetId} references unavailable birth chapter ${update.birth_chapter}.`,
         );
       }
-      const { parent_id: parentId, ...updateWithoutParent } = update;
+      const {
+        parent_id: parentId,
+        replicant_of: replicantOf,
+        ...updateWithoutParent
+      } = update;
       assertReferencesResolve(
         updateWithoutParent,
         availableIds,
@@ -2630,6 +2730,14 @@ function validateNarrativeCorpusSemantics(
       ) {
         throw new Error(
           `Update ${targetId} references unavailable entity ${parentId}.`,
+        );
+      }
+      if (
+        typeof replicantOf === "string" &&
+        !availableAfterIntroductions.has(replicantOf)
+      ) {
+        throw new Error(
+          `Update ${targetId} references unavailable entity ${replicantOf}.`,
         );
       }
       if (
@@ -2726,6 +2834,9 @@ function validateNarrativeCorpusSemantics(
       eventDates,
       statusHistory,
     );
+    applyReplicantIdentityWrites(replicantIdentity, introductions, "id");
+    applyReplicantIdentityWrites(replicantIdentity, updates, "entity_id");
+    assertReplicantIdentity(replicantIdentity, `Chapter ${id}`);
     for (const entityId of introducedThisChapter) {
       availableIds.add(entityId);
     }
