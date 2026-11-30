@@ -216,17 +216,87 @@ describe("replicant_of (ADR-0035) validation", () => {
   });
 
   it("does not make the original a structural mention target", () => {
-    const corpus = corpusWithOriginal();
-    // Chapter 1.14+ rules are not exercised by the fixture, so assert the
-    // weaker contract: a mention of the original beside a replicant_of write
-    // still validates.
-    introductions(corpus, 0).push({
-      id: first,
-      name: "Fixture First",
-      replicant_of: original,
-    });
-    corpus.chapters[0]!.mentions = [original];
-    expect(() => validateNarrativeCorpus(corpus)).not.toThrow();
+    // Structural references count against supplemental mentions only from
+    // chapter 1.14, so the fixture adds one.
+    const withChapter114 = (introduced: Writable) => {
+      const corpus = corpusWithOriginal();
+      corpus.chapters.push({
+        chapter: "1.14",
+        title: "Fixture chapter 1.14",
+        summary: "A fictional chapter for structural-mention tests.",
+        date: "2200.3",
+        location_id: "location:earth",
+        introducing: [introduced],
+        mentions: [original],
+      });
+      return corpus;
+    };
+    // Control: parent_id is structural there, so the same mention is rejected.
+    expect(() =>
+      validateNarrativeCorpus(
+        withChapter114({
+          id: first,
+          name: "Fixture First",
+          parent_id: original,
+          replicant_of: original,
+        }),
+      ),
+    ).toThrow(
+      `supplemental mention target is already represented structurally in this chapter: ${original}.`,
+    );
+    // replicant_of alone is identity, not a structural reference.
+    expect(() =>
+      validateNarrativeCorpus(
+        withChapter114({
+          id: first,
+          name: "Fixture First",
+          replicant_of: original,
+        }),
+      ),
+    ).not.toThrow();
+  });
+
+  it("lets a child of a cleared replicant carry no value or a different one", () => {
+    const otherOriginal = "character:fixture-other-original";
+    const withClearedParent = (child: Writable | null, clear = true) => {
+      const corpus = corpusWithOriginal();
+      (corpus.zeroState.entities as Writable[]).push({
+        id: otherOriginal,
+        name: "Fixture Other Original",
+      });
+      introductions(corpus, 0).push({
+        id: first,
+        name: "Fixture First",
+        replicant_of: original,
+      });
+      if (clear)
+        updates(corpus, 1).push({ entity_id: first, replicant_of: null });
+      if (child)
+        introductions(corpus, 1).push({
+          id: second,
+          name: "Fixture Second",
+          parent_id: first,
+          ...child,
+        });
+      return corpus;
+    };
+    // Without the clear, a child must inherit the line.
+    expect(() => validateNarrativeCorpus(withClearedParent({}, false))).toThrow(
+      `Chapter 1.2: ${second} has parent ${first}, which is replicant_of ${original}, so ${second} must also be replicant_of ${original} (ADR-0035).`,
+    );
+    expect(() =>
+      validateNarrativeCorpus(withClearedParent(null)),
+    ).not.toThrow();
+    expect(() => validateNarrativeCorpus(withClearedParent({}))).not.toThrow();
+    expect(() =>
+      validateNarrativeCorpus(
+        withClearedParent({ replicant_of: otherOriginal }),
+      ),
+    ).not.toThrow();
+    // The cleared parent may itself become a valid target again.
+    expect(() =>
+      validateNarrativeCorpus(withClearedParent({ replicant_of: first })),
+    ).not.toThrow();
   });
 
   it("enforces the schema shape", () => {
