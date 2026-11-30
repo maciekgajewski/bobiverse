@@ -67,6 +67,9 @@ async function openChapterFromBadge(
 test("desktop: the eyebrow stepper walks chapters up to Read through", async ({
   page,
 }) => {
+  // Local observation (piotr, isolated --workers=1, Book 3 through 3.60):
+  // WebKit finishes in ~19.6–20.1s. Assertions are unchanged.
+  test.setTimeout(45_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await seed(page, "1.2");
   await page.goto("/");

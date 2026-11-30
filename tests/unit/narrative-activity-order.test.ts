@@ -306,7 +306,10 @@ describe("narrative activity ordering", () => {
       compared += 1;
     }
     expect(compared).toBe(chapters.length);
-    // Heavy: one world per chapter. 90s leaves headroom when the file runs in parallel with other corpus tests.
+    // Heavy: one world per chapter. Local observation (full npm test,
+    // Book 3 through 3.60, 198 chapters): 63.7s. The 90s budget still
+    // leaves headroom when the file runs in parallel with other corpus
+    // tests, so it is left unchanged.
   }, 90_000);
 
   it("ignores input order apart from exact ties", () => {
