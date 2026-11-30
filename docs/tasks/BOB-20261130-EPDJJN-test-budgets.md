@@ -1,6 +1,6 @@
 # BOB-20261130-EPDJJN: Test robustness as the corpus grows
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-01
 
@@ -303,3 +303,9 @@ worlds restored; headroom under load through about 3.76 is tighter
 than with book-boundary-only worlds, but the assertion coverage is
 complete.
 
+### 2026-12-01 (landing nits)
+
+Approved for landing. Nearby-systems Zod now uses the same Vitest guard
+and rest-args pattern as the narrative skip helpers, so
+`NODE_ENV=production` under Vitest still validates. Trailing blank line
+removed. Status set to Done.

@@ -11,7 +11,8 @@ import {
 describe("browser startup validation policy", () => {
   it("runs the projected-location constraint pass in Vitest", () => {
     expect(import.meta.env.VITEST).toBeTruthy();
-    expect(import.meta.env.PROD).toBe(false);
+    // These no-arg checks must stay on even if NODE_ENV=production makes
+    // import.meta.env.PROD true; the Vitest guard wins.
     expect(shouldSkipProjectedLocationConstraints()).toBe(false);
     expect(shouldSkipNarrativeSemantics()).toBe(false);
     expect(shouldValidateNearbySystems()).toBe(true);
@@ -39,6 +40,19 @@ describe("browser startup validation policy", () => {
     expect(shouldSkipNarrativeSemantics({ PROD: true })).toBe(true);
     expect(shouldValidateNearbySystems({ PROD: true })).toBe(false);
     expect(shouldValidateNearbySystems({ PROD: false })).toBe(true);
+  });
+
+  it("still runs nearby-systems Zod under Vitest when NODE_ENV is production", () => {
+    expect(import.meta.env.VITEST).toBeTruthy();
+    // No-arg path must ignore a production NODE_ENV / PROD flag while Vitest
+    // is running, matching the narrative skip helpers.
+    expect(shouldValidateNearbySystems()).toBe(true);
+    expect(shouldValidateNearbySystems({ PROD: true, VITEST: true })).toBe(
+      true,
+    );
+    expect(shouldValidateNearbySystems({ PROD: true, VITEST: "true" })).toBe(
+      true,
+    );
   });
 
   it("does not increment the constraint-pass count when the runtime skip is set", () => {
