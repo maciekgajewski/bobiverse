@@ -6,6 +6,9 @@ The approved Phase 2 desktop interaction design is
 The approved guided local-system interaction and rendering design is
 [`guided-system-view.md`](guided-system-view.md).
 
+The draft design for curved and course-changing travel routes (Proposed
+ADR-0037) is [`nonlinear-travel-paths.md`](nonlinear-travel-paths.md).
+
 Reference images:
 
 - `reference/desktop-concept.png`: original desktop atmosphere and composition
