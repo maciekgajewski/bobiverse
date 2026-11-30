@@ -44,10 +44,17 @@ as matching Maciej's direction; task `BOB-20261116-ZBZF9F` implements it.
   leftover Forward entries cannot resurrect a cleared stack. A fresh external
   selection over an open card or dialog, and projection changes that drop
   entries, use the same generation-guarded rewrite.
-- The chapter stepper, `selectTimelineChapter` over an open card, the menu,
-  Search, the compact timeline, the chapter picker, the read-through
-  confirmation and the astronomy notice create no entries. Back closes any of
-  them that is open as a side effect.
+- The chapter stepper, `selectTimelineChapter` over an open card (the
+  timeline and the map badge's chapter link), the menu, Search, the
+  compact timeline, the chapter picker, the read-through confirmation and the
+  astronomy notice create no entries. Back closes any of them that is open as a side effect.
+- A chapter link inside a card (recency, first mention, lineage birth
+  chapter, travel stop) is a selection like a relationship link: it pushes
+  exactly one card entry on top of the card it was followed from and
+  discards any forward branch. Moving the view chapter is not a progress
+  change, so Read through stays put; entries that the new view makes
+  ineligible are dropped under the generation-guarded rewrite
+  (amended 2026-11-30, BOB-20261130-PTEHZH).
 - The generation is stored in `sessionStorage` (`bobiverse.history-gen`). On
   reload the stack is restored from `history.state` only when the generation
   matches and every selection is still eligible; About and What's new are not
@@ -77,6 +84,14 @@ as matching Maciej's direction; task `BOB-20261116-ZBZF9F` implements it.
   links.
 - **Storing progress in `history.state`.** Rejected: Back must never change
   the spoiler ceiling.
+
+## Amendments
+
+- 2026-11-30 (BOB-20261130-PTEHZH, Maciej via the Piotr Developer Manager):
+  chapter links inside cards push one entry. Before this, they shared
+  `selectTimelineChapter` and replaced the stack with the chapter card, so
+  Back and Forward were disabled after following one. The stepper, the
+  timeline and the chapter picker are unchanged.
 
 ## Follow-up
 

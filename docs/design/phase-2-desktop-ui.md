@@ -393,6 +393,9 @@ the current projection:
 - **Organization:** description and current state.
 - **Vessel:** description and current state.
 
+On every card the description comes before the current state, after the structural
+fields and before any joined astronomy and the map context (BOB-20261130-PTEHZH).
+
 Current state (characters, locations, organizations and vessels) is shown as of the
 soft ceiling, with a muted "as of Chapter X" line in Chapter mode or "as of Y" (the
 selected date) in Date mode; when nothing is known at the soft ceiling it reads "No

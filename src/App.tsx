@@ -169,6 +169,37 @@ function rootInspectorHistory(selection: SelectionIdentity): InspectorHistory {
   return { entries: [selection], index: 0 };
 }
 
+/**
+ * The stack after following a link inside the open card to `next`: the
+ * entries up to the current card that are still eligible, then `next`
+ * unless it is already on top. Any forward branch is discarded, as for a
+ * relationship link. `rewritten` reports a dropped earlier entry, which is a
+ * rewrite of browser history rather than one step.
+ */
+function pushInspectorHistory(
+  history: InspectorHistory,
+  current: SelectionIdentity | null,
+  next: SelectionIdentity,
+  isEligible: (candidate: SelectionIdentity) => boolean,
+): { history: InspectorHistory; rewritten: boolean } {
+  const top = history.entries[history.index];
+  const prefix =
+    current && top && sameSelection(top, current)
+      ? history.entries.slice(0, history.index + 1)
+      : current
+        ? [current]
+        : [];
+  const base = prefix.filter(isEligible);
+  const rewritten = base.length !== prefix.length;
+  const last = base.at(-1);
+  if (last && sameSelection(last, next))
+    return { history: { entries: base, index: base.length - 1 }, rewritten };
+  return {
+    history: { entries: [...base, next], index: base.length },
+    rewritten,
+  };
+}
+
 /** A stored Read through chapter, or null when it is not a known chapter. */
 function readThroughChapter(chapter: string | null): string | null {
   return chapter !== null &&
@@ -1148,10 +1179,15 @@ export default function App() {
   };
   // `clearHistory` is the never-backable read-through change: the card
   // closes and the whole stack, browser entries included, is cleared.
+  // `pushSelection` makes the requested selection one step on top of the
+  // open card (a chapter link inside a card) instead of a new stack root.
   const updateProgress = (
     next: ReaderProgress,
     requestedSelection?: SelectionIdentity | null,
-    { clearHistory = false }: { clearHistory?: boolean } = {},
+    {
+      clearHistory = false,
+      pushSelection = false,
+    }: { clearHistory?: boolean; pushSelection?: boolean } = {},
   ) => {
     try {
       const projected = projectReaderProgress(next, systems);
@@ -1186,7 +1222,16 @@ export default function App() {
           );
         }
       }
-      if (requestedSelection !== undefined) {
+      if (requestedSelection !== undefined && pushSelection && nextSelection) {
+        const pushed = pushInspectorHistory(
+          inspectorHistory,
+          selection,
+          nextSelection,
+          isEligible,
+        );
+        if (pushed.rewritten) bumpHistoryGen();
+        setInspectorHistory(pushed.history);
+      } else if (requestedSelection !== undefined) {
         setInspectorHistory(
           nextSelection
             ? rootInspectorHistory(nextSelection)
@@ -1261,6 +1306,32 @@ export default function App() {
     ) {
       openInspectorSheet("half");
     }
+  };
+  // A chapter link inside a card (recency, first mention, lineage birth
+  // chapter, travel stop) is one inspector history step, like a
+  // relationship link, so Back returns to the card it was followed from
+  // (BOB-20261130-PTEHZH). The timeline, the stepper, the chapter picker and
+  // the map badge keep `selectTimelineChapter`. Read through never moves.
+  const selectCardChapter = (chapter: string) => {
+    const next = selectKnowledgeChapter(progress, chapter, narrativeChapters);
+    const chapterSelection: SelectionIdentity = {
+      kind: "chapter",
+      id: chapter,
+    };
+    if (next === progress) {
+      if (progress.mode !== "chapter" || progress.viewChapter !== chapter)
+        return;
+      selectInspectorRelationship(chapterSelection);
+    } else {
+      updateProgress(next, chapterSelection, { pushSelection: true });
+      if (
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(max-width: 1199px)").matches
+      ) {
+        openInspectorSheet("half");
+      }
+    }
+    setSelectionStatus(`Chapter ${chapter} selected.`);
   };
   const selectDate = (date: string, showContext = false) => {
     setDateContext(showContext ? date : null);
@@ -1688,7 +1759,8 @@ export default function App() {
             onBack={() => navigateInspectorHistory(-1)}
             onForward={() => navigateInspectorHistory(1)}
             onSelect={selectInspectorRelationship}
-            onChapterSelect={selectTimelineChapter}
+            onChapterSelect={selectCardChapter}
+            onChapterStep={selectTimelineChapter}
             readThroughChapter={progress.furthestChapterRead}
             chapters={narrativeChapters}
             travelStops={selectedCharacterTravel.stops}
@@ -1812,7 +1884,8 @@ export default function App() {
             onBack={() => navigateInspectorHistory(-1)}
             onForward={() => navigateInspectorHistory(1)}
             onSelect={selectInspectorRelationship}
-            onChapterSelect={selectTimelineChapter}
+            onChapterSelect={selectCardChapter}
+            onChapterStep={selectTimelineChapter}
             readThroughChapter={progress.furthestChapterRead}
             chapters={narrativeChapters}
             travelStops={selectedCharacterTravel.stops}
