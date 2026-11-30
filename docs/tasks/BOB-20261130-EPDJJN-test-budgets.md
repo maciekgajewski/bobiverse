@@ -278,7 +278,28 @@ Local observations after the change (piotr, Europe/Warsaw):
 | star-guard real-corpus, full `npm test` 188 | 16.4s | 2.5s (same `validateNarrativeCorpus` pass; copy-on-write) |
 | `narrative:validate` 188 | not separately recorded here (~seconds plus the old constraint cost) | 1.98s |
 
-Vite-dev DCL, production DCL, and the official 3-browser e2e+CSP
-timeout count on a scratch merge with `f3516df` (208 chapters) are
-recorded after that proof run, below.
+Scratch merge of this commit with `f3516df` (208 chapters, not
+committed to the branch), piotr, Europe/Warsaw, 1 December 2026:
+
+| Check | Before (f3516df profiling / prior e2e proof) | After |
+| --- | --- | --- |
+| Vite-dev zero-state DCL | 18.4s | 1.08s |
+| Vite-dev FCP / canvas | 18.7s / 19.2s | 1.21s / 1.31s |
+| Production zero-state DCL | 979ms | 233ms |
+| Production FCP / canvas | 1.28s / 1.75s | 304ms / 336ms |
+| every-chapter isolated at 3.70 | 31.9s (book-boundary worlds only); 58s before the shared collect | 65.0s with every-chapter worlds restored (still under 90s) |
+| star-guard real-corpus isolated at 3.70 | 9.5–10.1s | 1.5s |
+| Official 3-browser e2e (workers=2, ports 4211, Vite dev) | 56.3m, 264 passed, 20 timeouts, 2 other failures | 15.4m, 286 passed, 11 skipped, 0 timeouts, 0 other failures |
+| CSP (port 4210, after `npm run build`) | first attempt missed `dist/`; retry 3/3 in 43.2s | 3/3 in 16.6s |
+
+The previously budgeted specs all passed well inside their budgets
+(atlas 1489 Cr/FF/WK 8.2 / 5.2 / 6.2s, previously 28.1 / 46.2 / 37.7s
+under load; 3063 390 11.8 / 6.5 / 5.7s; 3063 1280 9.2 / 6.2 / 6.2s).
+WebKit 537 (camera settle) and Firefox 2591 (Reset view tooltip),
+which failed on the previous 3.70 proof, both passed.
+
+The 90s every-chapter budget still holds at 3.70 isolated (65s) with
+worlds restored; headroom under load through about 3.76 is tighter
+than with book-boundary-only worlds, but the assertion coverage is
+complete.
 
