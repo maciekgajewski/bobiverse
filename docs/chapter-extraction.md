@@ -429,7 +429,9 @@ Type checklists:
   appear only as concise context in an eligible entity, event, or chapter summary;
 - `technology`: what kind of technology it is, what it does, how it works at the
   revealed level, distinguishing capabilities or limitations, and any
-  source-supported acronym expansion;
+  source-supported acronym expansion; a `technology_update` for a change the chapter
+  presents as major (a new version, a first deployment, a fundamental redesign) also
+  sets `milestone`, a short original label of at most 80 characters (ADR-0036);
 - `organization`: what kind of organization it is, its purpose, constituency or
   scope, defining policies, and durable capabilities or relationships;
 - `vessel`: what named ship, reusable design, or ship family it represents, its

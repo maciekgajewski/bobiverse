@@ -344,6 +344,13 @@ the identical listing below documents its shared definitions.
       "properties": {
         "entity_id": { "$ref": "#/$defs/technology_id" },
         "effective_date": { "$ref": "#/$defs/date" },
+        "milestone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\[\\]]*$",
+          "description": "ADR-0036: marks this update as a major update in the technology's Chronicle, with a short original plain-text label (no inline links). Update metadata: it is never an entity property."
+        },
         "name": { "type": "string", "minLength": 1 },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }]
@@ -2011,6 +2018,13 @@ canonical `technology:` ID and a nonempty reader-visible `name`; its only option
 field is original plain-text `description`. `technology_update` permits `name` or
 `description`, never `id`; `description` may be `null` to clear it. A technology has
 no relationship, ownership, location, asset, physical, or rendering fields.
+
+A `technology_update` may also carry `milestone` (ADR-0036): a short original
+plain-text label, 1–80 characters with no square brackets, that marks the update as
+a major update. The Chronicle shows it as "Major update" with the label at the
+update's story date; updates without it produce no Chronicle entry. It is update
+metadata, never projected onto the technology, and it never stands alone: the update
+still writes `name` or `description`. The Extractor sets it.
 
 ### Organization
 

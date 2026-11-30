@@ -1,0 +1,120 @@
+import type { ReactNode } from "react";
+import type { SelectionIdentity } from "../domain/selection";
+import type {
+  ChronicleEntry,
+  ChronicleSegment,
+  ChronicleView,
+} from "../narrative/chronicle";
+import { disambiguatedEntityLabel } from "../narrative/entity-label";
+import type { NarrativeChapterSummary } from "../narrative/progress";
+import { formatNarrativeDate, type NarrativeEntity } from "../narrative/model";
+import { ChapterLink } from "./ObjectInspector";
+
+/**
+ * The Chronicle disclosure (docs/design/chronicle.md): oldest first; entries
+ * dated after the viewed chapter or date follow a divider, dimmed (D2);
+ * collapsed by default (D5). Chapter links use the card's chapter-link
+ * handler, so they behave like every other chapter link in a card.
+ */
+export function ChronicleSection({
+  chronicle,
+  currentName,
+  entities,
+  expanded,
+  onToggle,
+  onSelect,
+  onChapterSelect,
+  readThroughChapter,
+  chapters,
+  prose,
+}: {
+  chronicle: ChronicleView;
+  currentName: string;
+  entities: ReadonlyMap<string, NarrativeEntity>;
+  expanded: boolean;
+  onToggle: () => void;
+  onSelect: (selection: SelectionIdentity) => void;
+  onChapterSelect: (chapter: string) => void;
+  readThroughChapter: string | null;
+  chapters: readonly NarrativeChapterSummary[];
+  prose: (value: string) => ReactNode;
+}) {
+  if (chronicle.earlier.length === 0 && chronicle.later.length === 0)
+    return null;
+  const segment = (part: ChronicleSegment, index: number) => {
+    if ("text" in part) return <span key={index}>{part.text}</span>;
+    const target = entities.get(part.entityId);
+    return target ? (
+      <button
+        key={index}
+        type="button"
+        className="link-button"
+        onClick={() => onSelect({ kind: "narrative", id: part.entityId })}
+      >
+        {disambiguatedEntityLabel(target, currentName)}
+      </button>
+    ) : (
+      <span key={index}>{part.name}</span>
+    );
+  };
+  const entry = (item: ChronicleEntry, index: number) => (
+    <li key={`${item.kind}-${item.sourceChapter ?? "zero"}-${index}`}>
+      <span className="chronicle-text">
+        {item.segments.map(segment)}
+        {item.detail && (
+          <span className="chronicle-detail">: {prose(item.detail)}</span>
+        )}
+      </span>
+      <span className="relationship-context">
+        {item.sourceChapter ? (
+          <>
+            <ChapterLink
+              chapter={item.sourceChapter}
+              readThroughChapter={readThroughChapter}
+              onChapterSelect={onChapterSelect}
+              chapters={chapters}
+            />
+            {" · "}
+            {formatNarrativeDate(item.date ?? "")}
+            {item.datedByChapter && " (chapter date)"}
+          </>
+        ) : (
+          "Before the books"
+        )}
+      </span>
+    </li>
+  );
+  const id = "character-section-chronicle";
+  return (
+    <section className="inspector-section character-section chronicle-section">
+      <h3>
+        <button
+          type="button"
+          className="inspector-section-toggle"
+          aria-expanded={expanded}
+          aria-controls={id}
+          onClick={onToggle}
+        >
+          Chronicle
+        </button>
+      </h3>
+      {expanded && (
+        <div id={id}>
+          {chronicle.earlier.length > 0 && (
+            <ol className="chronicle">{chronicle.earlier.map(entry)}</ol>
+          )}
+          {chronicle.later.length > 0 && (
+            <>
+              <p className="chronicle-divider" role="separator">
+                Later, as of Read through
+              </p>
+              <ol className="chronicle chronicle-later">
+                {chronicle.later.map(entry)}
+              </ol>
+            </>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

@@ -1886,7 +1886,13 @@ function openingSummarySentence(summary: string): string {
  * Update keys that address or date the write, or mark it for editorial checks
  * (`supersedes`, sentence preservation), rather than set an entity property.
  */
-const updateMetadataKeys = ["entity_id", "effective_date", "supersedes"];
+const updateMetadataKeys = [
+  "entity_id",
+  "effective_date",
+  "supersedes",
+  // ADR-0036: a technology Chronicle milestone label, not an entity property.
+  "milestone",
+];
 
 /**
  * The story date from which a chapter-authored write takes effect. Reader order

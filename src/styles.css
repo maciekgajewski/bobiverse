@@ -1677,6 +1677,34 @@ h2 {
   outline-offset: 0.18rem;
 }
 
+.chronicle {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chronicle li {
+  display: grid;
+  gap: 0.08rem;
+  padding: 0.35rem 0.5rem;
+  border-left: 2px solid rgb(66 217 245 / 52%);
+  background: rgb(21 36 59 / 44%);
+}
+
+.chronicle-divider {
+  margin: 0.7rem 0 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px dashed rgb(143 205 225 / 45%);
+  color: #9fb3c8;
+  font-size: 0.85em;
+}
+
+.chronicle-later li {
+  opacity: 0.62;
+}
+
 .travel-history {
   display: grid;
   gap: 0.4rem;

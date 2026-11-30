@@ -987,6 +987,17 @@ disappear outside ordinary interstellar mode. Character inspectors use persisted
 conditional **Lineage**, and conditional **Travel history** disclosures; only
 Overview defaults open.
 
+Every entity card also has a collapsed **Chronicle** disclosure
+(`../design/chronicle.md`, ADR-0036), after Current state and, on a character card,
+before Lineage and Travel history. `src/narrative/chronicle.ts` derives it from the
+prepared chapters up to Read through in one indexed pass per corpus and Read through
+(`chronicleEntries`), orders each entity's entries by story date with the
+narrative-activity tie-breaks, and splits them at the soft ceiling (`chronicleView`):
+later entries stay visible, dimmed, below a divider. Technology shows only its
+inception and `milestone` updates; star systems show arrivals, departures and the
+events at their bodies, never routine visits; planets, moons and locales list their
+visitors per chapter.
+
 The normal development, test, and build paths first generate the ignored
 `generated/narrative/chapter-manifest.json` from authored chapter paths. The manifest
 contains only ordered chapter references and paths. The static runtime resolves bundled
