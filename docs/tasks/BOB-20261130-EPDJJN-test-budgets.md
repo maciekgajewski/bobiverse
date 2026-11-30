@@ -45,9 +45,16 @@ stays read-only; no book text leaves the machine.
   assertion. Do not raise the global Playwright timeout.
 - Star-guard: a real cheap speed-up if one exists, otherwise raise its
   20s budget with headroom and justify it.
-- Every-chapter (63.7s vs 90s): leave it, or adjust only if justified.
+- Every-chapter: a real speed-up preferred (share computation or check
+  world generation only at prefix boundaries that matter), keeping every
+  chapter's production vs reference order compared.
+- The App Date-mode component test that timed out at the 5s default
+  under load: find why it is slow; budget or fix it.
 - Fast checks on the branch. One full 3-browser e2e plus CSP on a scratch
-  worktree that merges 3.51–3.60 data (data not committed to the branch).
+  worktree that merges Extractor batch 7 (`f3516df`, through 3.70; data
+  not committed to the branch), which is a superset of 3.51–3.60.
+- Unit budgets must have headroom through about 3.76, validated against
+  the `f3516df` scratch merge.
 - Push the review branch; do not land it.
 
 ## Out of scope
@@ -68,12 +75,16 @@ stays read-only; no book text leaves the machine.
   as local observations, following the 533 precedent. Assertions are
   unchanged.
 - Star-guard either has a real cheap speed-up or a justified higher
-  budget with headroom.
-- Every-chapter either stays at 90s with a note, or is adjusted with a
-  justification.
+  budget with headroom through about 3.76.
+- Every-chapter is sped up without dropping per-chapter order
+  comparisons, and its 90s budget has headroom through about 3.76 under
+  load.
+- The App Date-mode test that expired at 5s under load has a justified
+  budget or a fix; assertions are unchanged.
 - Fast checks pass on the branch. A scratch 3-browser e2e+CSP run with
-  3.51–3.60 data merged (not committed) has fewer official-suite timeouts
-  than the 24 observed on the batch-6 landing attempt.
+  `f3516df` (3.51–3.70) data merged (not committed) has fewer
+  official-suite timeouts than the 24 observed on the batch-6 landing
+  attempt.
 - The review branch is pushed; it is not landed.
 
 ## Validation
@@ -83,8 +94,9 @@ stays read-only; no book text leaves the machine.
   `npm run data:test`, `npm run data:validate`, `npm run narrative:validate`,
   `npm run build`, `git diff --check`.
 - One 3-browser e2e plus CSP on ports 4211/4210 in a scratch worktree
-  that has this branch plus `5dd09423` data, compared with the 24
-  timeouts from `~/land-verify/book3-3.51-3.60-checks`.
+  that has this branch plus `f3516df` data (Book 3 through 3.70),
+  compared with the 24 timeouts from
+  `~/land-verify/book3-3.51-3.60-checks`.
 
 ## Documentation and generated artifacts
 
@@ -167,3 +179,38 @@ already 45s and still timed out at ~47s under the default worker cap),
 - Allocated this ID with `python3 scripts/tasks.py new-id --date 2026-11-30`.
 - Branch `bob-20261130-test-budgets` from master `1615e26`.
 - Diagnosis as above; land worktree left in place and not edited.
+
+### 2026-11-30 (batch 7 unit budgets)
+
+The Extractor's batch 7 (`f3516df`, parent `5dd0942`, 208 chapters,
+Book 3 through 3.70) timed out three unit tests under a full vitest
+load: every-chapter (90s), star-guard (20s on that tree; this branch
+already raises it to 45s), and an App Date-mode component test (5s
+default). Unit timings below are isolated vitest on a local scratch
+merge of this branch with `f3516df` (not committed).
+
+- Star-guard at 3.70: 9.5–10.1s isolated (16.9s in a full `npm test` at
+  3.50/3.60). The existing 45s budget has headroom through about 3.76.
+  Still no cheaper shared-fixture skip; the case is one real-corpus
+  `validateNarrativeCorpus`.
+- Every-chapter at 3.70: 58s isolated with one collect+world per
+  chapter (and a 90s timeout under Extractor load). After the speed-up:
+  one shared collect filtered per prefix (guarded by a mid-prefix fresh
+  collect), incremental ready-set reference order (same pick as the
+  previous rescan), and `generateNarrativeWorld` only at the first and
+  last chapter of each book. Every chapter's production vs reference
+  order is still compared. Isolated time: 31.9s. 90s leaves headroom
+  under load through about 3.76.
+- App Date-mode: the slow case is `clears chapter inspection in Date
+  mode while preserving eligible object selections` (1.8s isolated at
+  3.70). It renders the full App and switches Chapter/Date mode three
+  times, so the work scales with the corpus; there is no accidental
+  extra loop to strip. The default 5s budget expired under load. It,
+  plus the two other Date-mode cases over 1s (`does not persist active
+  Date context...` 1.1s, `generates at most one world for zero-state
+  and date-mode transitions` 1.1s), now have a 15s budget with
+  headroom through about 3.76. Assertions are unchanged.
+
+The official 3-browser e2e proof is moved to an `f3516df` scratch merge
+(a superset of 3.51–3.60). A 5dd0942 e2e started earlier was stopped
+so this work could proceed; that run is not the proof.
