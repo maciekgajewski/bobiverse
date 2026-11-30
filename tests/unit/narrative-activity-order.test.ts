@@ -167,7 +167,7 @@ function memoizedReferencePrecedes(): Precedes {
   };
 }
 
-function referenceOrder(
+function referenceOrderRepeatedScan(
   records: NarrativeActivity[],
   precedes: Precedes = referencePrecedes,
 ): NarrativeActivity[] {
@@ -188,6 +188,48 @@ function referenceOrder(
     }
     ordered.push(next);
     remaining.splice(remaining.indexOf(next), 1);
+  }
+  return ordered;
+}
+
+// Equivalent incremental form of the repeated scan: at every step the
+// available set is the remaining records with no predecessor still
+// remaining, and the same tie-order minimum is picked. Edge construction
+// is O(n²) precedes queries instead of a cubic rescan of the remainder.
+function referenceOrder(
+  records: NarrativeActivity[],
+  precedes: Precedes = referencePrecedes,
+): NarrativeActivity[] {
+  const count = records.length;
+  if (count === 0) return [];
+  const indegree = new Int32Array(count);
+  const successors: number[][] = Array.from({ length: count }, () => []);
+  for (let i = 0; i < count; i += 1) {
+    const left = records[i]!;
+    for (let j = 0; j < count; j += 1) {
+      if (i === j) continue;
+      if (precedes(left, records[j]!)) {
+        indegree[j] += 1;
+        successors[i]!.push(j);
+      }
+    }
+  }
+  const remaining = new Set<number>();
+  for (let i = 0; i < count; i += 1) remaining.add(i);
+  const ordered: NarrativeActivity[] = [];
+  while (remaining.size > 0) {
+    const available = [...remaining]
+      .filter((index) => indegree[index] === 0)
+      .sort((left, right) =>
+        referenceTieOrder(records[left]!, records[right]!),
+      );
+    const next = available[0];
+    if (next === undefined) {
+      throw new Error("Narrative activity ordering contains a cycle.");
+    }
+    ordered.push(records[next]!);
+    remaining.delete(next);
+    for (const successor of successors[next]!) indegree[successor] -= 1;
   }
   return ordered;
 }
@@ -253,8 +295,8 @@ describe("narrative activity ordering", () => {
       compared += 1;
     }
     expect(compared).toBe(chapters.length);
-    // Heavy: one world per chapter. 120s leaves headroom when the file runs in parallel with other corpus tests.
-  }, 120_000);
+    // Heavy: one world per chapter. 60s leaves headroom when the file runs in parallel with other corpus tests.
+  }, 60_000);
 
   it("ignores input order apart from exact ties", () => {
     const visible = chapters.slice(0, 20);
@@ -265,6 +307,19 @@ describe("narrative activity ordering", () => {
     );
     expect(orderNarrativeActivity([...collected].reverse())).toEqual(
       orderNarrativeActivity(collected),
+    );
+  });
+
+  it("agrees with the cubic repeated-scan reference on a mid-corpus prefix", () => {
+    const visible = chapters.slice(0, 20);
+    const collected = collectNarrativeActivity(
+      corpus.zeroState,
+      visible,
+      corpus.knownAstronomyObjectIds,
+    );
+    const precedes = memoizedReferencePrecedes();
+    expect(referenceOrder(collected, precedes).map(activityKey)).toEqual(
+      referenceOrderRepeatedScan(collected, precedes).map(activityKey),
     );
   });
 
@@ -279,6 +334,9 @@ describe("narrative activity ordering", () => {
     expect(orderNarrativeActivity(records).map(activityKey)).toEqual(
       referenceOrder(records).map(activityKey),
     );
+    expect(referenceOrder(records).map(activityKey)).toEqual(
+      referenceOrderRepeatedScan(records).map(activityKey),
+    );
   });
 
   it("rejects a precedence cycle like the reference", () => {
@@ -290,6 +348,9 @@ describe("narrative activity ordering", () => {
       activity("character:b", "1.1", "2134-06-01"),
       activity("character:c", "1.3", "2134-05-01"),
     ];
+    expect(() => referenceOrderRepeatedScan(records)).toThrow(
+      "Narrative activity ordering contains a cycle.",
+    );
     expect(() => referenceOrder(records)).toThrow(
       "Narrative activity ordering contains a cycle.",
     );
