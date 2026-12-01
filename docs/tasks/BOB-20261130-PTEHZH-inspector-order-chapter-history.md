@@ -1,8 +1,8 @@
 # BOB-20261130-PTEHZH: description before current state; chapter links join card history
 
-Status: Ready
+Status: Done
 Phase: 5 (publication readiness)
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## Objective and user-visible outcome
 
