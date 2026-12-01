@@ -151,3 +151,138 @@ export function createCaptionClickDedupe(windowMs = CAPTION_CLICK_DEDUPE_MS) {
     },
   };
 }
+
+/** ADR-0038: travel-line hit radius, smaller than a star's disk. */
+export const FINE_POINTER_TRAVEL_PICK_RADIUS_PX = 6;
+export const COARSE_POINTER_TRAVEL_PICK_RADIUS_PX = 14;
+
+export function travelLinePickRadiusPx(coarse: boolean): number {
+  return coarse
+    ? COARSE_POINTER_TRAVEL_PICK_RADIUS_PX
+    : FINE_POINTER_TRAVEL_PICK_RADIUS_PX;
+}
+
+/** A drawn travel line projected to CSS pixels (ADR-0038). */
+export interface ScreenTravelCandidate {
+  /** Journey ID (`travelLegId`). */
+  id: string;
+  layer: "route" | "exploration";
+  /**
+   * Projected path points; a null point is behind the camera and breaks the
+   * polyline there, so no segment is drawn through it.
+   */
+  points: readonly (ScreenPickPoint | null)[];
+  /** Story order of the arrival; larger is newer. Tie-break only. */
+  order: number;
+}
+
+export function distanceToSegmentPx(
+  point: ScreenPickPoint,
+  start: ScreenPickPoint,
+  end: ScreenPickPoint,
+): number {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const lengthSquared = dx * dx + dy * dy;
+  const t =
+    lengthSquared === 0
+      ? 0
+      : Math.max(
+          0,
+          Math.min(
+            1,
+            ((point.x - start.x) * dx + (point.y - start.y) * dy) /
+              lengthSquared,
+          ),
+        );
+  return Math.hypot(point.x - (start.x + t * dx), point.y - (start.y + t * dy));
+}
+
+export function distanceToPolylinePx(
+  point: ScreenPickPoint,
+  points: readonly (ScreenPickPoint | null)[],
+): number {
+  let best = Number.POSITIVE_INFINITY;
+  for (let index = 1; index < points.length; index += 1) {
+    const start = points[index - 1];
+    const end = points[index];
+    if (!start || !end) continue;
+    best = Math.min(best, distanceToSegmentPx(point, start, end));
+  }
+  return best;
+}
+
+/**
+ * The nearest travel line within `radiusPx`. Ties go to the selected route
+ * over the exploration layer, then to the newer arrival.
+ */
+export function nearestTravelPick(
+  candidates: readonly ScreenTravelCandidate[],
+  point: ScreenPickPoint,
+  radiusPx: number,
+): ScreenTravelCandidate | null {
+  let best: ScreenTravelCandidate | null = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const candidate of candidates) {
+    const distance = distanceToPolylinePx(point, candidate.points);
+    if (distance > radiusPx) continue;
+    const better =
+      best === null ||
+      distance < bestDistance ||
+      (distance === bestDistance &&
+        (candidate.layer === "route" && best.layer !== "route"
+          ? true
+          : candidate.layer === best.layer && candidate.order > best.order));
+    if (better) {
+      best = candidate;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+export type TieredMapPick =
+  | { kind: "star"; star: ScreenPickCandidate }
+  | { kind: "travel"; travel: ScreenTravelCandidate }
+  | { kind: "caption"; systemId: string }
+  | { kind: "none" };
+
+/**
+ * ADR-0038 pick order: story-known stars > travel lines > background stars >
+ * caption fallback. When any narrative centre is in range, today's
+ * nearest-centre pick wins unchanged (so a nearer background star still
+ * beats a farther narrative one). A line wins only where no narrative centre
+ * reaches and the pointer is not on a caption. With no line in range the
+ * result is exactly the pre-ADR-0038 pick.
+ */
+export function tieredMapPick(input: {
+  stars: readonly ScreenPickCandidate[];
+  narrativeSystemIds: ReadonlySet<string>;
+  travel: readonly ScreenTravelCandidate[];
+  point: ScreenPickPoint;
+  starRadiusPx: number;
+  travelRadiusPx: number;
+  /** The caption under the pointer, if any. */
+  captionSystemId: string | null;
+}): TieredMapPick {
+  const star = nearestScreenPick(input.stars, input.point, input.starRadiusPx);
+  const narrativeInRange = input.stars.some(
+    (candidate) =>
+      input.narrativeSystemIds.has(candidate.systemId) &&
+      Math.hypot(candidate.x - input.point.x, candidate.y - input.point.y) <=
+        effectivePickRadiusPx(input.starRadiusPx, candidate.pickRadiusPx),
+  );
+  if (star && narrativeInRange) return { kind: "star", star };
+  if (!input.captionSystemId) {
+    const travel = nearestTravelPick(
+      input.travel,
+      input.point,
+      input.travelRadiusPx,
+    );
+    if (travel) return { kind: "travel", travel };
+  }
+  if (star) return { kind: "star", star };
+  if (input.captionSystemId)
+    return { kind: "caption", systemId: input.captionSystemId };
+  return { kind: "none" };
+}

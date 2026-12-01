@@ -1673,6 +1673,24 @@ h2 {
   margin-top: 0.12rem;
   color: #9bb8d6;
 }
+/* ADR-0038: the hovered travel line's tooltip, placed by the pointer. */
+.travel-tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  display: grid;
+  gap: 0.1rem;
+  max-width: 18rem;
+  border: 1px solid #294867;
+  border-radius: 0.4rem;
+  padding: 0.38rem 0.5rem;
+  background: rgb(8 16 30 / 92%);
+  pointer-events: none;
+}
+.travel-tooltip .travel-tooltip-badge {
+  color: #8fe9ff;
+}
 .map-tooltip-statuses {
   display: grid;
   gap: 0.22rem;
@@ -3247,4 +3265,26 @@ h2 {
   max-width: 12rem;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* ADR-0038 Journey card. */
+.journey-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+}
+.journey-badge {
+  border: 1px solid rgb(66 217 245 / 45%);
+  border-radius: 999px;
+  padding: 0.08rem 0.5rem;
+  color: #a5f5ff;
+  font-size: 0.72rem;
+}
+.journey-facts dd {
+  display: grid;
+  gap: 0.12rem;
+}
+.journey-stop {
+  display: block;
 }

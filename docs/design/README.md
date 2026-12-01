@@ -12,6 +12,10 @@ The proposed per-entity Chronicle design, awaiting Maciej's review, is
 The accepted design for curved and course-changing travel routes (ADR-0037) is
 [`nonlinear-travel-paths.md`](nonlinear-travel-paths.md).
 
+The accepted design for clickable travel lines, the journey card and the
+exploration-layer visuals (ADR-0038) is
+[`travel-lines-and-exploration.md`](travel-lines-and-exploration.md).
+
 Reference images:
 
 - `reference/desktop-concept.png`: original desktop atmosphere and composition

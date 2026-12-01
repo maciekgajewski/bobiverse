@@ -5,6 +5,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -27,7 +28,12 @@ import type {
 import { GalacticPlaneGrid } from "./GalacticPlaneGrid";
 import { GalacticStarfield } from "./GalacticStarfield";
 import type { StellarSystem } from "../domain/types";
-import type { CharacterTravelLeg } from "../narrative/model";
+import {
+  travelLegCorridorKey,
+  type CharacterTravelLeg,
+} from "../narrative/model";
+import { travelLegId } from "../narrative/journey-id";
+import type { JourneyTooltip } from "../narrative/journey-copy";
 import type { ExplorationCorridor } from "../narrative/map-layers";
 import type { NarrativeSystemStatus } from "../narrative/map";
 import type { ResolvedSpeciesPresentation } from "../narrative/species-presentation";
@@ -49,11 +55,18 @@ import {
   nearestScreenPick,
   pointerMovedBeyondPickThreshold,
   pointerPickRadiusPx,
+  tieredMapPick,
+  travelLinePickRadiusPx,
   type ScreenPickCandidate,
+  type ScreenPickPoint,
+  type ScreenTravelCandidate,
 } from "../domain/star-picking";
 import {
-  advanceTravelPulseOffset,
-  travelRouteOpacity,
+  EXPLORATION_MUTED_EMPHASIS,
+  createTravelPulseClock,
+  explorationCorridorAge,
+  travelBeamOpacity,
+  type TravelPulseClock,
 } from "../domain/travel-route-visual";
 import {
   polylineLength,
@@ -90,6 +103,17 @@ interface MapSceneProps {
   /** PDM-33 Bob exploration layer, drawn muted under `travelLegs`. */
   explorationCorridors?: readonly ExplorationCorridor[];
   travelSystems?: readonly StellarSystem[];
+  /** The character whose route `travelLegs` is, for journey IDs (ADR-0038). */
+  travelCharacterId?: string | null;
+  /** The open journey card's ID: that leg is drawn at full strength. */
+  highlightedTravelId?: string | null;
+  /** A travel line was picked (ADR-0038); never moves the camera. */
+  onTravelSelect?: (id: string) => void;
+  /** Tooltip copy for a hovered travel line, or null if it does not resolve. */
+  describeTravel?: (
+    id: string,
+    layer: "route" | "exploration",
+  ) => JourneyTooltip | null;
   resetToken: number;
   zoomedSystemId: string | null;
   onSelect: (id: string) => void;
@@ -99,7 +123,17 @@ interface MapSceneProps {
   onScaleChange: (scale: MapScale) => void;
 }
 
+/** The travel line under a fine pointer, with the pointer's position. */
+interface TravelHover {
+  id: string;
+  layer: "route" | "exploration";
+  x: number;
+  y: number;
+}
+
 type SceneProps = MapSceneProps & {
+  hoveredTravelId: string | null;
+  onTravelHover: (hover: TravelHover | null) => void;
   interactionsLocked: boolean;
   isInteractionLocked: () => boolean;
   onCameraRestoringChange: (restoring: boolean) => void;
@@ -200,14 +234,29 @@ function mapPickCandidates(
   return candidates;
 }
 
+/** One drawn travel line with its journey ID (ADR-0038). */
+interface DrawnTravelLine {
+  id: string;
+  layer: "route" | "exploration";
+  points: [number, number, number][];
+  order: number;
+}
+
 function TravelRoutes({
   systems,
   legs,
+  characterId,
+  highlightedIds,
+  clock,
+  reducedMotion,
 }: {
   systems: readonly StellarSystem[];
   legs: readonly CharacterTravelLeg[];
+  characterId: string | null;
+  highlightedIds: ReadonlySet<string>;
+  clock: TravelPulseClock;
+  reducedMotion: boolean;
 }) {
-  const reducedMotion = useReducedMotion();
   const byId = new Map(systems.map((system) => [system.id, system]));
   const newestIndex = legs.length - 1;
   const travelled = legs.filter((leg) => !leg.in_transit).length;
@@ -250,6 +299,7 @@ function TravelRoutes({
         if (!from || !to) return null;
         const age = newestIndex <= 0 ? 1 : index / newestIndex;
         const key = `${leg.from_astronomy_system_id}-${leg.to_astronomy_system_id}-${leg.arrival.source_chapter}-${leg.arrival.appearance_index}${leg.in_transit ? "-transit" : ""}`;
+        const id = characterId ? travelLegId(characterId, leg.arrival) : null;
         return (
           <TravelRouteSegment
             key={key}
@@ -261,7 +311,10 @@ function TravelRoutes({
             )}
             inTransit={leg.in_transit === true}
             age={age}
+            emphasis={1}
+            highlighted={id !== null && highlightedIds.has(id)}
             reducedMotion={reducedMotion}
+            clock={clock}
           />
         );
       })}
@@ -269,18 +322,46 @@ function TravelRoutes({
   );
 }
 
+/** The corridor keys of the drawn route, which exploration skips. */
+function routeCorridorKeys(
+  legs: readonly CharacterTravelLeg[],
+): ReadonlySet<string> {
+  return new Set(legs.map(travelLegCorridorKey));
+}
+
+/** Publishes the exploration layer's presentation for e2e; returns cleanup. */
+function publishExplorationPresentation(
+  presentation: NonNullable<Window["__bobExplorationLayerPresentation"]>,
+) {
+  window.__bobExplorationLayerPresentation = presentation;
+  return () => {
+    if (window.__bobExplorationLayerPresentation === presentation)
+      delete window.__bobExplorationLayerPresentation;
+  };
+}
+
 /**
- * PDM-33 "Bob travels" layer: muted slate-cyan corridors with no pulse and no
- * chevrons, equal weight (no age fade), drawn under any selected character's
- * bright route. They share ADR-0037's geometry (`travelRouteGeometry`), so a
- * selected beam sits exactly on its corridor. Never raycast, never framed.
+ * PDM-33 "Bob travels" layer, drawn with the travel-history beam itself
+ * (ADR-0038): the same widths, colours, pulse on the shared clock and
+ * reduced-motion chevrons, fading by first-arrival order. A corridor that a
+ * drawn route leg already covers is skipped, so that leg is drawn once; under
+ * a visible route the rest are muted to 45%. They share ADR-0037's geometry
+ * (`travelRouteGeometry`). Never raycast, never framed.
  */
 function ExplorationCorridors({
   systems,
   corridors,
+  routeLegs,
+  highlightedIds,
+  clock,
+  reducedMotion,
 }: {
   systems: readonly StellarSystem[];
   corridors: readonly ExplorationCorridor[];
+  routeLegs: readonly CharacterTravelLeg[];
+  highlightedIds: ReadonlySet<string>;
+  clock: TravelPulseClock;
+  reducedMotion: boolean;
 }) {
   const byId = new Map(systems.map((system) => [system.id, system]));
   const position = (id: string) => byId.get(id)?.render_position;
@@ -289,109 +370,163 @@ function ExplorationCorridors({
       byId.has(corridor.leg.from_astronomy_system_id) &&
       byId.has(corridor.leg.to_astronomy_system_id),
   );
+  const covered = routeCorridorKeys(routeLegs);
+  const rendered = drawn
+    .map((corridor, index) => ({ corridor, index }))
+    .filter(({ corridor }) => !covered.has(travelLegCorridorKey(corridor.leg)));
+  const emphasis = routeLegs.length > 0 ? EXPLORATION_MUTED_EMPHASIS : 1;
   const shared = drawn.filter(
     (corridor) => corridor.character_ids.length > 1,
   ).length;
   const curved = drawn.filter((corridor) => corridor.leg.path).length;
+  const renderedCount = rendered.length;
+  const inTransitCount = rendered.filter(
+    ({ corridor }) => corridor.leg.in_transit,
+  ).length;
   useEffect(() => {
     const presentation = {
       corridorCount: drawn.length,
       sharedCorridors: shared,
       curvedCorridors: curved,
+      renderedCorridors: renderedCount,
+      skippedCorridors: drawn.length - renderedCount,
+      emphasis,
+      inTransitCorridors: inTransitCount,
+      // Like a route: an in-transit leg never pulses and carries one
+      // arrowhead; reduced motion swaps the other pulses for two chevrons.
+      pulseLayers: reducedMotion ? 0 : renderedCount - inTransitCount,
+      chevrons:
+        inTransitCount +
+        (reducedMotion ? (renderedCount - inTransitCount) * 2 : 0),
     };
-    window.__bobExplorationLayerPresentation = presentation;
-    return () => {
-      if (window.__bobExplorationLayerPresentation === presentation)
-        delete window.__bobExplorationLayerPresentation;
-    };
-  }, [drawn.length, shared, curved]);
+    return publishExplorationPresentation(presentation);
+  }, [
+    drawn.length,
+    shared,
+    curved,
+    renderedCount,
+    inTransitCount,
+    emphasis,
+    reducedMotion,
+  ]);
   return (
     <group raycast={ignoreRaycast} renderOrder={-3}>
-      {drawn.map((corridor) => {
+      {rendered.map(({ corridor, index }) => {
         const { leg } = corridor;
-        const geometry = travelRouteGeometry(
-          byId.get(leg.from_astronomy_system_id)!.render_position,
-          byId.get(leg.to_astronomy_system_id)!.render_position,
-          leg.path,
-          position,
-        );
         const key = `${leg.from_astronomy_system_id}-${leg.to_astronomy_system_id}-${leg.arrival.source_chapter}-${leg.arrival.appearance_index}-${leg.path?.kind ?? "straight"}`;
         return (
-          <group key={key} raycast={ignoreRaycast} renderOrder={-3}>
-            <Line
-              points={geometry.points}
-              color="#1a3a4d"
-              transparent
-              opacity={0.42}
-              lineWidth={9.5}
-              depthWrite={false}
-              raycast={ignoreRaycast}
-            />
-            <Line
-              points={geometry.points}
-              color="#5aa3b8"
-              transparent
-              opacity={0.72}
-              lineWidth={corridor.character_ids.length > 1 ? 2.6 : 2}
-              depthWrite={false}
-              raycast={ignoreRaycast}
-            />
-            <Line
-              points={geometry.points}
-              color="#b7e4ee"
-              transparent
-              opacity={0.48}
-              lineWidth={0.8}
-              depthWrite={false}
-              raycast={ignoreRaycast}
-            />
-            {geometry.abandoned && (
-              <Line
-                points={geometry.abandoned}
-                color="#5aa3b8"
-                transparent
-                opacity={0.3}
-                lineWidth={0.8}
-                dashed
-                dashSize={0.05}
-                gapSize={0.08}
-                depthWrite={false}
-                raycast={ignoreRaycast}
-              />
+          <TravelRouteSegment
+            key={key}
+            geometry={travelRouteGeometry(
+              byId.get(leg.from_astronomy_system_id)!.render_position,
+              byId.get(leg.to_astronomy_system_id)!.render_position,
+              leg.path,
+              position,
             )}
-          </group>
+            inTransit={leg.in_transit === true}
+            age={explorationCorridorAge(index, drawn.length)}
+            emphasis={emphasis}
+            highlighted={highlightedIds.has(explorationCorridorId(corridor))}
+            reducedMotion={reducedMotion}
+            clock={clock}
+            renderOrder={-3}
+          />
         );
       })}
     </group>
   );
 }
 
+/** A corridor's journey: its representative leg and first Bob. */
+function explorationCorridorId(corridor: ExplorationCorridor): string {
+  return travelLegId(corridor.character_ids[0]!, corridor.leg.arrival);
+}
+
+/**
+ * The lines the pointer can pick (ADR-0038): the drawn route and the
+ * rendered exploration corridors, with their journey IDs and path points.
+ */
+function drawnTravelLines(
+  systems: readonly StellarSystem[],
+  routeLegs: readonly CharacterTravelLeg[],
+  characterId: string | null,
+  corridors: readonly ExplorationCorridor[],
+): DrawnTravelLine[] {
+  const byId = new Map(systems.map((system) => [system.id, system]));
+  const position = (id: string) => byId.get(id)?.render_position;
+  const points = (leg: CharacterTravelLeg) => {
+    const from = byId.get(leg.from_astronomy_system_id);
+    const to = byId.get(leg.to_astronomy_system_id);
+    return from && to
+      ? travelRouteGeometry(
+          from.render_position,
+          to.render_position,
+          leg.path,
+          position,
+        ).points
+      : null;
+  };
+  const lines: DrawnTravelLine[] = [];
+  if (characterId)
+    routeLegs.forEach((leg, order) => {
+      const path = points(leg);
+      if (path)
+        lines.push({
+          id: travelLegId(characterId, leg.arrival),
+          layer: "route",
+          points: path,
+          order,
+        });
+    });
+  const covered = routeCorridorKeys(routeLegs);
+  corridors.forEach((corridor, order) => {
+    if (covered.has(travelLegCorridorKey(corridor.leg))) return;
+    const path = points(corridor.leg);
+    if (path)
+      lines.push({
+        id: explorationCorridorId(corridor),
+        layer: "exploration",
+        points: path,
+        order,
+      });
+  });
+  return lines;
+}
+
 function TravelRouteSegment({
   geometry,
   inTransit,
   age,
+  emphasis,
+  highlighted,
   reducedMotion,
+  clock,
+  renderOrder = -2,
 }: {
   geometry: TravelRouteGeometry;
   inTransit: boolean;
   age: number;
+  /** Opacity scale: 1 for a route, 0.45 for muted exploration. */
+  emphasis: number;
+  /** Hovered, or the open journey: drawn at full strength. */
+  highlighted: boolean;
   reducedMotion: boolean;
+  clock: TravelPulseClock;
+  renderOrder?: number;
 }) {
   const pulse = useRef<Line2 | LineSegments2>(null);
   const points = geometry.points;
   const length = polylineLength(points);
-  const opacity = travelRouteOpacity(age);
+  const opacity = travelBeamOpacity(age, emphasis, highlighted);
   const dashSize = Math.max(0.045, Math.min(0.18, length * 0.025));
   const arrowLength = Math.max(0.045, Math.min(0.12, length * 0.018));
-  useFrame((_, delta) => {
-    if (!reducedMotion && !inTransit && pulse.current) {
-      pulse.current.material.dashOffset = advanceTravelPulseOffset(
-        pulse.current.material.dashOffset,
-        delta,
-        false,
-      );
-    }
-  });
+  const pulsing = !reducedMotion && !inTransit;
+  // ADR-0038: one shared clock drives every pulse; no per-leg frame callback.
+  useEffect(() => {
+    const material = pulse.current?.material;
+    if (!pulsing || !material) return;
+    return clock.register(material);
+  }, [clock, pulsing]);
   const chevron = (fraction: number, scale = 1) => {
     const { position, tangent } = polylinePointAt(points, fraction);
     const orientation = new Quaternion().setFromUnitVectors(
@@ -420,7 +555,7 @@ function TravelRouteSegment({
     );
   };
   return (
-    <group raycast={ignoreRaycast} renderOrder={-2}>
+    <group raycast={ignoreRaycast} renderOrder={renderOrder}>
       {/* ADR-0037: an in-transit leg is dashed with an arrowhead and no
           pulse; a travelled leg keeps the layered beam. */}
       {inTransit ? (
@@ -1455,6 +1590,11 @@ function Scene({
   travelLegs = [],
   explorationCorridors = [],
   travelSystems = systems,
+  travelCharacterId = null,
+  highlightedTravelId = null,
+  onTravelSelect,
+  hoveredTravelId,
+  onTravelHover,
   resetToken,
   zoomedSystemId,
   onSelect,
@@ -1473,8 +1613,94 @@ function Scene({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const pickGesture = useRef(createPickGesture());
   const captionClickDedupe = useRef(createCaptionClickDedupe());
+  const reducedMotion = useReducedMotion();
+  // ADR-0038: one clock for every travel pulse (routes and exploration).
+  const [pulseClock] = useState(createTravelPulseClock);
+  useFrame((_, delta) => {
+    pulseClock.advance(delta, reducedMotion);
+  });
+  const highlightedTravelIds = useMemo(
+    () =>
+      new Set(
+        [highlightedTravelId, hoveredTravelId].filter(
+          (id): id is string => id !== null,
+        ),
+      ),
+    [highlightedTravelId, hoveredTravelId],
+  );
+  // ADR-0038: the pickable travel lines and their cached screen projection,
+  // rebuilt only when the camera, the canvas bounds or the lines change.
+  const travelLines = useMemo(
+    () =>
+      zoomed
+        ? []
+        : drawnTravelLines(
+            travelSystems,
+            travelLegs,
+            travelCharacterId,
+            explorationCorridors,
+          ),
+    [
+      explorationCorridors,
+      travelCharacterId,
+      travelLegs,
+      travelSystems,
+      zoomed,
+    ],
+  );
+  const travelProjection = useRef<{
+    key: string;
+    lines: readonly DrawnTravelLine[];
+    candidates: ScreenTravelCandidate[];
+  } | null>(null);
+  const projectTravelLines = useCallback((): ScreenTravelCandidate[] => {
+    if (travelLines.length === 0) return [];
+    const bounds = gl.domElement.getBoundingClientRect();
+    const key = [
+      ...camera.matrixWorld.elements,
+      ...camera.projectionMatrix.elements,
+      bounds.left,
+      bounds.top,
+      bounds.width,
+      bounds.height,
+    ].join(",");
+    const cached = travelProjection.current;
+    if (cached && cached.key === key && cached.lines === travelLines)
+      return cached.candidates;
+    const projected = new Vector3();
+    const toScreen = ([x, y, z]: [number, number, number]) => {
+      projected.set(x, y, z).project(camera);
+      if (projected.z > 1 || projected.z < -1) return null;
+      return {
+        x: bounds.left + (projected.x * 0.5 + 0.5) * bounds.width,
+        y: bounds.top + (-projected.y * 0.5 + 0.5) * bounds.height,
+      } satisfies ScreenPickPoint;
+    };
+    const candidates = travelLines.map((line) => ({
+      id: line.id,
+      layer: line.layer,
+      order: line.order,
+      points: line.points.map(toScreen),
+    }));
+    travelProjection.current = { key, lines: travelLines, candidates };
+    return candidates;
+  }, [camera, gl, travelLines]);
+  useEffect(() => {
+    const hook = () =>
+      projectTravelLines().map(({ id, layer, points }) => ({
+        id,
+        layer,
+        points: points.map((point) => (point ? { ...point } : null)),
+      }));
+    window.__bobTravelLines = hook;
+    return () => {
+      if (window.__bobTravelLines === hook) delete window.__bobTravelLines;
+    };
+  }, [projectTravelLines]);
   useEffect(() => {
     const canvas = gl.domElement;
+    const narrativeSystemIds = new Set(knownSystemIds);
+    if (selectedId) narrativeSystemIds.add(selectedId);
     const pickOptions = () => ({
       locked: interactionsLocked,
       zoomedSystemId,
@@ -1486,9 +1712,12 @@ function Scene({
         canvas.getBoundingClientRect(),
         pickOptions(),
       );
+    const travelAt = () =>
+      zoomed || interactionsLocked ? [] : projectTravelLines();
     const updateHover = (event: PointerEvent) => {
       if (zoomed || interactionsLocked) {
         setHoveredId(null);
+        onTravelHover(null);
         return;
       }
       const bounds = canvas.getBoundingClientRect();
@@ -1516,19 +1745,40 @@ function Scene({
       // nearest centre (see pointerup / caption click).
       if (expandedId) {
         setHoveredId(expandedId);
+        onTravelHover(null);
         return;
       }
-      const star = nearestScreenPick(
-        candidatesAt(),
-        { x: event.clientX, y: event.clientY },
-        pointerPickRadiusPx(isCoarsePointer()),
-      );
-      if (star) {
-        setHoveredId(star.systemId);
+      // ADR-0038: lines hover for a mouse over the map only (no touch hover).
+      const pick = tieredMapPick({
+        stars: candidatesAt(),
+        narrativeSystemIds,
+        travel:
+          event.pointerType === "mouse" &&
+          isMapPointerTarget(event.target, canvas)
+            ? travelAt()
+            : [],
+        point: { x: event.clientX, y: event.clientY },
+        starRadiusPx: pointerPickRadiusPx(isCoarsePointer()),
+        travelRadiusPx: travelLinePickRadiusPx(isCoarsePointer()),
+        captionSystemId: captionId,
+      });
+      if (pick.kind === "travel") {
+        setHoveredId(null);
+        onTravelHover({
+          id: pick.travel.id,
+          layer: pick.travel.layer,
+          x: event.clientX,
+          y: event.clientY,
+        });
         return;
       }
-      if (captionId) {
-        setHoveredId(captionId);
+      onTravelHover(null);
+      if (pick.kind === "star") {
+        setHoveredId(pick.star.systemId);
+        return;
+      }
+      if (pick.kind === "caption") {
+        setHoveredId(pick.systemId);
         return;
       }
       if (!insideCanvas) {
@@ -1561,22 +1811,37 @@ function Scene({
       ) {
         return;
       }
-      const star = nearestScreenPick(
-        candidatesAt(),
-        { x: event.clientX, y: event.clientY },
-        pointerPickRadiusPx(isCoarsePointer()),
-      );
       if (zoomed) {
+        const star = nearestScreenPick(
+          candidatesAt(),
+          { x: event.clientX, y: event.clientY },
+          pointerPickRadiusPx(isCoarsePointer()),
+        );
         if (star) onComponentSelect(star.componentId);
         return;
       }
-      if (star) {
-        onSelect(star.systemId);
+      // ADR-0038: story-known stars > travel lines > background stars >
+      // caption fallback. Without a line in range this is the old pick.
+      const pick = tieredMapPick({
+        stars: candidatesAt(),
+        narrativeSystemIds,
+        travel: travelAt(),
+        point: { x: event.clientX, y: event.clientY },
+        starRadiusPx: pointerPickRadiusPx(isCoarsePointer()),
+        travelRadiusPx: travelLinePickRadiusPx(isCoarsePointer()),
+        captionSystemId: captionSystemIdAt(event.clientX, event.clientY),
+      });
+      if (pick.kind === "star") {
+        onSelect(pick.star.systemId);
         return;
       }
-      const captionId = captionSystemIdAt(event.clientX, event.clientY);
-      if (captionId) {
-        onSelect(captionId);
+      if (pick.kind === "travel") {
+        onTravelHover(null);
+        onTravelSelect?.(pick.travel.id);
+        return;
+      }
+      if (pick.kind === "caption") {
+        onSelect(pick.systemId);
         return;
       }
       const bounds = canvas.getBoundingClientRect();
@@ -1590,7 +1855,10 @@ function Scene({
     const onPointerCancel = (event: PointerEvent) => {
       pickGesture.current.pointerCancel(event.pointerId);
     };
-    const clearHover = () => setHoveredId(null);
+    const clearHover = () => {
+      setHoveredId(null);
+      onTravelHover(null);
+    };
     const clearHoverOnWindowExit = (event: PointerEvent) => {
       if (event.relatedTarget === null) clearHover();
     };
@@ -1616,9 +1884,14 @@ function Scene({
     gl,
     interactionsLocked,
     isInteractionLocked,
+    knownSystemIds,
     onComponentSelect,
     onDeselect,
     onSelect,
+    onTravelHover,
+    onTravelSelect,
+    projectTravelLines,
+    selectedId,
     systems,
     zoomed,
     zoomedSystemId,
@@ -1642,10 +1915,21 @@ function Scene({
         <ExplorationCorridors
           systems={travelSystems}
           corridors={explorationCorridors}
+          routeLegs={travelLegs}
+          highlightedIds={highlightedTravelIds}
+          clock={pulseClock}
+          reducedMotion={reducedMotion}
         />
       )}
       {!zoomed && travelLegs.length > 0 && (
-        <TravelRoutes systems={travelSystems} legs={travelLegs} />
+        <TravelRoutes
+          systems={travelSystems}
+          legs={travelLegs}
+          characterId={travelCharacterId}
+          highlightedIds={highlightedTravelIds}
+          clock={pulseClock}
+          reducedMotion={reducedMotion}
+        />
       )}
       {!zoomed && (
         <Suspense fallback={null}>
@@ -1739,32 +2023,87 @@ export function StarMap({ onDeselect, ...props }: MapSceneProps) {
     setCameraRestoring(restoring);
   }, []);
   const isInteractionLocked = useCallback(() => cameraRestoringRef.current, []);
+  // ADR-0038 hover tooltip: the hovered line is state, but the pointer
+  // position moves the tooltip directly, so a moving mouse never re-renders
+  // the scene.
+  // The state keeps the position where this line was first hovered; later
+  // moves over the same line write the transform straight to the element.
+  const [hoveredTravel, setHoveredTravel] = useState<TravelHover | null>(null);
+  const tooltip = useRef<HTMLDivElement>(null);
+  const onTravelHover = useCallback((hover: TravelHover | null) => {
+    if (hover && tooltip.current)
+      tooltip.current.style.transform = travelTooltipTransform(hover);
+    setHoveredTravel((current) =>
+      hover === null
+        ? null
+        : current?.id === hover.id && current.layer === hover.layer
+          ? current
+          : hover,
+    );
+  }, []);
+  const tooltipCopy =
+    hoveredTravel && props.describeTravel
+      ? props.describeTravel(hoveredTravel.id, hoveredTravel.layer)
+      : null;
   return (
-    <Canvas
-      camera={{
-        position: DEFAULT_CAMERA_DIRECTION,
-        fov: MAP_CAMERA_FOV_DEGREES,
-      }}
-      dpr={[1, 1.8]}
-      data-testid="star-map-canvas"
-      data-galactic-starfield="permanent"
-      data-star-sprite="expressive-hybrid"
-      data-component-render-calls="1"
-      data-context-emphasis={ASTRONOMY_CONTEXT_EMPHASIS}
-      data-known-core-halo-scale={NARRATIVE_CORE_HALO_SCALE}
-      data-known-visible-footprint-scale={NARRATIVE_VISIBLE_FOOTPRINT_SCALE}
-      data-known-marker="caption-only"
-      data-active-marker="double-segmented-ring-and-tick"
-      data-hover-marker="tooltip"
-      data-grid="whisper"
-    >
-      <Scene
-        {...props}
-        onDeselect={onDeselect}
-        interactionsLocked={cameraRestoring}
-        isInteractionLocked={isInteractionLocked}
-        onCameraRestoringChange={onCameraRestoringChange}
-      />
-    </Canvas>
+    <>
+      <Canvas
+        camera={{
+          position: DEFAULT_CAMERA_DIRECTION,
+          fov: MAP_CAMERA_FOV_DEGREES,
+        }}
+        dpr={[1, 1.8]}
+        style={hoveredTravel ? { cursor: "pointer" } : undefined}
+        data-testid="star-map-canvas"
+        data-galactic-starfield="permanent"
+        data-star-sprite="expressive-hybrid"
+        data-component-render-calls="1"
+        data-context-emphasis={ASTRONOMY_CONTEXT_EMPHASIS}
+        data-known-core-halo-scale={NARRATIVE_CORE_HALO_SCALE}
+        data-known-visible-footprint-scale={NARRATIVE_VISIBLE_FOOTPRINT_SCALE}
+        data-known-marker="caption-only"
+        data-active-marker="double-segmented-ring-and-tick"
+        data-hover-marker="tooltip"
+        data-grid="whisper"
+      >
+        <Scene
+          {...props}
+          hoveredTravelId={hoveredTravel?.id ?? null}
+          onTravelHover={onTravelHover}
+          onDeselect={onDeselect}
+          interactionsLocked={cameraRestoring}
+          isInteractionLocked={isInteractionLocked}
+          onCameraRestoringChange={onCameraRestoringChange}
+        />
+      </Canvas>
+      {tooltipCopy && (
+        <div
+          ref={tooltip}
+          className="map-tooltip travel-tooltip"
+          role="tooltip"
+          data-travel-id={hoveredTravel?.id}
+          data-travel-layer={hoveredTravel?.layer}
+          style={{
+            transform: hoveredTravel
+              ? travelTooltipTransform(hoveredTravel)
+              : undefined,
+          }}
+        >
+          <div className="map-tooltip-header">
+            {tooltipCopy.travellers}
+            <small>{tooltipCopy.route}</small>
+          </div>
+          <small>{tooltipCopy.when}</small>
+          {tooltipCopy.note && <small>{tooltipCopy.note}</small>}
+          {tooltipCopy.badge && (
+            <small className="travel-tooltip-badge">{tooltipCopy.badge}</small>
+          )}
+        </div>
+      )}
+    </>
   );
+}
+
+function travelTooltipTransform(point: { x: number; y: number }): string {
+  return `translate(${Math.round(point.x + 14)}px, ${Math.round(point.y + 14)}px)`;
 }

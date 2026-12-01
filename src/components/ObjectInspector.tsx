@@ -42,6 +42,9 @@ import { SystemDetails } from "./SystemDetails";
 import { ObjectItemBullet } from "./ObjectBrowserIcons";
 import { NarrativeText } from "./NarrativeText";
 import { ChronicleSection } from "./ChronicleSection";
+import { JourneyCard } from "./JourneyCard";
+import type { Journey } from "../narrative/journeys";
+import { travelLegId } from "../narrative/journey-id";
 import type { ChronicleView } from "../narrative/chronicle";
 import type { SystemViewEntry } from "../system-view";
 import { ENABLE_ENTER_SYSTEM } from "../features";
@@ -362,6 +365,7 @@ function NarrativeDetails({
   onEnterSystem,
   inlineLinkFallbacks,
   chronicle,
+  isJourneyAvailable,
 }: {
   item: NarrativeBrowserItem;
   world: NarrativeWorld;
@@ -379,6 +383,7 @@ function NarrativeDetails({
   onEnterSystem: (entry: SystemViewEntry) => void;
   inlineLinkFallbacks: ReadonlyMap<string, readonly string[]>;
   chronicle: ChronicleView | null;
+  isJourneyAvailable: (id: string) => boolean;
 }) {
   const { entity } = item;
   const name = String(entity.name);
@@ -446,6 +451,7 @@ function NarrativeDetails({
       readThroughChapter={readThroughChapter}
       chapters={chapters}
       prose={prose}
+      isJourneyAvailable={isJourneyAvailable}
     />
   );
   // ADR-0035: "Character · a Bob", "Character · Replicant" or the bare type.
@@ -726,6 +732,8 @@ function NarrativeDetails({
             {[...travelStops].reverse().map((stop) => {
               const location = entities.get(stop.location_id);
               const routeNote = travelRouteNote(stop, entities);
+              // ADR-0038: a stop that ends a leg opens that journey's card.
+              const journeyId = travelLegId(entity.id, stop);
               return (
                 <li key={`${stop.source_chapter}-${stop.appearance_index}`}>
                   {location ? (
@@ -752,10 +760,32 @@ function NarrativeDetails({
                     </button>
                     {" · "}
                     {displayDate(stop.effective_date)}
+                    {isJourneyAvailable(journeyId) && (
+                      <>
+                        {" · "}
+                        <button
+                          type="button"
+                          className="link-button journey-link"
+                          aria-label={`Journey arriving in Chapter ${stop.source_chapter}`}
+                          onClick={() =>
+                            onSelect({ kind: "travel", id: journeyId })
+                          }
+                        >
+                          Journey
+                        </button>
+                      </>
+                    )}
                   </span>
                   {routeNote && (
                     <span className="travel-route-note">{routeNote}</span>
                   )}
+                  {stop.origin_location_id &&
+                    stop.origin_astronomy_system_id && (
+                      // A launch origin has no stop of its own.
+                      <span className="travel-route-note travel-origin-note">
+                        {`Set out from ${String(entities.get(stop.origin_location_id)?.name ?? stop.origin_location_id)}`}
+                      </span>
+                    )}
                 </li>
               );
             })}
@@ -1089,6 +1119,9 @@ export function InspectorHistoryControls({
 
 const noInlineLinkFallbacks: ReadonlyMap<string, readonly string[]> = new Map();
 
+const noNarrativeSystemIds: ReadonlyMap<string, string> = new Map();
+const noJourneys = () => false;
+
 export function ObjectInspector({
   selection,
   narrativeItem,
@@ -1118,6 +1151,10 @@ export function ObjectInspector({
   showHistoryControls = true,
   inlineLinkFallbacks = noInlineLinkFallbacks,
   chronicle = null,
+  journey = null,
+  journeySystems = systems,
+  narrativeSystemIdsByAstronomyId = noNarrativeSystemIds,
+  isJourneyAvailable = noJourneys,
 }: {
   selection: SelectionIdentity | null;
   narrativeItem: NarrativeBrowserItem | null;
@@ -1166,6 +1203,13 @@ export function ObjectInspector({
   inlineLinkFallbacks?: ReadonlyMap<string, readonly string[]>;
   /** The selected entity's Chronicle (`chronicleView`), or null for none. */
   chronicle?: ChronicleView | null;
+  /** ADR-0038: the resolved journey for a `travel` selection. */
+  journey?: Journey | null;
+  /** Every catalogue system, for journey names and distances. */
+  journeySystems?: readonly StellarSystem[];
+  narrativeSystemIdsByAstronomyId?: ReadonlyMap<string, string>;
+  /** Whether a journey ID resolves in this view (links show only then). */
+  isJourneyAvailable?: (id: string) => boolean;
 }) {
   if (dateContext)
     return (
@@ -1235,6 +1279,7 @@ export function ObjectInspector({
           onEnterSystem={onEnterSystem}
           inlineLinkFallbacks={inlineLinkFallbacks}
           chronicle={chronicle}
+          isJourneyAvailable={isJourneyAvailable}
         />
         {enteredSystem && (
           <ComponentChooser
@@ -1244,6 +1289,21 @@ export function ObjectInspector({
           />
         )}
       </>,
+    );
+  if (selection.kind === "travel" && journey)
+    return withHistory(
+      <JourneyCard
+        journey={journey}
+        entities={cardLinkEntities(world)}
+        systems={journeySystems}
+        contextSystemIds={new Set(systems.map((system) => system.id))}
+        narrativeSystemIdsByAstronomyId={narrativeSystemIdsByAstronomyId}
+        headingId={headingId}
+        onSelect={onSelect}
+        onChapterSelect={onChapterSelect}
+        readThroughChapter={readThroughChapter}
+        chapters={chapters}
+      />,
     );
   if (selection.kind === "component") {
     const system =
