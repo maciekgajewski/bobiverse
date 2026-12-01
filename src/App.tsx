@@ -27,6 +27,8 @@ import {
 import { DetailSheet } from "./components/DetailSheet";
 import { InspectorBreadcrumb } from "./components/InspectorBreadcrumb";
 import { StarMap, type MapScale } from "./components/MapScene";
+import { LayersControl } from "./components/LayersControl";
+import { bobExplorationCorridors } from "./narrative/map-layers";
 import { ObjectBrowser } from "./components/ObjectBrowser";
 import {
   ChapterLink,
@@ -86,6 +88,7 @@ import {
   loadReaderProgress,
   normalizeReaderProgress,
   persistReaderProgress,
+  setBobTravelsLayer,
   returnToZeroState,
   selectDisplayDate,
   selectKnowledgeChapter,
@@ -607,6 +610,16 @@ export default function App() {
     const stops = characterTravelHistories.get(selection.id) ?? [];
     return { stops, legs: characterTravelLegs(stops) };
   }, [characterTravelHistories, narrativeWorld, selection, systemMode]);
+  // PDM-33 "Bob travels": the Bob exploration tree, from the same projection
+  // as the selected character's route, so both ceilings apply.
+  const bobTravelsLayer = progress.mapLayers?.bobTravels === true;
+  const explorationCorridors = useMemo(
+    () =>
+      bobTravelsLayer && !systemMode
+        ? bobExplorationCorridors(narrativeWorld, characterTravelHistories)
+        : [],
+    [bobTravelsLayer, characterTravelHistories, narrativeWorld, systemMode],
+  );
   // The Chronicle is built for the open card only (docs/design/chronicle.md).
   const selectedChronicle = useMemo(
     () =>
@@ -1605,6 +1618,7 @@ export default function App() {
                   speciesPresentations={speciesPresentations}
                   activeSystemIds={mapProjection.activeSystemIds}
                   travelLegs={selectedCharacterTravel.legs}
+                  explorationCorridors={explorationCorridors}
                   travelSystems={systems}
                   resetToken={resetToken}
                   zoomedSystemId={systemMode?.entry.astronomySystemId ?? null}
@@ -1667,18 +1681,33 @@ export default function App() {
               Search
             </button>
             <div className="map-controls">
-              <button
-                type="button"
-                className="reset-view"
-                aria-label="Reset view"
-                onClick={resetView}
-                disabled={Boolean(systemMode)}
-              >
-                <ResetViewIcon />
-              </button>
-              <span className="reset-view-tooltip" role="tooltip">
-                Reset view
-              </span>
+              <div className="map-control">
+                <button
+                  type="button"
+                  className="reset-view"
+                  aria-label="Reset view"
+                  onClick={resetView}
+                  disabled={Boolean(systemMode)}
+                >
+                  <ResetViewIcon />
+                </button>
+                <span className="reset-view-tooltip" role="tooltip">
+                  Reset view
+                </span>
+              </div>
+              <LayersControl
+                bobTravels={bobTravelsLayer}
+                onBobTravelsChange={(on) => {
+                  // Never moves the camera or either ceiling (PDM-33).
+                  setApplicationProjection((current) => ({
+                    ...current,
+                    progress: setBobTravelsLayer(current.progress, on),
+                  }));
+                  setSelectionStatus(
+                    on ? "Bob travels shown." : "Bob travels hidden.",
+                  );
+                }}
+              />
             </div>
           </div>
           <div className="map-overlay">

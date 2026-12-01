@@ -389,7 +389,7 @@ inference, and with sealed evidence like any other claim:
 - A mid-flight course change: keep the journey on its `transit` location. In
   the chapter where the turn happens, update that location with the new
   `destination_location_id` and `course_change: { "turn": "early" | "midway" |
-  "late" }`, choosing the token the source supports (`midway` when it does not
+"late" }`, choosing the token the source supports (`midway` when it does not
   say). One course change per journey. On the arrival appearance, author
   `route: { "transit_location_id": … }`.
 
@@ -399,6 +399,17 @@ not mention targets. List every `route` and `course_change` in the chapter's
 extraction-check summary for review. `narrative:validate` checks that every
 reference resolves to a mapped system other than the arrival's and that a
 journey's end matches its destination.
+
+### Notable journeys
+
+The Bob exploration map layer (PDM-33) draws, for each star system, only the
+first Bob leg that arrives there; that tree is derived automatically, so author
+nothing for it. When the chapter makes a later Bob journey narratively important
+(a raid, a rescue, a sneak attack), author `notable_journey: true` on the arrival
+appearance of every Bob who makes it, alongside any `route`. It works for
+straight legs too, so never add a `route` only to mark a journey. Use it
+sparingly, never by inference, and list it in the extraction-check summary.
+`narrative:validate` checks that the arrival lies in a mapped system.
 
 ### System surveys
 

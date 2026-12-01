@@ -41,6 +41,12 @@ interface Bob034MapPerformanceBridge {
 }
 
 interface Window {
+  /** PDM-33 Bob exploration layer, for e2e. */
+  __bobExplorationLayerPresentation?: {
+    corridorCount: number;
+    sharedCorridors: number;
+    curvedCorridors: number;
+  };
   __bob034MapPerformance?: Bob034MapPerformanceBridge;
   __bobTravelRoutePresentation?: {
     legCount: number;

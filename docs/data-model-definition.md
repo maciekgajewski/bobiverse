@@ -194,7 +194,11 @@ the identical listing below documents its shared definitions.
         },
         "role": { "enum": ["lead", "other"] },
         "location_id": { "$ref": "#/$defs/location_id" },
-        "route": { "$ref": "#/$defs/travel_route" }
+        "route": { "$ref": "#/$defs/travel_route" },
+        "notable_journey": {
+          "const": true,
+          "description": "PDM-33: the leg arriving at this appearance is a hand-picked notable journey, drawn in the Bob exploration map layer even when it is not a first arrival. Works for straight and ADR-0037 routed legs alike; omit rather than false."
+        }
       },
       "additionalProperties": false
     },
@@ -1786,6 +1790,14 @@ non-transit location in a mapped system other than the arrival's at the arrival
 chapter's moment; a journey's end must arrive in its destination system from a
 mapped origin. Route references are not mention targets and add no activity. The
 derived curve is schematic and presentation only.
+
+An appearance may also carry `notable_journey: true` (PDM-33): the leg that
+arrives at that appearance is a hand-picked notable journey. The Bob exploration
+map layer, which otherwise draws only each star system's first Bob arrival, then
+draws that leg as well, straight or with its ADR-0037 `route`. The flag is only
+`true` (omit it otherwise); the appearance's location must lie in a mapped system
+at that chapter's moment. It is a presentation hint for journeys of Bobs, gated by
+both ceilings like every other leg, and adds no activity or mention.
 
 An event is a first-class `event:` entity introduced in a chapter. Its complete
 contract is defined below. The enclosing chapter supplies its reveal chapter, so the
