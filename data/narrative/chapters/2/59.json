@@ -1,7 +1,7 @@
 {
   "chapter": "2.59",
   "title": "59 - Another One",
-  "summary": "Surveillance drones near [[location:gliese-877|GL 877]] report that the [[species:others|Others]] have launched another expedition, apparently bound for the dim M star NN 4285. [[character:bill]] fears that Gamma and Delta Pavonis, likely habitable systems no Bob has visited, will be next. [[character:mario]] says his scouts [[character:claude]] and Jacques are about one and 22 months away from them. Help is scarce: the Bobs at [[location:sol|Sol]] are tied up building colony ships, and [[location:epsilon-indi]] is short of resources while colonists settle [[location:klown-kar-planet|KKP]]. Mario doubts the Others have many fleets and suggests Bill build a group himself; Bill thinks his system is too far away and wants an inventory of where the Bobs are. Bill visits Claude in [[technology:vr|VR]] and urges him to ready Gamma Pavonis for war. Claude objects to being made the target but promises a priority system report. [[character:bart]] is between systems and out of reach, and the [[location:alpha-centauri]] station is unattended. With [[character:garfield]] looking on, Bill plans to have its [[technology:ami|AMI]] build a [[technology:replicant-matrix|replicant matrix]] and load a thoroughly checksummed copy of his backup, concluding that the Bobs face war.",
+  "summary": "Surveillance drones near [[location:gliese-877|GL 877]] report that the [[species:others|Others]] have launched another expedition, apparently bound for the dim M star NN 4285. [[character:bill]] fears that Gamma and Delta Pavonis, likely habitable systems no Bob has visited, will be next. [[character:mario]] says his scouts [[character:claude]] and [[character:jacques]] are about one and 22 months away from them. Help is scarce: the Bobs at [[location:sol|Sol]] are tied up building colony ships, and [[location:epsilon-indi]] is short of resources while colonists settle [[location:klown-kar-planet|KKP]]. Mario doubts the Others have many fleets and suggests Bill build a group himself; Bill thinks his system is too far away and wants an inventory of where the Bobs are. Bill visits Claude in [[technology:vr|VR]] and urges him to ready Gamma Pavonis for war. Claude objects to being made the target but promises a priority system report. [[character:bart]] is between systems and out of reach, and the [[location:alpha-centauri]] station is unattended. With [[character:garfield]] looking on, Bill plans to have its [[technology:ami|AMI]] build a [[technology:replicant-matrix|replicant matrix]] and load a thoroughly checksummed copy of his backup, concluding that the Bobs face war.",
   "date": "2205-04",
   "location_id": "location:epsilon-eridani",
   "introducing": [
@@ -12,6 +12,14 @@
       "replicant_of": "character:robert-johansson",
       "description": "A Bob a generation removed from [[character:bill]], scouting Gamma Pavonis as part of [[character:mario]]'s survey program.",
       "current_state": "He attended the moot and is at low tau, about a month from Gamma Pavonis. [[character:bill]] urges him to prepare it for war; he objects but promises a priority system report."
+    },
+    {
+      "id": "character:jacques",
+      "name": "Jacques",
+      "parent_id": "character:mario",
+      "replicant_of": "character:robert-johansson",
+      "description": "A Bob scout in [[character:mario]]'s survey program, sent to Delta Pavonis.",
+      "current_state": "He is at low tau, about twenty-two months from Delta Pavonis."
     }
   ],
   "updates": [
@@ -45,7 +53,13 @@
     },
     {
       "character_id": "character:claude",
-      "role": "other"
+      "role": "other",
+      "location_id": "location:gliese-54"
+    },
+    {
+      "character_id": "character:jacques",
+      "role": "other",
+      "location_id": "location:gliese-54"
     },
     {
       "character_id": "character:garfield",
