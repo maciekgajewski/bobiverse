@@ -607,14 +607,73 @@ function createAjv(): Ajv2020 {
  * Node have no `import.meta.env`, so this is false for `narrative:validate`.
  * Vitest keeps `PROD` false, so tests still run Ajv compilation.
  */
-type ViteImportMetaEnv = { readonly PROD?: boolean };
+type ViteImportMetaEnv = {
+  readonly PROD?: boolean;
+  readonly DEV?: boolean;
+  readonly VITEST?: boolean | string;
+};
 
 function readViteImportMetaEnv(): ViteImportMetaEnv | undefined {
   return (import.meta as ImportMeta & { readonly env?: ViteImportMetaEnv }).env;
 }
 
-function isViteProductionBuild(): boolean {
-  return readViteImportMetaEnv()?.PROD === true;
+// Vite only inlines env keys that this module accesses statically.
+// Reading `import.meta.env.VITEST` through a copied object would be
+// undefined here even when Vitest is running.
+const viteVitestFlag = (
+  import.meta as ImportMeta & { readonly env?: ViteImportMetaEnv }
+).env?.VITEST;
+
+function envLooksLikeVitest(env: ViteImportMetaEnv | undefined): boolean {
+  return env?.VITEST === true || env?.VITEST === "true";
+}
+
+function thisModuleIsVitest(): boolean {
+  if (viteVitestFlag === true || viteVitestFlag === "true") return true;
+  // Vitest also sets process.env.VITEST. This does not depend on Vite
+  // inlining import.meta.env.VITEST, which tsx cannot read (no env).
+  return (
+    typeof process !== "undefined" &&
+    (process.env.VITEST === "true" || process.env.VITEST === "1")
+  );
+}
+
+/**
+ * The projected-location constraint pass is O(D×N×L) and it dominated
+ * Vite-dev / Playwright startup (~16–20s at 208 chapters). The running
+ * app (Vite dev, e2e, production) skips it: `narrative:validate` already
+ * ran it at build time, and Vitest plus the CLI still run it.
+ *
+ * When `env` is omitted, this module's inlined Vite env is used (including
+ * the static `VITEST` flag). Passing `undefined` explicitly models the
+ * CLI, which has no `import.meta.env`. Other objects name dev and prod.
+ */
+export function shouldSkipProjectedLocationConstraints(
+  ...args: [env?: ViteImportMetaEnv]
+): boolean {
+  const explicit = args.length > 0;
+  const env = explicit ? args[0] : readViteImportMetaEnv();
+  if (!explicit && thisModuleIsVitest()) return false;
+  if (envLooksLikeVitest(env)) return false;
+  // Vite inlines `import.meta.env` in the browser app. tsx / the CLI have
+  // no env, so they keep the full pass.
+  return env !== undefined;
+}
+
+/**
+ * Production browser builds also skip the rest of semantic validation:
+ * `npm run build` already ran `narrative:validate` over this corpus.
+ * Vitest, Vite dev, and the CLI still run it (dev still skips only the
+ * location-constraint pass above).
+ */
+export function shouldSkipNarrativeSemantics(
+  ...args: [env?: ViteImportMetaEnv]
+): boolean {
+  const explicit = args.length > 0;
+  const env = explicit ? args[0] : readViteImportMetaEnv();
+  if (!explicit && thisModuleIsVitest()) return false;
+  if (envLooksLikeVitest(env)) return false;
+  return env?.PROD === true;
 }
 
 /**
@@ -2935,6 +2994,16 @@ function prepareChapterDetailSource(
 export interface PrepareNarrativeCorpusOptions {
   /** Formats structural failures without replacing their mandatory evaluation. */
   formatStructureErrors?: FormatNarrativeStructureErrors;
+  /**
+   * When true, skip `assertProjectedLocationConstraints`. The default
+   * follows `shouldSkipProjectedLocationConstraints`.
+   */
+  skipProjectedLocationConstraints?: boolean;
+  /**
+   * When true, skip all of `validateNarrativeCorpusSemantics`. The default
+   * follows `shouldSkipNarrativeSemantics`.
+   */
+  skipSemantics?: boolean;
 }
 
 /**
@@ -2946,11 +3015,18 @@ export function prepareNarrativeCorpus(
   options: PrepareNarrativeCorpusOptions = {},
 ): PreparedNarrativeCorpus {
   validateNarrativeCorpusStructure(rawCorpus, options.formatStructureErrors);
-  // Production browser builds skip the projected-location constraint pass;
-  // `npm run build` already ran it via `narrative:validate` over this corpus.
-  validateNarrativeCorpusSemantics(rawCorpus, {
-    skipProjectedLocationConstraints: isViteProductionBuild(),
-  });
+  // Vite app runtime (dev, e2e, production) skips the projected-location
+  // constraint pass; production also skips the rest of semantic validation.
+  // `npm run build` already ran `narrative:validate`. Vitest and the CLI
+  // still run the full pass. See shouldSkipProjectedLocationConstraints.
+  const skipSemantics = options.skipSemantics ?? shouldSkipNarrativeSemantics();
+  if (!skipSemantics) {
+    validateNarrativeCorpusSemantics(rawCorpus, {
+      skipProjectedLocationConstraints:
+        options.skipProjectedLocationConstraints ??
+        shouldSkipProjectedLocationConstraints(),
+    });
+  }
   const prepared = deepFreeze(
     structuredClone(rawCorpus),
   ) as PreparedNarrativeCorpus;
@@ -3167,9 +3243,17 @@ function projectRevealedEntities(
   for (const [chapterIndex, chapter] of readerVisible.entries()) {
     const date = chapterDate(chapter);
     const sourceChapter = chapterId(chapter);
-    const locationsBefore = new Map(
-      [...locations()].map(([id, location]) => [id, structuredClone(location)]),
-    );
+    // Copy-on-write: `normalizeOrbitalOrdersForMoment` only reads
+    // before-images for location IDs this chapter actually writes.
+    // Cloning every location every chapter was O(N×L).
+    const locationsBefore = new Map<string, NarrativeEntity>();
+    const snapshotLocationBeforeWrite = (id: string): void => {
+      if (locationsBefore.has(id)) return;
+      const existing = byId.get(id);
+      if (existing?.entity_type === "location") {
+        locationsBefore.set(id, structuredClone(existing));
+      }
+    };
     const orbitalWrites: OrbitalLocationWrite[] = [];
     const introducingWrites =
       (chapter.introducing as unknown[] | undefined) ?? [];
@@ -3222,6 +3306,7 @@ function projectRevealedEntities(
       );
       const target = byId.get(targetId);
       if (!target) continue;
+      snapshotLocationBeforeWrite(targetId);
       const factDate =
         target.entity_type === "event"
           ? typeof update.date === "string"
@@ -3409,6 +3494,13 @@ function assertProjectedLocationsAt(
   }
 }
 
+let projectedLocationConstraintPassCount = 0;
+
+/** Exposes constraint-pass runs so tests can tell Vitest/CLI from app runtime. */
+export function narrativeProjectedLocationConstraintPassCount(): number {
+  return projectedLocationConstraintPassCount;
+}
+
 /**
  * Checks the projected locations at every soft ceiling a reader can reach at
  * every Read through: the chapter view ceiling (§3.1) and each authored date
@@ -3426,6 +3518,7 @@ function assertProjectedLocationConstraints(
   zeroStateEntities: readonly NarrativeEntity[],
   chapters: readonly NarrativeRecord[],
 ): void {
+  projectedLocationConstraintPassCount += 1;
   const knowledgeChapters = chapters.map((chapter) => chapterId(chapter));
   // Soft ceilings reachable at each Read through, in their check order.
   const ceilingOrder = chapters.map(
