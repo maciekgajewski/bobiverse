@@ -8,6 +8,7 @@
     {
       "id": "character:sam",
       "name": "Sam",
+      "replicant_of": "character:robert-johansson",
       "description": "Sam flies the colony ship [[vessel:exodus-3]] and likens the job to driving a bus. His [[technology:vr]] is styled as an old English drawing room, where [[technology:jeeves]] serves drinks.",
       "current_state": "With [[vessel:exodus-3]] at the L4 point shared by [[location:vulcan]] and [[location:romulus]], he is decanting its colonists and will leave in a month or two to pick up another load."
     },

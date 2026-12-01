@@ -13,18 +13,21 @@
     {
       "id": "character:verne",
       "name": "Verne",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob in [[character:loki]]'s twelve-Bob squad that returned to [[location:82-eridani]] in November 2195.",
       "current_state": "He worked out that [[character:ernesto-medeiros|Medeiros]] runs canned battle plans and switches his AMIs between them with commands too short to triangulate. With [[character:surly]] he jammed them and released the death squad, and he later presented the survey of the system's habitable worlds."
     },
     {
       "id": "character:surly",
       "name": "Surly",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob in [[character:loki]]'s twelve-Bob squad that returned to [[location:82-eridani]] in November 2195.",
       "current_state": "With [[character:verne]] he ran the radio jammers and released the buster death squad that destroyed [[character:ernesto-medeiros|Medeiros]]' two vessels, then sent out the [[technology:hunter-seekers]] to sweep the system for any remaining Medeiros hardware."
     },
     {
       "id": "character:hank",
       "name": "Hank",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob in [[character:loki]]'s twelve-Bob squad that returned to [[location:82-eridani]] in November 2195.",
       "current_state": "He identified the vessels destroyed in the [[event:second-battle-at-82-eridani|second battle]] as the [[character:ernesto-medeiros|Medeiros]] design recorded at Alpha Centauri, one of several slightly different Medeiros designs."
     },
@@ -46,6 +49,7 @@
     {
       "id": "character:jeffrey",
       "name": "Jeffrey",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob in [[character:loki]]'s twelve-Bob squad that returned to [[location:82-eridani]] in November 2195.",
       "current_state": "Destroyed in the [[event:second-battle-at-82-eridani|second battle]] when a passive barrage of dense projectiles reached the squad before it could scatter.",
       "status_events": [
@@ -59,6 +63,7 @@
     {
       "id": "character:milton",
       "name": "Milton",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob in [[character:loki]]'s twelve-Bob squad that returned to [[location:82-eridani]] in November 2195.",
       "current_state": "Destroyed in the [[event:second-battle-at-82-eridani|second battle]] when a passive barrage of dense projectiles reached the squad before it could scatter.",
       "status_events": [
@@ -72,6 +77,7 @@
     {
       "id": "character:zeke",
       "name": "Zeke",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob in [[character:loki]]'s twelve-Bob squad that returned to [[location:82-eridani]] in November 2195.",
       "current_state": "Destroyed in the [[event:second-battle-at-82-eridani|second battle]] when a passive barrage of dense projectiles reached the squad before it could scatter.",
       "status_events": [

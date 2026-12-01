@@ -15,18 +15,21 @@
       "id": "character:marvin",
       "name": "Marvin",
       "parent_id": "character:bob-replicant",
+      "replicant_of": "character:robert-johansson",
       "current_state": "Newly activated at [[location:delta-eridani]] and searching for exposed flint deposits."
     },
     {
       "id": "character:luke",
       "name": "Luke",
       "parent_id": "character:bob-replicant",
+      "replicant_of": "character:robert-johansson",
       "current_state": "Newly activated and helping with [[character:bob-replicant]]'s Deltan-observation project."
     },
     {
       "id": "character:bender",
       "name": "Bender",
       "parent_id": "character:bob-replicant",
+      "replicant_of": "character:robert-johansson",
       "current_state": "Newly activated and helping with [[character:bob-replicant]]'s Deltan-observation project."
     }
   ],

@@ -9,6 +9,7 @@
       "id": "character:jacques",
       "name": "Jacques",
       "first_mentioned": "2.59",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob scout in [[character:mario]]'s survey program, sent to Delta Pavonis. On arrival he finds the industrial [[species:pav|Pav]] and resolves to help [[character:claude]] at [[location:gamma-pavonis]] and to save some Pav from the [[species:others|Others]].",
       "current_state": "He is studying the [[species:pav|Pav]] covertly, has a working vocabulary of Tinozj, the Zjentfen language, and has started multiplying printers. He plans warships and, whatever the moot says, colony ships to evacuate some Pav."
     },

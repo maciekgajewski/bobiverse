@@ -57,6 +57,7 @@
       "id": "character:mulder",
       "name": "Mulder",
       "parent_id": "character:bill",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob replicant from [[character:bill]]'s third cohort who spent his early years at [[location:epsilon-eridani]] with [[character:homer]] and other Bobs, then traveled 19.5 light-years to [[location:eta-cassiopeiae]]. He works from a tropical beach VR and means to keep acting as a von Neumann probe until he hears otherwise.",
       "current_state": "At [[location:eta-cassiopeiae]], his space station is nearly built with a colonization report for Bill on board, and he may stay to make another round of Bobs and study the life on [[location:eta-cassiopeiae-3|planet three]]."
     },
@@ -65,6 +66,7 @@
       "name": "Skinner",
       "aliases": ["HIC3821-1", "H-1"],
       "parent_id": "character:mulder",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob replicant restored from [[character:mulder]]'s backup at [[location:eta-cassiopeiae]], first designated HIC3821-1 (H-1). He chose the name Skinner, and his personality is already diverging from Mulder's.",
       "current_state": "He is helping out at [[location:eta-cassiopeiae]] until his hull is ready and has not said whether he will then stay or leave."
     },
@@ -73,6 +75,7 @@
       "name": "Jonny",
       "aliases": ["HIC3821-2", "H-2"],
       "parent_id": "character:mulder",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob replicant restored from [[character:mulder]]'s backup at [[location:eta-cassiopeiae]], first designated HIC3821-2 (H-2). He named himself as a Jonny Quest type, and his sarcasm quickly grates on Mulder and [[character:skinner]].",
       "current_state": "He is helping out at [[location:eta-cassiopeiae]] until his vessel is ready, then means to leave the system for somewhere more interesting."
     }

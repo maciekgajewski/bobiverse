@@ -10,6 +10,7 @@
       "name": "Daedalus",
       "aliases": ["Dae"],
       "parent_id": "character:bill",
+      "replicant_of": "character:robert-johansson",
       "description": "A replicant cloned from [[character:bill]] to supervise one of two celestial bodies fitted with mover arrays for a high-risk mission.",
       "current_state": "He is willing to attempt the mission and thinks the Bobs would be no worse off if it fails. Bill has cleared him to dock his ship and depart."
     },
@@ -18,6 +19,7 @@
       "name": "Icarus",
       "aliases": ["Ick", "Icky"],
       "parent_id": "character:bill",
+      "replicant_of": "character:robert-johansson",
       "description": "A replicant cloned from [[character:bill]] to supervise one of two celestial bodies fitted with mover arrays. Like Bill, he prefers research and is content to leave combat and exploration to others.",
       "current_state": "Cleared to dock and depart, he sees the mission as an opportunity to spend time on astrophysics."
     }

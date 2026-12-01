@@ -14,6 +14,7 @@
     {
       "id": "character:tony",
       "name": "Tony",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob who attends the moot after the attack on the Pav homeworld. He distinguishes the massacre from the Others' previous atrocities because the Bobs witnessed this one."
     }
   ],

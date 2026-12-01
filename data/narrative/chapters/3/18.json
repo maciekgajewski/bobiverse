@@ -8,24 +8,28 @@
     {
       "id": "character:mack",
       "name": "Mack",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob assigned to escort three colony ships to [[location:82-eridani]] and remain to support the settlements.",
       "current_state": "He is supporting the first settlements at 82 Eridani and has queued scaled-down insect-control drones for Asgard."
     },
     {
       "id": "character:isaac",
       "name": "Isaac",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob accompanying colonists to [[location:82-eridani]]. He favors letting colony representatives select their worlds.",
       "current_state": "He is due to leave after the colony ships have been unloaded."
     },
     {
       "id": "character:jack",
       "name": "Jack",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob accompanying colonists to [[location:82-eridani]]. He favors a shared mythological theme for the system’s place names.",
       "current_state": "He plans to leave once the colonists have disembarked and unloading is complete."
     },
     {
       "id": "character:owen",
       "name": "Owen",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob accompanying colonists to [[location:82-eridani]]. He proposes names from Norse mythology for two of its habitable bodies.",
       "current_state": "He is due to leave after the colony ships have been unloaded."
     },

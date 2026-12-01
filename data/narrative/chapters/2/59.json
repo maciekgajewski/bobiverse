@@ -8,6 +8,7 @@
     {
       "id": "character:claude",
       "name": "Claude",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob a generation removed from [[character:bill]], scouting Gamma Pavonis as part of [[character:mario]]'s survey program.",
       "current_state": "He attended the moot and is at low tau, about a month from Gamma Pavonis. [[character:bill]] urges him to prepare it for war; he objects but promises a priority system report."
     }

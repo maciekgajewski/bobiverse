@@ -9,6 +9,7 @@
       "id": "character:herschel",
       "name": "Herschel",
       "aliases": ["Hersch"],
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob exploring two derelict [[species:others|Others]] freighters in the outer [[location:delta-pavonis]] system with [[character:neil|Neil]].",
       "current_state": "After pulling their own devices out of the wrecks for a cautious SUDDAR sweep and scans, he learns the core is not fusion-based. He refuses to hand the find to Bill and lose the credit."
     },
@@ -24,6 +25,7 @@
     {
       "id": "character:neil",
       "name": "Neil",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob exploring the derelict [[species:others|Others]] freighters at [[location:delta-pavonis]] with [[character:herschel|Herschel]].",
       "current_state": "He locates an apparent power core in an open compartment, identifies signs that it uses a process other than fusion, and proposes bringing Bill in."
     }

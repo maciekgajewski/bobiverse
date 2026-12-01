@@ -8,12 +8,14 @@
     {
       "id": "character:marcus",
       "name": "Marcus",
+      "replicant_of": "character:robert-johansson",
       "description": "Supports the first colony on [[location:eta-cassiopeiae-3|Poseidon]] with [[character:mulder]] and will stay on to help set it up after [[character:monty]] leaves. He plans to build a fleet of human-crewed spaceships so the colonists can travel space on their own, and prefers a virtual Coke to coffee.",
       "current_state": "After krakens kill settlers on the colony's mats, he adapts library plans for an electrified net that shocks on contact. Building it adds six months to the schedule, and he goes to break the delay to the colonists."
     },
     {
       "id": "character:monty",
       "name": "Monty",
+      "replicant_of": "character:robert-johansson",
       "description": "The colony transport that carries the first colonists to [[location:eta-cassiopeiae-3|Poseidon]]. The setup teams work from him for a long time while the colony is built, and he is to head home once he can leave.",
       "current_state": "Arrived at Poseidon, he wakes the Setup Management team to begin decanting the colonists. Expecting to be held there about a year, he is now stuck six months longer while the kraken net is built."
     },

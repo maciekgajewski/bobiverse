@@ -9,18 +9,21 @@
       "id": "character:calvin",
       "name": "Calvin",
       "parent_id": "character:bill",
+      "replicant_of": "character:robert-johansson",
       "current_state": "Departing [[location:epsilon-eridani]] with [[character:goku]] despite their continuing mutual conflict."
     },
     {
       "id": "character:goku",
       "name": "Goku",
       "parent_id": "character:bill",
+      "replicant_of": "character:robert-johansson",
       "current_state": "Departing [[location:epsilon-eridani]] with [[character:calvin]] despite their continuing mutual conflict."
     },
     {
       "id": "character:linus",
       "name": "Linus",
       "parent_id": "character:bill",
+      "replicant_of": "character:robert-johansson",
       "current_state": "Departing [[location:epsilon-eridani]] on his own. [[character:bill]] reports that he had seemed okay and showed no unusual twitchiness beforehand."
     },
     {

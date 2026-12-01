@@ -8,12 +8,14 @@
     {
       "id": "character:thor",
       "name": "Thor",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob replicant who goes by Thor, though he has neither altered his physiology nor taken to carrying a hammer. Among the SCUT-linked Bobs he holds the best-regarded thesis on the [[species:others|Others]]' weapon.",
       "current_state": "At [[character:bill]]'s Bob-moot he presented the Others' weapon as a very high-energy gamma-ray beam, fatal to life and probably used in numbers to kill planetary ecosystems, and proposed layered depleted-uranium and electrostatic shielding with hardened electronics. He expects the Bobs to get exactly one chance at a surprise attack."
     },
     {
       "id": "character:wally",
       "name": "Wally",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob replicant linked into the SCUT network who takes part in [[character:bill]]'s Bob-moots on the threat from the [[species:others|Others]].",
       "current_state": "At the 2188 Bob-moot he pressed the Bobs to decide whether, and how far, to go to war with the Others, and pointed out that they are building a Dyson sphere."
     }
