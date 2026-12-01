@@ -1,0 +1,83 @@
+{
+  "chapter": "3.57",
+  "title": "57 - Detection",
+  "summary": "After 27 years of monitoring, [[character:riker]] verifies a faint but persistent signal from his network of 80,000 drones. [[character:bill]] reads it as an invasion by the [[species:others|Others]] approaching Sol off the direct route from [[location:gliese-877]]. Within an hour the readings separate into 100 carriers and 50 smaller contacts that may be death asteroids. In [[technology:vr]], [[technology:guppi-interface|GUPPI]] flags rising memory use, so Riker switches off [[character:spike]] and [[technology:jeeves]]. [[character:jacques]] says the expedition to [[location:delta-pavonis]] likely returned after this force left. [[character:claude]] questions how much preparation the Others could have managed, and [[character:garfield]] suggests they could have built units on the way. Bill estimates that over 28.1 light-years, with a carrier acceleration ceiling of 5 g and a trip aimed at earliest arrival, crews would have experienced just under two years. [[character:thor]] estimates at least 20,000 enemy fighters and flying bombs combined, possibly nearer 30,000. The defenders count 500 Bobs, 1,000 [[technology:ami|AMI]]-crewed dreadnoughts, 3,000 nuclear weapons and 5,000 [[technology:ship-busters|busters]]. Garfield proposes using concealed scouts to aim lasers and [[technology:plasma-spike|plasma spikes]] despite light lag. A strong scan could reveal the drones and give away the attackers' approach. Riker misses [[character:george-butterworth|Butterworth]]'s tactical judgment, a skill he and Garfield consider a weakness of [[character:robert-johansson|the original Bob]]. Thor agrees to estimate when the Others may scan. Bill calls for stealth reconnaissance, an early nuclear salvo and advance positioning for the Jokers. Word that [[character:herschel]] and [[character:neil]] seem to have arrived gives Riker hope of evacuating the [[species:human|humans]]. The moot is due in two hours.",
+  "date": "2257-04",
+  "location_id": "location:sol",
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He has confirmed an approaching Others force through the Sol surveillance network and keeps his drones outside its detection range. He hopes Herschel and Neil’s apparent arrival will make evacuation possible."
+    },
+    {
+      "entity_id": "location:sol",
+      "state": "Surveillance has detected an approaching Others force on an indirect course. The defenders are preparing concealed reconnaissance and an early interception while considering evacuation."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He is coordinating the response to the approaching fleet and has a moot due in two hours. He calls for concealed scouts, an early nuclear strike and advance deployment of the Jokers."
+    },
+    {
+      "entity_id": "character:thor",
+      "current_state": "He estimates at least 20,000 enemy fighters and flying bombs combined, possibly closer to 30,000. He agrees to work out when the attackers are likely to scan."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He proposes tracking the approaching fleet with concealed drones to aim lasers and plasma spikes, relying on the possibility that the attackers will delay a revealing scan."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:oliver",
+      "role": "other",
+      "location_id": "location:alpha-centauri"
+    },
+    {
+      "character_id": "character:jacques",
+      "role": "other",
+      "location_id": "location:hip-84051-2"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:thor",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:claude",
+      "role": "other",
+      "location_id": "location:gamma-pavonis"
+    }
+  ],
+  "mentions": [
+    "species:others",
+    "location:gliese-877",
+    "technology:vr",
+    "technology:guppi-interface",
+    "character:spike",
+    "technology:jeeves",
+    "location:delta-pavonis",
+    "technology:ami",
+    "technology:ship-busters",
+    "technology:plasma-spike",
+    "character:george-butterworth",
+    "character:robert-johansson",
+    "character:herschel",
+    "character:neil",
+    "species:human"
+  ]
+}

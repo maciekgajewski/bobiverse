@@ -579,7 +579,12 @@ describe("atlas shell", () => {
     expect(
       screen.getByRole("heading", { name: "Alpha Centauri" }),
     ).toBeInTheDocument();
-  });
+    // Local observation (piotr, isolated vitest, Book 3 through 3.70): this
+    // case finished in 1.8s. It renders the full App and switches Chapter/
+    // Date mode three times, so the work scales with the corpus. Under a
+    // full vitest load the default 5s budget expired. Assertions are
+    // unchanged. 15s leaves headroom through about 3.76.
+  }, 15_000);
 
   it.each(["chapter", "date"] as const)(
     "opens an ancestor birth chapter from %s mode without changing the spoiler ceiling",
@@ -1148,7 +1153,10 @@ describe("atlas shell", () => {
     );
     expect(screen.queryByText("Date context")).not.toBeInTheDocument();
     expect(dockReadThrough()).toHaveValue("1.2");
-  });
+    // Local observation (piotr, isolated vitest, Book 3 through 3.70): 1.1s.
+    // Two App mounts plus Date-mode transitions scale with the corpus; 15s
+    // leaves headroom under load through about 3.76. Assertions unchanged.
+  }, 15_000);
 
   it("generates at most one world for zero-state and date-mode transitions", async () => {
     const generate = vi.spyOn(narrativeModel, "generateNarrativeWorld");
@@ -1174,7 +1182,10 @@ describe("atlas shell", () => {
     await user.selectOptions(screen.getByLabelText("As of"), "");
     expect(generate).toHaveBeenCalledTimes(expectedCalls + 1);
     expect(narrativeRuntimePreparationCount()).toBe(1);
-  });
+    // Local observation (piotr, isolated vitest, Book 3 through 3.70): 1.1s.
+    // Date-mode transitions each generate a world; 15s leaves headroom under
+    // load through about 3.76. Assertions unchanged.
+  }, 15_000);
 
   it("keeps DOM navigation available when astronomy coverage is missing", () => {
     vi.spyOn(narrativeMap, "projectNarrativeMap").mockReturnValueOnce({

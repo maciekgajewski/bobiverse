@@ -23,7 +23,7 @@
       "kind": "character",
       "name": "Alaina",
       "aliases": [],
-      "mentions": ["2.65"],
+      "mentions": ["2.65", "3.76"],
       "note": "2.65: Bob pictures his parents as grandparents to Andrea and Alaina (claim 006). Canon 1.1 prose: his twin sister; first_mentioned 1.1 if promoted.",
       "promotion": null
     },
@@ -38,6 +38,15 @@
         "chapter": "2.69",
         "entity_id": "technology:android-project"
       }
+    },
+    {
+      "id": "candidate:angelina",
+      "kind": "character",
+      "name": "Angelina",
+      "aliases": ["Angeline"],
+      "mentions": ["3.59", "3.62"],
+      "note": "3.59: Howie's bride at their Catholic wedding on Vulcan, attended by Bridget and Howard in androids.",
+      "promotion": null
     },
     {
       "id": "candidate:annie",
@@ -79,6 +88,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:beatrice",
+      "kind": "character",
+      "name": "Beatrice",
+      "aliases": [],
+      "mentions": ["3.54"],
+      "note": "3.54: A great-granddaughter of Justin Hendricks who lets Riker in at the 75th-birthday reunion on Romulus; met before on a video call.",
+      "promotion": null
+    },
+    {
       "id": "candidate:bob-moot",
       "kind": "event",
       "name": "Bob-moot",
@@ -102,7 +120,15 @@
         "3.2",
         "3.21",
         "3.33",
-        "3.44"
+        "3.44",
+        "3.51",
+        "3.53",
+        "3.57",
+        "3.60",
+        "3.63",
+        "3.73",
+        "3.74",
+        "3.76"
       ],
       "note": "2.32; 2.34; 2.39 VR/43 (004); 2.44 ball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 grim; 2.70 weekly; 2.72 VR; 2.74; 2.77; 3.2: due (017)",
       "promotion": null
@@ -144,6 +170,24 @@
       "promotion": null
     },
     {
+      "id": "candidate:canvas",
+      "kind": "technology",
+      "name": "Canvas",
+      "aliases": [],
+      "mentions": ["3.62"],
+      "note": "3.62: An airborne computer display Bridget uses to examine a diagram of Quilt’s native life (claim 006).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:casimir-power-core",
+      "kind": "technology",
+      "name": "Casimir power core",
+      "aliases": [],
+      "mentions": ["3.51", "3.60", "3.64", "3.69"],
+      "note": "3.51: Bill schedules a report from Garfield on the Casimir power core (claim 007)",
+      "promotion": null
+    },
+    {
       "id": "candidate:clan-bob",
       "kind": "organization",
       "name": "Clan Bob",
@@ -159,6 +203,15 @@
       "aliases": [],
       "mentions": ["3.1"],
       "note": "3.1: Camelot meeting spot frequented by council members (claim 023)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:cuba",
+      "kind": "location",
+      "name": "Cuba",
+      "aliases": [],
+      "mentions": ["3.67", "3.71"],
+      "note": "3.67: A beam strikes this Earth pickup area before evacuation. Drones show many bodies at the assembly sites (claim 017).",
       "promotion": null
     },
     {
@@ -253,8 +306,26 @@
       "kind": "location",
       "name": "Dyson Sphere",
       "aliases": [],
-      "mentions": ["2.38", "2.39", "2.55", "2.57", "2.77", "3.47", "3.49"],
+      "mentions": [
+        "2.38",
+        "2.39",
+        "2.55",
+        "2.57",
+        "2.77",
+        "3.47",
+        "3.49",
+        "3.70"
+      ],
       "note": "Others' megastructure. Plain mentions 2.38, 2.39, 2.55, 2.57. 2.77: Andrew expects the Others to keep building it despite their Sol plans (claim 058).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:earth-moon-l5",
+      "kind": "location",
+      "name": "Earth–Moon L5",
+      "aliases": [],
+      "mentions": ["3.75"],
+      "note": "3.75: The Earth–Moon Lagrange point serves as the collection site for battle debris that did not fall to Earth (claim 018).",
       "promotion": null
     },
     {
@@ -298,7 +369,7 @@
       "kind": "technology",
       "name": "fibrex",
       "aliases": [],
-      "mentions": ["3.13", "3.19", "3.35"],
+      "mentions": ["3.13", "3.19", "3.35", "3.56", "3.59"],
       "note": "3.13: Transparent material used for the dome over the Helium prototype (claim 009). 3.19: Amhor’s dome material retains less infrared than standard glass (claim 007).",
       "promotion": null
     },
@@ -342,6 +413,24 @@
       }
     },
     {
+      "id": "candidate:gamma-pavonis-3",
+      "kind": "location",
+      "name": "Gamma Pavonis 3",
+      "aliases": [],
+      "mentions": ["3.53"],
+      "note": "3.53: Claude considers this planet ideal for human settlement (claim 008).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:genetic-banks",
+      "kind": "technology",
+      "name": "Genetic Banks",
+      "aliases": [],
+      "mentions": ["3.76"],
+      "note": "3.76: Archive for preserving terrestrial life. The Bobs now gather subatomic scans in place of physical samples (claim 012).",
+      "promotion": null
+    },
+    {
       "id": "candidate:gl-902",
       "kind": "location",
       "name": "GL 902",
@@ -381,12 +470,30 @@
       "promotion": null
     },
     {
+      "id": "candidate:harvey",
+      "kind": "character",
+      "name": "Harvey",
+      "aliases": [],
+      "mentions": ["3.76"],
+      "note": "3.76: Tenth-generation Bob stationed at Earth who arranges the androids used for the visit (claim 006).",
+      "promotion": null
+    },
+    {
       "id": "candidate:hawaii",
       "kind": "location",
       "name": "Hawaii",
       "aliases": [],
       "mentions": ["2.59"],
       "note": "2.59: one of Bill's guesses for the setting of Claude's VR beach, which he decides is made up (claim 024).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:homo-sideria",
+      "kind": "species",
+      "name": "Homo sideria",
+      "aliases": [],
+      "mentions": ["3.73", "3.76"],
+      "note": "3.73: Garfield uses this name for the Bobs and sees them as more than digitized humans (claim 015)",
       "promotion": null
     },
     {
@@ -439,6 +546,18 @@
       "mentions": ["3.12"],
       "note": "3.12: Riker says she died long ago (claim 031)",
       "promotion": null
+    },
+    {
+      "id": "candidate:jokers",
+      "kind": "vessel",
+      "name": "Jokers",
+      "aliases": [],
+      "mentions": ["3.57", "3.64"],
+      "note": "3.57: Bill calls for the Jokers to deploy ahead of the approaching Others force (claim 021).",
+      "promotion": {
+        "chapter": "3.68",
+        "entity_id": "vessel:jokers"
+      }
     },
     {
       "id": "candidate:maldives",
@@ -544,7 +663,7 @@
       "kind": "location",
       "name": "NN 4285",
       "aliases": [],
-      "mentions": ["2.59", "2.60", "2.64"],
+      "mentions": ["2.59", "2.60", "2.64", "3.51"],
       "note": "2.59: small, dim M star; the Others' new expedition from GL 877 appears bound for it (004-006). 2.60: Claude links the choice to Gamma's low metallicity (024). 2.64: Bill recaps it (006).",
       "promotion": null
     },
@@ -558,12 +677,33 @@
       "promotion": null
     },
     {
+      "id": "candidate:others-attack-on-sol",
+      "kind": "event",
+      "name": "Others' attack on Sol",
+      "aliases": [],
+      "mentions": ["3.57", "3.58", "3.60", "3.63", "3.64", "3.66", "3.67"],
+      "note": "3.57: Riker detects the incoming fleet. 3.58: evacuation planning. 3.60: the Bobs' opening strike hits ten death asteroids and twenty-two carriers before the Others' pulse.",
+      "promotion": {
+        "chapter": "3.68",
+        "entity_id": "event:others-attack-on-sol"
+      }
+    },
+    {
       "id": "candidate:p-eridani",
       "kind": "location",
       "name": "P Eridani",
       "aliases": [],
       "mentions": ["3.21"],
       "note": "3.21: Hank is here, a little under 11 light-years from 82 Eridani by Bill’s account (claim 032)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:pav-council",
+      "kind": "organization",
+      "name": "Pav Council",
+      "aliases": [],
+      "mentions": ["3.74"],
+      "note": "3.74: Hazjiar plans to brief the colony’s council after hearing that the Others were defeated and the Bobs intend to step back (claim 020).",
       "promotion": null
     },
     {
@@ -637,7 +777,7 @@
       "kind": "technology",
       "name": "Rocky",
       "aliases": [],
-      "mentions": ["2.44"],
+      "mentions": ["2.44", "3.55"],
       "note": "2.44: Garfield's winged android, his answer to Bullwinkle, flown by moving his mind into it; wrecked in a crash on its first test flight on Ragnarök (claims 029-035).",
       "promotion": null
     },

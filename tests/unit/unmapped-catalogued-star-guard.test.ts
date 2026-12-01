@@ -223,5 +223,12 @@ describe("unmapped catalogued-star guard", () => {
     expect(
       narrativeCorpus!.unmappedStarAllowlist.map((entry) => entry.location_id),
     ).toEqual(["location:gamma-leporis-a"]);
-  }, 20_000);
+    // Local observation (full npm test, Book 3 through 3.60, 198 chapters):
+    // this case is already a single validateNarrativeCorpus of the real
+    // corpus plus the allowlist membership assertions; other tests only
+    // validate fixtures, so there is no cheaper shared-fixture skip. It
+    // finished in 16.9s against a 20s limit, which leaves too little
+    // headroom as further chapter batches land. 45s keeps the assertions
+    // and leaves room for growth.
+  }, 45_000);
 });
