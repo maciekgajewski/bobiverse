@@ -275,6 +275,28 @@ Never infer it from names or behaviour. A copy of a character carrying `replican
 must carry the same value by the end of that chapter; `narrative:validate` checks
 this. It does not replace or imply `parent_id`.
 
+For every newly introduced Bob or other replicant, a parent lookup is mandatory
+before leaving `parent_id` unset. Search the introducing chapter, all earlier
+chapters, and the source text for maker, builder, creator, or parent language
+(parent = maker = builder = creator), and for the lineage cues below. If that
+search identifies the character state or backup from which the child was copied,
+set `parent_id` on the introducing record; if the identification first appears
+in a later chapter, set it there as an ordinary character update and also place
+it on the introducing record once known. Do not leave `parent_id` null because
+the lookup was skipped.
+
+When no other parent is stated, the following are valid `parent_id` evidence:
+being named as part of another Bob's cohort, batch, squad, or scouting or
+survey program; being identified as a generation, clone, or copy of a named
+character; or other clear contextual parent identification. A Bob explicitly
+named as part of another Bob's scouting or survey program, or as being from
+that Bob's cohort, may have that Bob inferred as `parent_id`. Mere affiliation,
+reporting lines, or being a generation removed from someone are not by
+themselves identification of the creator, nor is merely serving in an expedition
+or battle group someone organized. If the source does not identify the creator,
+leave the field unset and record that the lookup was completed and the parent
+is unstated.
+
 ### Event significance
 
 Reserve canonical `event:` entities for major, memorable turning points in the book
