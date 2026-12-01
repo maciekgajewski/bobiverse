@@ -193,7 +193,7 @@ describe("unmapped catalogued-star guard", () => {
     }
   });
 
-  it("validates the real corpus after the six catalogue-C mappings", () => {
+  it("validates the real corpus after the catalogue-C and Gamma Leporis A mappings", () => {
     expect(narrativeCorpus).not.toBeNull();
     expect(() => validateNarrativeCorpus(narrativeCorpus!)).not.toThrow();
 
@@ -206,9 +206,10 @@ describe("unmapped catalogued-star guard", () => {
       "location:gliese-54",
       "location:gliese-877",
       "location:hip-84051",
+      "location:gamma-leporis-a",
     ];
-    // The six IDs are already absent from the allowlist, so filtering each
-    // one out would leave the corpus unchanged. A second (or sixth)
+    // These IDs are already absent from the allowlist, so filtering each
+    // one out would leave the corpus unchanged. A second (or seventh)
     // validateNarrativeCorpus would only repeat the check above; the
     // membership assertions below are what would fail if a mapping were
     // reverted onto the allowlist.
@@ -222,7 +223,7 @@ describe("unmapped catalogued-star guard", () => {
 
     expect(
       narrativeCorpus!.unmappedStarAllowlist.map((entry) => entry.location_id),
-    ).toEqual(["location:gamma-leporis-a"]);
+    ).toEqual([]);
     // Local observation (full npm test, Book 3 through 3.60, 198 chapters):
     // this case is already a single validateNarrativeCorpus of the real
     // corpus plus the allowlist membership assertions; other tests only
