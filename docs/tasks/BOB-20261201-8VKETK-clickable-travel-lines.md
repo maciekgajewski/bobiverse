@@ -1,6 +1,6 @@
 # BOB-20261201-8VKETK: clickable travel lines, the journey card and exploration visuals
 
-Status: Draft
+Status: In progress
 Phase: 3 (character histories and travel tools)
 Last updated: 2026-12-01
 
@@ -16,10 +16,25 @@ travel history instead of its thicker muted lines.
 ## Authorization
 
 Maciej requested this on 1 December 2026 (PDM-35), relayed by the Piotr
-Developer Manager. This task covers the design and the Proposed ADR only.
-Implementation needs ADR-0038 to be accepted and Maciej's answers to the open
-decisions in the design (§9). No code, data, deploy or landing is authorised
-yet.
+Developer Manager. On 1 December 2026 he accepted ADR-0038 with all eight
+recommended (a) defaults (design §9) and authorised the implementation on a
+review branch, `bob-20261201-clickable-travel-lines`, for independent review.
+He then added in-transit Bob departures to the exploration layer (ADR-0038
+decision 8). Landing on `master` and deploying are not authorised yet.
+
+## Accepted decisions
+
+1. (a) A derived, selectable journey; no entity and no data change.
+2. (a) Story-known (captioned) systems plus the selected one beat lines.
+3. (a) 6 px fine and 14 px coarse line hit radius.
+4. (a) The exact beam, with the age fade by first-arrival order.
+5. (a) Corridors under a visible route are skipped; the rest are muted to 45%
+   with pulses running.
+6. (a) An open Journey card draws its leg at full strength plus the traveller's
+   other legs as context, with no camera move.
+7. (a) "Other journeys on this route" hides traversals past Viewed at.
+8. (a) Travel history rows and star-system Chronicle arrival and departure
+   entries link to the Journey card; no search.
 
 ## Binding references
 
@@ -34,7 +49,7 @@ yet.
   `BOB-20261115-YM65RA-screen-space-pick.md`,
   `BOB-20261201-HJQFP3-map-layers.md`
 
-## Scope (after acceptance)
+## Scope
 
 - The `travel` selection kind and `isSelectionIdentity`. Journey ID, resolution
   and eligibility in `src/narrative/journeys.ts`.
@@ -44,19 +59,18 @@ yet.
 - `ExplorationCorridors` rendering through `TravelRouteSegment`, with emphasis,
   overlap skipping and one shared pulse clock.
 - The Journey links in Travel history rows and in Chronicle arrival and
-  departure entries, if decision 8 (a) is chosen.
+  departure entries.
+- In-transit Bob departures in the exploration layer, superseded by a completed
+  Bob arrival in the destination (ADR-0038 decision 8).
 - Unit, component, e2e and performance tests. Updates to the technical design.
 
 ## Out of scope
 
-- Chapter data, the schema and extraction rules. Leg and corridor derivation
-  rules.
+- Leg derivation rules, apart from in-transit exploration corridors.
 - Search entries, URLs and deep links for journeys.
 - Named or described journeys.
 
 ## Acceptance criteria
-
-To be finalised after the open decisions. At minimum:
 
 1. With no line in range, star hover, picking and captions behave exactly as
    before. That includes the WISE 0855-0714 and Sol case.
@@ -70,6 +84,9 @@ To be finalised after the open decisions. At minimum:
 6. Exploration corridors use the travel-history beam widths, colours and
    pulse, or chevrons under reduced motion.
 7. The travel performance spec passes with the layer on and about 90 corridors.
+8. An in-transit Bob departure toward a system no Bob has reached is drawn
+   dashed with an arrowhead; a completed Bob arrival there inside the ceilings
+   replaces it with the first-arrival corridor.
 
 ## Validation
 
@@ -82,3 +99,12 @@ plus CSP before review.
 
 - Design doc and Proposed ADR-0038 written on
   `bob-20261201-travel-lines-design` from origin/master `1d0000d`.
+- ADR-0038 accepted with all eight (a) defaults; implementation started on
+  `bob-20261201-clickable-travel-lines` from `0a0d810`.
+- Maciej added in-transit Bob departures to the exploration layer.
+- Performance (piotr, headless Chromium, Read through 3.76, 13 corridors, a
+  selected route skipping 1 and muting 12): Bob travels on adds 48 draw calls
+  (517 → 565, four `Line2` per corridor), character selection median 75.4 →
+  85.3 ms, frame interval median 33.3 ms either way. The batched
+  `LineSegments2` fallback is not needed; the new layer-on scenario in
+  `tests/performance/character-travel-selection.spec.ts` guards it.

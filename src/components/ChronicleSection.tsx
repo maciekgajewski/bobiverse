@@ -27,6 +27,7 @@ export function ChronicleSection({
   readThroughChapter,
   chapters,
   prose,
+  isJourneyAvailable = () => false,
 }: {
   chronicle: ChronicleView;
   currentName: string;
@@ -38,6 +39,8 @@ export function ChronicleSection({
   readThroughChapter: string | null;
   chapters: readonly NarrativeChapterSummary[];
   prose: (value: string) => ReactNode;
+  /** ADR-0038: arrival and departure entries link to a visible journey. */
+  isJourneyAvailable?: (id: string) => boolean;
 }) {
   if (chronicle.earlier.length === 0 && chronicle.later.length === 0)
     return null;
@@ -63,6 +66,19 @@ export function ChronicleSection({
         {item.segments.map(segment)}
         {item.detail && (
           <span className="chronicle-detail">: {prose(item.detail)}</span>
+        )}
+        {item.journeyId && isJourneyAvailable(item.journeyId) && (
+          <>
+            {" · "}
+            <button
+              type="button"
+              className="link-button journey-link"
+              aria-label={`Journey ${item.kind === "arrival" ? "arriving" : "leaving"} in Chapter ${item.sourceChapter}`}
+              onClick={() => onSelect({ kind: "travel", id: item.journeyId! })}
+            >
+              Journey
+            </button>
+          </>
         )}
       </span>
       <span className="relationship-context">

@@ -291,6 +291,19 @@ beats a caption that happens to cover it. A pick is committed on pointerup only
 when the pointer moved less than 10 CSS pixels, so an orbit drag does not select
 a star.
 
+Drawn travel lines (a selected character's route, an open journey's context and
+the Bob travels layer) are pickable too (ADR-0038), in tiers: story-known stars,
+then travel lines, then background stars, then the caption fallback. When any
+story-known (captioned or selected) system's centre is within its radius, the
+nearest-centre star pick above wins unchanged, so a nearer background star still
+beats a farther narrative one. Otherwise a line within 6 CSS pixels (fine
+pointer) or 14 (coarse) of its projected polyline wins, unless the pointer is on
+a caption; ties go to the selected route, then the newer arrival. Polylines are
+projected once per camera and canvas state and cached. With no line in range,
+picking is exactly the star pick. Hover over a line shows a tooltip on fine
+pointers only. Picking a line opens its Journey card and never moves the
+camera.
+
 Markers are camera-facing shader sprites from one expressive analytic family. Each
 uses a sharp luminous core, compact colour-family halo, and deterministic, restrained
 primary and optional secondary diffraction rays. Stable component identity introduces
@@ -655,7 +668,9 @@ as an explicit acceptance gap rather than silently treated as tested. Mouse and
 trackpad interaction on a larger display provide the primary experience.
 
 Phones and tablets must still provide a usable responsive layout. At minimum, system
-selection and details must not depend exclusively on precise 3D picking. Controls need
+selection and details must not depend exclusively on precise 3D picking (a
+journey card, ADR-0038, also opens from a Travel history row or a star-system
+Chronicle arrival or departure entry). Controls need
 accessible labels, visible keyboard focus, sufficient contrast, 44-by-44 CSS-pixel
 phone targets, and non-color-only state cues. Dense Date-mode plot event points are
 the narrow exception: their compact visible dots remain individually pointer- and
@@ -1007,8 +1022,21 @@ camera. It draws the exploration tree (`src/narrative/map-layers.ts`): for each
 star system, only the leg that carried the first Bob (`character:robert-johansson`
 or a character whose `replicant_of` is him) there, within both ceilings, plus any
 appearance tagged `notable_journey: true`. Co-arrivals on the same path merge into
-one corridor. Corridors share the ADR-0037 path geometry and render as muted
-slate-cyan lines without pulses, beneath any selected character's route. Every eligible character history and its
+one corridor. A Bob departure still in transit is a corridor while no Bob has
+arrived in its destination under both ceilings; a completed arrival there
+supersedes it. Corridors share the ADR-0037 path geometry and, since ADR-0038,
+render with the travel-route beam itself (the same widths, colours, pulse on one
+shared clock, reduced-motion chevrons, and dashed arrowhead for in-transit
+legs), fading by first-arrival order, beneath any selected character's route. A
+corridor that a drawn route leg covers is skipped and the rest are muted to 45%.
+Every drawn leg is a selectable, derived **journey** (`{ kind: "travel", id }`,
+`id` = `<character_id>@<source_chapter>#<appearance_index>` of its arrival stop,
+`src/narrative/journeys.ts`): it resolves only inside both ceilings, is pruned
+with an announcement when a ceiling moves past it, has no URL, persistence,
+search entry or camera target, and opens a Journey card (travellers, route,
+distance, chapters and other journeys on the corridor, all as links). While the
+card is open its leg is drawn at full strength with the traveller's other legs
+as context. Every eligible character history and its
 historical endpoints are derived once per reader projection, so character selection
 uses an indexed lookup rather than rebuilding a world for every appearance. Routes
 disappear outside ordinary interstellar mode. Character inspectors use persisted shared **Overview**,

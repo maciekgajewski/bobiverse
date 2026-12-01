@@ -2995,6 +2995,162 @@ describe("atlas shell", () => {
       expect(history.push).toHaveBeenCalledTimes(2);
     });
 
+    // ADR-0038: a Travel history row opens a Journey card on the Back stack;
+    // rewinding Read through past it closes the card and says why.
+    it("opens a Journey card from Travel history, walks Back, and closes it when Read through rewinds", async () => {
+      window.localStorage.setItem(
+        "bobiverse.app-state.v2",
+        JSON.stringify({
+          furthestChapterRead: "2.68",
+          viewChapter: "2.68",
+          displayDate: "2212",
+          mode: "chapter",
+          timelineZoom: 1,
+          timelinePan: 0,
+        }),
+      );
+      const history = spyHistory();
+      const user = userEvent.setup();
+      render(<App />);
+      const inspector = desktopInspector();
+      await user.type(
+        screen.getByRole("searchbox", { name: "Search visible objects" }),
+        "Jacques",
+      );
+      await user.click(
+        screen.getByRole("button", { name: /^Jacques(?:Active)?$/ }),
+      );
+      await user.click(
+        within(inspector).getAllByRole("button", { name: "Mario" })[0]!,
+      );
+      const toggle = within(inspector).getByRole("button", {
+        name: "Travel history",
+      });
+      if (toggle.getAttribute("aria-expanded") !== "true")
+        await user.click(toggle);
+      const journeyLinks = within(inspector).getAllByRole("button", {
+        name: /^Journey arriving in Chapter /,
+      });
+      expect(journeyLinks.length).toBeGreaterThan(0);
+      const oldest = journeyLinks.at(-1)!;
+      const chapter = oldest
+        .getAttribute("aria-label")!
+        .replace("Journey arriving in Chapter ", "");
+      await user.click(oldest);
+      await settle();
+      const card = inspector.querySelector(".journey-details");
+      expect(card).not.toBeNull();
+      expect(card!.getAttribute("data-journey-id")).toMatch(
+        new RegExp(`@${chapter.replace(".", "\\.")}#\\d+$`),
+      );
+      expect(
+        within(card as HTMLElement).getByRole("heading", { level: 2 }),
+      ).toHaveTextContent("→");
+      expect(history.push).toHaveBeenCalledTimes(3);
+      expect(window.history.state).toMatchObject({ layer: "card", index: 2 });
+      expect(window.history.state.entries[2]).toMatchObject({ kind: "travel" });
+
+      await user.click(within(inspector).getByRole("button", { name: "Back" }));
+      expect(
+        await within(inspector).findByRole("heading", { name: "Mario" }),
+      ).toBeInTheDocument();
+      await settle();
+      await user.click(
+        within(inspector)
+          .getAllByRole("button", {
+            name: /^Journey arriving in Chapter /,
+          })
+          .at(-1)!,
+      );
+      await settle();
+      expect(inspector.querySelector(".journey-details")).not.toBeNull();
+
+      await user.selectOptions(dockReadThrough(), "1.1");
+      await user.click(
+        screen.getByRole("button", { name: "Confirm read through" }),
+      );
+      await waitFor(() =>
+        expect(screen.getByRole("status")).toHaveTextContent(
+          "Journey closed because it is not visible in this view.",
+        ),
+      );
+      expect(inspector.querySelector(".journey-details")).toBeNull();
+    });
+
+    // ADR-0038: a card chapter link that moves the view before the journey
+    // prunes the Journey card from the stack, and Mario's history no longer
+    // offers it.
+    it("prunes a Journey card when its own chapter link rewinds the view", async () => {
+      window.localStorage.setItem(
+        "bobiverse.app-state.v2",
+        JSON.stringify({
+          furthestChapterRead: "2.68",
+          viewChapter: "2.68",
+          displayDate: "2212",
+          mode: "chapter",
+          timelineZoom: 1,
+          timelinePan: 0,
+        }),
+      );
+      const history = spyHistory();
+      const user = userEvent.setup();
+      render(<App />);
+      const inspector = desktopInspector();
+      await user.type(
+        screen.getByRole("searchbox", { name: "Search visible objects" }),
+        "Jacques",
+      );
+      await user.click(
+        screen.getByRole("button", { name: /^Jacques(?:Active)?$/ }),
+      );
+      await user.click(
+        within(inspector).getAllByRole("button", { name: "Mario" })[0]!,
+      );
+      const toggle = within(inspector).getByRole("button", {
+        name: "Travel history",
+      });
+      if (toggle.getAttribute("aria-expanded") !== "true")
+        await user.click(toggle);
+      const journeyLinks = within(inspector).getAllByRole("button", {
+        name: /^Journey arriving in Chapter /,
+      });
+      expect(journeyLinks.length).toBeGreaterThan(0);
+      const oldest = journeyLinks.at(-1)!;
+      const chapter = oldest
+        .getAttribute("aria-label")!
+        .replace("Journey arriving in Chapter ", "");
+      await user.click(oldest);
+      await settle();
+      const card = inspector.querySelector(".journey-details");
+      expect(card).not.toBeNull();
+      expect(card!.getAttribute("data-journey-id")).toMatch(
+        new RegExp(`@${chapter.replace(".", "\\.")}#\\d+$`),
+      );
+      expect(
+        within(card as HTMLElement).getByRole("heading", { level: 2 }),
+      ).toHaveTextContent("→");
+      const when = inspector.querySelector(".journey-when") as HTMLElement;
+      const links = within(when).getAllByRole("button", { name: /Chapter / });
+      expect(links).toHaveLength(2);
+      await user.click(links[0]!);
+      await settle();
+      expect(inspector.querySelector(".journey-details")).toBeNull();
+      expect(
+        inspector.querySelector(".chapter-inspector-details"),
+      ).not.toBeNull();
+      await user.click(within(inspector).getByRole("button", { name: "Back" }));
+      expect(
+        await within(inspector).findByRole("heading", { name: "Mario" }),
+      ).toBeInTheDocument();
+      await settle();
+      expect(
+        within(inspector).queryByRole("button", {
+          name: `Journey arriving in Chapter ${chapter}`,
+        }),
+      ).toBeNull();
+      expect(history.push).toHaveBeenCalled();
+    });
+
     // A card chapter link that moves the view prunes cards the new view no
     // longer allows, and collapses the adjacent duplicates that pruning
     // leaves, so every Back step changes the card (BOB-20261130-PTEHZH).

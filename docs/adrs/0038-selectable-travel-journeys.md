@@ -1,7 +1,9 @@
 # ADR-0038: selectable travel journeys
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-01
+Accepted: 2026-12-01, by Maciej, with all eight recommended (a) defaults of the
+design (§9), relayed by the Piotr Developer Manager.
 
 ## Context
 
@@ -25,7 +27,7 @@ changes the identity model and how ceilings apply to cards, so it needs an ADR.
 Details are in
 [`travel-lines-and-exploration.md`](../design/travel-lines-and-exploration.md).
 
-## Decision (proposed)
+## Decision
 
 1. **Travel stays derived. It does not become an entity.** A **journey** is one
    derived leg, selectable through a new `SelectionIdentity` kind
@@ -61,6 +63,15 @@ Details are in
    with the travel-history segment (`TravelRouteSegment`: the same widths,
    colours, pulse and reduced-motion chevrons) instead of its own thicker muted
    layers. Only an opacity factor differs.
+8. **In-transit Bob departures in the exploration layer** (Maciej's addendum,
+   1 December 2026). A Bob leg that ends at a transit location (a departure
+   still under way) is part of the exploration layer while no Bob has arrived
+   in its destination system under both ceilings. It is drawn exactly like an
+   in-transit travel-history leg: dashed, with an arrowhead and no pulse. Once
+   a Bob arrival there is inside the ceilings, the completed first-arrival
+   corridor supersedes it. Co-travellers merge as for any corridor, and its
+   tooltip and Journey card say "In transit". A transit stop is never counted
+   as presence in a system, even when its location resolves inside one.
 
 ## Consequences
 
@@ -100,14 +111,28 @@ Details are in
   predictable. A raycast hitbox would bring back the depth and size problems
   and would need its own priority logic.
 
-## Open decisions
+## Accepted decisions
 
-The design doc (§9) lists eight decisions, each with a recommended default.
-Decision 1 is this ADR's central choice: (a) a derived `travel` selection
-(recommended); (b) a first-class entity; (c) no card.
+Maciej accepted the recommended (a) default for all eight decisions in the
+design (§9) on 1 December 2026:
+
+1. Travel stays a derived, selectable journey (`travel` selection kind,
+   synthetic ID, no data change).
+2. "Narrative star" for priority means every story-known (captioned) system
+   plus the selected one.
+3. Line hit tolerance is 6 px for a fine pointer and 14 px for a coarse one.
+4. Exploration corridors use the exact beam, with the age fade by first-arrival
+   order.
+5. Under a visible route, corridors the route covers are skipped and the rest
+   are muted to 45% with their pulses running.
+6. While a Journey card is open, its leg is drawn at full strength with the
+   anchor traveller's other legs as context, and the camera does not move.
+7. "Other journeys on this route" hides traversals past Viewed at.
+8. Travel history rows and star-system Chronicle arrival and departure entries
+   link to the Journey card; journeys are not searchable.
 
 ## Follow-up
 
-Draft task BOB-20261201-8VKETK covers implementation after acceptance. On
-acceptance, update `technical-design.md` §8.4 (picking tiers), §10 (selection
-kinds) and §12 (travel history and the exploration layer).
+Task BOB-20261201-8VKETK implements this decision. `technical-design.md` §8.4
+(picking tiers), §10 (selection) and §12 (travel history and the exploration
+layer) describe the result.

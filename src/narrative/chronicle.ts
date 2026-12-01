@@ -21,6 +21,7 @@ import {
   type NarrativeWorld,
   type PreparedNarrativeCorpus,
 } from "./model";
+import { travelLegId } from "./journey-id";
 
 export type ChronicleEntryKind =
   | "before_books"
@@ -77,6 +78,11 @@ export interface ChronicleEntry {
   readonly segments: readonly ChronicleSegment[];
   /** An authored state sentence or milestone label, when the entry has one. */
   readonly detail: string | null;
+  /**
+   * ADR-0038: an arrival or departure names the journey (`travelLegId`) of
+   * the leg it records; the card links it only while it is visible.
+   */
+  readonly journeyId?: string;
 }
 
 export interface ChronicleView {
@@ -100,6 +106,7 @@ interface DraftEntry {
   datedByChapter: boolean;
   segments: MutableSegment[];
   detail: string | null;
+  journeyId?: string;
   /** D3: a character entry dated at its chapter may note where they appear. */
   placeable: boolean;
   sequence: number;
@@ -194,6 +201,7 @@ function buildIndex(
       detail?: string | null;
       datedByChapter?: boolean;
       placeable?: boolean;
+      journeyId?: string;
     } = {},
   ) => {
     const list = drafts.get(entityId) ?? [];
@@ -206,6 +214,7 @@ function buildIndex(
       segments,
       detail: options.detail ?? null,
       placeable: options.placeable ?? false,
+      ...(options.journeyId ? { journeyId: options.journeyId } : {}),
       sequence: (sequence += 1),
     });
     drafts.set(entityId, list);
@@ -608,16 +617,27 @@ function buildIndex(
         ordering >= 0
       )
         continue;
-      push(toSystem, "arrival", to.sourceChapter, to.date, [
-        entity(characterId),
-        text(" arrives from "),
-        entity(fromSystem),
-      ]);
-      push(fromSystem, "departure", to.sourceChapter, to.date, [
-        entity(characterId),
-        text(" leaves for "),
-        entity(toSystem),
-      ]);
+      // ADR-0038: both entries name the leg's journey (its arrival stop).
+      const journeyId = travelLegId(characterId, {
+        source_chapter: to.sourceChapter,
+        appearance_index: to.index,
+      });
+      push(
+        toSystem,
+        "arrival",
+        to.sourceChapter,
+        to.date,
+        [entity(characterId), text(" arrives from "), entity(fromSystem)],
+        { journeyId },
+      );
+      push(
+        fromSystem,
+        "departure",
+        to.sourceChapter,
+        to.date,
+        [entity(characterId), text(" leaves for "), entity(toSystem)],
+        { journeyId },
+      );
     }
   }
 
@@ -654,6 +674,7 @@ function freeze(draft: DraftEntry): ChronicleEntry {
         : { text: segment.text ?? "" },
     ),
     detail: draft.detail,
+    ...(draft.journeyId ? { journeyId: draft.journeyId } : {}),
   };
 }
 

@@ -1,8 +1,9 @@
 # Clickable travel lines, the journey card and exploration visuals
 
-Status: Proposed design (BOB-20261201-8VKETK,
-[ADR-0038](../adrs/0038-selectable-travel-journeys.md), awaiting Maciej's
-decisions in §9).
+Status: Accepted design (BOB-20261201-8VKETK,
+[ADR-0038](../adrs/0038-selectable-travel-journeys.md)). Maciej accepted all
+eight recommended (a) defaults in §9 on 1 December 2026, and added in-transit
+Bob departures to the exploration layer (§5).
 
 ## 1. Request
 
@@ -148,6 +149,15 @@ pure helper `nearestTravelPick` sits beside `nearestScreenPick` in
   the card.
 - **Age.** Corridors fade by first-arrival order, oldest 0.28 and newest 0.84,
   the same `travelRouteOpacity` (decision 4).
+- **In-transit Bob departures** (Maciej's addendum, ADR-0038 decision 8). A Bob
+  leg that ends at a transit location joins the layer while no Bob has arrived
+  in its destination system under both ceilings. It renders as the
+  travel-history in-transit leg: dashed, with an arrowhead and no pulse. A
+  completed Bob arrival in that system, once inside the ceilings, supersedes
+  it with the usual first-arrival corridor. Its transit stop never counts as
+  presence in a system. Co-travellers merge as for any corridor, and its
+  tooltip and Journey card say "In transit". An example is Bender's 1.39
+  departure from Delta Eridani for Gamma Leporis A, which BE-22 adds.
 - **Both visible** (a selected character or an open journey card, with the
   layer on; decision 5):
   - A corridor whose key matches a drawn route leg is skipped, so the leg is
@@ -247,7 +257,7 @@ pure helper `nearestTravelPick` sits beside `nearestScreenPick` in
   and the exploration presentation hook reports pulses.
 - **Final:** one full 3-browser e2e run plus CSP before review.
 
-## 9. Open decisions for Maciej
+## 9. Decisions (accepted 1 December 2026: all (a))
 
 1. **Travel as an entity.** (a) A derived, selectable journey (`travel`
    selection kind, synthetic ID, no data change); (b) a first-class `travel`
