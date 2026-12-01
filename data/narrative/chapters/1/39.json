@@ -16,8 +16,26 @@
       "id": "location:gamma-leporis-a",
       "name": "Gamma Leporis A",
       "kind": "star_system",
-      "map_status": "unmapped",
+      "astronomy_object_id": "stellar-system-002265",
       "description": "A stellar system centered on an F6V star, bigger and brighter than [[location:sol]], more than sixteen light-years away. [[character:bender]] chooses it as his destination."
+    },
+    {
+      "id": "location:luke-transit-to-kappa-ceti",
+      "name": "Luke's voyage to Kappa Ceti",
+      "kind": "transit",
+      "map_status": "unmapped",
+      "origin_location_id": "location:delta-eridani",
+      "destination_location_id": "location:kappa-ceti",
+      "description": "[[character:luke]]'s interstellar voyage from [[location:delta-eridani]] to [[location:kappa-ceti]], begun in October 2165."
+    },
+    {
+      "id": "location:bender-transit-to-gamma-leporis-a",
+      "name": "Bender's voyage to Gamma Leporis A",
+      "kind": "transit",
+      "map_status": "unmapped",
+      "origin_location_id": "location:delta-eridani",
+      "destination_location_id": "location:gamma-leporis-a",
+      "description": "[[character:bender]]'s interstellar voyage from [[location:delta-eridani]] to [[location:gamma-leporis-a]], begun in October 2165."
     },
     {
       "id": "event:gorilloid-attack-on-deltan-colony",
@@ -31,6 +49,16 @@
       "character_id": "character:bob-replicant",
       "role": "lead",
       "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:luke",
+      "role": "other",
+      "location_id": "location:luke-transit-to-kappa-ceti"
+    },
+    {
+      "character_id": "character:bender",
+      "role": "other",
+      "location_id": "location:bender-transit-to-gamma-leporis-a"
     },
     {
       "character_id": "character:marvin",

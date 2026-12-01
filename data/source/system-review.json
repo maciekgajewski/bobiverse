@@ -437,6 +437,21 @@
       "candidate_system_id": "stellar-system-003124",
       "name": "36 Ophiuchi",
       "alternates": []
+    },
+    {
+      "candidate_system_id": "stellar-system-002265",
+      "name": "Gamma Leporis",
+      "alternates": [
+        "13 Leporis",
+        "CNS5 1425",
+        "CNS5 1427",
+        "GJ 216",
+        "Gaia DR3 2964000159821218432",
+        "Gaia DR3 2964001014514075520",
+        "Gamma Leporis A",
+        "HIP 27072"
+      ],
+      "reason": "Chapter 1.39 names the destination Gamma Leporis A, the F6V primary (CNS5 component A). Accept that narrative name as a reviewed alias of stellar-system-002265 (Gamma Leporis / 13 Leporis / HIP 27072 / GJ 216), keeping the preferred name and existing catalogue alternates."
     }
   ],
   "component_overrides": [
