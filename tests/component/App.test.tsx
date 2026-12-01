@@ -2789,6 +2789,258 @@ describe("atlas shell", () => {
       expect(await screen.findByText(emptyInspectorText)).toBeInTheDocument();
     });
 
+    // BOB-20261130-PTEHZH: a chapter link inside a card is one history step,
+    // like a relationship link (Maciej: Jacques, then a linked card, then a
+    // chapter link left Back and Forward disabled).
+    it("a chapter link inside a card pushes one entry; Back and Forward walk it", async () => {
+      window.localStorage.setItem(
+        "bobiverse.app-state.v2",
+        JSON.stringify({
+          furthestChapterRead: "2.68",
+          viewChapter: "2.68",
+          displayDate: "2212",
+          mode: "chapter",
+          timelineZoom: 1,
+          timelinePan: 0,
+        }),
+      );
+      const saved = () =>
+        JSON.parse(window.localStorage.getItem("bobiverse.app-state.v2")!) as {
+          furthestChapterRead: string;
+          viewChapter: string;
+        };
+      const history = spyHistory();
+      const user = userEvent.setup();
+      render(<App />);
+      await user.type(
+        screen.getByRole("searchbox", { name: "Search visible objects" }),
+        "Jacques",
+      );
+      await user.click(
+        screen.getByRole("button", { name: /^Jacques(?:Active)?$/ }),
+      );
+      const inspector = desktopInspector();
+      expect(
+        within(inspector).getByRole("heading", { name: "Jacques" }),
+      ).toBeInTheDocument();
+      expect(history.push).toHaveBeenCalledTimes(1);
+
+      // Relationship (inline) link: Jacques -> Mario.
+      await user.click(
+        within(inspector).getAllByRole("button", { name: "Mario" })[0]!,
+      );
+      expect(
+        within(inspector).getByRole("heading", { name: "Mario" }),
+      ).toBeInTheDocument();
+      expect(history.push).toHaveBeenCalledTimes(2);
+
+      // Travel-history chapter link: Mario -> Chapter 2.59.
+      await user.click(
+        within(inspector).getByRole("button", { name: "Travel history" }),
+      );
+      await user.click(
+        within(inspector).getByRole("button", {
+          name: "Travel appearance chapter: Chapter 2.59",
+        }),
+      );
+      await settle();
+      expect(
+        inspector.querySelector(
+          '.chapter-inspector-details[data-chapter="2.59"]',
+        ),
+      ).not.toBeNull();
+      expect(history.push).toHaveBeenCalledTimes(3);
+      expect(window.history.state).toMatchObject({ layer: "card", index: 2 });
+      expect(saved()).toMatchObject({
+        furthestChapterRead: "2.68",
+        viewChapter: "2.59",
+      });
+
+      const back = within(inspector).getByRole("button", { name: "Back" });
+      expect(back).toBeEnabled();
+      await user.click(back);
+      expect(history.back).toHaveBeenCalledTimes(1);
+      expect(
+        await within(inspector).findByRole("heading", { name: "Mario" }),
+      ).toBeInTheDocument();
+
+      const forward = within(inspector).getByRole("button", {
+        name: "Forward",
+      });
+      expect(forward).toBeEnabled();
+      await user.click(forward);
+      expect(history.forward).toHaveBeenCalledTimes(1);
+      await waitFor(() =>
+        expect(
+          inspector.querySelector(
+            '.chapter-inspector-details[data-chapter="2.59"]',
+          ),
+        ).not.toBeNull(),
+      );
+
+      // Two steps back reach Jacques, the card the walk started from.
+      await user.click(within(inspector).getByRole("button", { name: "Back" }));
+      await within(inspector).findByRole("heading", { name: "Mario" });
+      await user.click(within(inspector).getByRole("button", { name: "Back" }));
+      expect(
+        await within(inspector).findByRole("heading", { name: "Jacques" }),
+      ).toBeInTheDocument();
+      await settle();
+      expect(history.push).toHaveBeenCalledTimes(3);
+      expect(history.go).not.toHaveBeenCalled();
+      expect(saved().furthestChapterRead).toBe("2.68");
+    });
+
+    // A card chapter link that moves the view prunes cards the new view no
+    // longer allows, and collapses the adjacent duplicates that pruning
+    // leaves, so every Back step changes the card (BOB-20261130-PTEHZH).
+    it("a card chapter link prunes ineligible entries and collapses adjacent duplicates", async () => {
+      window.localStorage.setItem(
+        "bobiverse.app-state.v2",
+        JSON.stringify({
+          furthestChapterRead: "2.68",
+          viewChapter: "2.68",
+          displayDate: "2212",
+          mode: "chapter",
+          timelineZoom: 1,
+          timelinePan: 0,
+        }),
+      );
+      const user = userEvent.setup();
+      render(<App />);
+      const inspector = desktopInspector();
+      const heading = (name: string) =>
+        within(inspector).getByRole("heading", { name });
+      const chapterCard = (chapter: string) =>
+        inspector.querySelector(
+          `.chapter-inspector-details[data-chapter="${chapter}"]`,
+        );
+      const openTravel = async () => {
+        const toggle = within(inspector).getByRole("button", {
+          name: "Travel history",
+        });
+        if (toggle.getAttribute("aria-expanded") !== "true")
+          await user.click(toggle);
+      };
+      await user.type(
+        screen.getByRole("searchbox", { name: "Search visible objects" }),
+        "Jacques",
+      );
+      await user.click(
+        screen.getByRole("button", { name: /^Jacques(?:Active)?$/ }),
+      );
+      expect(heading("Jacques")).toBeInTheDocument();
+      await user.click(
+        within(inspector).getAllByRole("button", { name: "Mario" })[0]!,
+      );
+      expect(heading("Mario")).toBeInTheDocument();
+      await openTravel();
+      await user.click(
+        within(inspector).getByRole("button", {
+          name: "Travel appearance chapter: Chapter 2.59",
+        }),
+      );
+      expect(chapterCard("2.59")).not.toBeNull();
+      await user.click(
+        within(inspector).getByRole("button", { name: "Characters: Mario" }),
+      );
+      expect(heading("Mario")).toBeInTheDocument();
+      await settle();
+      // Jacques, Mario, Chapter 2.59, Mario.
+      expect(window.history.state).toMatchObject({ layer: "card", index: 3 });
+
+      // Moving the view to 2.57 makes the 2.59 card ineligible. Pruning it
+      // leaves Mario twice in a row; the stack is Jacques, Mario, 2.57.
+      await openTravel();
+      await user.click(
+        within(inspector).getByRole("button", {
+          name: "Travel appearance chapter: Chapter 2.57",
+        }),
+      );
+      await settle();
+      expect(chapterCard("2.57")).not.toBeNull();
+      expect(window.history.state).toMatchObject({ layer: "card", index: 2 });
+
+      await user.click(within(inspector).getByRole("button", { name: "Back" }));
+      expect(
+        await within(inspector).findByRole("heading", { name: "Mario" }),
+      ).toBeInTheDocument();
+      await settle();
+      await user.click(within(inspector).getByRole("button", { name: "Back" }));
+      expect(
+        await within(inspector).findByRole("heading", { name: "Jacques" }),
+      ).toBeInTheDocument();
+      await settle();
+      expect(
+        within(inspector).getByRole("button", { name: "Back" }),
+      ).toBeDisabled();
+
+      await user.click(
+        within(inspector).getByRole("button", { name: "Forward" }),
+      );
+      expect(
+        await within(inspector).findByRole("heading", { name: "Mario" }),
+      ).toBeInTheDocument();
+      await settle();
+      await user.click(
+        within(inspector).getByRole("button", { name: "Forward" }),
+      );
+      await waitFor(() => expect(chapterCard("2.57")).not.toBeNull());
+      expect(
+        JSON.parse(window.localStorage.getItem("bobiverse.app-state.v2")!),
+      ).toMatchObject({ furthestChapterRead: "2.68", viewChapter: "2.57" });
+    });
+
+    it("the stepper still pushes nothing after a card chapter link", async () => {
+      window.localStorage.setItem(
+        "bobiverse.app-state.v2",
+        JSON.stringify({
+          furthestChapterRead: "2.68",
+          viewChapter: "2.68",
+          displayDate: "2212",
+          mode: "chapter",
+          timelineZoom: 1,
+          timelinePan: 0,
+        }),
+      );
+      const history = spyHistory();
+      const user = userEvent.setup();
+      render(<App />);
+      await user.type(
+        screen.getByRole("searchbox", { name: "Search visible objects" }),
+        "Jacques",
+      );
+      await user.click(
+        screen.getByRole("button", { name: /^Jacques(?:Active)?$/ }),
+      );
+      const inspector = desktopInspector();
+      await user.click(
+        within(inspector).getByRole("button", { name: "Travel history" }),
+      );
+      await user.click(
+        within(inspector).getByRole("button", {
+          name: "Travel appearance chapter: Chapter 2.64",
+        }),
+      );
+      await settle();
+      expect(history.push).toHaveBeenCalledTimes(2);
+      const length = window.history.length;
+      await user.click(
+        within(inspector).getByRole("button", { name: /^Previous chapter/ }),
+      );
+      await settle();
+      expect(
+        inspector.querySelector(
+          '.chapter-inspector-details[data-chapter="2.63"]',
+        ),
+      ).not.toBeNull();
+      expect(history.push).toHaveBeenCalledTimes(2);
+      expect(window.history.length).toBe(length);
+      expect(
+        JSON.parse(window.localStorage.getItem("bobiverse.app-state.v2")!),
+      ).toMatchObject({ furthestChapterRead: "2.68", viewChapter: "2.63" });
+    });
+
     it("restores the stack on reload only for the current generation", async () => {
       seedChapterTwo();
       const user = userEvent.setup();

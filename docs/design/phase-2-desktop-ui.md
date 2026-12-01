@@ -382,8 +382,8 @@ the phone detail sheet share this layout.
 Type-specific sections render only fields and generated relationships supported by
 the current projection:
 
-- **Character:** aliases, species, current state, dates, picture, and last eligible
-  appearance.
+- **Character:** aliases, species, dates, picture, last eligible appearance,
+  description, then current state.
 - **Event:** story date or unplaced state, description, location, and named
   participants.
 - **Star system/location:** kind (in the header), narrative hierarchy, joined
@@ -392,6 +392,9 @@ the current projection:
 - **Technology:** description (GUPPI also has a header illustration).
 - **Organization:** description and current state.
 - **Vessel:** description and current state.
+
+On every card the description comes before the current state, after the structural
+fields and before any joined astronomy and the map context (BOB-20261130-PTEHZH).
 
 Current state (characters, locations, organizations and vessels) is shown as of the
 soft ceiling, with a muted "as of Chapter X" line in Chapter mode or "as of Y" (the
@@ -421,8 +424,10 @@ projection. In particular, a mention does not create a relationship.
 
 The inspector owns a small framed arrow pair above nonempty detail, with accessible
 **Back** and **Forward** names and visibly distinct disabled states. Following an
-inspector relationship appends to that transient path and truncates its forward
-branch. A map, browser, or timeline selection begins a new path. Progress transitions
+inspector relationship, or a chapter link inside a card (recency, first mention,
+lineage birth chapter, travel stop), appends to that transient path and truncates its
+forward branch (BOB-20261130-PTEHZH). A map, browser, or timeline selection begins a
+new path. Progress transitions
 remove ineligible entries; the controls never mutate reader progress, browser
 history, or URLs. The same controls and disabled states appear in the wide and compact
 inspectors. In the compact inspector they are 44px tap targets in the panel's header
