@@ -1,6 +1,6 @@
 # BOB-20261130-9YB0TV: non-linear travel paths on the map
 
-Status: In progress
+Status: Done
 Phase: 3 (character histories and travel tools)
 Last updated: 2026-12-01
 
