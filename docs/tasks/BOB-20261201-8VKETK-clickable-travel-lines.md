@@ -1,6 +1,6 @@
 # BOB-20261201-8VKETK: clickable travel lines, the journey card and exploration visuals
 
-Status: In progress
+Status: Done
 Phase: 3 (character histories and travel tools)
 Last updated: 2026-12-01
 
@@ -20,7 +20,9 @@ Developer Manager. On 1 December 2026 he accepted ADR-0038 with all eight
 recommended (a) defaults (design §9) and authorised the implementation on a
 review branch, `bob-20261201-clickable-travel-lines`, for independent review.
 He then added in-transit Bob departures to the exploration layer (ADR-0038
-decision 8). Landing on `master` and deploying are not authorised yet.
+decision 8). Independent Codex plus mutation review approved `f22b30b`.
+Maciej authorised landing on `master` after that approval; deploy is not
+authorised.
 
 ## Accepted decisions
 
@@ -118,3 +120,26 @@ plus CSP before review.
 - Added `origin_location_id` and Mulder's 2.4 origin; at Read through 3.76 the
   Bob exploration graph is one component rooted at Sol with no unlinked
   Bob-visited system (`tests/unit/launch-origin.test.ts`).
+
+- Independent Codex plus mutation review approved `f22b30b`. This docs-only
+  commit marks the task Done and records the follow-ups below. No code or
+  data changed after the reviewed tip.
+
+## Follow-ups (non-blocking, pre-Book 4)
+
+1. `model.ts:855` — pick the launch leg from the stop carrying
+   `origin_location_id` rather than assuming index 0 in story order matches
+   reading order.
+2. `chronicle.ts:603` — derive Chronicle arrival/departure rows from the same
+   leg candidates as the Journey card (so Mulder's launch-origin arrival also
+   gets a Journey link) and add a Chronicle unit test pinning `journeyId`.
+3. `map-layers.ts:89` — guard against a non-final or destinationless transit
+   stop counting as first presence.
+4. `MapScene.tsx:1673` — clip travel-line segments at the near plane instead
+   of dropping the whole segment when zoomed in; also check `event.pointerType`
+   at `MapScene.tsx:1831`.
+5. `App.tsx:1333` — include the live announcement when following a
+   previous-stop chapter link closes the Journey card.
+6. `character-travel-selection.spec.ts:145` — tighten the perf spec
+   corridor-count assertion and add e2e coverage for Forward/reload on
+   ineligible journeys.
