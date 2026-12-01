@@ -43,3 +43,17 @@ export function disambiguatedAdjacentLabels(
     return adjacentSame ? disambiguatedEntityLabel(item, name) : name;
   });
 }
+
+/**
+ * ADR-0035: inspector suffix for a replicant line, keyed by the original's
+ * character ID. Any other `replicant_of` target reads "Replicant".
+ */
+export const replicantLineLabels: ReadonlyMap<string, string> = new Map([
+  ["character:robert-johansson", "a Bob"],
+]);
+
+/** The type label suffix for a character's projected `replicant_of`, if any. */
+export function replicantLineLabel(replicantOf: unknown): string | null {
+  if (typeof replicantOf !== "string" || replicantOf.length === 0) return null;
+  return replicantLineLabels.get(replicantOf) ?? "Replicant";
+}

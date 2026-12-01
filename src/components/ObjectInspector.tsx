@@ -22,7 +22,10 @@ import {
   resolveHeaderIllustration,
   type HeaderIllustration,
 } from "../narrative/header-illustration";
-import { disambiguatedEntityLabel } from "../narrative/entity-label";
+import {
+  disambiguatedEntityLabel,
+  replicantLineLabel,
+} from "../narrative/entity-label";
 import type {
   CharacterInspectorSectionState,
   NarrativeChapterSummary,
@@ -424,6 +427,14 @@ function NarrativeDetails({
     assets,
     item.speciesPresentation,
   );
+  // ADR-0035: "Character · a Bob", "Character · Replicant" or the bare type.
+  const replicantLabel =
+    entity.entity_type === "character"
+      ? replicantLineLabel(entity.replicant_of)
+      : null;
+  const typeLabel = replicantLabel
+    ? `${typeLabels[entity.entity_type]} · ${replicantLabel}`
+    : typeLabels[entity.entity_type];
   const locationKind =
     entity.entity_type === "location" && stringValue(entity.kind)
       ? String(entity.kind).replaceAll("_", " ")
@@ -438,7 +449,7 @@ function NarrativeDetails({
         className={`inspector-header${illustration ? " has-illustration" : ""}`}
       >
         <div className="inspector-header-text">
-          <p className="eyebrow">{typeLabels[entity.entity_type]}</p>
+          <p className="eyebrow">{typeLabel}</p>
           <h2 id={headingId}>{name}</h2>
           {locationKind && <p className="entity-kind">{locationKind}</p>}
         </div>
