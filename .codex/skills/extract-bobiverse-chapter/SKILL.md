@@ -77,6 +77,19 @@ list (`died` or `restored_from_backup`, ADR-0033). A write adds only the events
 it reveals; each event `date` must be on or before the chapter's header date.
 A restore is `restored_from_backup` on the same character after a `died` event,
 never a new character (that is `parent_id`) and never a cleared death field.
+For every newly introduced Bob or other replicant, complete a parent lookup under
+contract §Lineage before leaving `parent_id` unset: search earlier chapters and
+the source text for maker, builder, creator, or parent language, and for cohort,
+batch, squad, scouting or survey program, generation/clone/copy of a named
+character, and other clear contextual parent identification. A Bob explicitly
+named as part of another Bob's scouting or survey program, or as being from
+that Bob's cohort, may have that Bob inferred as `parent_id` when no other
+parent is stated. Do not infer a parent from mere affiliation, reporting lines,
+or being a generation removed from someone. If the source identifies the
+creator, set `parent_id` on the introducing record; if it does not, leave the
+field unset and record that the lookup was done. Also author `replicant_of`
+(ADR-0035) on the introducing record when the source establishes the character
+as a replicant (every Bob: `character:robert-johansson`).
 Model a single-star system as one `star_system` location under contract §Star
 systems: do not create a separate star entity; planets and belts take
 `parent_relation` `orbits` on the system directly. Sol is a permanent, valid

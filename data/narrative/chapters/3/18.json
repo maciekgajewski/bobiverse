@@ -15,6 +15,7 @@
     {
       "id": "character:isaac",
       "name": "Isaac",
+      "parent_id": "character:bart",
       "replicant_of": "character:robert-johansson",
       "description": "A Bob accompanying colonists to [[location:82-eridani]]. He favors letting colony representatives select their worlds.",
       "current_state": "He is due to leave after the colony ships have been unloaded."
