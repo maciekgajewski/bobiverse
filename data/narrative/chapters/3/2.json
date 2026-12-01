@@ -1,7 +1,7 @@
 {
   "chapter": "3.2",
   "title": "2 - We’ve Lost",
-  "summary": "[[character:howard|Howard]] makes an unannounced visit to [[character:dr-sheehy|Bridget]] on Vulcan and tells her that the Bobs failed to stop the Others at Delta Pavonis. Many Bobs were lost, though backups exist. [[character:riker|Riker]] has told [[character:dexter|Dexter]], who is expected to brief [[character:george-butterworth|Butterworth]] or his successor. Howard says the Others know only of Earth and Epsilon Eridani. He warns that nearly 200 systems lie closer to [[location:gliese-877|Gliese 877]] than Vulcan does and that those worlds remain at risk while the Others exist. He expects the Others to wipe out life on the [[location:delta-pavonis-4|Pav homeworld]], then strip metals from the planet and inner system and remove the bodies. [[character:jacques|Jacques]] planned to save 20,000 Pav, while Howard fears about a billion will die. With a moot due later that day, Howard seeks a few moments with Bridget, who holds him as he struggles to cry.",
+  "summary": "[[character:howard|Howard]] makes an unannounced visit to [[character:dr-sheehy|Bridget]] on [[location:vulcan|Vulcan]] and tells her that the Bobs failed to stop the Others at [[location:delta-pavonis|Delta Pavonis]]. Many Bobs were lost, though backups exist. [[character:riker|Riker]] has told [[character:dexter|Dexter]], who is expected to brief [[character:george-butterworth|Butterworth]] or his successor. Howard says the Others know only of Earth and [[location:epsilon-eridani|Epsilon Eridani]]. He warns that nearly 200 systems lie closer to [[location:gliese-877|Gliese 877]] than [[location:vulcan|Vulcan]] does and that those worlds remain at risk while the Others exist. He expects the Others to wipe out life on the [[location:delta-pavonis-4|Pav homeworld]], then strip metals from the planet and inner system and remove the bodies. [[character:jacques|Jacques]] planned to save 20,000 Pav, while Howard fears about a billion will die. With a moot due later that day, Howard seeks a few moments with Bridget, who holds him as he struggles to cry.",
   "date": "2217-02",
   "location_id": "location:vulcan",
   "updates": [
@@ -41,6 +41,7 @@
     "location:delta-pavonis-4",
     "vessel:death-asteroid",
     "technology:mechanical-ants",
-    "technology:manny"
+    "technology:manny",
+    "location:delta-pavonis"
   ]
 }
