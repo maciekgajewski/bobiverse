@@ -1,0 +1,60 @@
+{
+  "chapter": "3.69",
+  "title": "69 - Ending",
+  "summary": "At dawn on [[location:delta-eridani-4|Eden]], [[character:bob-replicant|Bob]] brings water to [[character:archimedes]] and finds him dead. [[character:belinda]] asks Bob to move, and he withdraws in grief. At a large [[species:delta-eridani-natives|Deltan]] funeral, [[character:buster]] gives him a moment alone at the grave. Bob hides a small camouflaged drone in his friend's arms as a personal farewell. He expects its Casimir power supply could let it last for centuries. Bob helps the family close the grave and later declines Buster's offer of Archimedes's belongings. He confirms to Buster that he is the Bawbe and expresses confidence in the Deltans' future before leaving the village for a waiting cargo drone.",
+  "date": "2233-05",
+  "location_id": "location:delta-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "aliases": ["Bob-1", "bawbe", "Robert"],
+      "current_state": "Grieving for Archimedes, he leaves a concealed drone in his grave. He confirms to Buster that he is the Bawbe, reassures him about his people’s future, and leaves the village."
+    },
+    {
+      "entity_id": "character:archimedes",
+      "current_state": "Bob finds him dead at dawn. Many Deltans attend his funeral, and his family and Bob fill and seal the grave.",
+      "status_events": [
+        {
+          "date": "2233-05",
+          "kind": "died"
+        }
+      ]
+    },
+    {
+      "entity_id": "character:belinda",
+      "current_state": "She asks Bob to move when he finds Archimedes dead. After the burial she shares food with Bob and Buster in Archimedes’s tent."
+    },
+    {
+      "entity_id": "character:buster",
+      "current_state": "He gives Bob time alone at his father’s grave and offers him Archimedes’s belongings afterward. He asks whether Bob is the Bawbe and whether the Deltans will be all right."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:archimedes",
+      "role": "other",
+      "location_id": "location:camelot"
+    },
+    {
+      "character_id": "character:belinda",
+      "role": "other",
+      "location_id": "location:camelot"
+    },
+    {
+      "character_id": "character:buster",
+      "role": "other",
+      "location_id": "location:camelot"
+    }
+  ],
+  "mentions": [
+    "location:delta-eridani-4",
+    "technology:charlie",
+    "species:delta-eridani-natives",
+    "technology:planetary-exploration-drone"
+  ]
+}

@@ -32,6 +32,7 @@ const guild: NarrativeEntity = {
   entity_type: "organization",
   name: "Fixture guild",
   description: "A test guild.",
+  current_state: "Recruiting.",
 };
 const world: NarrativeWorld = {
   entities: [alex, kai, guild],
@@ -149,7 +150,7 @@ describe("Chronicle section", () => {
     expect(chronicleAt).toBeLessThan(headings.indexOf("Lineage"));
   });
 
-  it("follows the description on other cards", () => {
+  it("follows the description and Current state on other cards", () => {
     const { container } = renderCard(guild, { sectionState: expandedState });
     const headings = [...container.querySelectorAll("h3")].map(
       (heading) => heading.textContent,
@@ -157,6 +158,31 @@ describe("Chronicle section", () => {
     expect(headings.indexOf("Chronicle")).toBeGreaterThan(
       headings.indexOf("Description"),
     );
+    // BTD-39 order: Description, Current state, then the Chronicle.
+    const state = screen.getByText("Recruiting.");
+    const chronicleSection = container.querySelector(".chronicle-section")!;
+    expect(
+      state.compareDocumentPosition(chronicleSection) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const astronomyOrMap = container.querySelector(
+      ".joined-astronomy, .map-context-section",
+    );
+    if (astronomyOrMap)
+      expect(
+        chronicleSection.compareDocumentPosition(astronomyOrMap) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+  });
+
+  it("follows Current state in a character's Overview", () => {
+    const { container } = renderCard(alex, { sectionState: expandedState });
+    const state = screen.getByText("Awake.");
+    const chronicleSection = container.querySelector(".chronicle-section")!;
+    expect(
+      state.compareDocumentPosition(chronicleSection) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("dims entries after the viewed point below a divider (D2)", () => {

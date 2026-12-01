@@ -3,7 +3,8 @@ import { NEWEST_RELEASE_NOTES_VERSION } from "../../src/release-notes";
 
 // Chapter links (BOB-20261115-446D62): the map badge's knowledge chapter and
 // an info card's "Active / Last active in Chapter X" open that chapter's info
-// card, without ever moving Read through.
+// card, without ever moving Read through. A link inside a card is one inspector
+// history step (BOB-20261130-PTEHZH).
 
 const PROGRESS_KEY = "bobiverse.app-state.v2";
 
@@ -80,6 +81,24 @@ test("desktop: the badge and an info card's recency chapter open chapter cards",
     "Chapter",
   );
   await expect(badge).toHaveText(`As of Chapter ${chapter}`);
+  expect(await savedProgress(page)).toMatchObject({
+    furthestChapterRead: "1.20",
+    viewChapter: chapter,
+  });
+
+  // BOB-20261130-PTEHZH: a chapter link inside a card is one history step.
+  const back = inspector.getByRole("button", { name: "Back" });
+  await expect(back).toBeEnabled();
+  await back.click();
+  await expect(
+    inspector.getByRole("heading", { name: "Garfield" }),
+  ).toBeVisible();
+  const forward = inspector.getByRole("button", { name: "Forward" });
+  await expect(forward).toBeEnabled();
+  await forward.click();
+  await expect(inspector.locator(".chapter-seq-eyebrow-word")).toHaveText(
+    "Chapter",
+  );
   expect(await savedProgress(page)).toMatchObject({
     furthestChapterRead: "1.20",
     viewChapter: chapter,

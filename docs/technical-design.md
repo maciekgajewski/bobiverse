@@ -716,9 +716,11 @@ absent narrative selection ineligible immediately, clears it, and announces the
 change. Inspector relationship traversal is recorded in a transient, unpersisted
 selection stack shared by the wide and compact inspector. Relationship links append
 after the current entry and discard any forward branch; Back and Forward restore only
-eligible entries without changing reader progress. Map, browser, and timeline
-selections start a new stack, while projection changes remove ineligible history
-entries. Browser session history is a projection of that stack
+eligible entries without changing reader progress. A chapter link inside a card
+(recency, first mention, lineage birth chapter, travel stop) moves the view chapter
+and appends its chapter card the same way. Map, browser, and timeline selections,
+the chapter stepper and the map badge's chapter link start a new stack, while
+projection changes remove ineligible history entries. Browser session history is a projection of that stack
 ([ADR-0030](adrs/0030-in-app-back-via-browser-history.md)): one same-URL entry per
 card up to the current index above a base entry, plus at most one About or What's
 new entry on top. Soft Back and Forward call `history.back()` / `history.forward()`,
@@ -959,6 +961,14 @@ replicant activation qualifies only when it is explicitly the newly created iden
 first activation; later activation, restart, transfer, or recovery does not. The field
 is invalid in zero state, is independently optional from `birth_date`, and follows
 ordinary set, replace, clear, reader-order, and story-time projection semantics.
+
+A character may carry optional `replicant_of`
+([ADR-0035](adrs/0035-replicant-of-field.md)), the original it is a replicant of.
+It is identity gated by Read through only, never by the soft ceiling. Validation
+enforces a resolving, non-self target that is itself an original, and that a copy of
+a replicant carries its parent's value. The shared inspector's type label reads
+"Character · a Bob" for `character:robert-johansson` and "Character · Replicant"
+for any other target (`replicantLineLabel`).
 
 For a selected character with a projected parent, the shared wide and compact
 inspector derives a linear direct-parent-first ancestor list from the current

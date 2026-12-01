@@ -1,0 +1,44 @@
+{
+  "chapter": "3.55",
+  "title": "55 - Offsite",
+  "summary": "[[character:bill]] sees oceans beginning to form on [[location:ee-2|Ragnarök]], where mosses and lichens are spreading and newly planted conifers and grasses have survived so far. He invites [[character:garfield]] to tour the planet, but Garfield is still adjusting the muscles that support Rocky IV's smaller wings. They discuss a nearly finished cloaked backup site beyond the local Oort cloud, clear of routes to neighboring systems. Capacity is a concern with roughly 500 Bobs by Bill's estimate. [[character:oliver]] has sent another batch of drones to the [[location:sol|Solar System]]. Once [[character:riker|Will]] deploys them, the network will be complete and could give a few weeks of warning if it detects an [[species:others|Others]] convoy approaching [[location:earth]]. Bill walks on Ragnarök in a human-shaped android he finds more comfortable than [[technology:bullwinkle]]. He expects further introductions of Svalbard flora and fauna to make the planet feel familiar to humans. The threat of harvest makes it a poor settlement prospect, and Bill considers giving it over to wildlife if the Others can be held off.",
+  "date": "2243-12",
+  "location_id": "location:epsilon-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "His cloaked backup site is nearly finished, with capacity a concern as the Bobs multiply. He finds his human-shaped android more comfortable than Bullwinkle. If the Others are held off, he would consider making Ragnarök a wildlife preserve."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He has reduced Rocky IV's wing size and is still adjusting the muscles that support its wings. The android is unfinished, so he declines Bill's invitation to tour Ragnarök."
+    },
+    {
+      "entity_id": "location:ee-2",
+      "state": "Seas are joining, oxygen has increased, and noxious gases have declined. Mosses and lichens are greening the surface, and conifers and grasses have survived planting so far. Bill judges it livable, though the Others' threat makes settlement unattractive."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "species:others",
+    "character:oliver",
+    "location:sol",
+    "character:riker",
+    "location:earth",
+    "technology:bullwinkle",
+    "organization:svalbard-global-trust",
+    "species:human"
+  ]
+}

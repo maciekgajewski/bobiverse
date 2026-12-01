@@ -14,8 +14,9 @@ Last updated: 2026-11-16
 - X, Escape and an empty map tap fully dismiss the card.
 - A confirmed read-through change or Forget progress clears the card stack;
   neither Back nor Forward can bring the old cards back.
-- The chapter stepper, chapter links over an open card, the menu, Search,
-  the timeline and the pickers create no history entries.
+- The chapter stepper, the menu, Search, the timeline and the pickers
+  create no history entries. A chapter link inside a card pushes one entry,
+  like a relationship link (BOB-20261130-PTEHZH, 2026-11-30).
 
 ## Spoiler gating
 
@@ -76,6 +77,8 @@ shown; they are rewritten to the current UI.
 5. A confirmed read-through change pushes nothing, closes the card, and
    neither Back nor Forward restores the old cards.
 6. The stepper and `selectTimelineChapter` over an open card push nothing.
+   A chapter link inside a card pushes one entry (amended by
+   BOB-20261130-PTEHZH).
 7. Reload restores the stack only for the current generation with every
    selection eligible, and never changes progress.
 8. e2e on desktop and a 390px phone: Back closes What's new, walks the
@@ -112,7 +115,8 @@ git diff --check
 - `selectTimelineChapter` with no card open opens a chapter card and pushes
   one entry, like any other selection, so device Back closes it rather than
   leaving the site. Over an open card it rewrites in place and pushes
-  nothing.
+  nothing. Chapter links inside cards no longer use it: since
+  BOB-20261130-PTEHZH they push one entry on top of the open card.
 - A stale `popstate` is rewritten to a copy of the current entry, so after
   a clear one Forward or Back press can appear to do nothing.
 - The auto-shown What's new entry is pushed on the reader's first user

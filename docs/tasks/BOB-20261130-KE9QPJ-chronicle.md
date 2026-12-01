@@ -1,8 +1,8 @@
 # BOB-20261130-KE9QPJ: Chronicle section on every entity card
 
-Status: Ready
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## Objective and user-visible outcome
 
@@ -11,8 +11,9 @@ in [`../design/chronicle.md`](../design/chronicle.md): the entity's known histor
 ordered by in-story date, each entry with its date and a chapter link; technology
 shows only inception and major updates; nothing past Read through.
 
-Implemented on branch `bob-20261130-chronicle`; Ready for Maciej's manual test and
-review. Not landed.
+Implemented on branch `bob-20261130-chronicle`, reviewed and landed on
+2026-12-01 after BOB-20261130-PTEHZH and ADR-0035. The manual test checklist below
+remains for Maciej.
 
 ## Authorization
 
@@ -84,10 +85,12 @@ per-chapter Visitors entry) and gave the go to implement.
 - **ADR-0035 files.** ADR-0036 needs ADR-0035 to exist for contiguous numbering, so
   this branch carries `docs/adrs/0035-replicant-of-field.md` and its task file,
   byte-identical to branch `bob-20261130-replicant-of-field`; they merge cleanly.
-- **Merging with BTD-39 (`19c0bf8`)** will conflict in one place in
-  `ObjectInspector.tsx`: both insert before `{astronomySystem && (`. Keep BTD-39's
-  Current state block first, then `{entity.entity_type !== "character" &&
-chronicleSection}`. The character insertion before Lineage does not conflict.
+- **Merged with BTD-39 and ADR-0035** (master `e80a045`): on non-character cards
+  the order is Description, Current state, Chronicle, then Mapped astronomy and Map
+  context; on character cards the Chronicle follows the Overview (with its Current
+  state) and precedes Lineage and Travel history. Chronicle chapter links use the
+  card chapter handler (`selectCardChapter`), so each is one card history step;
+  component and App tests cover both.
 - The constitution (`../design-principles.md` §2.5, §2.6, §6 step 6) no longer
   lists the Chronicle as future work (manager's confirmation, 2026-11-30).
 - **Event updates** are credited to the chapter that reveals them: a later write

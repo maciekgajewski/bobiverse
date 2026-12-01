@@ -267,6 +267,14 @@ behavior, species, backup possession, or operation of cloning machinery. An
 unresolved parent remains a reconciliation question. Later chapters may set,
 replace, or clear the field through an ordinary character update.
 
+Author `replicant_of` (ADR-0035) on every character the source establishes as a
+replicant, naming the original whose mind was copied: every Bob carries
+`character:robert-johansson`, whether or not his `parent_id` is known. Author it in
+the chapter that establishes it, normally the introduction, with sealed evidence.
+Never infer it from names or behaviour. A copy of a character carrying `replicant_of`
+must carry the same value by the end of that chapter; `narrative:validate` checks
+this. It does not replace or imply `parent_id`.
+
 ### Event significance
 
 Reserve canonical `event:` entities for major, memorable turning points in the book

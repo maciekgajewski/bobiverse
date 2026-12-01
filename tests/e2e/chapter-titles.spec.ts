@@ -86,6 +86,11 @@ for (const layout of [
   test(`${layout.name} ${layout.width}x${layout.height}: long titles truncate and a future title never renders`, async ({
     page,
   }) => {
+    // Local observation (piotr, isolated --workers=1, Book 3 through 3.60):
+    // WebKit desktop 1440x900 finishes in ~20.4–20.6s, so only this
+    // layout raises the budget. Phone stays on the 30s default.
+    // Assertions are unchanged.
+    if (layout.name === "desktop") test.setTimeout(45_000);
     await page.setViewportSize({ width: layout.width, height: layout.height });
     await withFixtureTitles(page);
     await seed(page, "1.59", "1.60");

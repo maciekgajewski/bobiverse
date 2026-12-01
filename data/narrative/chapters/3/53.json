@@ -1,0 +1,58 @@
+{
+  "chapter": "3.53",
+  "title": "53 - Protection",
+  "summary": "[[character:bill]] visits [[character:claude]] in [[technology:vr|VR]] to urge him to send his group to defend [[location:earth]], where [[character:neil]] suspects the [[species:others|Others]] are headed. Claude and roughly two dozen survivors of the [[event:battle-for-delta-pavonis|battle at Delta Pavonis]] are building a defense force for [[location:gamma-pavonis]], whose third planet Claude considers ideal for human settlement. Even if the force that attacked Delta Pavonis leaves [[location:gliese-877]] immediately after unloading, Claude estimates it will take at least another decade to reach Gamma Pavonis. Bill argues that Earth needs the resources and expects [[character:riker|Will]] to withhold colony ships while the Others remain a threat. Claude argues that the Bobs need nuclear weapons to disable the enemy’s large vessels. Neither changes his position. Bill then uses an orbital drone at [[location:delta-pavonis-4|Aszjan]] to look at the planet thirteen years after [[event:devastation-of-delta-pavonis-4|the Others devastated it]]. Its ice caps are white again and its seas look bluer. [[character:jacques]] has kept his samples for the [[species:pav|Pav]] on [[location:hip-84051-2]], offering to collect more once they are established. Bill hopes to rebuild Aszjan’s ecosystems someday and offer the world back to the Pav, but considers the work impractical while the Others pose a threat.",
+  "date": "2230-08",
+  "location_id": "location:gamma-pavonis",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He favors concentrating resources on Earth’s defense. He monitors Aszjan by drone and hopes to restore its ecosystems if the threat from the Others can be removed."
+    },
+    {
+      "entity_id": "character:claude",
+      "current_state": "He is back at Gamma Pavonis with roughly two dozen Bob survivors and is expanding production geometrically to defend the system. He intends to keep the group there."
+    },
+    {
+      "entity_id": "location:gamma-pavonis",
+      "state": "Claude and other Bobs are building a defense force. The system has no settlers, and Claude considers its third planet ideal for human colonization."
+    },
+    {
+      "entity_id": "location:delta-pavonis",
+      "state": "Drones still monitor the system. Bill believes all the Bobs have departed."
+    },
+    {
+      "entity_id": "location:delta-pavonis-4",
+      "state": "Weathering has brightened the polar caps back to white and brought out more blue in the oceans. The land remains gray and brown, and Bill expects those colors to persist."
+    },
+    {
+      "entity_id": "character:jacques",
+      "current_state": "He is saving the biological samples for the Pav on HIP 84051-2. He is willing to collect more if and when the new settlement is established."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:claude",
+      "role": "other",
+      "location_id": "location:gamma-pavonis"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "character:neil",
+    "species:others",
+    "location:earth",
+    "species:human",
+    "event:battle-for-delta-pavonis",
+    "location:gliese-877",
+    "character:riker",
+    "event:devastation-of-delta-pavonis-4",
+    "species:pav",
+    "location:hip-84051-2"
+  ]
+}

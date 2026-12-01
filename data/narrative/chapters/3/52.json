@@ -1,0 +1,57 @@
+{
+  "chapter": "3.52",
+  "title": "52 - Waiting",
+  "summary": "A report tells [[character:riker]] and [[character:charles]] that [[location:earth]]'s last viable large farm has failed, leaving too little seed for another year. With metal in short supply, they discuss building more [[technology:kudzu-gardens|orbital farms]], building evacuation ships, or using stasis to reduce demand for supplies. Riker sees an opportunity to start moving the enclaves underground. At the [[organization:united-nations|UN]], [[character:sabrina-scott]] proposes an advisory vote after every session and says she will seek a binding vote once an option draws a majority. Riker believes [[vessel:hulk-1|Bellerophon]] carries enough material to make pods for everyone remaining on Earth if manufacturing can be devoted to it after arrival. He wonders whether they can finish before a possible attack by the [[species:others|Others]] and whether the attackers would pursue survivors.",
+  "date": "2252-02",
+  "location_id": "location:sol",
+  "introducing": [
+    {
+      "id": "character:sabrina-scott",
+      "name": "Minister Sabrina Scott",
+      "description": "A minister at the [[organization:united-nations|UN]] who takes the floor after [[character:riker]] presents his projections for each of the options facing Earth's survivors.",
+      "current_state": "She proposes an advisory ballot at the end of each session. She will request a binding ballot when an option receives more than half the votes.",
+      "species_id": "species:human"
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He gives the UN projections for its options and sees a chance to move enclaves underground. He tries to contain his discouragement and wonders whether they can make enough stasis pods in time."
+    },
+    {
+      "entity_id": "character:charles",
+      "current_state": "He considers Earth's survivors wholly dependent on the Bobs after the crop failure and discusses the trade-offs of using scarce metal for farms, ships, or pods."
+    },
+    {
+      "entity_id": "location:earth",
+      "state": "The last viable large farm has failed. Too little of its crop survived to seed the following year even if all of it were set aside. Survivors depend on outside support, and Riker sees a chance to begin moving enclaves underground."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "Riker estimates that its cargo can supply stasis pods for everyone left on Earth if manufacturing is devoted to the task after the carrier arrives."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:charles",
+      "role": "other",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:sabrina-scott",
+      "role": "other",
+      "location_id": "location:earth"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "technology:kudzu-gardens",
+    "organization:united-nations",
+    "species:others"
+  ]
+}

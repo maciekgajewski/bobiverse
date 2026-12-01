@@ -210,6 +210,10 @@ the identical listing below documents its shared definitions.
         "gender": { "type": "string", "minLength": 1 },
         "species_id": { "$ref": "#/$defs/species_id" },
         "parent_id": { "$ref": "#/$defs/character_id" },
+        "replicant_of": {
+          "$ref": "#/$defs/character_id",
+          "description": "ADR-0035: the original whose mind this character is a replicant of (every Bob: character:robert-johansson), not the copy source (parent_id). Identity, gated by Read through only."
+        },
         "description": {
           "$ref": "#/$defs/description",
           "description": "Who this character is: a stable identity blurb (about 300 characters as a guideline, not a hard limit). Distinct from current_state, which is the condition as of the write's effective date. Optional inline entity links (ADR-0029) are allowed."
@@ -245,6 +249,10 @@ the identical listing below documents its shared definitions.
         "parent_id": {
           "anyOf": [{ "$ref": "#/$defs/character_id" }, { "type": "null" }]
         },
+        "replicant_of": {
+          "anyOf": [{ "$ref": "#/$defs/character_id" }, { "type": "null" }],
+          "description": "ADR-0035: the original whose mind this character is a replicant of, not the copy source. Null clears it."
+        },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }],
           "description": "Who this character is: a stable identity blurb (about 300 characters as a guideline, not a hard limit). Distinct from current_state, which is the condition as of the write's effective date. Null clears the prior value. Optional inline entity links (ADR-0029) are allowed."
@@ -273,6 +281,7 @@ the identical listing below documents its shared definitions.
         { "required": ["gender"] },
         { "required": ["species_id"] },
         { "required": ["parent_id"] },
+        { "required": ["replicant_of"] },
         { "required": ["description"] },
         { "required": ["current_state"] },
         { "required": ["picture_id"] },
@@ -1915,6 +1924,7 @@ are a canonical `character:` ID and a nonempty reader-visible `name`.
 | `gender`        | optional nonempty string                  | Reader-visible free text; no global gender vocabulary is imposed.                                                                                                                        |
 | `species_id`    | optional `species_id`                     | Reference to an introduced species entity.                                                                                                                                               |
 | `parent_id`     | optional `character_id`                   | One source-supported direct parent character.                                                                                                                                            |
+| `replicant_of`  | optional `character_id`                   | ADR-0035: the original this character is a replicant of; every Bob: `character:robert-johansson`.                                                                                        |
 | `description`   | optional nonempty string                  | Who the character is: a stable identity blurb (about 300 characters as a guideline, not a hard limit). Optional inline `[[kind:slug]]` links are allowed. Distinct from `current_state`. |
 | `current_state` | optional nonempty string                  | One or two concise sentences describing only the character's condition as of its date.                                                                                                   |
 | `picture_id`    | optional `asset_id`                       | Chapter-controlled assignment of a manually curated image asset.                                                                                                                         |
@@ -1970,6 +1980,20 @@ resolve only against zero state, earlier chapters, or earlier introductions in t
 same chapter. The model intentionally imposes no cycle check, character-type
 restriction, multiple-parent form, creator field, or authored reverse child list.
 Consumers may derive reverse genealogy from the effective forward references.
+
+`replicant_of` (ADR-0035) names the original whose mind the character is a
+replicant of: every Bob carries `character:robert-johansson`, whatever his
+`parent_id`, and the original carries none. It is identity, not state: it is not a
+soft-ceiling property, so a write is visible from its chapter's Read through at every
+soft ceiling, and `effective_date` does not affect it. Updates may set, replace, or
+clear it. Its target resolves like `parent_id`. It is not a structural reference for
+supplemental mentions: a mention of the original stays valid beside it. After the
+zero state and after each chapter, on reading-order values, semantic validation
+rejects a character that is `replicant_of` itself, a target that itself carries
+`replicant_of`, and a character whose `parent_id` points to a character carrying
+`replicant_of` without carrying the same value. A replicant without `parent_id` is
+valid. The inspector type label reads "Character · a Bob" for
+`character:robert-johansson`, "Character · Replicant" for any other target.
 
 Inspector consumers may derive a selected character's direct-parent-first ancestor
 chain from the effective projected `parent_id` values. Traversal stops at a missing

@@ -226,6 +226,51 @@ const dataSchema = z.object({
     .max(2_000),
 });
 
+type ViteImportMetaEnv = {
+  readonly PROD?: boolean;
+  readonly DEV?: boolean;
+  readonly VITEST?: boolean | string;
+};
+
+function readViteImportMetaEnv(): ViteImportMetaEnv | undefined {
+  return (import.meta as ImportMeta & { readonly env?: ViteImportMetaEnv }).env;
+}
+
+const viteVitestFlag = (
+  import.meta as ImportMeta & { readonly env?: ViteImportMetaEnv }
+).env?.VITEST;
+
+function envLooksLikeVitest(env: ViteImportMetaEnv | undefined): boolean {
+  return env?.VITEST === true || env?.VITEST === "true";
+}
+
+function thisModuleIsVitest(): boolean {
+  if (viteVitestFlag === true || viteVitestFlag === "true") return true;
+  return (
+    typeof process !== "undefined" &&
+    (process.env.VITEST === "true" || process.env.VITEST === "1")
+  );
+}
+
+/**
+ * Production Vite builds already ran `data:validate` during `npm run build`.
+ * Vitest, Vite dev, and the CLI still validate the imported catalogue,
+ * including when Vitest is run with `NODE_ENV=production`.
+ *
+ * When `env` is omitted, this module's inlined Vite env is used (including
+ * the Vitest flag). Passing `undefined` explicitly models the CLI, which
+ * has no `import.meta.env`. Other objects name dev and prod.
+ */
+export function shouldValidateNearbySystems(
+  ...args: [env?: ViteImportMetaEnv]
+): boolean {
+  const explicit = args.length > 0;
+  const env = explicit ? args[0] : readViteImportMetaEnv();
+  if (!explicit && thisModuleIsVitest()) return true;
+  if (envLooksLikeVitest(env)) return true;
+  return env?.PROD !== true;
+}
+
 export function validateNearbySystems(candidate: unknown): NearbySystemsData {
   const data = dataSchema.parse(candidate) as NearbySystemsData;
   if (
@@ -273,7 +318,12 @@ export const nearbySystemsResult: {
   error: string | null;
 } = (() => {
   try {
-    return { data: validateNearbySystems(rawData), error: null };
+    return {
+      data: shouldValidateNearbySystems()
+        ? validateNearbySystems(rawData)
+        : (rawData as NearbySystemsData),
+      error: null,
+    };
   } catch (error) {
     return {
       data: null,

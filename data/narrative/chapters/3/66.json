@@ -1,0 +1,61 @@
+{
+  "chapter": "3.66",
+  "title": "66 - Battle Continues",
+  "summary": "[[character:riker|Will]] returns with word that [[character:neil]] and [[character:herschel]] are coping with sanitation problems among [[species:human|human evacuees]] aboard [[vessel:hulk-1]], using [[technology:roamers]] for cleanup. As the defenders lose ground, [[character:bill]] suspects the [[species:others|Others]] have spotted the ship. Their [[vessel:death-asteroid|Death Asteroids]] seem to be lining up shots toward [[location:earth]], but Bill and Will cannot tell whether the planet or the freighter is the target. Bill proposes mixing nuclear rounds into a sustained railgun barrage. The tactic destroys six platforms before the Others divide their fire between Earth and the defenders. Bill orders warnings sent to the freighter, and [[character:thor]] relays firing coordinates. Will redirects every friendly laser, particle weapon and [[technology:plasma-spike|plasma spike]] onto the threatening group, aiming at its grids where possible and keeping up the barrage. Two nearly simultaneous nuclear blasts eliminate the last platforms trying to hit Earth. Will can now shift resources back to the main battle, where the defenders are still losing ground. Bill remembers a failed gamble in the [[event:battle-for-delta-pavonis|battle at]] [[location:delta-pavonis]].",
+  "date": "2257-04",
+  "location_id": "location:sol",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He has directed the defenders to alert Bellerophon to shots headed its way. With the main defense still losing ground, he fears they may need to take another desperate chance."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "His concentration of fire has helped eliminate the platforms threatening Earth. He can redirect weapons to the main defense and plans to check in with the other groups."
+    },
+    {
+      "entity_id": "character:thor",
+      "current_state": "He monitors enemy fire and passes targeting coordinates to Bellerophon."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "Neil and Herschel are managing sanitation problems among evacuees in the cargo bays. The defense team relays enemy firing coordinates to the ship during the attack."
+    },
+    {
+      "entity_id": "location:sol",
+      "state": "The defenders eliminate the Death Asteroids trying to fire on Earth and can refocus on the main battle, where the Others are still driving them back."
+    },
+    {
+      "entity_id": "location:earth",
+      "state": "Evacuation is underway. The defenders have destroyed the group of Death Asteroids attempting to irradiate the planet."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:thor",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "character:neil",
+    "character:herschel",
+    "species:human",
+    "technology:roamers",
+    "species:others",
+    "vessel:death-asteroid",
+    "technology:plasma-spike",
+    "event:battle-for-delta-pavonis",
+    "location:delta-pavonis"
+  ]
+}

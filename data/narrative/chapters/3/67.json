@@ -1,0 +1,52 @@
+{
+  "chapter": "3.67",
+  "title": "67 - Running",
+  "summary": "[[character:herschel]] lifts [[vessel:hulk-1|Bellerophon]] as soon as [[character:neil]] seals the cargo doors behind the transports. He puts [[location:earth]] between the freighter and the battle and uses warnings over [[technology:subspace-communications|SCUT]] to dodge coordinated fire from the [[vessel:death-asteroid|Death Asteroids]]. He texts [[character:bill]] that he believes the maneuver revealed their faster-than-light communications. Neil calculates that another beam will hit Cuba, where roughly 150,000 people are still awaiting pickup. Drones later show many bodies at the assembly areas. The remaining pickups go ahead, and Herschel takes the ship far enough from the fighting to feel safe. If the defenders lose, he expects the ship to divert to another colony with about six million awake passengers and build stasis pods along the way, at potentially heavy cost in lives. If they win, the ship can return to unload and finish the pods before taking the evacuees to [[location:82-eridani]]. A [[technology:roamers|roamer]] shows distressed [[species:human|passengers]] huddled in netting. [[character:riker|Will]] texts that the battle is over.",
+  "date": "2257-04",
+  "location_id": "location:sol",
+  "updates": [
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He has taken Bellerophon far enough from the fighting to feel safe. He is weighing evacuation plans that depend on the result of the battle."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He is aboard Bellerophon following the final departure from Earth."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "It has left Earth after the remaining pickups and put distance between itself and the fighting. Awake evacuees are sheltering in cargo-bay netting in free fall."
+    },
+    {
+      "entity_id": "location:earth",
+      "state": "A Death Asteroid beam struck Cuba before the scheduled pickup, causing mass casualties. Bellerophon has left after the remaining pickups."
+    },
+    {
+      "entity_id": "location:sol",
+      "state": "The battle has become a contest of attrition. Riker sends word that it has ended."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "vessel:death-asteroid",
+    "technology:subspace-communications",
+    "species:others",
+    "technology:asteroid-mover",
+    "species:human",
+    "location:82-eridani",
+    "technology:roamers",
+    "character:bill",
+    "character:riker"
+  ]
+}

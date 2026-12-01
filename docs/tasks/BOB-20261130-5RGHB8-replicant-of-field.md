@@ -1,8 +1,8 @@
 # BOB-20261130-5RGHB8: replicant_of field and "Character · a Bob" label
 
-Status: Ready
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## Objective and user-visible outcome
 
