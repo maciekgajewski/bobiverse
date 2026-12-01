@@ -8,11 +8,13 @@
     {
       "id": "character:bert",
       "name": "Bert",
+      "replicant_of": "character:robert-johansson",
       "current_state": "One of the two Bobs who crew the first colony ships, he has brought his ship into orbit at [[location:omicron2-eridani]] and keeps a virtual bulletin board of the colony's setup work. He is to fly back to [[location:earth]] once the colonists are offloaded."
     },
     {
       "id": "character:ernie",
       "name": "Ernie",
+      "replicant_of": "character:robert-johansson",
       "current_state": "One of the two Bobs crewing the first colony ships, he has brought his ship into orbit at [[location:omicron2-eridani]], prepared survey material for the colony choice, and will fly back to [[location:earth]] once the colonists are offloaded."
     },
     {

@@ -9,6 +9,7 @@
       "id": "character:pete",
       "name": "Pete",
       "parent_id": "character:bob-replicant",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob replicant, one of the two newest clones [[character:bob-replicant]] made at [[location:delta-eridani]]. He refuses to follow another Bob's trail and is adamant that he will choose his own direction.",
       "current_state": "At [[location:delta-eridani]], almost ready to leave, set on going in whatever direction he chooses."
     },
@@ -16,6 +17,7 @@
       "id": "character:victor",
       "name": "Victor",
       "parent_id": "character:bob-replicant",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob replicant, one of the two newest clones [[character:bob-replicant]] made at [[location:delta-eridani]]. Unlike his sibling [[character:pete]], he is willing to follow the trail of an earlier Bob.",
       "current_state": "At [[location:delta-eridani]], almost ready to leave; he will choose whether to follow [[character:luke]]'s or [[character:bender]]'s trail and will transmit constantly over [[technology:subspace-communications|SCUT]] so the others know if anything happens to him."
     }

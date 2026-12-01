@@ -8,6 +8,7 @@
     {
       "id": "character:ben",
       "name": "Ben",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob from the newest batch of dreadnaughts. At the moot on the Delta Pavonis threat he points out that moving the Pav homeworld would leave its people freezing without a sun."
     }
   ],

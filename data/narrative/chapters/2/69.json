@@ -10,6 +10,7 @@
       "name": "Rosie",
       "species_id": "species:human",
       "parent_id": "character:dr-sheehy",
+      "replicant_of": "character:dr-sheehy",
       "description": "One of [[character:dr-sheehy|Bridget Sheehy]]'s daughters on [[location:vulcan]]. Her siblings are Lianne and Howie."
     },
     {
@@ -17,6 +18,7 @@
       "name": "Lianne",
       "species_id": "species:human",
       "parent_id": "character:dr-sheehy",
+      "replicant_of": "character:dr-sheehy",
       "description": "One of [[character:dr-sheehy|Bridget Sheehy]]'s daughters on [[location:vulcan]]. Her siblings are Rosie and Howie."
     },
     {
@@ -26,6 +28,7 @@
       "first_mentioned": "2.58",
       "species_id": "species:human",
       "parent_id": "character:stephane-brodeur",
+      "replicant_of": "character:stephane-brodeur",
       "description": "The son of [[character:dr-sheehy|Bridget Sheehy]] and [[character:stephane-brodeur|Stéphane Brodeur]]. Named Howard after the replicant who befriended his parents, he goes by Howie and has two sisters, Rosie and Lianne.",
       "current_state": "About thirteen by Earth's calendar, he is eager to ask Howard questions and hear stories about his father."
     },

@@ -18,6 +18,7 @@
       "id": "character:bob-replicant",
       "name": "Bob",
       "parent_id": "character:robert-johansson",
+      "replicant_of": "character:robert-johansson",
       "current_state": "Awake as one of five candidates competing to control a replicant probe."
     },
     {

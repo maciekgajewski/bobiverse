@@ -8,6 +8,7 @@
     {
       "id": "character:andrew",
       "name": "Andrew",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob who leads a squad in the defense of Delta Pavonis against the [[species:others|Others]]. His group makes the first pass through the enemy armada, losing about half its small units and eight dreadnaughts.",
       "current_state": "He led the first pass against the enemy fleet and reports that Jacques can be restored once a replacement vessel is available."
     },

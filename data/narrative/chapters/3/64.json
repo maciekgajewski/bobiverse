@@ -71,6 +71,7 @@
     {
       "id": "character:hannibal-jokers",
       "name": "Hannibal",
+      "replicant_of": "character:robert-johansson",
       "description": "A later Bob who leads the Jokers during the Others' attack on Sol. Not the Hannibal destroyed at [[location:82-eridani]] in 2185.",
       "current_state": "He leads the Jokers toward the battle and reports that they were within range of the second enemy scan. He acknowledges Bill's instruction to continue with the planned strike."
     }

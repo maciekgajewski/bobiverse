@@ -13,6 +13,7 @@
     {
       "id": "character:bart",
       "name": "Bart",
+      "replicant_of": "character:robert-johansson",
       "current_state": "At [[location:alpha-centauri]], where he has taken over from [[character:calvin]] and [[character:goku]] and his group has set up early warning systems. He has built a [[technology:subspace-communications|SCUT]] and joined [[organization:bobnet]]."
     }
   ],

@@ -9,6 +9,7 @@
       "id": "character:loki",
       "name": "Loki",
       "parent_id": "character:khan",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob created when [[character:bill]] loaded [[character:khan]]'s backup into a fresh matrix at Khan's request. He named himself Loki at once, and Bill takes it as a sign that this branch of the Bob tree likes villains.",
       "current_state": "He doubts the Bobs ever held [[location:82-eridani]], and he leads the ten-Bob second strike force that has left [[location:epsilon-eridani]] to finish [[character:ernesto-medeiros|Medeiros]] after the [[event:battle-at-82-eridani|first attempt]] ended in a draw. Two of the force drive cargo vessels loaded with new weapons and extra busters, so that it will not be outnumbered."
     }

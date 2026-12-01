@@ -9,12 +9,14 @@
       "id": "character:charles",
       "name": "Charles",
       "parent_id": "character:riker",
+      "replicant_of": "character:robert-johansson",
       "current_state": "Searching for mineral deposits with [[character:homer]]."
     },
     {
       "id": "character:arthur",
       "name": "Arthur",
       "parent_id": "character:riker",
+      "replicant_of": "character:robert-johansson",
       "current_state": "Surveying [[location:earth]] for survivor enclaves and beginning contact efforts."
     }
   ],

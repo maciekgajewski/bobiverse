@@ -9,12 +9,14 @@
       "id": "character:garfield",
       "name": "Garfield",
       "parent_id": "character:bill",
+      "replicant_of": "character:robert-johansson",
       "current_state": "At [[location:epsilon-eridani]], helping [[character:bill]] begin research-and-development work while declining to participate in building Bobs."
     },
     {
       "id": "character:homer",
       "name": "Homer",
       "parent_id": "character:riker",
+      "replicant_of": "character:robert-johansson",
       "current_state": "Leaving [[location:epsilon-eridani]] for [[location:sol]] with [[character:riker]]; he uses a cartoon avatar and incessant Doh's."
     },
     {

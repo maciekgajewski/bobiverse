@@ -37,6 +37,7 @@
       "id": "character:bridget",
       "name": "Bridget",
       "parent_id": "character:dr-sheehy",
+      "replicant_of": "character:dr-sheehy",
       "birth_chapter": "3.41",
       "birth_date": "2220-10",
       "description": "A replicant of [[character:dr-sheehy|Dr. Sheehy]], activated by [[character:howard]] from the scan of her body after she died of heart failure. A biologist, she accepted replication for the chance to study the life of [[location:odin]].",

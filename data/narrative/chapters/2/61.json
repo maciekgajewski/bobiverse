@@ -10,6 +10,7 @@
       "name": "Oliver",
       "aliases": ["HIC71683-14"],
       "parent_id": "character:bill",
+      "replicant_of": "character:robert-johansson",
       "description": "A Bob started at [[location:alpha-centauri]] from [[character:bill]]'s backup, with all of Bill's memories and plans. He named himself after a Bloom County character and sets out to build Bobs and warships against the [[species:others|Others]].",
       "current_state": "Three years after waking he has multiplied his printers, begun producing Bobs, designed the Version 5 Heaven vessel with [[character:bill]] and a stealth buster of his own, and completed his first cohort of battle cruisers."
     },
