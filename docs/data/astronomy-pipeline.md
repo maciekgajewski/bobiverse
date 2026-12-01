@@ -202,11 +202,17 @@ are the reproducible snapshot; a later response is never treated as equivalent.
 
 ### Gaia DR3 TAP enrichment
 
-Gaia uses the existing synchronous endpoint:
+Gaia uses the ESA archive's synchronous endpoint as primary, with the ARI
+Heidelberg Gaia mirror as automatic fallback (see
+[Upstream outages and mirror fallback](#upstream-outages-and-mirror-fallback)):
 
 ```text
 https://gea.esac.esa.int/tap-server/tap/sync
+https://gaia.ari.uni-heidelberg.de/tap/sync
 ```
+
+Both serve the identical `gaiadr3` schema for the exact pinned ADQL. The manifest
+`endpoint` records which one produced the committed extract.
 
 The initial enrichment contract is deliberately limited to:
 
@@ -226,6 +232,38 @@ contract. Adding a Gaia product table requires an explicit projection, cardinali
 rule, provenance entry, and validation update. The manifest carries the official
 Gaia DR3 acknowledgement already used by the repository and links the Gaia DR3
 credit and citation instructions.
+
+### Upstream outages and mirror fallback
+
+Standing rule (Maciej, 1 Dec 2026): when an upstream astronomy or data source is
+down, the refresh falls back to an alternate mirror automatically, without asking
+first. A mirror qualifies only if it serves the same catalogue release and schema for
+the exact pinned query, so the fallback changes provenance, not data. Every source
+with a mirror lists its endpoints in priority order in `astronomy_pipeline.py`, the
+validator accepts exactly that list, and the manifest `endpoint` records the one used.
+
+`tap_csv` rejects any response that is not a CSV result: an HTML page (such as an
+archive maintenance landing page answering HTTP 200), a VOTable error document, an
+undecodable or malformed body, or, where the caller pins it, a header that differs
+from the projected columns. `tap_csv_with_fallback` treats such a response, a
+transport error, a timeout, or any HTTP error status, including a 5xx outage, as the
+endpoint being unavailable. It then re-runs the complete query list on the next
+endpoint, so one extract never mixes endpoints, and it fails the refresh with every
+endpoint's reason when all of them fail.
+
+| Source | Endpoints in priority order | Notes |
+| --- | --- | --- |
+| Gaia DR3 enrichment | ESA `gea.esac.esa.int/tap-server/tap/sync`, then ARI `gaia.ari.uni-heidelberg.de/tap/sync` | ARI mirrors `gaiadr3.gaia_source`, `astrophysical_parameters`, and `vari_classifier_result` with identical values. TAPVizieR is not a mirror: it publishes Gaia DR3 under different table and column names. |
+| IV/27A classical names | TAPVizieR, then CFA VizieR ASU | Existing transport fallback with its own pinned row count and checksum. |
+| 20-pc census | TAPVizieR, else reuse of the pinned snapshot | Reuse provenance is recorded; no mirror. |
+| WDS | GSU only, else reuse of the pinned snapshot | No equivalent mirror. If GSU fails (outage, timeout, TLS, or HTTP error), the committed catalogue and format bytes are reused only if they still match their manifest checksums. The manifest keeps the original retrieval metadata, and membership is recomputed. |
+| GCNS and CNS5 | GAVO only | No equivalent mirror exists; an outage fails the refresh. |
+
+A fallback is not a source-authority change under ADR-0011 and needs no Captain
+decision. An extract fetched from a mirror still goes through the normal refresh
+review: a changed candidate checksum requires ADR-0023 acceptance as usual. Adding a
+new mirror requires confirming identical values for the pinned projection, then
+adding it to the endpoint list, the source-extract schema, and the Python tests.
 
 ### Washington Double Star Catalog snapshot
 

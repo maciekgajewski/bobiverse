@@ -17,7 +17,10 @@ describe("reconciled astronomy runtime data", () => {
     // those six anchors, so the union is 421. Closest-new-anchor attribution
     // of the 84: GJ 54 2, GJ 877 1, Gamma Pavonis 11, Delta Pavonis 1,
     // GJ 3193 2, GJ 12454 67.
-    expect(nearbySystems.systems).toHaveLength(421);
+    // BE-22 maps Gamma Leporis A (1.39) to Gamma Leporis; its 20 ly
+    // neighbourhood adds 29 systems (none removed, farthest 19.66 ly from the
+    // anchor), so the union is 450.
+    expect(nearbySystems.systems).toHaveLength(450);
     expect(nearbySystems.systems[0]?.id).toBe("sol");
     expect(nearbySystems.metadata.coverage).toEqual([
       {
@@ -43,6 +46,19 @@ describe("reconciled astronomy runtime data", () => {
         radius_ly: mapDisplayConfig.context_radius_ly,
         source_record_count: 102,
         system_count: 90,
+        gcns_boundary_pc: 100,
+      },
+      {
+        // BE-22 maps Gamma Leporis A (1.39) to Gamma Leporis.
+        anchor_id: "stellar-system-002265",
+        anchor_position_pc: {
+          xg: -5.5566816,
+          yg: -5.9166303,
+          zg: -3.6606164,
+        },
+        radius_ly: mapDisplayConfig.context_radius_ly,
+        source_record_count: 87,
+        system_count: 79,
         gcns_boundary_pc: 100,
       },
       {

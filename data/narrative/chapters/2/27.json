@@ -42,7 +42,10 @@
     {
       "character_id": "character:luke",
       "role": "other",
-      "location_id": "location:kappa-ceti"
+      "location_id": "location:kappa-ceti",
+      "route": {
+        "transit_location_id": "location:luke-transit-to-kappa-ceti"
+      }
     },
     {
       "character_id": "character:spike",

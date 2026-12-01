@@ -2026,7 +2026,7 @@ test("reader progress is confirmed before chapter data is unlocked", async ({
   await expect(page.locator(".map-narrative-badge")).toHaveText("As of 2016");
 });
 
-test("progressive browser search preserves collapse state and inspects unmapped objects", async ({
+test("progressive browser search preserves collapse state and inspects a locale's map context", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -2078,8 +2078,12 @@ test("progressive browser search preserves collapse state and inspects unmapped 
   const inspector = page.getByRole("complementary", {
     name: "Object inspector",
   });
-  await expect(inspector.getByText("Explicitly unmapped")).toBeVisible();
-  // No status tag row: Map context alone says the location is unmapped.
+  // BE-22 dropped New Handeltown's explicit unmapped status: as a locale on
+  // Earth it now resolves through its parents to Sol's mapped context.
+  const mapContext = inspector.locator(".map-context-section");
+  await expect(mapContext.getByText("Mapped", { exact: true })).toBeVisible();
+  await expect(inspector.getByText("Explicitly unmapped")).toHaveCount(0);
+  // No status tag row: Map context alone states the mapping.
   await expect(inspector.getByText("Narrative-known")).toHaveCount(0);
   await expect(inspector.getByText("Unmapped", { exact: true })).toHaveCount(0);
 });
