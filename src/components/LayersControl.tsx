@@ -65,6 +65,50 @@ function RouteGlyph() {
  * click on the map closes it without changing the map selection. Toggling a
  * layer never moves the camera or either ceiling.
  */
+const MAP_CANVAS = '[data-testid="star-map-canvas"]';
+
+function onMap(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest(MAP_CANVAS) !== null;
+}
+
+/**
+ * The tap that dismissed the popover must not also pick or clear the map
+ * selection: swallow the rest of that map tap (its pointerup and click). Only
+ * map events are swallowed, and the suppression ends at the click, a
+ * pointercancel, the next pointerdown, or after 600 ms, whichever comes first,
+ * so a tap that never produced a click cannot eat a later button tap.
+ */
+function suppressMapTap(): void {
+  let stopped = false;
+  let timer = 0;
+  const stop = () => {
+    stopped = true;
+    window.clearTimeout(timer);
+    window.removeEventListener("pointerup", onUp, true);
+    window.removeEventListener("click", onClick, true);
+    window.removeEventListener("pointercancel", stop, true);
+    window.removeEventListener("pointerdown", stop, true);
+  };
+  const onUp = (event: Event) => {
+    if (onMap(event.target)) event.stopPropagation();
+  };
+  const onClick = (event: Event) => {
+    if (onMap(event.target)) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+    stop();
+  };
+  window.addEventListener("pointerup", onUp, true);
+  window.addEventListener("click", onClick, true);
+  window.addEventListener("pointercancel", stop, true);
+  // Registered after the dismissing pointerdown has finished dispatching.
+  window.setTimeout(() => {
+    if (!stopped) window.addEventListener("pointerdown", stop, true);
+  }, 0);
+  timer = window.setTimeout(stop, 600);
+}
+
 export function LayersControl({
   bobTravels,
   onBobTravelsChange,
@@ -124,28 +168,9 @@ export function LayersControl({
       close(false);
       // A click on the map only dismisses the popover: it must not pick or
       // clear the map selection.
-      if (
-        target instanceof Element &&
-        target.closest('[data-testid="star-map-canvas"]')
-      ) {
+      if (onMap(target)) {
         event.stopPropagation();
-        const swallowClick = (click: Event) => {
-          click.stopPropagation();
-          click.preventDefault();
-        };
-        const swallowUp = (up: Event) => up.stopPropagation();
-        window.addEventListener("pointerup", swallowUp, {
-          capture: true,
-          once: true,
-        });
-        window.addEventListener("click", swallowClick, {
-          capture: true,
-          once: true,
-        });
-        window.setTimeout(() => {
-          window.removeEventListener("pointerup", swallowUp, true);
-          window.removeEventListener("click", swallowClick, true);
-        }, 600);
+        suppressMapTap();
       }
     };
     window.addEventListener("keydown", onKeyDown, true);

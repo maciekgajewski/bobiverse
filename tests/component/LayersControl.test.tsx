@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -6,8 +6,12 @@ import { LayersControl } from "../../src/components/LayersControl";
 
 function Harness({
   onChange = () => undefined,
+  onMapClick = () => undefined,
+  onAfterClick = () => undefined,
 }: {
   onChange?: (on: boolean) => void;
+  onMapClick?: () => void;
+  onAfterClick?: () => void;
 }) {
   const [on, setOn] = useState(false);
   return (
@@ -21,7 +25,12 @@ function Harness({
           onChange(next);
         }}
       />
-      <button type="button">After</button>
+      <button type="button" onClick={onAfterClick}>
+        After
+      </button>
+      <div data-testid="star-map-canvas" onClick={onMapClick}>
+        <span>map</span>
+      </div>
     </div>
   );
 }
@@ -120,5 +129,54 @@ describe("PDM-33 LayersControl", () => {
     await user.click(screen.getByRole("button", { name: "Map layers" }));
     await user.click(screen.getByRole("button", { name: "After" }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("a map tap that dismisses the popover does not also click the map", () => {
+    const onMapClick = vi.fn();
+    render(<Harness onMapClick={onMapClick} />);
+    fireEvent.click(screen.getByRole("button", { name: "Map layers" }));
+    const map = screen.getByText("map");
+    fireEvent.pointerDown(map);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.pointerUp(map);
+    fireEvent.click(map);
+    expect(onMapClick).not.toHaveBeenCalled();
+    fireEvent.click(map);
+    expect(onMapClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("a dismissing map tap without a click cannot swallow a later button tap", () => {
+    vi.useFakeTimers();
+    try {
+      const onAfterClick = vi.fn();
+      const onMapClick = vi.fn();
+      render(<Harness onAfterClick={onAfterClick} onMapClick={onMapClick} />);
+      const after = screen.getByRole("button", { name: "After" });
+      const map = screen.getByText("map");
+      // Cancelled tap (e.g. a pan): no click follows.
+      fireEvent.click(screen.getByRole("button", { name: "Map layers" }));
+      fireEvent.pointerDown(map);
+      vi.advanceTimersByTime(1);
+      fireEvent.pointerCancel(map);
+      fireEvent.click(after);
+      expect(onAfterClick).toHaveBeenCalledTimes(1);
+      fireEvent.click(map);
+      expect(onMapClick).toHaveBeenCalledTimes(1);
+      // Tap with no click at all: a button click right after still lands.
+      fireEvent.click(screen.getByRole("button", { name: "Map layers" }));
+      fireEvent.pointerDown(map);
+      vi.advanceTimersByTime(1);
+      fireEvent.click(after);
+      expect(onAfterClick).toHaveBeenCalledTimes(2);
+      // The next pointerdown ends the suppression too.
+      fireEvent.click(screen.getByRole("button", { name: "Map layers" }));
+      fireEvent.pointerDown(map);
+      vi.advanceTimersByTime(1);
+      fireEvent.pointerDown(map);
+      fireEvent.click(map);
+      expect(onMapClick).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  characterTravelLegs,
   generateNarrativeWorld,
   prepareNarrativeCorpus,
   projectCharacterTravelHistories,
@@ -16,6 +17,7 @@ import {
   loadReaderProgress,
   normalizeReaderProgress,
   persistReaderProgress,
+  returnToZeroState,
   setBobTravelsLayer,
 } from "../../src/narrative/progress";
 import { createNarrativeFixtureCorpus } from "../fixtures/narrative";
@@ -259,6 +261,101 @@ describe("PDM-33 Bob exploration layer", () => {
     ]);
   });
 
+  it("never draws a later Bob arrival from a third system into an explored one, unless it is notable", () => {
+    // Bob B flies Gamma -> Beta after Bob A explored Beta from Alpha.
+    const later = (extra: Record_ = {}) => {
+      const corpus = corpusWithBobs();
+      corpus.chapters.push({
+        chapter: "1.8",
+        title: "Fixture second visit",
+        summary: "A fictional replicant visits an invented star again.",
+        date: "2207",
+        location_id: "location:beta",
+        appearances: [appearance(BOB_B, extra)],
+      });
+      return corpus;
+    };
+    const plain = corridorsAt(later(), "1.8");
+    expect(plain).toEqual(corridorsAt(corpusWithBobs(), "1.7"));
+    expect(
+      plain.filter(
+        ({ to, characters }) => to === "beta" && characters.includes(BOB_B),
+      ),
+    ).toEqual([]);
+    const tagged = corridorsAt(later({ notable_journey: true }), "1.8");
+    expect(tagged).toHaveLength(plain.length + 1);
+    expect(tagged).toContainEqual({
+      from: "gamma",
+      to: "beta",
+      path: "straight",
+      characters: [BOB_B],
+      first: false,
+      notable: true,
+    });
+  });
+
+  it("leaves out in-transit legs, even toward an unexplored system", () => {
+    const corpus = corpusWithBobs();
+    corpus.chapters.push({
+      chapter: "1.8",
+      title: "Fixture departure",
+      summary: "A fictional replicant sets out for an invented star.",
+      date: "2207",
+      location_id: "location:fixture-journey",
+      introducing: [
+        {
+          id: "location:fixture-journey",
+          name: "Fixture journey",
+          kind: "transit",
+          map_status: "unmapped",
+          origin_location_id: "location:gamma",
+          destination_location_id: "location:delta",
+        },
+      ],
+      appearances: [appearance(BOB_B)],
+    });
+    const prepared = prepareNarrativeCorpus(corpus);
+    const world = generateNarrativeWorld(prepared, "1.8");
+    const histories = projectCharacterTravelHistories(prepared, world);
+    // The fixture really has an in-transit Bob leg toward Delta...
+    expect(
+      characterTravelLegs(histories.get(BOB_B) ?? []).filter(
+        (leg) => leg.in_transit,
+      ),
+    ).toEqual([
+      expect.objectContaining({
+        from_astronomy_system_id: "gamma",
+        to_astronomy_system_id: "delta",
+      }),
+    ]);
+    // ...but the exploration layer draws nothing for it.
+    const corridors = bobExplorationCorridors(world, histories);
+    expect(corridors.some(({ leg }) => leg.in_transit)).toBe(false);
+    expect(
+      corridors.filter(
+        ({ leg }) =>
+          leg.to_astronomy_system_id === "delta" ||
+          leg.from_astronomy_system_id === "delta",
+      ),
+    ).toEqual([]);
+    expect(corridors).toHaveLength(corridorsAt(corpusWithBobs(), "1.7").length);
+    // Even if the journey's last stop resolved inside a mapped system (as a
+    // transit location parented to a star would), the in-transit leg that
+    // shares that stop is never a corridor; only a completed arrival is.
+    const placed = new Map(histories);
+    const bobB = [...(placed.get(BOB_B) ?? [])];
+    bobB[bobB.length - 1] = { ...bobB.at(-1)!, astronomy_system_id: "delta" };
+    placed.set(BOB_B, bobB);
+    expect(
+      characterTravelLegs(bobB).filter((leg) => leg.in_transit),
+    ).toHaveLength(1);
+    expect(
+      bobExplorationCorridors(world, placed).filter(
+        ({ leg }) => leg.in_transit,
+      ),
+    ).toEqual([]);
+  });
+
   it("leaves out characters who are not Bobs", () => {
     const corpus = corpusWithBobs();
     delete (corpus.chapters[0]!.introducing as Record_[]).find(
@@ -335,6 +432,17 @@ describe("PDM-33 layer persistence in bobiverse.app-state.v2", () => {
       expect(
         normalizeReaderProgress({ mapLayers }, chapters, []).mapLayers,
       ).toBeUndefined();
+  });
+
+  it("keeps the layer when returning to the pre-book zero state", () => {
+    const on = setBobTravelsLayer(
+      { ...emptyReaderProgress(), furthestChapterRead: "1.1" },
+      true,
+    );
+    expect(returnToZeroState(on).mapLayers).toEqual({ bobTravels: true });
+    expect(returnToZeroState(on).furthestChapterRead).toBeNull();
+    expect(returnToZeroState(emptyReaderProgress()).mapLayers).toBeUndefined();
+    expect(returnToZeroState().mapLayers).toBeUndefined();
   });
 
   it("never moves either ceiling", () => {

@@ -419,6 +419,10 @@ export function returnToZeroState(current?: ReaderProgress): ReaderProgress {
     characterInspectorSections: current
       ? { ...current.characterInspectorSections }
       : defaultCharacterInspectorSectionState(),
+    // A map layer is a display preference, not reading progress.
+    ...(current?.mapLayers?.bobTravels
+      ? { mapLayers: { bobTravels: true } }
+      : {}),
   };
 }
 

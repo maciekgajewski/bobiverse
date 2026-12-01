@@ -1,6 +1,6 @@
 # BOB-20261201-HJQFP3: Map Layers control and the Bob exploration layer
 
-Status: In progress
+Status: Done
 Phase: 3 (character histories and travel tools)
 Last updated: 2026-12-01
 
@@ -93,3 +93,8 @@ review.
 ### 2026-12-01 (Europe/Warsaw)
 
 - Implementation on `bob-20261201-map-layers` from origin/master `065f07d`.
+- Review (manager): clear to land after folding in two mutation-test catches
+  (a later Bob arrival from a third system is not drawn unless notable; an
+  in-transit leg is never drawn), keeping the layer on return to the pre-book
+  zero state, and ending map-tap suppression at the click, `pointercancel` or
+  the next `pointerdown`, for map events only.
