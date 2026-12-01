@@ -46,7 +46,21 @@ interface Window {
     corridorCount: number;
     sharedCorridors: number;
     curvedCorridors: number;
+    /** ADR-0038: corridors drawn (not covered by the visible route). */
+    renderedCorridors: number;
+    skippedCorridors: number;
+    inTransitCorridors: number;
+    /** 1, or 0.45 under a visible route. */
+    emphasis: number;
+    pulseLayers: number;
+    chevrons: number;
   };
+  /** ADR-0038: the pickable travel lines projected to CSS px, for e2e. */
+  __bobTravelLines?: () => {
+    id: string;
+    layer: "route" | "exploration";
+    points: ({ x: number; y: number } | null)[];
+  }[];
   __bob034MapPerformance?: Bob034MapPerformanceBridge;
   __bobTravelRoutePresentation?: {
     legCount: number;

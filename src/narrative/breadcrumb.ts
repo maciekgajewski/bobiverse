@@ -38,6 +38,8 @@ export function inspectorBreadcrumbTrail(
         target: null,
       },
     ];
+  if (selection.kind === "travel")
+    return [{ key: `travel:${selection.id}`, label: "Journey", target: null }];
   if (selection.kind === "astronomy") {
     const system = systems.find((candidate) => candidate.id === selection.id);
     return system

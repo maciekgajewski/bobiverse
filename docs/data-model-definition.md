@@ -195,6 +195,10 @@ the identical listing below documents its shared definitions.
         "role": { "enum": ["lead", "other"] },
         "location_id": { "$ref": "#/$defs/location_id" },
         "route": { "$ref": "#/$defs/travel_route" },
+        "origin_location_id": {
+          "$ref": "#/$defs/location_id",
+          "description": "Launch origin: on a character's earliest (introducing) appearance only, the location they set out from to reach this appearance's location, when the chapter says so. Draws the initial travel leg origin -> location at this chapter, with no earlier chapter; must differ from the appearance's location and lie in a mapped star system at this chapter's moment."
+        },
         "notable_journey": {
           "const": true,
           "description": "PDM-33: the leg arriving at this appearance is a hand-picked notable journey, drawn in the Bob exploration map layer even when it is not a first arrival. Works for straight and ADR-0037 routed legs alike; omit rather than false."
@@ -1798,6 +1802,18 @@ draws that leg as well, straight or with its ADR-0037 `route`. The flag is only
 `true` (omit it otherwise); the appearance's location must lie in a mapped system
 at that chapter's moment. It is a presentation hint for journeys of Bobs, gated by
 both ceilings like every other leg, and adds no activity or mention.
+
+A character's earliest (introducing) appearance may carry `origin_location_id`:
+the location the chapter says they set out from to reach the appearance's
+location, for a character who first appears on arrival (for example a Bob
+cloned elsewhere who is first seen at his new system). The travel history then
+starts with one leg from the origin's mapped system to the appearance's system,
+arriving at that appearance. No earlier stop or chapter is invented: the leg
+has no departure chapter, and like any leg it exists only once its arrival is
+within both ceilings. `narrative:validate` checks that the ID is an available
+location, that it differs from the appearance's location, that it is on the
+character's earliest appearance only, and that both ends lie in different
+mapped star systems at that chapter's moment. It adds no activity or mention.
 
 An event is a first-class `event:` entity introduced in a chapter. Its complete
 contract is defined below. The enclosing chapter supplies its reveal chapter, so the

@@ -213,6 +213,14 @@ export interface CharacterTravelStop {
   route_origin_astronomy_system_id?: string;
   /** ADR-0037: set on a stop at a `transit` location. */
   transit?: CharacterTransitState;
+  /**
+   * Launch origin (`origin_location_id`, a character's earliest appearance
+   * only): where they set out from to reach this first stop. There is no
+   * earlier stop or chapter; it adds one initial leg arriving here.
+   */
+  origin_location_id?: string;
+  /** The origin's mapped system at this stop's moment, when it has one. */
+  origin_astronomy_system_id?: string;
 }
 
 export interface CharacterTravelLeg {
@@ -556,6 +564,8 @@ export function projectCharacterTravelHistories(
       if (isPlainRecord(appearance.route))
         routesByStop.set(stop, appearance.route);
       if (appearance.notable_journey === true) stop.notable_journey = true;
+      if (typeof appearance.origin_location_id === "string")
+        stop.origin_location_id = appearance.origin_location_id;
       stops.push(stop);
       stopsByCharacter.set(characterId, stops);
       appearanceDates.add(effectiveDate);
@@ -582,6 +592,10 @@ export function projectCharacterTravelHistories(
           )
         : null;
       if (!projection) continue;
+      if (stop.origin_location_id) {
+        const origin = mappedSystemAt(projection, stop.origin_location_id);
+        if (origin) stop.origin_astronomy_system_id = origin;
+      }
       const route = routesByStop.get(stop);
       if (route)
         resolveStopRoute(
@@ -836,6 +850,26 @@ export function characterTravelLegCandidates(
   stops: readonly CharacterTravelStop[],
 ): CharacterTravelLeg[] {
   const candidates: CharacterTravelLeg[] = [];
+  // A launch origin on the first stop: the leg that brought the character to
+  // their first appearance, with no earlier stop.
+  const first = stops[0];
+  if (
+    first?.origin_astronomy_system_id &&
+    first.astronomy_system_id &&
+    first.origin_astronomy_system_id !== first.astronomy_system_id
+  ) {
+    const path = legPath(
+      first.route,
+      first.origin_astronomy_system_id,
+      first.astronomy_system_id,
+    );
+    candidates.push({
+      from_astronomy_system_id: first.origin_astronomy_system_id,
+      to_astronomy_system_id: first.astronomy_system_id,
+      arrival: first,
+      ...(path ? { path } : {}),
+    });
+  }
   for (let index = 1; index < stops.length; index += 1) {
     const departure = stops[index - 1]!;
     const arrival = stops[index]!;
@@ -2351,7 +2385,8 @@ function assertTravelRoutesMapped(
         (entry): entry is readonly [NarrativeRecord, number] =>
           isPlainRecord(entry[0]) &&
           (isPlainRecord(entry[0].route) ||
-            entry[0].notable_journey !== undefined),
+            entry[0].notable_journey !== undefined ||
+            entry[0].origin_location_id !== undefined),
       );
     if (routed.length === 0) continue;
     const id = chapterId(chapter);
@@ -2373,6 +2408,18 @@ function assertTravelRoutesMapped(
           `/appearances/${appearanceIndex}/notable_journey`,
           `a notable journey needs an arrival in a mapped system; ${String(arrivalId)} has none at ${date}.`,
         );
+      if (appearance.origin_location_id !== undefined) {
+        const origin = mappedSystemAt(
+          projection,
+          appearance.origin_location_id,
+        );
+        if (!arrival || !origin || origin === arrival)
+          throw chapterSemanticError(
+            id,
+            `/appearances/${appearanceIndex}/origin_location_id`,
+            `an origin and its arrival need different mapped systems at ${date}; ${String(appearance.origin_location_id)} → ${String(arrivalId)} has ${String(origin)} → ${String(arrival)}.`,
+          );
+      }
       if (!isPlainRecord(appearance.route)) continue;
       const pointer = `/appearances/${appearanceIndex}/route`;
       const route = appearance.route as NarrativeRecord;
@@ -2514,6 +2561,48 @@ function trackTravelLocations(
           ? update.destination_location_id
           : null;
   }
+}
+
+/**
+ * Launch origin (`origin_location_id`): an available location other than the
+ * appearance's own, on the character's earliest appearance only (in reading
+ * order). `assertTravelRoutesMapped` checks that both ends are mapped.
+ */
+function assertAppearanceOrigin(
+  appearance: NarrativeRecord,
+  chapter: string,
+  pointer: string,
+  defaultLocationId: string,
+  availableIds: ReadonlySet<string>,
+  appearedCharacterIds: ReadonlySet<string>,
+): void {
+  const origin = appearance.origin_location_id;
+  if (origin === undefined) return;
+  if (typeof origin !== "string" || !availableIds.has(origin))
+    throw chapterSemanticError(
+      chapter,
+      pointer,
+      `origin references unavailable location ${String(origin)}.`,
+    );
+  const arrival =
+    typeof appearance.location_id === "string"
+      ? appearance.location_id
+      : defaultLocationId;
+  if (origin === arrival)
+    throw chapterSemanticError(
+      chapter,
+      pointer,
+      `the origin must differ from the appearance's location ${arrival}.`,
+    );
+  if (
+    typeof appearance.character_id === "string" &&
+    appearedCharacterIds.has(appearance.character_id)
+  )
+    throw chapterSemanticError(
+      chapter,
+      pointer,
+      `an origin belongs on ${appearance.character_id}'s earliest appearance only.`,
+    );
 }
 
 /**
@@ -3205,6 +3294,7 @@ function validateNarrativeCorpusSemantics(
   const chapterIds = new Set<string>();
   // ADR-0037: each location's kind and transit journey, in reading order.
   const travelLocations = new Map<string, TravelLocationTrack>();
+  const appearedCharacterIds = new Set<string>();
   for (const entity of zeroStateEntities) {
     if (entity.entity_type === "location")
       travelLocations.set(entity.id, {
@@ -3438,6 +3528,16 @@ function validateNarrativeCorpusSemantics(
       (chapter.appearances as unknown[] | undefined) ?? []
     ).entries()) {
       const appearance = asRecord(candidate, `Appearance in ${id}`);
+      assertAppearanceOrigin(
+        appearance,
+        id,
+        `/appearances/${appearanceIndex}/origin_location_id`,
+        defaultLocationId,
+        availableAfterIntroductions,
+        appearedCharacterIds,
+      );
+      if (typeof appearance.character_id === "string")
+        appearedCharacterIds.add(appearance.character_id);
       assertReferencesResolve(
         appearance,
         availableAfterIntroductions,
@@ -3482,12 +3582,19 @@ function validateNarrativeCorpusSemantics(
     }
     if (compareChapter(id, "1.14") >= 0) {
       const structuralRecords = [...introductions, ...updates, ...appearances];
+      const firstAppearance = introductions.length + updates.length;
       for (const [index, candidate] of structuralRecords.entries()) {
         const record = asRecord(
           candidate,
           `Structural chapter record ${index} in ${id}`,
         );
-        for (const reference of collectReferences(record)) {
+        // An appearance's launch origin is travel context, not a presence or
+        // a mention, so the chapter may still mention that place.
+        const structural =
+          index >= firstAppearance
+            ? { ...record, origin_location_id: undefined }
+            : record;
+        for (const reference of collectReferences(structural)) {
           if (isMentionTargetId(reference))
             structuralMentionTargets.add(reference);
         }

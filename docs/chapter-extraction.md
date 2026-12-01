@@ -411,6 +411,17 @@ straight legs too, so never add a `route` only to mark a journey. Use it
 sparingly, never by inference, and list it in the extraction-check summary.
 `narrative:validate` checks that the arrival lies in a mapped system.
 
+### Launch origins
+
+When a character is first seen on arrival somewhere (typically a new Bob who
+was built and launched elsewhere), and the chapter says where they came from,
+author `origin_location_id` on that earliest appearance with the origin's
+location ID, for example `"origin_location_id": "location:epsilon-eridani"`.
+It gives their travel history and the Bob exploration layer the leg that got
+them there, without inventing an earlier appearance. Only on the character's
+earliest appearance, only when the source states the origin, and never equal
+to the appearance's location. `narrative:validate` checks it.
+
 ### System surveys
 
 Beginning with Chapter `1.16`, a source-described system survey overrides ordinary

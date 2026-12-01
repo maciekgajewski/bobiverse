@@ -20,108 +20,16 @@ import {
   returnToZeroState,
   setBobTravelsLayer,
 } from "../../src/narrative/progress";
-import { createNarrativeFixtureCorpus } from "../fixtures/narrative";
 
-/*
- * PDM-33 "Bob travels" layer on a deliberately fictional corpus. Bob A and
- * Bob B (replicants of Robert Johansson) leave Sol together for Alpha; Bob A
- * explores Beta, returns to Alpha, reaches Gamma on an arc, then makes a
- * notable arced run to Beta; Bob B makes a notable straight run to Gamma.
- * Gus, who is not a Bob, reaches Gamma first.
- */
-type Record_ = Record<string, unknown>;
-const ORIGINAL = "character:robert-johansson";
-const BOB_A = "character:fixture-bob-a";
-const BOB_B = "character:fixture-bob-b";
-const GUS = "character:fixture-gus";
-
-const star = (id: string, name: string): Record_ => ({
-  id: `location:${id}`,
-  name,
-  kind: "star_system",
-  astronomy_object_id: id,
-});
-
-const appearance = (character: string, extra: Record_ = {}): Record_ => ({
-  character_id: character,
-  role: "lead",
-  ...extra,
-});
-
-function corpusWithBobs(): NarrativeCorpus {
-  const corpus = createNarrativeFixtureCorpus();
-  const first = corpus.chapters[0]!;
-  (first.introducing as Record_[]).push(
-    { id: ORIGINAL, name: "Fixture original" },
-    { id: BOB_A, name: "Fixture Bob A", replicant_of: ORIGINAL },
-    { id: BOB_B, name: "Fixture Bob B", replicant_of: ORIGINAL },
-    { id: GUS, name: "Fixture Gus" },
-    star("alpha", "Alpha"),
-    star("beta", "Beta"),
-    star("gamma", "Gamma"),
-    star("delta", "Delta"),
-  );
-  first.appearances = [
-    appearance(BOB_A),
-    appearance(BOB_B, { role: "other" }),
-    appearance(GUS, { role: "other" }),
-  ];
-  const chapter = (
-    number: number,
-    date: string,
-    location: string,
-    appearances: Record_[],
-  ): Record_ => ({
-    chapter: `1.${number}`,
-    title: `Fixture exploration ${number}`,
-    summary: "Fictional replicants move between invented fixture stars.",
-    date,
-    location_id: location,
-    appearances,
-  });
-  corpus.chapters = [
-    first,
-    chapter(2, "2201", "location:alpha", [
-      appearance(BOB_A),
-      appearance(BOB_B, { role: "other" }),
-    ]),
-    chapter(3, "2202", "location:beta", [
-      appearance(BOB_A),
-      appearance(GUS, { role: "other", location_id: "location:gamma" }),
-    ]),
-    chapter(4, "2203", "location:alpha", [appearance(BOB_A)]),
-    chapter(5, "2204", "location:gamma", [
-      appearance(BOB_A, {
-        route: {
-          shape: "arc",
-          bow: "slight",
-          bow_away_from_location_id: "location:delta",
-        },
-      }),
-    ]),
-    chapter(6, "2205", "location:gamma", [
-      appearance(BOB_B, { notable_journey: true }),
-    ]),
-    chapter(7, "2206", "location:beta", [
-      appearance(BOB_A, {
-        notable_journey: true,
-        route: {
-          shape: "arc",
-          bow: "wide",
-          bow_toward_location_id: "location:delta",
-        },
-      }),
-    ]),
-  ];
-  corpus.knownAstronomyObjectIds = [
-    ...corpus.knownAstronomyObjectIds,
-    "alpha",
-    "beta",
-    "gamma",
-    "delta",
-  ];
-  return corpus;
-}
+import {
+  BOB_A,
+  BOB_B,
+  GUS,
+  ORIGINAL,
+  type Record_,
+  appearance,
+  corpusWithBobs,
+} from "../fixtures/bob-exploration";
 
 function corridorsAt(
   corpus: NarrativeCorpus,
@@ -294,7 +202,7 @@ describe("PDM-33 Bob exploration layer", () => {
     });
   });
 
-  it("leaves out in-transit legs, even toward an unexplored system", () => {
+  it("draws an in-transit Bob departure toward an unexplored system until a Bob arrives there (ADR-0038)", () => {
     const corpus = corpusWithBobs();
     corpus.chapters.push({
       chapter: "1.8",
@@ -328,32 +236,78 @@ describe("PDM-33 Bob exploration layer", () => {
         to_astronomy_system_id: "delta",
       }),
     ]);
-    // ...but the exploration layer draws nothing for it.
+    // ...and no Bob has reached Delta, so the layer draws it, in transit.
     const corridors = bobExplorationCorridors(world, histories);
-    expect(corridors.some(({ leg }) => leg.in_transit)).toBe(false);
+    expect(corridors).toHaveLength(
+      corridorsAt(corpusWithBobs(), "1.7").length + 1,
+    );
+    expect(corridors.filter(({ leg }) => leg.in_transit)).toEqual([
+      {
+        leg: expect.objectContaining({
+          from_astronomy_system_id: "gamma",
+          to_astronomy_system_id: "delta",
+          in_transit: true,
+        }),
+        character_ids: [BOB_B],
+        first_arrival: false,
+        notable: false,
+      },
+    ]);
+    // Not before it is read.
+    expect(corridorsAt(corpus, "1.7").some(({ to }) => to === "delta")).toBe(
+      false,
+    );
+
+    // A completed Bob arrival in Delta supersedes the in-transit corridor...
+    corpus.chapters.push({
+      chapter: "1.9",
+      title: "Fixture arrival",
+      summary: "A fictional replicant reaches an invented star.",
+      date: "2208",
+      location_id: "location:delta",
+      appearances: [appearance(BOB_A)],
+    });
+    const arrived = corridorsAt(corpus, "1.9");
+    expect(arrived.filter(({ to }) => to === "delta")).toEqual([
+      {
+        from: "beta",
+        to: "delta",
+        path: "straight",
+        characters: [BOB_A],
+        first: true,
+        notable: false,
+      },
+    ]);
+    const arrivedPrepared = prepareNarrativeCorpus(corpus);
+    const arrivedWorld = generateNarrativeWorld(arrivedPrepared, "1.9");
     expect(
-      corridors.filter(
-        ({ leg }) =>
-          leg.to_astronomy_system_id === "delta" ||
-          leg.from_astronomy_system_id === "delta",
-      ),
-    ).toEqual([]);
-    expect(corridors).toHaveLength(corridorsAt(corpusWithBobs(), "1.7").length);
-    // Even if the journey's last stop resolved inside a mapped system (as a
-    // transit location parented to a star would), the in-transit leg that
-    // shares that stop is never a corridor; only a completed arrival is.
+      bobExplorationCorridors(
+        arrivedWorld,
+        projectCharacterTravelHistories(arrivedPrepared, arrivedWorld),
+      ).some(({ leg }) => leg.in_transit),
+    ).toBe(false);
+    // ...but only at the current ceilings: viewed before the arrival, the
+    // departure is still in transit.
+    const viewed = corridorsAt(corpus, "1.9", "2207").filter(
+      ({ to }) => to === "delta",
+    );
+    expect(viewed).toEqual([
+      expect.objectContaining({ from: "gamma", characters: [BOB_B] }),
+    ]);
+
+    // A journey whose last stop resolves inside Delta (as a transit location
+    // parented to a star would) is still in transit, not an arrival: it is
+    // drawn as the in-transit leg and nothing else.
     const placed = new Map(histories);
     const bobB = [...(placed.get(BOB_B) ?? [])];
     bobB[bobB.length - 1] = { ...bobB.at(-1)!, astronomy_system_id: "delta" };
     placed.set(BOB_B, bobB);
-    expect(
-      characterTravelLegs(bobB).filter((leg) => leg.in_transit),
-    ).toHaveLength(1);
-    expect(
-      bobExplorationCorridors(world, placed).filter(
-        ({ leg }) => leg.in_transit,
-      ),
-    ).toEqual([]);
+    const placedCorridors = bobExplorationCorridors(world, placed).filter(
+      ({ leg }) => leg.to_astronomy_system_id === "delta",
+    );
+    expect(placedCorridors).toHaveLength(1);
+    expect(placedCorridors[0]!.leg.in_transit).toBe(true);
+    expect(placedCorridors[0]!.first_arrival).toBe(false);
   });
 
   it("leaves out characters who are not Bobs", () => {

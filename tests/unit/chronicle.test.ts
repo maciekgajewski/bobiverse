@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { journeyIndex, travelHistoriesFor } from "../../src/narrative/journeys";
 import {
   chronicleEntries,
   chronicleView,
@@ -536,5 +537,33 @@ describe("technology milestone field (ADR-0036)", () => {
       "stellar-system-005582",
     ];
     expect(() => prepareNarrativeCorpus(raw)).toThrow(/milestone/);
+  });
+});
+
+describe("ADR-0038: arrivals and departures link their journey", () => {
+  it("names the arrival stop's journey on both entries, resolvable in the same projection", () => {
+    const entries = [
+      ...chronicleEntries(corpus, "1.4", eridani),
+      ...chronicleEntries(corpus, "1.4", "location:solar-system"),
+    ].filter((entry) => entry.kind === "arrival" || entry.kind === "departure");
+    expect(entries).toHaveLength(4);
+    const world = generateNarrativeWorld(corpus, "1.4");
+    const journeys = journeyIndex(world, travelHistoriesFor(corpus, world));
+    for (const entry of entries) {
+      expect(
+        entry.journeyId?.startsWith(`${alex}@${entry.sourceChapter}#`),
+      ).toBe(true);
+      expect(journeys.has(entry.journeyId!)).toBe(true);
+    }
+    const arrival = entries.find(
+      (entry) => entry.kind === "arrival" && entry.sourceChapter === "1.3",
+    )!;
+    const departure = entries.find(
+      (entry) => entry.kind === "departure" && entry.sourceChapter === "1.3",
+    )!;
+    expect(departure.journeyId).toBe(arrival.journeyId);
+    expect(
+      chronicleEntries(corpus, "1.4", alex).some((entry) => entry.journeyId),
+    ).toBe(false);
   });
 });

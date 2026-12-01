@@ -29,6 +29,12 @@ import { InspectorBreadcrumb } from "./components/InspectorBreadcrumb";
 import { StarMap, type MapScale } from "./components/MapScene";
 import { LayersControl } from "./components/LayersControl";
 import { bobExplorationCorridors } from "./narrative/map-layers";
+import {
+  journeyContextLegs,
+  journeyIndex,
+  travelHistoriesFor,
+} from "./narrative/journeys";
+import { journeyTooltip } from "./narrative/journey-copy";
 import { ObjectBrowser } from "./components/ObjectBrowser";
 import {
   ChapterLink,
@@ -73,7 +79,6 @@ import {
   chapterSoftCeiling,
   generateNarrativeWorld,
   characterTravelLegs,
-  projectCharacterTravelHistories,
   meaningfulNarrativeDateOptions,
   projectNarrativeChapterDetail,
   formatNarrativeDate,
@@ -342,6 +347,15 @@ function isSelectionEligibleInProjection(
       projection.chapterDetail?.chapter === candidate.id
     );
   if (candidate.kind === "component") return false;
+  // ADR-0038: a journey exists exactly while its leg is in the projected
+  // travel histories (both ceilings).
+  if (candidate.kind === "travel")
+    return narrativeCorpus
+      ? journeyIndex(
+          projection.world,
+          travelHistoriesFor(narrativeCorpus, projection.world),
+        ).has(candidate.id)
+      : false;
   // Rule (g): a read entity's card still opens before it exists at the soft
   // ceiling (BOB-20261120-73F83F).
   if (
@@ -592,11 +606,30 @@ export default function App() {
   const characterTravelHistories = useMemo(
     () =>
       narrativeCorpus
-        ? projectCharacterTravelHistories(narrativeCorpus, narrativeWorld)
+        ? travelHistoriesFor(narrativeCorpus, narrativeWorld)
         : new Map(),
     [narrativeWorld],
   );
+  // ADR-0038: journeys of this projection, and the open journey card's.
+  const journeys = useMemo(
+    () => journeyIndex(narrativeWorld, characterTravelHistories),
+    [characterTravelHistories, narrativeWorld],
+  );
+  const selectedJourney =
+    !systemMode && selection?.kind === "travel"
+      ? journeys.resolve(selection.id)
+      : null;
   const selectedCharacterTravel = useMemo(() => {
+    // Decision 6: an open journey draws its traveller's route as context,
+    // with the journey's own traversal highlighted.
+    if (selectedJourney) {
+      const stops = characterTravelHistories.get(selectedJourney.characterId);
+      return {
+        characterId: selectedJourney.characterId,
+        stops: stops ?? [],
+        legs: journeyContextLegs(stops ?? [], selectedJourney),
+      };
+    }
     if (
       systemMode ||
       selection?.kind !== "narrative" ||
@@ -605,11 +638,43 @@ export default function App() {
           entity.id === selection.id && entity.entity_type === "character",
       )
     ) {
-      return { stops: [], legs: [] };
+      return { characterId: null, stops: [], legs: [] };
     }
     const stops = characterTravelHistories.get(selection.id) ?? [];
-    return { stops, legs: characterTravelLegs(stops) };
-  }, [characterTravelHistories, narrativeWorld, selection, systemMode]);
+    return {
+      characterId: selection.id,
+      stops,
+      legs: characterTravelLegs(stops),
+    };
+  }, [
+    characterTravelHistories,
+    narrativeWorld,
+    selection,
+    selectedJourney,
+    systemMode,
+  ]);
+  const journeySystemName = (astronomyId: string): string => {
+    const narrativeId =
+      mapProjection.narrativeSystemIdsByAstronomyId.get(astronomyId);
+    const name = narrativeId
+      ? narrativeWorld.entities.find((entity) => entity.id === narrativeId)
+          ?.name
+      : undefined;
+    return typeof name === "string"
+      ? name
+      : (systems.find((system) => system.id === astronomyId)?.name ??
+          astronomyId);
+  };
+  const narrativeEntitiesById = useMemo(
+    () => new Map(narrativeWorld.entities.map((entity) => [entity.id, entity])),
+    [narrativeWorld],
+  );
+  const describeTravel = (id: string, layer: "route" | "exploration") => {
+    const journey = journeys.resolve(id);
+    return journey
+      ? journeyTooltip(journey, narrativeEntitiesById, journeySystemName, layer)
+      : null;
+  };
   // PDM-33 "Bob travels": the Bob exploration tree, from the same projection
   // as the selected character's route, so both ceilings apply.
   const bobTravelsLayer = progress.mapLayers?.bobTravels === true;
@@ -910,13 +975,20 @@ export default function App() {
               ?.components.find(
                 (component) => component.id === nextSelection.id,
               )?.designation
-          : nextSelection.kind === "narrative"
-            ? (narrativeWorld.entities.find(
-                (entity) => entity.id === nextSelection.id,
-              )?.name ??
-              narrativeItemBeforeExistence(narrativeWorld, nextSelection.id)
-                ?.name)
-            : `Chapter ${nextSelection.id}`;
+          : nextSelection.kind === "travel"
+            ? (() => {
+                const journey = journeys.resolve(nextSelection.id);
+                return journey
+                  ? `Journey ${journeySystemName(journey.leg.from_astronomy_system_id)} → ${journeySystemName(journey.leg.to_astronomy_system_id)}`
+                  : "Journey";
+              })()
+            : nextSelection.kind === "narrative"
+              ? (narrativeWorld.entities.find(
+                  (entity) => entity.id === nextSelection.id,
+                )?.name ??
+                narrativeItemBeforeExistence(narrativeWorld, nextSelection.id)
+                  ?.name)
+              : `Chapter ${nextSelection.id}`;
     return String(name ?? "Object");
   };
   const enterSystemMode = (entry: SystemViewEntry) => {
@@ -1229,7 +1301,9 @@ export default function App() {
           setSelectionStatus(
             isSelectionEligibleInProjection(selection, projected)
               ? "Selection cleared."
-              : "Selection cleared because the object is not eligible in this view.",
+              : selection.kind === "travel"
+                ? "Journey closed because it is not visible in this view."
+                : "Selection cleared because the object is not eligible in this view.",
           );
         if (mobilePanel === "inspector") setMobilePanel(null);
         setSelection(null);
@@ -1245,11 +1319,14 @@ export default function App() {
           const closedInDateMode =
             nextSelection.kind === "chapter" &&
             projected.progress.mode === "date";
+          const journeyClosed = nextSelection.kind === "travel";
           nextSelection = null;
           setSelectionStatus(
             closedInDateMode
               ? "Chapter inspection closed in Date mode."
-              : "Selection cleared because the object is not eligible in this view.",
+              : journeyClosed
+                ? "Journey closed because it is not visible in this view."
+                : "Selection cleared because the object is not eligible in this view.",
           );
         }
       }
@@ -1618,6 +1695,12 @@ export default function App() {
                   speciesPresentations={speciesPresentations}
                   activeSystemIds={mapProjection.activeSystemIds}
                   travelLegs={selectedCharacterTravel.legs}
+                  travelCharacterId={selectedCharacterTravel.characterId}
+                  highlightedTravelId={selectedJourney?.id ?? null}
+                  onTravelSelect={(id) =>
+                    selectExternalObject({ kind: "travel", id }, "peek")
+                  }
+                  describeTravel={describeTravel}
                   explorationCorridors={explorationCorridors}
                   travelSystems={systems}
                   resetToken={resetToken}
@@ -1815,6 +1898,12 @@ export default function App() {
             chapters={narrativeChapters}
             travelStops={selectedCharacterTravel.stops}
             chronicle={selectedChronicle}
+            journey={selectedJourney}
+            journeySystems={systems}
+            narrativeSystemIdsByAstronomyId={
+              mapProjection.narrativeSystemIdsByAstronomyId
+            }
+            isJourneyAvailable={journeys.has}
             sectionState={progress.characterInspectorSections}
             onToggleSection={(section) =>
               setApplicationProjection((current) => ({
@@ -1941,6 +2030,12 @@ export default function App() {
             chapters={narrativeChapters}
             travelStops={selectedCharacterTravel.stops}
             chronicle={selectedChronicle}
+            journey={selectedJourney}
+            journeySystems={systems}
+            narrativeSystemIdsByAstronomyId={
+              mapProjection.narrativeSystemIdsByAstronomyId
+            }
+            isJourneyAvailable={journeys.has}
             sectionState={progress.characterInspectorSections}
             onToggleSection={(section) =>
               setApplicationProjection((current) => ({

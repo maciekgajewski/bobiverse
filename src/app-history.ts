@@ -92,6 +92,7 @@ function isSelectionIdentity(value: unknown): value is SelectionIdentity {
     case "narrative":
     case "astronomy":
     case "chapter":
+    case "travel":
       return true;
     case "component":
       return typeof candidate.systemId === "string";
