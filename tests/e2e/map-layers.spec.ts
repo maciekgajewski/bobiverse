@@ -26,17 +26,39 @@ async function seed(page: Page, extra: Record<string, unknown> = {}) {
   );
 }
 
-// The opening camera fit animates; read the scale once it has stopped moving.
-async function settledScale(page: Page) {
-  const label = page.getByTestId("map-scale-label");
-  let previous = await label.textContent();
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    await page.waitForTimeout(400);
-    const current = await label.textContent();
-    if (current === previous) return current;
+// The opening camera fit animates; wait until the camera has come to rest
+// (no transition, no pending restore, unchanged across two reads).
+async function settledCamera(page: Page) {
+  await page.waitForFunction(() => window.__bob034MapPerformance !== undefined);
+  const read = () =>
+    page.evaluate(() => window.__bob034MapPerformance!.snapshot());
+  let previous = await read();
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    await page.waitForTimeout(300);
+    const current = await read();
+    if (
+      !current.cameraTransitionActive &&
+      !current.restorePending &&
+      JSON.stringify(current.camera) === JSON.stringify(previous.camera) &&
+      JSON.stringify(current.target) === JSON.stringify(previous.target)
+    )
+      return current;
     previous = current;
   }
-  return previous;
+  throw new Error("The camera never came to rest.");
+}
+
+function expectSameView(
+  before: { camera: number[]; target: number[]; framingRevision: number },
+  after: { camera: number[]; target: number[]; framingRevision: number },
+) {
+  expect(after.framingRevision).toBe(before.framingRevision);
+  after.camera.forEach((value, axis) =>
+    expect(value).toBeCloseTo(before.camera[axis]!, 3),
+  );
+  after.target.forEach((value, axis) =>
+    expect(value).toBeCloseTo(before.target[axis]!, 3),
+  );
 }
 
 test("the Layers button sits under Reset view and Reset view's tooltip stays clear of it", async ({
@@ -71,7 +93,7 @@ test("Bob travels draws the exploration corridors, persists, and never moves the
   await page.goto("/");
   const layers = page.getByRole("button", { name: "Map layers" });
   await expect(layers).toBeVisible();
-  const scaleBefore = await settledScale(page);
+  const viewBefore = await settledCamera(page);
   expect(
     await page.evaluate(() => window.__bobExplorationLayerPresentation),
   ).toBeUndefined();
@@ -89,7 +111,7 @@ test("Bob travels draws the exploration corridors, persists, and never moves the
   await expect(
     page.getByRole("button", { name: "Map layers, Bob travels on" }),
   ).toBeFocused();
-  await expect(page.getByTestId("map-scale-label")).toHaveText(scaleBefore!);
+  expectSameView(viewBefore, await settledCamera(page));
 
   const stored = await page.evaluate(() =>
     JSON.parse(window.localStorage.getItem("bobiverse.app-state.v2")!),
