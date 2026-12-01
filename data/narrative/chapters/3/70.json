@@ -57,7 +57,7 @@
       "route": {
         "shape": "arc",
         "bow": "wide",
-        "bow_toward_location_id": "location:epsilon-indi"
+        "bow_away_from_location_id": "location:epsilon-indi"
       },
       "notable_journey": true
     }

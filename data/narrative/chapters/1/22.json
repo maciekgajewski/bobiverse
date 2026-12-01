@@ -70,6 +70,21 @@
       "character_id": "character:garfield",
       "role": "other",
       "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:calvin",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:goku",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:linus",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
     }
   ],
   "mentions": [

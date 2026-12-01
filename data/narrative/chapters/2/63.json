@@ -6,15 +6,6 @@
   "location_id": "location:delta-pavonis",
   "introducing": [
     {
-      "id": "character:jacques",
-      "name": "Jacques",
-      "first_mentioned": "2.59",
-      "parent_id": "character:mario",
-      "replicant_of": "character:robert-johansson",
-      "description": "A Bob scout in [[character:mario]]'s survey program, sent to Delta Pavonis. On arrival he finds the industrial [[species:pav|Pav]] and resolves to help [[character:claude]] at [[location:gamma-pavonis]] and to save some Pav from the [[species:others|Others]].",
-      "current_state": "He is studying the [[species:pav|Pav]] covertly, has a working vocabulary of Tinozj, the Zjentfen language, and has started multiplying printers. He plans warships and, whatever the moot says, colony ships to evacuate some Pav."
-    },
-    {
       "id": "location:delta-pavonis",
       "name": "Delta Pavonis",
       "kind": "star_system",
@@ -45,6 +36,11 @@
     {
       "entity_id": "character:bill",
       "current_state": "He expects the [[species:others|Others]] to hit Gamma Pavonis first and wants [[character:jacques]] to build dreadnoughts; he is unsure Jacques's evacuation plan is workable and wants to bring it to a moot."
+    },
+    {
+      "entity_id": "character:jacques",
+      "description": "A Bob scout in [[character:mario]]'s survey program, sent to Delta Pavonis. On arrival he finds the industrial [[species:pav|Pav]] and resolves to help [[character:claude]] at [[location:gamma-pavonis]] and to save some Pav from the [[species:others|Others]].",
+      "current_state": "He is studying the [[species:pav|Pav]] covertly, has a working vocabulary of Tinozj, the Zjentfen language, and has started multiplying printers. He plans warships and, whatever the moot says, colony ships to evacuate some Pav."
     }
   ],
   "appearances": [
