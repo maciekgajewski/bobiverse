@@ -445,7 +445,11 @@ test("empty map click clears an open Date context", async ({ page }) => {
 test("canvas picking selects a known map system after framing settles", async ({
   page,
 }) => {
-  test.setTimeout(45_000);
+  // Local observation (piotr, isolated --workers=1, 2026-11-30): Chromium
+  // finishes this framing-plus-pick sequence in ~25–26s with Book 3 through
+  // 3.60, but a 45s budget still expired (~47s) when all three browsers ran
+  // under Playwright's default worker cap. Assertions are unchanged.
+  test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     window.localStorage.setItem(
@@ -1485,6 +1489,15 @@ test("desktop astronomy notice remains within the viewport", async ({
 test("desktop integration keeps all four surfaces usable with the map largest", async ({
   page,
 }) => {
+  // Local observation (piotr, isolated --workers=1, 2026-11-30): this test
+  // does two page.goto("/") loads, one per viewport. Chromium / Firefox
+  // finish in ~18.5–23s on master 1615e26 (188 chapters) and ~20.6–23s with
+  // Book 3 3.51–3.60 data (198 chapters). WebKit takes ~25.8s on master and
+  // ~29.6–31s with the extra ten chapters; repeated isolated runs have
+  // reached 31s, so the default 30s budget expires even alone. Almost all
+  // of the time is app startup / world generation, not extra test steps.
+  // Assertions are unchanged.
+  test.setTimeout(120_000);
   for (const viewport of [
     { width: 1200, height: 700 },
     { width: 1440, height: 1000 },
@@ -3050,6 +3063,13 @@ for (const viewport of [
   test(`picking a read-through chapter shows that chapter at ${viewport.width}x${viewport.height}`, async ({
     page,
   }) => {
+    // Local observation (piotr, isolated --workers=1, 2026-11-30): this
+    // test does a page.goto("/") plus a reload. Chromium / Firefox finish
+    // in ~20–24s; WebKit takes ~27–28s on master 1615e26 and ~35s (one
+    // isolated run 54s) with Book 3 3.51–3.60 data. The default 30s budget
+    // is already expired in isolation on WebKit once the corpus includes
+    // 3.60. Assertions are unchanged.
+    test.setTimeout(120_000);
     await page.setViewportSize(viewport);
     await page.addInitScript(() => {
       if (window.sessionStorage.getItem("cts3fn-seeded")) return;

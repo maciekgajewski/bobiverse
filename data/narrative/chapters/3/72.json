@@ -1,0 +1,37 @@
+{
+  "chapter": "3.72",
+  "title": "72 - Recovery",
+  "summary": "Grieving for [[character:archimedes]], [[character:bob-replicant|Bob]] can only briefly watch [[location:camelot]] in [[technology:vr|VR]]. He resents how quickly the village returns to its routine, including [[character:buster]] and his family. Bob uses techniques developed on [[location:earth|Earth]] and previously used on his own human brain to stabilize a genetic sample he took from Archimedes long ago. He adds a memorial entry to the monolith that stands on the largest of [[location:delta-eridani-4|Eden]]’s moons. In [[character:marvin]]’s simulated café, [[technology:jeeves]] serves coffee while Marvin hears Bob out and urges him to give himself time to mourn and accept how others respond. Thinking about how [[character:howard]] has changed, Bob decides it is time to embrace his life as a computerized starship. He changes the markings, stature and head contours of [[technology:charlie]], then uses the android to walk through Camelot one last time and say goodbye to Eden.",
+  "date": "2233-06",
+  "location_id": "location:delta-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He has memorialized Archimedes and said goodbye to Eden after one final walk through Camelot in the modified Charlie. Still grieving, he resolves to embrace his life as a computerized starship."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:marvin",
+      "role": "other",
+      "location_id": "location:delta-eridani"
+    }
+  ],
+  "mentions": [
+    "location:camelot",
+    "technology:vr",
+    "character:archimedes",
+    "character:buster",
+    "species:delta-eridani-natives",
+    "location:earth",
+    "location:delta-eridani-4",
+    "technology:jeeves",
+    "character:howard",
+    "technology:charlie"
+  ]
+}

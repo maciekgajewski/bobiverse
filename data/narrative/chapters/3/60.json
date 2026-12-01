@@ -1,0 +1,65 @@
+{
+  "chapter": "3.60",
+  "title": "60 - Sneak Attack",
+  "summary": "At a full [[technology:vr|virtual moot]], [[character:bill]] calls for hit-and-run strikes against the [[species:others|Others]] fleet headed for [[location:earth]]. [[character:thor]] briefs the groups on the opening salvo of cloaked [[technology:h-bomb|fusion bombs]], whose mechanical timers are intended to work even after an enemy pulse. [[character:riker]] thinks of [[character:george-butterworth|Butterworth]] and of the stakes for [[species:human|humanity]]. The Bobs detect enemy pickets two light-minutes away and credit [[technology:subspace-communications|SCUT]] with two extra minutes of warning. They destroy the pickets and change course, but half the bombs go offline. [[character:garfield]] spots a pattern in the enemy's firing vectors, prompting speculation that data from the Chinese probe led the Others to expect maneuvers based on the golden ratio. The bombs guided into the fleet detonate. [[technology:suddar|SUDDAR]] shows ten death asteroids wrecked or seriously damaged and twenty-two carriers missing or drifting offline. The Others respond with the kind of sweeping pulse the Bobs saw at [[location:delta-pavonis]], briefly revealing significant masses within about two light-hours. Bill calls for the main battle plan.",
+  "date": "2257-04",
+  "location_id": "location:sol",
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He takes part in the opening strike against the Others and reflects on his first contact with Butterworth a century earlier. He sees the war as decisive for humanity."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He favors hit-and-run attacks to offset the fleet's greater size and power. After the initial bomb strike and the Others' sweeping pulse, he orders the defenders to move to the main battle plan."
+    },
+    {
+      "entity_id": "character:thor",
+      "current_state": "He briefs the teams and confirms their assignments for the opening attack. When half the bombs go offline, he urges the others to focus on the strike."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He plots the enemy's firing vectors and notices a pattern in their proportions, which Riker identifies as the golden ratio."
+    },
+    {
+      "entity_id": "location:sol",
+      "state": "The defenders intercept the fleet approaching Earth. The opening salvo leaves ten death asteroids either wrecked or heavily damaged. Twenty-two carriers are missing or drifting offline. The Others emit a wide-area pulse, and the Bobs move to the main battle plan."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:thor",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "species:others",
+    "location:earth",
+    "technology:h-bomb",
+    "organization:brazilian-empire",
+    "character:george-butterworth",
+    "location:vulcan",
+    "character:robert-johansson",
+    "species:human",
+    "technology:subspace-communications",
+    "technology:suddar",
+    "location:delta-pavonis"
+  ]
+}

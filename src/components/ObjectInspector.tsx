@@ -495,11 +495,6 @@ function NarrativeDetails({
             {stringValue(entity.gender) && (
               <Detail label="Gender">{String(entity.gender)}</Detail>
             )}
-            <CurrentStateDetail
-              state={stringValue(entity.current_state)}
-              asOf={asOf}
-              prose={prose}
-            />
             {stringValue(entity.birth_date) && (
               <Detail label="Birth date">
                 {displayDate(String(entity.birth_date))}
@@ -533,11 +528,22 @@ function NarrativeDetails({
                 </Detail>
               )}
           </dl>
+          {/* Description, then Current state, after the structural fields
+              (Maciej, 2026-11-30). */}
           {stringValue(entity.description) && (
             <div className="character-overview-description">
               <h4>Description</h4>
               <p>{prose(entity.description)}</p>
             </div>
+          )}
+          {(asOf || stringValue(entity.current_state)) && (
+            <dl className="current-state-details">
+              <CurrentStateDetail
+                state={stringValue(entity.current_state)}
+                asOf={asOf}
+                prose={prose}
+              />
+            </dl>
           )}
         </CharacterSection>
       ) : (
@@ -632,15 +638,6 @@ function NarrativeDetails({
                 {relationship(entity.homeworld_id)}
               </Detail>
             )}
-          {(entity.entity_type === "organization" ||
-            entity.entity_type === "vessel" ||
-            entity.entity_type === "location") && (
-            <CurrentStateDetail
-              state={stringValue(entity.current_state ?? entity.state)}
-              asOf={asOf}
-              prose={prose}
-            />
-          )}
         </dl>
       )}
       {ancestors.length > 0 && (
@@ -745,6 +742,20 @@ function NarrativeDetails({
             <h3>Description</h3>
             <p>{prose(entity.description)}</p>
           </section>
+        )}
+      {/* Current state follows the description on every card (Maciej,
+          2026-11-30), before any joined astronomy and the map context. */}
+      {(entity.entity_type === "organization" ||
+        entity.entity_type === "vessel" ||
+        entity.entity_type === "location") &&
+        (asOf || stringValue(entity.current_state ?? entity.state)) && (
+          <dl className="current-state-details">
+            <CurrentStateDetail
+              state={stringValue(entity.current_state ?? entity.state)}
+              asOf={asOf}
+              prose={prose}
+            />
+          </dl>
         )}
       {astronomySystem && (
         <section className="joined-astronomy">
@@ -918,7 +929,7 @@ function ChapterDetails({
   assets,
   headingId,
   onSelect,
-  onChapterSelect,
+  onChapterStep,
   chapters,
   readThroughChapter,
   inlineLinkFallbacks,
@@ -928,7 +939,7 @@ function ChapterDetails({
   assets: NarrativeRecord;
   headingId: string;
   onSelect: (selection: SelectionIdentity) => void;
-  onChapterSelect: (chapter: string) => void;
+  onChapterStep: (chapter: string) => void;
   chapters: readonly NarrativeChapterSummary[];
   readThroughChapter: string | null;
   inlineLinkFallbacks: ReadonlyMap<string, readonly string[]>;
@@ -959,7 +970,7 @@ function ChapterDetails({
           chapter={detail.chapter}
           chapters={chapters}
           readThroughChapter={readThroughChapter}
-          onChapterSelect={onChapterSelect}
+          onChapterSelect={onChapterStep}
         />
       </div>
       <h2 id={headingId}>{heading}</h2>
@@ -1067,6 +1078,7 @@ export function ObjectInspector({
   onForward = () => undefined,
   onSelect,
   onChapterSelect = () => undefined,
+  onChapterStep = onChapterSelect,
   readThroughChapter = null,
   chapters = [],
   travelStops = [],
@@ -1093,7 +1105,13 @@ export function ObjectInspector({
   onBack?: () => void;
   onForward?: () => void;
   onSelect: (selection: SelectionIdentity) => void;
+  /** A chapter link inside a card: one inspector history step. */
   onChapterSelect?: (chapter: string) => void;
+  /**
+   * The chapter card's eyebrow stepper, which rewrites the card in place
+   * (ADR-0030). Defaults to `onChapterSelect`.
+   */
+  onChapterStep?: (chapter: string) => void;
   /**
    * The reader's Read through chapter: chapter links go no further. Without
    * it chapters in the recency line are plain text.
@@ -1161,7 +1179,7 @@ export function ObjectInspector({
         assets={assets}
         headingId={headingId}
         onSelect={onSelect}
-        onChapterSelect={onChapterSelect}
+        onChapterStep={onChapterStep}
         chapters={chapters}
         readThroughChapter={readThroughChapter}
         inlineLinkFallbacks={inlineLinkFallbacks}

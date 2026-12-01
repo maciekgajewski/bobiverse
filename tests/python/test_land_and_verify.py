@@ -212,6 +212,8 @@ class LandAndVerifyTest(unittest.TestCase):
         self.assertIn("4211", text)
         self.assertIn("4210", text)
         self.assertNotIn("5173", text)
+        self.assertIn("workers: 2", main.read_text())
+        self.assertIn("workers: 1", csp.read_text())
 
 
     def test_repo_defaults_to_main_checkout(self) -> None:

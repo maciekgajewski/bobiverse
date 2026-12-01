@@ -1,0 +1,83 @@
+{
+  "chapter": "3.51",
+  "title": "51 - Moot",
+  "summary": "At a gathering of more than 100 Bobs, [[character:bill]] summarizes production reports from himself, [[character:oliver]], [[character:riker|Will]], and [[character:dexter]]. He expects nearly 500 dreadnoughts for [[location:earth]], about half crewed by [[technology:ami|AMIs]] and carrying thermonuclear bombs. The Bobs have decided against defending Epsilon Eridani. [[character:mario]] reports that surveillance around [[location:gliese-877]] is back up and that the [[species:others|Others]] have returned from [[location:delta-pavonis]], with no further activity observed. [[character:herschel]] and [[character:neil]] say the [[vessel:hulk-1|Bellerophon]] seems to have been built for several uses, as its cargo bays can be rearranged. [[character:garfield]] favors guided weapons because targets can evade lasers and [[technology:plasma-spike|plasma spikes]] after they are fired. Will puts Earth's defense ahead of an attack on Gliese 877. Neil suggests the Others may already have slipped a force past the monitors. The Bobs estimate that watching for a roundabout approach would take nearly 80,000 drones across a disk of 12 square light-years. Bill proposes covering the direct route first, and Will plans to ask Oliver for help. He estimates that supplies from [[location:alpha-centauri]] could arrive before the earliest possible attack.",
+  "date": "2230-06",
+  "location_id": "location:epsilon-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He projects nearly 500 dreadnoughts for Earth and favors covering the most direct approach from Gliese 877 before expanding the surveillance net."
+    },
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He continues surveying Bellerophon with Neil and reports that its reconfigurable bays suggest the ship was built for uses beyond hauling mined material."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He continues surveying Bellerophon with Herschel and suspects the Others may have launched a force through a gap in the surveillance around Gliese 877."
+    },
+    {
+      "entity_id": "character:mario",
+      "current_state": "He reports restored surveillance around Gliese 877 and no further observed activity after the Others returned from Delta Pavonis. He is unsure whether the lull is unusual."
+    },
+    {
+      "entity_id": "location:gliese-877",
+      "state": "The Bobs have rebuilt their surveillance network. The Others' expedition has returned from Delta Pavonis, and no further activity has been observed."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "Herschel and Neil are still exploring the interior. The cargo bays can be rearranged, and the vessel appears to have been designed for more than hauling mined material."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He favors guided munitions over lasers and plasma spikes against evasive targets. His team is improving bombs and making their delivery drones more resistant to enemy fire."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He gives Earth's defense priority while pursuing ways to intercept further expeditions and ultimately stop the Others. He plans to ask Oliver to help with surveillance drone production."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:herschel",
+      "role": "other",
+      "location_id": "location:delta-pavonis"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:delta-pavonis"
+    },
+    {
+      "character_id": "character:mario",
+      "role": "other",
+      "location_id": "location:gliese-54"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "character:oliver",
+    "character:dexter",
+    "location:earth",
+    "technology:ami",
+    "species:others",
+    "organization:bobnet",
+    "technology:plasma-spike",
+    "location:alpha-centauri"
+  ]
+}

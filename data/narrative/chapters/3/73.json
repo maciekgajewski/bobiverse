@@ -1,0 +1,75 @@
+{
+  "chapter": "3.73",
+  "title": "73 - Moot",
+  "summary": "[[character:bill]] convenes the largest Bob gathering yet on [[organization:bobnet|BobNet]] because discontent is growing. Roughly half the Bobs exist only as backups, and about half the active Bobs are awaiting ships in cradles. [[character:thor]] says that a century or more of supporting [[species:human|humanity]] has worn many of them down, and Bill sees broad agreement. [[character:garfield]] calls the Bobs Homo sideria and points out that even those confined to cradles can operate [[technology:manny|Manny]] bodies on [[location:vulcan|Vulcan]] and [[location:romulus|Romulus]], fly remotely on [[location:odin|Odin]], observe the [[species:delta-eridani-natives|Deltans]], or help resettle the [[species:pav|Pav]]. Thor cites projects the Bobs could pursue on their own terms, from [[character:marcus]]’s underwater androids on [[location:eta-cassiopeiae-3|Poseidon]] to the search for [[character:bender]] that [[character:luke]] and [[character:marvin]] are planning. Bill suggests that rest may ease some of the frustration. Thor wants humans and perhaps the elder Bobs to accept that individual Bobs can volunteer, while the group as a whole should no longer be expected to serve. Seeing apparent majority support, Bill agrees to draft a statement, seek feedback, and send it to the colonies.",
+  "date": "2258-01",
+  "location_id": "location:epsilon-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He convenes the largest Bob gathering yet over growing discontent. He suspects burnout contributes to it and agrees to draft a statement on the Bobs’ independence, seek feedback and circulate it to the colonies."
+    },
+    {
+      "entity_id": "character:thor",
+      "current_state": "He voices the frustration of Bobs tired of working for humans. He wants humans and perhaps the elder Bobs to accept that help is a matter of individual choice. He asks for a statement and shared understanding."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He agrees with much of Thor’s argument and describes the Bobs as Homo sideria. He cites the reach of remote operation even for Bobs confined to cradles, and expects some colonies to react angrily to the statement."
+    },
+    {
+      "entity_id": "character:marcus",
+      "current_state": "He has made flying cities work on Poseidon and built dolphin-shaped androids for undersea exploration there."
+    },
+    {
+      "entity_id": "character:howard",
+      "current_state": "He and Bridget built cities that float in Big Top’s atmosphere. They use androids to live there full-time with their family."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She lives full-time by android with Howard and their family in the floating cities they built on Big Top. She is planning trips to icy worlds and aims to catalogue every species she can access."
+    },
+    {
+      "entity_id": "character:henry-roberts",
+      "current_state": "He aims to sail all large bodies of water on the planets of human space."
+    },
+    {
+      "entity_id": "character:daedalus",
+      "current_state": "Thor reports that he and Icarus are headed for the galactic center."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:thor",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "organization:bobnet",
+    "species:human",
+    "technology:backup",
+    "technology:manny",
+    "location:vulcan",
+    "location:romulus",
+    "location:odin",
+    "species:delta-eridani-natives",
+    "species:pav",
+    "location:eta-cassiopeiae-3",
+    "location:epsilon-indi-1",
+    "character:luke",
+    "character:marvin",
+    "character:bender",
+    "character:icarus"
+  ]
+}

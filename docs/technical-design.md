@@ -716,9 +716,11 @@ absent narrative selection ineligible immediately, clears it, and announces the
 change. Inspector relationship traversal is recorded in a transient, unpersisted
 selection stack shared by the wide and compact inspector. Relationship links append
 after the current entry and discard any forward branch; Back and Forward restore only
-eligible entries without changing reader progress. Map, browser, and timeline
-selections start a new stack, while projection changes remove ineligible history
-entries. Browser session history is a projection of that stack
+eligible entries without changing reader progress. A chapter link inside a card
+(recency, first mention, lineage birth chapter, travel stop) moves the view chapter
+and appends its chapter card the same way. Map, browser, and timeline selections,
+the chapter stepper and the map badge's chapter link start a new stack, while
+projection changes remove ineligible history entries. Browser session history is a projection of that stack
 ([ADR-0030](adrs/0030-in-app-back-via-browser-history.md)): one same-URL entry per
 card up to the current index above a base entry, plus at most one About or What's
 new entry on top. Soft Back and Forward call `history.back()` / `history.forward()`,

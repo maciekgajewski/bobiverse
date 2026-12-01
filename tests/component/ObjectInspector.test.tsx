@@ -548,6 +548,107 @@ describe("object inspector", () => {
     expect(screen.getByText("Preparing to depart.")).toBeInTheDocument();
   });
 
+  // BOB-20261130-PTEHZH: on every card the description comes before the
+  // current state, after the structural fields and before joined astronomy
+  // and the map context.
+  describe("description before current state", () => {
+    const follows = (earlier: Element, later: Element) =>
+      Boolean(
+        earlier.compareDocumentPosition(later) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    const renderEntity = (
+      entity: NarrativeEntity,
+      others: NarrativeEntity[] = [],
+    ) =>
+      render(
+        <ObjectInspector
+          selection={{ kind: "narrative", id: entity.id }}
+          narrativeItem={item(entity)}
+          world={{
+            entities: [entity, ...others],
+            activity: [],
+            view: { chapter: "1.2", display_date: "2200" },
+          }}
+          systems={[]}
+          assets={{ assets: [] }}
+          onSelect={vi.fn()}
+        />,
+      );
+    const expectOrder = (...elements: Element[]) => {
+      for (let index = 1; index < elements.length; index += 1)
+        expect(follows(elements[index - 1]!, elements[index]!)).toBe(true);
+    };
+
+    it("orders a character Overview: structural fields, Description, Current state", () => {
+      const species: NarrativeEntity = {
+        id: "species:fixture-human",
+        entity_type: "species",
+        name: "Fixture Human",
+      };
+      renderEntity(
+        {
+          id: "character:fixture-pat",
+          entity_type: "character",
+          name: "Fixture Pat",
+          species_id: species.id,
+          description: "Fixture description.",
+          current_state: "Fixture state.",
+        },
+        [species],
+      );
+      expectOrder(
+        screen.getByText("Species"),
+        screen.getByRole("heading", { name: "Description" }),
+        screen.getByText("Current state"),
+      );
+      expect(
+        follows(
+          screen.getByText("Fixture description."),
+          screen.getByText("Fixture state."),
+        ),
+      ).toBe(true);
+    });
+
+    it.each(["location", "organization", "vessel"] as const)(
+      "orders a %s card: structural fields, Description, Current state",
+      (entityType) => {
+        const parent: NarrativeEntity = {
+          id: "location:fixture-system",
+          entity_type: "location",
+          name: "Fixture System",
+          kind: "star_system",
+        };
+        renderEntity(
+          {
+            id: `${entityType}:fixture-thing`,
+            entity_type: entityType,
+            name: "Fixture Thing",
+            ...(entityType === "location"
+              ? { kind: "planet", parent_location_id: parent.id }
+              : {}),
+            description: "Fixture description.",
+            [entityType === "location" ? "state" : "current_state"]:
+              "Fixture state.",
+          } as NarrativeEntity,
+          [parent],
+        );
+        const description = screen.getByRole("heading", {
+          name: "Description",
+        });
+        const currentState = screen.getByText("Current state");
+        expectOrder(description, currentState);
+        if (entityType === "location")
+          expectOrder(
+            screen.getByText("Parent"),
+            description,
+            currentState,
+            screen.getByRole("heading", { name: "Map context" }),
+          );
+      },
+    );
+  });
+
   it("renders one sparse-safe chapter detail surface and selects relationships", async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();

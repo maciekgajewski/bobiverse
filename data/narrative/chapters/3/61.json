@@ -1,0 +1,57 @@
+{
+  "chapter": "3.61",
+  "title": "61 - Foreshadowing",
+  "summary": "When [[character:archimedes]] breaks into another coughing fit in [[location:camelot]], [[character:buster]] pats his back and [[character:bob-replicant|Bob]] offers him water. Bob daydreams about scanning him with [[technology:suddar|SUDDAR]] or making medicine, then wonders whether to stay in the village by making [[technology:charlie|his android]] look older, return under another identity, or withdraw as planned. Archimedes says he may soon join [[character:diana]] and seems ready for his life to end. [[character:belinda]] brings him stew. Watching him eat with little apparent pleasure, Bob realizes his old friend is waiting for death and struggles to compose himself.",
+  "date": "2232-09",
+  "location_id": "location:delta-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He fears he is about to lose Archimedes. He is torn between staying in Camelot through his android, returning under another identity, and withdrawing from the village."
+    },
+    {
+      "entity_id": "character:archimedes",
+      "current_state": "His coughing fits are more frequent, and even breathing seems to take effort. He looks back on his life with satisfaction and tells Bob he feels ready for it to end."
+    },
+    {
+      "entity_id": "character:buster",
+      "current_state": "Worried by his father's coughing, he pats his back during a fit."
+    },
+    {
+      "entity_id": "character:belinda",
+      "current_state": "She helps Archimedes sit comfortably and serves him stew."
+    },
+    {
+      "entity_id": "location:camelot",
+      "state": "Bob sees continuing advances in the village's technology and improvements in everyday life."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:archimedes",
+      "role": "other",
+      "location_id": "location:camelot"
+    },
+    {
+      "character_id": "character:buster",
+      "role": "other",
+      "location_id": "location:camelot"
+    },
+    {
+      "character_id": "character:belinda",
+      "role": "other",
+      "location_id": "location:camelot"
+    }
+  ],
+  "mentions": [
+    "technology:suddar",
+    "technology:charlie",
+    "character:diana",
+    "technology:translation-routine"
+  ]
+}

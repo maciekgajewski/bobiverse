@@ -1,0 +1,72 @@
+{
+  "chapter": "3.71",
+  "title": "71 - Victory",
+  "summary": "[[character:bill]] joins [[character:herschel]] and [[character:neil]] in [[technology:vr|VR]] and reports that the defenders lost 90 percent of their ships in the [[event:others-attack-on-sol|battle for Sol]]. They have disabled all the [[species:others|Others]]' hardware there except [[vessel:hulk-1|Bellerophon]]. Scouts are still checking the system, and Bill doubts how much defense the remaining [[technology:ship-busters|busters]] and bombs can provide. [[character:daedalus]] and [[character:icarus]] needed nearly a week at high tau to prepare and send their report on the [[event:destruction-of-gliese-877|destruction]] of [[location:gliese-877|Gliese 877]]. Bill started the project in 2225 and kept it quiet so planning for a direct attack would continue without false hopes. He puts the explosion about ten days earlier and says monitoring drones confirmed destruction as far as the system's Oort cloud. [[character:mario]] will send search teams, and Bill expects to establish patrols lasting one to two centuries in case any Others survived. Herschel reckons with the prospect of having wiped out a species. Bill weighs that against the harm the Others caused and stands by the decision. Herschel then reports that the strike that clipped [[location:earth|Earth]] killed about 150,000 people in Cuba. Bill takes responsibility for telling [[character:riker|Will]]. The [[species:human|evacuees]] who boarded last are the first to disembark. Will plans to consult the awake [[organization:united-nations|UN]] delegates and favors leaving people in stasis to conserve supplies and send awake passengers to the best sites. With material from the battle debris and Bellerophon's cargo, Bill estimates that the defense [[technology:autofactory|factories]] can make the remaining six million stasis pods in under a year. Herschel agrees to proceed.",
+  "date": "2257-04",
+  "location_id": "location:sol",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He has confirmed the defeat of the attacking fleet and received the report from Gliese 877. He takes responsibility for telling Riker about the deaths in Cuba and estimates that the remaining stasis pods can be made in under a year."
+    },
+    {
+      "entity_id": "location:sol",
+      "state": "The defenders lost 90 percent of their ships. Enemy hardware has been disabled apart from Bellerophon, and reconnaissance drones are checking the system."
+    },
+    {
+      "entity_id": "location:gliese-877",
+      "state": "Monitoring drones confirmed destruction extending to the system's Oort cloud before the drones expired. Search teams are planned for the outskirts and nearby stars."
+    },
+    {
+      "entity_id": "location:earth",
+      "state": "The beam that clipped the planet killed an estimated 150,000 people in Cuba. The planet is barely habitable, and the first transports from Bellerophon have departed to return evacuees."
+    },
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He has reported the deaths in Cuba to Bill and started returning evacuees from Bellerophon. He agrees to proceed after hearing the estimate for making the remaining stasis pods."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "The first transports carrying returning evacuees have departed. People in stasis remain aboard while their disposition is discussed. Material brought aboard the ship helps cover the raw-material shortfall for pod production."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He plans to ask the awake UN delegates about leaving evacuees in stasis. He favors keeping them asleep to conserve supplies and resettling awake passengers at the most suitable sites."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "event:others-attack-on-sol",
+    "species:others",
+    "technology:ship-busters",
+    "character:daedalus",
+    "character:icarus",
+    "event:destruction-of-gliese-877",
+    "character:mario",
+    "species:human",
+    "organization:united-nations",
+    "technology:autofactory"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "chapter": "3.68",
+  "title": "68 - The Battle",
+  "summary": "Back in the [[technology:vr|virtual command center]], [[character:riker]] learns that [[character:bill]] thinks the [[species:others|Others]] used their second [[technology:suddar|scan]] to conceal a sortie. Enemy countermeasures threaten the approaching [[vessel:jokers]]. Riker sends nearly a hundred ships, a mix of dreadnoughts and Heaven vessels, into the attack and orders the rest out of the firing line. [[character:thor]] sees that the enemy's interceptors will arrive too late. The [[technology:ami|AMI]]-controlled dreadnoughts clear a path through most of the first wave and detonate in formation, leaving slightly more than one third of the enemy fleet operational. As the Others regroup, Riker realizes that radiation from bombs moving close to light speed could reach the [[vessel:death-asteroid|Death Asteroids]] before interception. The platforms have limited shielding against that kind of radiation. At Bill's order, [[character:hannibal-jokers|Hannibal]] launches nearly a thousand bombs and detonates them before the defenders can intercept. The blue-shifted burst silences the enemy fleet and also hits about fifty friendly dreadnoughts. Thor calls for any remaining munitions, and Bill authorizes follow-up fire. With the immediate threat to [[location:earth]] and its [[species:human|people]] apparently stopped, Riker texts the news to [[character:herschel]] and [[character:neil]], who are still withdrawing.",
+  "date": "2257-04",
+  "location_id": "location:sol",
+  "introducing": [
+    {
+      "id": "event:others-attack-on-sol",
+      "name": "Others' attack on Sol",
+      "first_mentioned": "3.57",
+      "date": "2257-04",
+      "location_id": "location:sol",
+      "description": "A fleet of [[species:others|Others]] attacks Sol while the Bobs evacuate Earth. A beam strikes Cuba before its scheduled pickup. The defenders halt the fleet with nuclear attacks, ending with a radiation burst from near-light-speed bombs that also hits friendly ships.",
+      "participant_ids": [
+        "character:riker",
+        "character:bill",
+        "character:thor",
+        "character:hannibal-jokers"
+      ]
+    },
+    {
+      "id": "vessel:jokers",
+      "name": "Jokers",
+      "first_mentioned": "3.57",
+      "description": "A squadron led by [[character:hannibal-jokers|Hannibal]] for a fast interception of the Others at Sol. It carries a large nuclear payload and can approach close to light speed.",
+      "current_state": "The squadron has expended its nuclear payload. The resulting radiation burst has silenced the Others' fleet and struck friendly dreadnoughts."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He commits the reserve attack and proposes using radiation from the Jokers' rapidly moving bombs. He tells Herschel and Neil by text that the battle is over."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He directs Hannibal to expend the Jokers' nuclear payload and, once the enemy fleet falls silent, authorizes follow-up fire."
+    },
+    {
+      "entity_id": "character:thor",
+      "current_state": "He sees that the enemy's interceptors will arrive too late and calls for remaining munitions after the radiation strike."
+    },
+    {
+      "entity_id": "character:hannibal-jokers",
+      "current_state": "He has launched the Jokers' nuclear payload on Bill's order. The bombs detonate before enemy defenders can reach them."
+    },
+    {
+      "entity_id": "location:sol",
+      "state": "The Others' fleet falls silent after the Jokers' radiation strike, which also hits about fifty friendly dreadnoughts. Bill authorizes follow-up fire."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:thor",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:hannibal-jokers",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "species:others",
+    "technology:suddar",
+    "technology:ami",
+    "vessel:death-asteroid",
+    "location:earth",
+    "species:human",
+    "character:herschel",
+    "character:neil"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "chapter": "3.75",
+  "title": "75 - Rebuilding",
+  "summary": "[[character:herschel|Herschel]] and [[character:neil|Neil]] set out for [[location:82-eridani]] aboard [[vessel:hulk-1|Bellerophon]], carrying the last residents of [[location:earth|Earth]] in stasis. Herschel credits the departure with ending humanity’s endangered status. Earth appears largely frozen and will be left alone for millennia in the hope that it recovers. Preserved genetic material could then help restore some ecosystems. Herschel reports that the [[species:others|Others]] are extinct, making [[location:gamma-pavonis]] a viable destination for several colony ships that returned to Earth after the [[event:others-attack-on-sol|battle]] and are now carrying settlers. [[character:mack|Mack]] and the local crew are expected to have agricultural rings and settlement sites ready by Bellerophon’s arrival. What remains of the battle debris after meteor falls on Earth has been collected at Earth–Moon L5. [[technology:autofactory|Autofactories]] are still building replacement ships for the Bobs lost in combat. [[character:bill|Bill]]’s offsite facility helped with recoveries. A few differential backups failed, leaving the Bobs restored in those cases without their last few minutes of experience. Many Bobs question whether a restored copy amounts to personal survival. Herschel sets the matter aside, and he and Neil sing as they set their course.",
+  "date": "2259-01",
+  "location_id": "location:sol",
+  "introducing": [
+    {
+      "id": "event:final-evacuation-of-earth",
+      "name": "Final evacuation of Earth",
+      "date": "2259-01",
+      "location_id": "location:earth",
+      "description": "Earth’s last residents leave in stasis aboard [[vessel:hulk-1|Bellerophon]] for [[location:82-eridani]]. The departure leaves the human homeworld uninhabited. Herschel says it ends humanity’s endangered status.",
+      "participant_ids": ["character:herschel", "character:neil"]
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "location:earth",
+      "state": "Earth appears largely frozen. Its last residents have departed. The plan is to leave it alone for millennia in the hope that it recovers enough for preserved genetic material to help restore some ecosystems.",
+      "colony_of": []
+    },
+    {
+      "entity_id": "location:gamma-pavonis",
+      "state": "Several colony ships are bound for the system with human settlers. Herschel considers it a viable destination following the loss of the Others.",
+      "possible_colony_target": true
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "Bellerophon has enough stasis pods for Earth’s remaining residents and is carrying them in its cargo bays to 82 Eridani."
+    },
+    {
+      "entity_id": "location:82-eridani",
+      "state": "Bellerophon is bringing Earth’s last evacuees here. Mack and the local crew are expected to prepare agricultural rings and settlement sites before the ship arrives."
+    },
+    {
+      "entity_id": "location:sol",
+      "state": "Battle debris that did not fall to Earth has been collected at Earth–Moon L5. Autofactories continue building replacement ships for Bobs lost in the battle."
+    },
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He shares command of Bellerophon with Neil and sets course for 82 Eridani with the last Earth evacuees aboard."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He shares command of Bellerophon with Herschel as they leave Sol for 82 Eridani with Earth’s last evacuees."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "species:human",
+    "species:others",
+    "event:others-attack-on-sol",
+    "character:mack",
+    "technology:autofactory",
+    "character:bill",
+    "technology:backup"
+  ]
+}

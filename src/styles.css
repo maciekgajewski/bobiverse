@@ -2001,6 +2001,11 @@ h2 {
   display: grid;
   gap: 0.7rem;
 }
+/* A card with no structural fields renders an empty list before its
+   description; it takes no space. */
+.details dl:empty {
+  display: none;
+}
 .details dl div {
   display: grid;
   gap: 0.14rem;

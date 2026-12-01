@@ -1,0 +1,61 @@
+{
+  "chapter": "3.74",
+  "title": "74 - Pav Announcement",
+  "summary": "Armed [[species:pav|Pav]] guards meet [[character:jacques]] at the colony before [[character:da-hazjiar-los|Hazjiar]] receives him at her home. Jacques reports that the Bobs narrowly won the [[event:others-attack-on-sol|battle]] and probably eliminated the [[species:others|Others]], though they will keep looking for survivors. He says the Bobs intend to step back from Pav affairs, watch for trouble in space, and help if asked. Hazjiar has mixed feelings and plans to brief the Council. In the [[organization:pav-reclamation-project|Pav Reclamation Project]]’s [[technology:vr|virtual workspace]], hosted at [[character:bill|Bill]]’s Moot station, [[character:ferb]] reports that the team has grown at least a few organisms of every type for which it has samples. He warns of possible short-term genetic diversity problems and estimates that the team can eventually restore about 75 percent of [[location:delta-pavonis-4|Aszjan]]’s ecosystems. The team has identified promising planetoids in nearby systems that Ferb expects Bill’s [[technology:asteroid-mover|asteroid movers]] can handle easily. Ferb thinks it may take a few more decades before the Bobs can replenish the metals in [[location:delta-pavonis|Delta Pavonis]] and offer the system back to the Pav.",
+  "date": "2257-04",
+  "location_id": "location:hip-84051",
+  "introducing": [
+    {
+      "id": "organization:pav-reclamation-project",
+      "name": "Pav Reclamation Project",
+      "description": "A Bob project to restore Aszjan’s ecosystems from preserved biological samples and replenish the Pav home system’s metal resources. Its dedicated virtual workspace supports monitoring and remote operations."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:jacques",
+      "current_state": "He briefs Hazjiar on the defeat of the Others and says the Bobs intend to give the Pav more independence while keeping watch in space and helping when asked."
+    },
+    {
+      "entity_id": "character:da-hazjiar-los",
+      "current_state": "She plans to brief the Council after hearing of the Others’ defeat. She expects some Pav to welcome the Bobs stepping back and has reservations herself."
+    },
+    {
+      "entity_id": "character:ferb",
+      "current_state": "He estimates the reclamation team can eventually restore about three quarters of Aszjan’s ecosystems and expects the asteroid movers to handle the planetoids the team has found."
+    },
+    {
+      "entity_id": "location:delta-pavonis-4",
+      "state": "The reclamation team has produced at least a few organisms of every type it has samples for. Ferb estimates that about three quarters of the world’s ecosystems can eventually be restored, with genetic diversity a possible near-term problem."
+    },
+    {
+      "entity_id": "location:delta-pavonis",
+      "state": "The reclamation team has identified promising planetoids in nearby systems as part of a plan to replenish metal resources. Ferb thinks it may still take a few decades before the Bobs can offer the system back to the Pav."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:jacques",
+      "role": "lead",
+      "location_id": "location:hip-84051-2"
+    },
+    {
+      "character_id": "character:da-hazjiar-los",
+      "role": "other",
+      "location_id": "location:hip-84051-2"
+    },
+    {
+      "character_id": "character:ferb",
+      "role": "other",
+      "location_id": "location:hip-84051"
+    }
+  ],
+  "mentions": [
+    "species:pav",
+    "species:others",
+    "event:others-attack-on-sol",
+    "technology:vr",
+    "character:bill",
+    "technology:asteroid-mover"
+  ]
+}
