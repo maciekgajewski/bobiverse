@@ -42,12 +42,24 @@
     {
       "character_id": "character:icarus",
       "role": "lead",
-      "location_id": "location:gliese-877"
+      "location_id": "location:gliese-877",
+      "route": {
+        "shape": "arc",
+        "bow": "wide",
+        "bow_toward_location_id": "location:epsilon-indi"
+      },
+      "notable_journey": true
     },
     {
       "character_id": "character:daedalus",
       "role": "other",
-      "location_id": "location:gliese-877"
+      "location_id": "location:gliese-877",
+      "route": {
+        "shape": "arc",
+        "bow": "wide",
+        "bow_toward_location_id": "location:epsilon-indi"
+      },
+      "notable_journey": true
     }
   ],
   "mentions": [
