@@ -990,7 +990,16 @@ stops in different stellar systems create true-coordinate interstellar legs; rep
 unordered endpoint pairs collapse to their visually latest arrival. Route presentation
 uses a non-pickable layered cyan-blue aura, glow, and sharp core that fades with age.
 Sparse emissive pulses travel from departure to arrival; reduced-motion mode replaces
-movement with static direction chevrons. Every eligible character history and its
+movement with static direction chevrons. ADR-0037 adds optional non-direct paths: an
+appearance `route` resolves, at the stop's own moment, to an arc (quadratic Bézier
+bowing by a qualitative token relative to a mapped reference), a via path
+(centripetal Catmull-Rom through mapped systems) or, for an arrival that ends a
+transit journey, a course change drawn from the journey's origin through a turn on
+the abandoned heading. A final stop at a transit location adds one dashed
+in-transit leg with an arrowhead toward the destination known at the soft ceiling.
+Unresolvable references straighten the leg; all curve points are presentation only
+(`src/domain/travel-path.ts`), and the Travel history row describes the path in
+words. Every eligible character history and its
 historical endpoints are derived once per reader projection, so character selection
 uses an indexed lookup rather than rebuilding a world for every appearance. Routes
 disappear outside ordinary interstellar mode. Character inspectors use persisted shared **Overview**,

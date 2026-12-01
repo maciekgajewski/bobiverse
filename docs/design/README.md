@@ -9,6 +9,9 @@ The approved guided local-system interaction and rendering design is
 The proposed per-entity Chronicle design, awaiting Maciej's review, is
 [`chronicle.md`](chronicle.md).
 
+The accepted design for curved and course-changing travel routes (ADR-0037) is
+[`nonlinear-travel-paths.md`](nonlinear-travel-paths.md).
+
 Reference images:
 
 - `reference/desktop-concept.png`: original desktop atmosphere and composition

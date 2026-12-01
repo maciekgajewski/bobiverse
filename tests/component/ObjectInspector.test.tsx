@@ -1042,6 +1042,86 @@ describe("object inspector", () => {
     expect(onChapterSelect).toHaveBeenCalledWith("1.2");
   });
 
+  it("describes non-direct and in-transit travel stops in words (ADR-0037)", () => {
+    const entities: NarrativeEntity[] = [
+      { id: "character:traveler", entity_type: "character", name: "Traveler" },
+      { id: "location:alpha", entity_type: "location", name: "Alpha" },
+      { id: "location:beta", entity_type: "location", name: "Beta" },
+      { id: "location:gamma", entity_type: "location", name: "Gamma" },
+      { id: "location:delta", entity_type: "location", name: "Delta" },
+      { id: "location:journey", entity_type: "location", name: "Journey" },
+    ];
+    const stop = (chapter: string, location: string) => ({
+      location_id: `location:${location}`,
+      source_chapter: chapter,
+      effective_date: `220${chapter.slice(2)}`,
+      appearance_index: 0,
+      astronomy_system_id: location,
+    });
+    render(
+      <ObjectInspector
+        selection={{ kind: "narrative", id: "character:traveler" }}
+        narrativeItem={item(entities[0]!)}
+        world={{ ...world, entities }}
+        systems={[]}
+        assets={{ assets: [] }}
+        onSelect={vi.fn()}
+        travelStops={[
+          { ...stop("1.1", "alpha") },
+          {
+            ...stop("1.2", "beta"),
+            route: {
+              kind: "arc",
+              bow: "wide",
+              side: "away",
+              reference_location_id: "location:delta",
+              reference_astronomy_system_id: "delta",
+            },
+          },
+          {
+            ...stop("1.3", "gamma"),
+            route: {
+              kind: "via",
+              via_location_ids: ["location:delta"],
+              via_astronomy_system_ids: ["delta"],
+            },
+          },
+          {
+            ...stop("1.4", "alpha"),
+            route: {
+              kind: "course_change",
+              abandoned_location_id: "location:beta",
+              abandoned_astronomy_system_id: "beta",
+              turn: "midway",
+            },
+          },
+          {
+            ...stop("1.5", "journey"),
+            astronomy_system_id: null,
+            transit: {
+              transit_location_id: "location:journey",
+              origin_astronomy_system_id: "alpha",
+              destination_location_id: "location:gamma",
+              destination_astronomy_system_id: "gamma",
+              course_change: null,
+            },
+          },
+        ]}
+        sectionState={{ overview: true, lineage: false, travelHistory: true }}
+      />,
+    );
+    const rows = screen
+      .getAllByRole("listitem")
+      .map((row) => row.textContent ?? "");
+    expect(rows[0]).toContain("In transit to Gamma");
+    expect(rows[1]).toContain(
+      "Changed course mid-flight; first headed for Beta",
+    );
+    expect(rows[2]).toContain("Approximate path via Delta");
+    expect(rows[3]).toContain("Approximate curved path");
+    expect(rows[4]).not.toMatch(/Approximate|transit|Changed course/);
+  });
+
   it("renders astronomy distances and coordinates only in light-years", () => {
     expect(nearbySystems).not.toBeNull();
     if (!nearbySystems) throw new Error("Fixture dataset failed validation");

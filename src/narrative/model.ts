@@ -148,6 +148,49 @@ export interface NarrativeWorld {
   };
 }
 
+/** ADR-0037: how far an arc bows from the straight line. */
+export type TravelBow = "slight" | "wide";
+/** ADR-0037: roughly where along the old heading a course changed. */
+export type CourseChangeTurn = "early" | "midway" | "late";
+
+/**
+ * ADR-0037: the schematic, presentation-only shape of a non-direct leg,
+ * resolved to mapped systems under both ceilings. It is never a location, a
+ * measurement, a camera target or a pick target. Absent means straight.
+ */
+export type TravelLegPath =
+  | {
+      kind: "arc";
+      bow: TravelBow;
+      side: "away" | "toward";
+      reference_location_id: string;
+      reference_astronomy_system_id: string;
+    }
+  | {
+      kind: "via";
+      via_location_ids: string[];
+      via_astronomy_system_ids: string[];
+    }
+  | {
+      kind: "course_change";
+      /** The destination the journey was heading for before it turned. */
+      abandoned_location_id: string;
+      abandoned_astronomy_system_id: string;
+      turn: CourseChangeTurn;
+    };
+
+/**
+ * ADR-0037: a stop at a `transit` location, as the journey is known at the
+ * soft ceiling (hard ceiling: read chapters only).
+ */
+export interface CharacterTransitState {
+  transit_location_id: string;
+  origin_astronomy_system_id: string | null;
+  destination_location_id: string | null;
+  destination_astronomy_system_id: string | null;
+  course_change: Extract<TravelLegPath, { kind: "course_change" }> | null;
+}
+
 export interface CharacterTravelStop {
   location_id: string;
   source_chapter: string;
@@ -155,12 +198,29 @@ export interface CharacterTravelStop {
   /** Stable source-array order for otherwise identical appearances. */
   appearance_index: number;
   astronomy_system_id: string | null;
+  /** ADR-0037: the resolved shape of the leg arriving here; absent: straight. */
+  route?: TravelLegPath;
+  /**
+   * ADR-0037: for an arrival that ends a transit journey
+   * (`route.transit_location_id`), the journey's origin system, which is the
+   * leg's departure even though the previous stop is the unmapped transit.
+   */
+  route_origin_astronomy_system_id?: string;
+  /** ADR-0037: set on a stop at a `transit` location. */
+  transit?: CharacterTransitState;
 }
 
 export interface CharacterTravelLeg {
   from_astronomy_system_id: string;
   to_astronomy_system_id: string;
   arrival: CharacterTravelStop;
+  /** ADR-0037: the non-direct shape; absent means a straight leg. */
+  path?: TravelLegPath;
+  /**
+   * ADR-0037: the journey is still under way at the soft ceiling: drawn
+   * dashed with an arrowhead toward the destination as projected there.
+   */
+  in_transit?: true;
 }
 
 export function characterAncestors(
@@ -460,6 +520,7 @@ export function projectCharacterTravelHistories(
     (chapter) => compareNarrativeChapters(chapterId(chapter), readThrough) <= 0,
   );
   const stopsByCharacter = new Map<string, CharacterTravelStop[]>();
+  const routesByStop = new Map<CharacterTravelStop, NarrativeRecord>();
   const appearanceDates = new Set<string>();
   for (const chapter of chapters) {
     const effectiveDate = chapterDate(chapter);
@@ -480,13 +541,16 @@ export function projectCharacterTravelHistories(
       const locationId = appearance.location_id ?? chapter.location_id;
       if (typeof locationId !== "string") continue;
       const stops = stopsByCharacter.get(characterId) ?? [];
-      stops.push({
+      const stop: CharacterTravelStop = {
         location_id: locationId,
         source_chapter: sourceChapter,
         effective_date: effectiveDate,
         appearance_index: appearanceIndex,
         astronomy_system_id: null,
-      });
+      };
+      if (isPlainRecord(appearance.route))
+        routesByStop.set(stop, appearance.route);
+      stops.push(stop);
       stopsByCharacter.set(characterId, stops);
       appearanceDates.add(effectiveDate);
     }
@@ -497,6 +561,10 @@ export function projectCharacterTravelHistories(
       projectHistoricalLocations(indexes.zeroStateEntities, chapters, date),
     ]),
   );
+  // ADR-0037: a transit stop shows the journey as known at the soft ceiling
+  // (its date-gated destination and any course change), never later.
+  const transitDate = softCeiling ?? null;
+  let transitProjection: HistoricalLocationProjection | null = null;
   for (const stops of stopsByCharacter.values()) {
     for (const stop of stops) {
       const projection = historicalLocationsByDate.get(stop.effective_date);
@@ -507,10 +575,192 @@ export function projectCharacterTravelHistories(
             stop.location_id,
           )
         : null;
+      if (!projection) continue;
+      const route = routesByStop.get(stop);
+      if (route)
+        resolveStopRoute(
+          stop,
+          route,
+          projection,
+          chapters,
+          stop.effective_date,
+        );
+      if (projection.locations.get(stop.location_id)?.kind === "transit") {
+        const date = transitDate ?? stop.effective_date;
+        const atDate =
+          transitDate === null
+            ? projection
+            : (transitProjection ??= projectHistoricalLocations(
+                indexes.zeroStateEntities,
+                chapters,
+                transitDate,
+              ));
+        stop.transit = resolveTransitState(
+          stop.location_id,
+          atDate,
+          chapters,
+          date,
+        );
+      }
     }
     stops.sort(travelPresentationOrdering);
   }
   return stopsByCharacter;
+}
+
+function isPlainRecord(value: unknown): value is NarrativeRecord {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function mappedSystemAt(
+  projection: HistoricalLocationProjection,
+  locationId: unknown,
+): string | null {
+  if (typeof locationId !== "string") return null;
+  const location = projection.locations.get(locationId);
+  if (!location || location.kind === "transit") return null;
+  return mappedSystemIdFromHistoricalLocations(
+    projection.locations,
+    projection.indeterminateLocationIds,
+    locationId,
+  );
+}
+
+interface TransitCourse {
+  originId: string | null;
+  destinationId: string | null;
+  change: { abandonedId: string | null; turn: CourseChangeTurn } | null;
+}
+
+/**
+ * ADR-0037: a transit journey's origin, destination and course change from the
+ * given (already hard-ceiling-limited) chapters whose dates are eligible at
+ * `date`, in reading order. Null when the journey is not introduced by then.
+ */
+function transitCourseAt(
+  chapters: readonly NarrativeRecord[],
+  transitId: string,
+  date: string,
+): TransitCourse | null {
+  let course: TransitCourse | null = null;
+  const stringOrNull = (value: unknown) =>
+    typeof value === "string" ? value : null;
+  for (const chapter of chapters) {
+    if (!isNarrativeDateEligible(chapterDate(chapter), date)) continue;
+    for (const candidate of (chapter.introducing as unknown[] | undefined) ??
+      []) {
+      if (!isPlainRecord(candidate) || candidate.id !== transitId) continue;
+      course = {
+        originId: stringOrNull(candidate.origin_location_id),
+        destinationId: stringOrNull(candidate.destination_location_id),
+        change: null,
+      };
+    }
+    if (!course) continue;
+    for (const candidate of (chapter.updates as unknown[] | undefined) ?? []) {
+      if (!isPlainRecord(candidate) || candidate.entity_id !== transitId)
+        continue;
+      if ("origin_location_id" in candidate)
+        course.originId = stringOrNull(candidate.origin_location_id);
+      if ("destination_location_id" in candidate) {
+        const prior = course.destinationId;
+        course.destinationId = stringOrNull(candidate.destination_location_id);
+        if (isPlainRecord(candidate.course_change))
+          course.change = {
+            abandonedId: prior,
+            turn: candidate.course_change.turn as CourseChangeTurn,
+          };
+      }
+    }
+  }
+  return course;
+}
+
+function resolvedCourseChange(
+  course: TransitCourse,
+  projection: HistoricalLocationProjection,
+): Extract<TravelLegPath, { kind: "course_change" }> | null {
+  if (!course.change?.abandonedId) return null;
+  const abandoned = mappedSystemAt(projection, course.change.abandonedId);
+  return abandoned
+    ? {
+        kind: "course_change",
+        abandoned_location_id: course.change.abandonedId,
+        abandoned_astronomy_system_id: abandoned,
+        turn: course.change.turn,
+      }
+    : null;
+}
+
+function resolveTransitState(
+  transitId: string,
+  projection: HistoricalLocationProjection,
+  chapters: readonly NarrativeRecord[],
+  date: string,
+): CharacterTransitState | undefined {
+  const course = transitCourseAt(chapters, transitId, date);
+  if (!course) return undefined;
+  return {
+    transit_location_id: transitId,
+    origin_astronomy_system_id: mappedSystemAt(projection, course.originId),
+    destination_location_id: course.destinationId,
+    destination_astronomy_system_id: mappedSystemAt(
+      projection,
+      course.destinationId,
+    ),
+    course_change: resolvedCourseChange(course, projection),
+  };
+}
+
+/**
+ * ADR-0037: resolves an appearance's authored `route` at the stop's own
+ * moment. Any reference that is unknown, unmapped or indeterminate there
+ * leaves the leg straight, so a curve never hints at an unread place.
+ */
+function resolveStopRoute(
+  stop: CharacterTravelStop,
+  route: NarrativeRecord,
+  projection: HistoricalLocationProjection,
+  chapters: readonly NarrativeRecord[],
+  date: string,
+): void {
+  if (route.shape === "arc") {
+    const away = typeof route.bow_away_from_location_id === "string";
+    const referenceId = away
+      ? route.bow_away_from_location_id
+      : route.bow_toward_location_id;
+    const reference = mappedSystemAt(projection, referenceId);
+    if (reference && typeof referenceId === "string")
+      stop.route = {
+        kind: "arc",
+        bow: route.bow === "wide" ? "wide" : "slight",
+        side: away ? "away" : "toward",
+        reference_location_id: referenceId,
+        reference_astronomy_system_id: reference,
+      };
+    return;
+  }
+  if (route.shape === "via" && Array.isArray(route.via_location_ids)) {
+    const ids = route.via_location_ids.filter(
+      (id): id is string => typeof id === "string",
+    );
+    const systems = ids.map((id) => mappedSystemAt(projection, id));
+    if (ids.length > 0 && systems.every((system) => system !== null))
+      stop.route = {
+        kind: "via",
+        via_location_ids: ids,
+        via_astronomy_system_ids: systems as string[],
+      };
+    return;
+  }
+  if (typeof route.transit_location_id === "string") {
+    const course = transitCourseAt(chapters, route.transit_location_id, date);
+    const origin = course ? mappedSystemAt(projection, course.originId) : null;
+    if (!course || !origin) return;
+    stop.route_origin_astronomy_system_id = origin;
+    const change = resolvedCourseChange(course, projection);
+    if (change) stop.route = change;
+  }
 }
 
 /**
@@ -527,7 +777,43 @@ export function characterTravelStops(
   ];
 }
 
-/** Builds only definite adjacent interstellar legs and collapses repeated endpoint pairs. */
+/**
+ * ADR-0037: keeps a leg's path only when it is consistent with the leg's
+ * endpoints; otherwise the leg is drawn straight.
+ */
+function legPath(
+  path: TravelLegPath | undefined,
+  from: string,
+  to: string,
+): TravelLegPath | undefined {
+  if (!path) return undefined;
+  if (path.kind === "arc")
+    return path.reference_astronomy_system_id === from ||
+      path.reference_astronomy_system_id === to
+      ? undefined
+      : path;
+  if (path.kind === "via") {
+    const via = path.via_astronomy_system_ids;
+    return via.some(
+      (system, index) =>
+        system === from || system === to || via.indexOf(system) !== index,
+    )
+      ? undefined
+      : path;
+  }
+  return path.abandoned_astronomy_system_id === from ||
+    path.abandoned_astronomy_system_id === to
+    ? undefined
+    : path;
+}
+
+/**
+ * Builds only definite adjacent interstellar legs and collapses repeated
+ * endpoint pairs. ADR-0037: an arrival that ends a transit journey departs
+ * from the journey's origin, a non-direct leg keeps its resolved path, and a
+ * final stop at a transit location adds one in-transit leg toward the
+ * destination as projected at the soft ceiling.
+ */
 export function characterTravelLegs(
   stops: readonly CharacterTravelStop[],
 ): CharacterTravelLeg[] {
@@ -542,29 +828,62 @@ export function characterTravelLegs(
       },
       { date: arrival.effective_date, sourceChapter: arrival.source_chapter },
     );
+    const from =
+      arrival.route_origin_astronomy_system_id ?? departure.astronomy_system_id;
     if (
       ordering === null ||
       ordering >= 0 ||
-      !departure.astronomy_system_id ||
+      !from ||
       !arrival.astronomy_system_id ||
-      departure.astronomy_system_id === arrival.astronomy_system_id
+      from === arrival.astronomy_system_id
     ) {
       continue;
     }
+    const path = legPath(arrival.route, from, arrival.astronomy_system_id);
     candidates.push({
-      from_astronomy_system_id: departure.astronomy_system_id,
+      from_astronomy_system_id: from,
       to_astronomy_system_id: arrival.astronomy_system_id,
       arrival,
+      ...(path ? { path } : {}),
+    });
+  }
+  const last = stops.at(-1);
+  const transit = last?.transit;
+  if (
+    last &&
+    transit?.origin_astronomy_system_id &&
+    transit.destination_astronomy_system_id &&
+    transit.origin_astronomy_system_id !==
+      transit.destination_astronomy_system_id
+  ) {
+    const path = legPath(
+      transit.course_change ?? undefined,
+      transit.origin_astronomy_system_id,
+      transit.destination_astronomy_system_id,
+    );
+    candidates.push({
+      from_astronomy_system_id: transit.origin_astronomy_system_id,
+      to_astronomy_system_id: transit.destination_astronomy_system_id,
+      arrival: last,
+      ...(path ? { path } : {}),
+      in_transit: true,
     });
   }
   const latestByPair = new Map<string, CharacterTravelLeg>();
   for (const candidate of candidates) {
-    const key = [
-      candidate.from_astronomy_system_id,
-      candidate.to_astronomy_system_id,
-    ]
-      .sort()
-      .join("\u0000");
+    // Straight legs collapse by unordered endpoint pair, as before. A
+    // non-direct or in-transit leg is its own traversal.
+    const key =
+      candidate.path || candidate.in_transit
+        ? [
+            candidate.from_astronomy_system_id,
+            candidate.to_astronomy_system_id,
+            JSON.stringify(candidate.path ?? null),
+            candidate.in_transit ? "in-transit" : "",
+          ].join("\u0000")
+        : [candidate.from_astronomy_system_id, candidate.to_astronomy_system_id]
+            .sort()
+            .join("\u0000");
     const existing = latestByPair.get(key);
     if (
       !existing ||
@@ -1983,6 +2302,251 @@ function chapterSemanticError(
   return new Error(`Chapter ${chapter} ${pointer}: ${message}`);
 }
 
+/**
+ * ADR-0037 second layer: at the arrival chapter's moment, with the chapters
+ * read so far, the arrival and every arc or via reference lie in mapped
+ * systems other than the arrival's, and a route that ends a transit journey
+ * arrives in the journey's destination system from a mapped origin.
+ */
+function assertTravelRoutesMapped(
+  zeroStateEntities: readonly NarrativeEntity[],
+  chapters: readonly NarrativeRecord[],
+): void {
+  for (const [chapterIndex, chapter] of chapters.entries()) {
+    const routed = ((chapter.appearances as unknown[] | undefined) ?? [])
+      .map((appearance, index) => [appearance, index] as const)
+      .filter(
+        (entry): entry is readonly [NarrativeRecord, number] =>
+          isPlainRecord(entry[0]) && isPlainRecord(entry[0].route),
+      );
+    if (routed.length === 0) continue;
+    const id = chapterId(chapter);
+    const date = chapterDate(chapter);
+    const read = chapters.slice(0, chapterIndex + 1);
+    const projection = projectHistoricalLocations(
+      zeroStateEntities,
+      read,
+      date,
+    );
+    for (const [appearance, appearanceIndex] of routed) {
+      const pointer = `/appearances/${appearanceIndex}/route`;
+      const route = appearance.route as NarrativeRecord;
+      const arrivalId = appearance.location_id ?? chapter.location_id;
+      const arrival = mappedSystemAt(projection, arrivalId);
+      if (!arrival)
+        throw chapterSemanticError(
+          id,
+          pointer,
+          `a route needs an arrival in a mapped system; ${String(arrivalId)} has none at ${date}.`,
+        );
+      const references: [string, unknown][] = [
+        ["bow_away_from_location_id", route.bow_away_from_location_id],
+        ["bow_toward_location_id", route.bow_toward_location_id],
+        ...(Array.isArray(route.via_location_ids)
+          ? route.via_location_ids.map(
+              (reference, index) =>
+                [`via_location_ids/${index}`, reference] as [string, unknown],
+            )
+          : []),
+      ];
+      const viaSystems: string[] = [];
+      for (const [field, reference] of references) {
+        if (reference === undefined) continue;
+        const system = mappedSystemAt(projection, reference);
+        if (!system)
+          throw chapterSemanticError(
+            id,
+            `${pointer}/${field}`,
+            `${String(reference)} is not in a mapped system at ${date}.`,
+          );
+        if (system === arrival)
+          throw chapterSemanticError(
+            id,
+            `${pointer}/${field}`,
+            `${String(reference)} is in the arrival system ${arrival}.`,
+          );
+        if (field.startsWith("via_location_ids")) {
+          if (viaSystems.includes(system))
+            throw chapterSemanticError(
+              id,
+              `${pointer}/${field}`,
+              `via locations must lie in different systems; ${system} repeats.`,
+            );
+          viaSystems.push(system);
+        }
+      }
+      if (typeof route.transit_location_id === "string") {
+        const course = transitCourseAt(read, route.transit_location_id, date);
+        const field = `${pointer}/transit_location_id`;
+        if (!course)
+          throw chapterSemanticError(
+            id,
+            field,
+            `${route.transit_location_id} is not known at ${date}.`,
+          );
+        if (mappedSystemAt(projection, course.destinationId) !== arrival)
+          throw chapterSemanticError(
+            id,
+            field,
+            `the arrival must be in the journey's destination system; ${route.transit_location_id} is heading for ${String(course.destinationId)} at ${date}.`,
+          );
+        const origin = mappedSystemAt(projection, course.originId);
+        if (!origin || origin === arrival)
+          throw chapterSemanticError(
+            id,
+            field,
+            `the journey's origin ${String(course.originId)} must be in a mapped system other than the arrival's.`,
+          );
+      }
+    }
+  }
+}
+
+interface TravelLocationTrack {
+  kind: string | null;
+  destination: string | null;
+  courseChanged: boolean;
+}
+
+/**
+ * ADR-0037 first layer: a `course_change` only on a transit location's
+ * update, with a destination different from the one it replaces, at most once
+ * per journey. Records each location's kind and transit destination.
+ */
+function trackTravelLocations(
+  tracks: Map<string, TravelLocationTrack>,
+  chapter: string,
+  introductions: readonly unknown[],
+  updates: readonly unknown[],
+): void {
+  for (const candidate of introductions) {
+    const introduced = asRecord(candidate, `Introduction in ${chapter}`);
+    if (
+      typeof introduced.id !== "string" ||
+      !introduced.id.startsWith("location:")
+    )
+      continue;
+    tracks.set(introduced.id, {
+      kind: typeof introduced.kind === "string" ? introduced.kind : null,
+      destination:
+        typeof introduced.destination_location_id === "string"
+          ? introduced.destination_location_id
+          : null,
+      courseChanged: false,
+    });
+  }
+  for (const [updateIndex, candidate] of updates.entries()) {
+    const update = asRecord(candidate, `Update in ${chapter}`);
+    const track =
+      typeof update.entity_id === "string"
+        ? tracks.get(update.entity_id)
+        : undefined;
+    if (!track) continue;
+    if (typeof update.kind === "string") track.kind = update.kind;
+    if (update.course_change !== undefined) {
+      const pointer = `/updates/${updateIndex}/course_change`;
+      if (track.kind !== "transit")
+        throw chapterSemanticError(
+          chapter,
+          pointer,
+          `course_change is only allowed on a transit location: ${String(update.entity_id)}.`,
+        );
+      if (track.courseChanged)
+        throw chapterSemanticError(
+          chapter,
+          pointer,
+          `${String(update.entity_id)} already changed course; author one course change per transit journey.`,
+        );
+      if (update.destination_location_id === track.destination)
+        throw chapterSemanticError(
+          chapter,
+          pointer,
+          `a course change must name a new destination_location_id, not ${String(track.destination)}.`,
+        );
+      track.courseChanged = true;
+    }
+    if ("destination_location_id" in update)
+      track.destination =
+        typeof update.destination_location_id === "string"
+          ? update.destination_location_id
+          : null;
+  }
+}
+
+/**
+ * ADR-0037 first layer for `appearance.route`: every reference is an
+ * available location, arc and via references are not transit locations and
+ * never the arrival itself, and `transit_location_id` names a transit journey.
+ * The second layer (`assertTravelRoutesMapped`) checks mapped systems.
+ */
+function assertAppearanceRoute(
+  appearance: NarrativeRecord,
+  chapter: string,
+  pointer: string,
+  defaultLocationId: string,
+  availableIds: ReadonlySet<string>,
+  tracks: ReadonlyMap<string, TravelLocationTrack>,
+): void {
+  const route = appearance.route;
+  if (route === undefined) return;
+  const record = asRecord(route, `Route in ${chapter}`);
+  const arrival =
+    typeof appearance.location_id === "string"
+      ? appearance.location_id
+      : defaultLocationId;
+  const references: [string, unknown][] = [
+    ["bow_away_from_location_id", record.bow_away_from_location_id],
+    ["bow_toward_location_id", record.bow_toward_location_id],
+    ...(Array.isArray(record.via_location_ids)
+      ? record.via_location_ids.map(
+          (id, index) => [`via_location_ids/${index}`, id] as [string, unknown],
+        )
+      : []),
+  ];
+  for (const [field, reference] of references) {
+    if (reference === undefined) continue;
+    if (typeof reference !== "string" || !availableIds.has(reference))
+      throw chapterSemanticError(
+        chapter,
+        `${pointer}/${field}`,
+        `route references unavailable location ${String(reference)}.`,
+      );
+    if (reference === arrival)
+      throw chapterSemanticError(
+        chapter,
+        `${pointer}/${field}`,
+        `route reference must not be the arrival location ${reference}.`,
+      );
+    if (tracks.get(reference)?.kind === "transit")
+      throw chapterSemanticError(
+        chapter,
+        `${pointer}/${field}`,
+        `route reference must be a mapped place, not transit location ${reference}.`,
+      );
+  }
+  const transitId = record.transit_location_id;
+  if (transitId !== undefined) {
+    if (typeof transitId !== "string" || !availableIds.has(transitId))
+      throw chapterSemanticError(
+        chapter,
+        `${pointer}/transit_location_id`,
+        `route references unavailable location ${String(transitId)}.`,
+      );
+    if (tracks.get(transitId)?.kind !== "transit")
+      throw chapterSemanticError(
+        chapter,
+        `${pointer}/transit_location_id`,
+        `${transitId} is not a transit location.`,
+      );
+    if (transitId === arrival)
+      throw chapterSemanticError(
+        chapter,
+        `${pointer}/transit_location_id`,
+        "a route ends a transit journey, so the appearance must be at its destination, not in transit.",
+      );
+  }
+}
+
 const summarySentenceAbbreviations = new Set([
   "dr",
   "jr",
@@ -2031,6 +2595,8 @@ const updateMetadataKeys = [
   "supersedes",
   // ADR-0036: a technology Chronicle milestone label, not an entity property.
   "milestone",
+  // ADR-0037: marks a transit destination write as a mid-flight course change.
+  "course_change",
 ];
 
 /**
@@ -2594,6 +3160,16 @@ function validateNarrativeCorpusSemantics(
   // by label or by the target's name in that chapter), not as raw markup.
   const summaryNameHistory = buildNameHistory(zeroStateEntities, chapters);
   const chapterIds = new Set<string>();
+  // ADR-0037: each location's kind and transit journey, in reading order.
+  const travelLocations = new Map<string, TravelLocationTrack>();
+  for (const entity of zeroStateEntities) {
+    if (entity.entity_type === "location")
+      travelLocations.set(entity.id, {
+        kind: typeof entity.kind === "string" ? entity.kind : null,
+        destination: null,
+        courseChanged: false,
+      });
+  }
   for (const chapter of chapters) {
     const id = chapterId(chapter);
     if (chapterIds.has(id))
@@ -2814,14 +3390,24 @@ function validateNarrativeCorpusSemantics(
         );
       }
     }
-    for (const candidate of (chapter.appearances as unknown[] | undefined) ??
-      []) {
+    trackTravelLocations(travelLocations, id, introductions, updates);
+    for (const [appearanceIndex, candidate] of (
+      (chapter.appearances as unknown[] | undefined) ?? []
+    ).entries()) {
       const appearance = asRecord(candidate, `Appearance in ${id}`);
       assertReferencesResolve(
         appearance,
         availableAfterIntroductions,
         assetIds,
         `Appearance in ${id}`,
+      );
+      assertAppearanceRoute(
+        appearance,
+        id,
+        `/appearances/${appearanceIndex}/route`,
+        defaultLocationId,
+        availableAfterIntroductions,
+        travelLocations,
       );
     }
     const structuralMentionTargets = new Set<string>([
@@ -2923,6 +3509,7 @@ function validateNarrativeCorpusSemantics(
   if (!options.skipProjectedLocationConstraints) {
     assertProjectedLocationConstraints(zeroStateEntities, chapters);
   }
+  assertTravelRoutesMapped(zeroStateEntities, chapters);
 
   const presentation = corpus.speciesPresentation;
   const styles = Array.isArray(presentation.styles) ? presentation.styles : [];
