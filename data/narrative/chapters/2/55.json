@@ -43,6 +43,7 @@
     "event:zeta-tucanae-genocide",
     "location:zeta-tucanae",
     "location:sol",
-    "character:hal"
+    "character:hal",
+    "location:dyson-sphere"
   ]
 }

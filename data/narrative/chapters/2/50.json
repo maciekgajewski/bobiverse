@@ -1,7 +1,7 @@
 {
   "chapter": "2.50",
   "title": "50 - Second Expedition",
-  "summary": "[[character:loki]] leads twelve stealthy Version-4 Bobs back into [[location:82-eridani]] to finish the job the first expedition began, scouting with [[technology:suddar]], drones and [[technology:ship-busters|busters]] linked by [[technology:subspace-communications|SCUT]]. In the [[event:second-battle-at-82-eridani|second battle]], [[character:ernesto-medeiros|Medeiros]] answers with cloaked nukes, drones that shrug off [[technology:plasma-spike|plasma spikes]] and a passive barrage that destroys [[character:jeffrey]], [[character:milton]] and [[character:zeke]]. [[character:verne]] works out how Medeiros steers his [[organization:brazilian-empire|Brazilian]] [[technology:ami|AMIs]]; split tactics and jamming confuse them until Medeiros gives himself away, and a buster death squad released by Verne and [[character:surly]] destroys his two vessels. After an eighteen-hour mop-up [[character:elmer]] declares the system clear, Surly sends out [[technology:hunter-seekers]], and [[character:hank]] identifies the wrecks as an Alpha Centauri design, proof of at least three separate Medeiros launches. The survey finds two habitable planets and a barely habitable moon, and colony ships bound for Vulcan may be redirected here.",
+  "summary": "[[character:loki]] leads twelve stealthy Version-4 Bobs back into [[location:82-eridani]] to finish the job the first expedition began, scouting with [[technology:suddar]], drones and [[technology:ship-busters|busters]] linked by [[technology:subspace-communications|SCUT]]. In the [[event:second-battle-at-82-eridani|second battle]], [[character:ernesto-medeiros|Medeiros]] answers with cloaked nukes, drones that shrug off [[technology:plasma-spike|plasma spikes]] and a passive barrage that destroys [[character:jeffrey]], [[character:milton]] and [[character:zeke]]. [[character:verne]] works out how Medeiros steers his [[organization:brazilian-empire|Brazilian]] [[technology:ami|AMIs]]; split tactics and jamming confuse them until Medeiros gives himself away, and a buster death squad released by Verne and [[character:surly]] destroys his two vessels. After an eighteen-hour mop-up [[character:elmer]] declares the system clear, Surly sends out [[technology:hunter-seekers]], and [[character:hank]] identifies the wrecks as an [[location:alpha-centauri|Alpha Centauri]] design, proof of at least three separate Medeiros launches. The survey finds two habitable planets and a barely habitable moon, and colony ships bound for [[location:vulcan|Vulcan]] may be redirected here.",
   "date": "2195-11",
   "location_id": "location:82-eridani",
   "introducing": [
@@ -165,6 +165,8 @@
     "technology:plasma-spike",
     "technology:ship-busters",
     "technology:subspace-communications",
-    "technology:suddar"
+    "technology:suddar",
+    "location:alpha-centauri",
+    "location:vulcan"
   ]
 }

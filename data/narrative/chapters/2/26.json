@@ -1,7 +1,7 @@
 {
   "chapter": "2.26",
   "title": "26 - Selling Poseidon",
-  "summary": "At a remote session of Earth's survivor delegates, [[character:riker]], present through an avatar, trades barbs with [[character:ambassador-gerrold|Ambassador Gerrold]] over the failure to stop the attacks. He reports that the destroyed [[technology:kudzu-gardens|farm donut]] will take a few months to replace and the farm must be regrown, so rations will be short but no one will starve, and he publicly belittles [[organization:vehement]] as merely lucky, as bait to provoke it, while Guppy monitors every communication. The emigration debate goes nowhere: the Maldives and Micronesia have nearly secured [[location:eta-cassiopeiae-3|Poseidon]] but cannot recruit the six hundred more colonists they need, and others want the unfinished colony ships for Vulcan or Romulus. Guppy finds one anomalous tight-beam signal, sent from a remote part of New Zealand to [[character:homer]]; recalling how withdrawn and humourless Homer has become, Riker suspects he is helping the attackers, or is not Homer at all, and asks Charles to meet in person.",
+  "summary": "At a remote session of Earth's survivor delegates, [[character:riker]], present through an avatar, trades barbs with [[character:ambassador-gerrold|Ambassador Gerrold]] over the failure to stop the attacks. He reports that the destroyed [[technology:kudzu-gardens|farm donut]] will take a few months to replace and the farm must be regrown, so rations will be short but no one will starve, and he publicly belittles [[organization:vehement]] as merely lucky, as bait to provoke it, while Guppy monitors every communication. The emigration debate goes nowhere: the Maldives and Micronesia have nearly secured [[location:eta-cassiopeiae-3|Poseidon]] but cannot recruit the six hundred more colonists they need, and others want the unfinished colony ships for [[location:vulcan|Vulcan]] or [[location:romulus|Romulus]]. Guppy finds one anomalous tight-beam signal, sent from a remote part of New Zealand to [[character:homer]]; recalling how withdrawn and humourless Homer has become, Riker suspects he is helping the attackers, or is not Homer at all, and asks Charles to meet in person.",
   "date": "2175-12",
   "location_id": "location:sol",
   "updates": [
@@ -37,6 +37,8 @@
   "mentions": [
     "organization:vehement",
     "technology:guppi-interface",
-    "technology:kudzu-gardens"
+    "technology:kudzu-gardens",
+    "location:vulcan",
+    "location:romulus"
   ]
 }

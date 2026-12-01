@@ -1,7 +1,7 @@
 {
   "chapter": "3.70",
   "title": "70 - Extermination",
-  "summary": "As [[character:icarus]] and [[character:daedalus]] close on Gliese 877, [[technology:guppi-interface|Guppy]] handles incoming traffic that Icarus can barely follow under time dilation. Icarus sends a [[technology:backup|backup]], leaves [[technology:vr|VR]], and orders Guppy to warn the local Bobs away. The pair synchronize their approach from opposite sides, release their payloads, and flee in opposite directions. [[technology:suddar|SUDDAR]] detects the unfinished Dyson sphere. The former [[location:ee-1|innermost planet of Epsilon Eridani]] and the former largest moon of [[location:ee-3|its third planet]] hit opposite poles of the star simultaneously at nearly light speed. The impacts drive shock waves inward, intensifying fusion until the star explodes. Icarus estimates that radiation sterilizes the system in about 90 minutes and that the expanding star takes three hours to engulf it. The two must keep up their relativistic flight for several light-years before considering slowing down. Icarus dedicates the strike to the [[species:pav|Pav]] and other species killed by the [[species:others|Others]].",
+  "summary": "As [[character:icarus]] and [[character:daedalus]] close on [[location:gliese-877]], [[technology:guppi-interface|Guppy]] handles incoming traffic that Icarus can barely follow under time dilation. Icarus sends a [[technology:backup|backup]], leaves [[technology:vr|VR]], and orders Guppy to warn the local Bobs away. The pair synchronize their approach from opposite sides, release their payloads, and flee in opposite directions. [[technology:suddar|SUDDAR]] detects the unfinished [[location:dyson-sphere|Dyson sphere]]. The former [[location:ee-1|innermost planet of Epsilon Eridani]] and the former largest moon of [[location:ee-3|its third planet]] hit opposite poles of the star simultaneously at nearly light speed. The impacts drive shock waves inward, intensifying fusion until the star explodes. Icarus estimates that radiation sterilizes the system in about 90 minutes and that the expanding star takes three hours to engulf it. The two must keep up their relativistic flight for several light-years before considering slowing down. Icarus dedicates the strike to the [[species:pav|Pav]] and other species killed by the [[species:others|Others]].",
   "date": "2257-04",
   "location_id": "location:gliese-877",
   "introducing": [
@@ -25,11 +25,17 @@
     },
     {
       "entity_id": "location:ee-1",
-      "state": "Removed from its original system, the planet is destroyed after striking Gliese 877’s north pole."
+      "state": "Removed from its original system, the planet is destroyed after striking [[location:gliese-877|Gliese 877]]’s north pole."
     },
     {
       "entity_id": "location:gliese-877",
-      "state": "Impacts at both stellar poles drive a fusion surge and an explosion. Icarus gives roughly 90 minutes for radiation to sterilize the system and three hours for the expanding star to engulf it."
+      "state": "Impacts at both stellar poles drive a fusion surge and an explosion. Icarus gives roughly 90 minutes for radiation to sterilize the system and three hours for the expanding star to engulf it.",
+      "colony_of": []
+    },
+    {
+      "entity_id": "location:dyson-sphere",
+      "prominent": false,
+      "state": "Destroyed when the star exploded during the [[event:destruction-of-gliese-877]]."
     }
   ],
   "appearances": [

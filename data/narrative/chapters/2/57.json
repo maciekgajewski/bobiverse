@@ -1,7 +1,7 @@
 {
   "chapter": "2.57",
   "title": "57 - Moot",
-  "summary": "[[character:bill]] chairs a moot on the [[species:others|Others]]: they captured the Chinese probe, speak Mandarin and know where [[location:earth]] and Epsilon Eridani are. Bruce is hailed as the new distance champion, [[character:hal]] is thanked for testing the new HEAVEN design, [[character:garfield]] explains the armada's SUDDAR power beaming and the Others' hive biology, and Bill unveils images of an Other. Afterwards [[character:mario]] reports the Others' fast harvest of [[location:gliese-54]] and Bill urges preparing for an attack on Earth.",
+  "summary": "[[character:bill]] chairs a moot on the [[species:others|Others]]: they captured the Chinese probe, speak Mandarin and know where [[location:earth]] and [[location:epsilon-eridani|Epsilon Eridani]] are. Bruce is hailed as the new distance champion, [[character:hal]] is thanked for testing the new HEAVEN design, [[character:garfield]] explains the armada's SUDDAR power beaming and the Others' hive biology, and Bill unveils images of an Other. Afterwards [[character:mario]] reports the Others' fast harvest of [[location:gliese-54]] and Bill urges preparing for an attack on Earth.",
   "date": "2204-10",
   "location_id": "location:epsilon-eridani",
   "updates": [
@@ -15,7 +15,7 @@
     },
     {
       "entity_id": "character:hal",
-      "current_state": "At [[character:bill]]'s moot he is cheered for proving the new HEAVEN design against the Death Asteroids, and suggests that the [[species:others|Others]]' need to live in large groups explains their building a Dyson sphere."
+      "current_state": "At [[character:bill]]'s moot he is cheered for proving the new HEAVEN design against the Death Asteroids, and suggests that the [[species:others|Others]]' need to live in large groups explains their building a [[location:dyson-sphere|Dyson sphere]]."
     },
     {
       "entity_id": "character:garfield",
