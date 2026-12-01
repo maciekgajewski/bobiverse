@@ -306,18 +306,12 @@
       "kind": "location",
       "name": "Dyson Sphere",
       "aliases": [],
-      "mentions": [
-        "2.38",
-        "2.39",
-        "2.55",
-        "2.57",
-        "2.77",
-        "3.47",
-        "3.49",
-        "3.70"
-      ],
+      "mentions": ["2.38"],
       "note": "Others' megastructure. Plain mentions 2.38, 2.39, 2.55, 2.57. 2.77: Andrew expects the Others to keep building it despite their Sol plans (claim 058).",
-      "promotion": null
+      "promotion": {
+        "chapter": "2.39",
+        "entity_id": "location:dyson-sphere"
+      }
     },
     {
       "id": "candidate:earth-moon-l5",

@@ -1,7 +1,7 @@
 {
   "chapter": "3.47",
   "title": "47 - Foreboding",
-  "summary": "[[character:riker]] serves [[character:bill]] a simulated whiskey from [[location:vulcan]], known for drinks in both physical and virtual form. They discuss the [[species:others|Others]]' inactivity. The Brodeur family's distillery is funding ships run by [[technology:ami|AMIs]] to open trade between systems, a project Riker thinks may be premature but sees as good for morale. Bill says the Others have made no further attempts against their outer monitoring drones and worries they might capture new technology from a probe inside [[location:gliese-877]]. Riker proposes sending as many probes as they can build on varied courses and at different speeds. They would use [[technology:surge-drive|SURGE]] and basic [[technology:suddar|SUDDAR]], with neither [[technology:subspace-communications|SCUT]] nor cloaking. A coating would make them look like asteroid debris to casual scans, radar and visual inspection. They would save readings for pickup on exit or transmit and destroy themselves if they detect something approaching. Bill backs taking the proposal to [[character:mario]], who can make the probes with his [[technology:autofactory|autofactories]] and agrees to start. Riker allows that the probes may see only further construction on the Dyson Sphere, but wants warning if a fleet is being readied.",
+  "summary": "[[character:riker]] serves [[character:bill]] a simulated whiskey from [[location:vulcan]], known for drinks in both physical and virtual form. They discuss the [[species:others|Others]]' inactivity. The Brodeur family's distillery is funding ships run by [[technology:ami|AMIs]] to open trade between systems, a project Riker thinks may be premature but sees as good for morale. Bill says the Others have made no further attempts against their outer monitoring drones and worries they might capture new technology from a probe inside [[location:gliese-877]]. Riker proposes sending as many probes as they can build on varied courses and at different speeds. They would use [[technology:surge-drive|SURGE]] and basic [[technology:suddar|SUDDAR]], with neither [[technology:subspace-communications|SCUT]] nor cloaking. A coating would make them look like asteroid debris to casual scans, radar and visual inspection. They would save readings for pickup on exit or transmit and destroy themselves if they detect something approaching. Bill backs taking the proposal to [[character:mario]], who can make the probes with his [[technology:autofactory|autofactories]] and agrees to start. Riker allows that the probes may see only further construction on the [[location:dyson-sphere|Dyson Sphere]], but wants warning if a fleet is being readied.",
   "date": "2240-12",
   "location_id": "location:sol",
   "updates": [
@@ -48,6 +48,7 @@
     "technology:surge-drive",
     "technology:suddar",
     "technology:subspace-communications",
-    "technology:autofactory"
+    "technology:autofactory",
+    "location:dyson-sphere"
   ]
 }

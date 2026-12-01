@@ -17,7 +17,18 @@
       "name": "Wally",
       "replicant_of": "character:robert-johansson",
       "description": "A Bob replicant linked into the SCUT network who takes part in [[character:bill]]'s Bob-moots on the threat from the [[species:others|Others]].",
-      "current_state": "At the 2188 Bob-moot he pressed the Bobs to decide whether, and how far, to go to war with the Others, and pointed out that they are building a Dyson sphere."
+      "current_state": "At the 2188 Bob-moot he pressed the Bobs to decide whether, and how far, to go to war with the Others, and pointed out that they are building a [[location:dyson-sphere|Dyson sphere]]."
+    },
+    {
+      "id": "location:dyson-sphere",
+      "name": "Dyson Sphere",
+      "kind": "megastructure",
+      "first_mentioned": "2.38",
+      "parent_location_id": "location:gliese-877",
+      "parent_relation": "orbits",
+      "prominent": true,
+      "description": "A megastructure the [[species:others|Others]] have begun around the star of [[location:gliese-877]]. Large constructs stand spaced on a spherical shell inward of [[location:gliese-877-1|the system's innermost planet]], still in an early stage of construction.",
+      "state": "Under construction, with heavy traffic in the orbit just inside [[location:gliese-877-1]]."
     }
   ],
   "updates": [
@@ -27,7 +38,7 @@
     },
     {
       "entity_id": "character:garfield",
-      "current_state": "At [[character:bill]]'s Bob-moot he named the [[species:others|Others]]' big weapon platform the Death Asteroid, guessing it is mostly fusion reactors and accumulators; since it has never fired twice in one encounter, he wants to bait it with a decoy. He expects the Others to keep raiding systems for their Dyson sphere."
+      "current_state": "At [[character:bill]]'s Bob-moot he named the [[species:others|Others]]' big weapon platform the Death Asteroid, guessing it is mostly fusion reactors and accumulators; since it has never fired twice in one encounter, he wants to bait it with a decoy. He expects the Others to keep raiding systems for their [[location:dyson-sphere|Dyson sphere]]."
     },
     {
       "entity_id": "character:hungry",
@@ -35,7 +46,7 @@
     },
     {
       "entity_id": "character:hal",
-      "current_state": "He is active again; his data on the [[species:others|Others]]' weapon set off debate among the Bobs. Wanting to get back at the Others for killing him, he has volunteered for [[character:mario]]'s probe test of [[character:thor]]'s shielding design, and he estimates their Dyson sphere needs about another hundred systems.",
+      "current_state": "He is active again; his data on the [[species:others|Others]]' weapon set off debate among the Bobs. Wanting to get back at the Others for killing him, he has volunteered for [[character:mario]]'s probe test of [[character:thor]]'s shielding design, and he estimates their [[location:dyson-sphere|Dyson sphere]] needs about another hundred systems.",
       "status_events": [
         {
           "date": "2188-08",

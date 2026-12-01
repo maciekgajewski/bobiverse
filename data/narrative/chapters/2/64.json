@@ -15,7 +15,7 @@
     },
     {
       "entity_id": "location:gliese-877",
-      "state": "The Others are building a Dyson sphere, and a battle group guards the inner system. Bob surveillance now covers the system's perimeter well enough to detect any departures."
+      "state": "The Others are building a [[location:dyson-sphere|Dyson sphere]], and a battle group guards the inner system. Bob surveillance now covers the system's perimeter well enough to detect any departures."
     },
     {
       "entity_id": "character:garfield",
