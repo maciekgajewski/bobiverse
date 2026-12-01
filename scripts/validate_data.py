@@ -17,6 +17,7 @@ from astronomy_pipeline import (
     CLASSICAL_NAMES_COLUMNS,
     CNS5_COLUMNS,
     GAIA_COLUMNS,
+    GAIA_TAP_ENDPOINTS,
     GCNS_COLUMNS,
     LY_PER_PC,
     WDS_FORMAT_URL,
@@ -81,7 +82,7 @@ EXPECTED_SOURCE_CONTRACTS = {
     "gcns": ("https://dc.g-vo.org/tap/sync", "gcns.main"),
     "cns5": ("https://dc.g-vo.org/tap/sync", "cns5update.main"),
     "gaia_dr3": (
-        "https://gea.esac.esa.int/tap-server/tap/sync",
+        GAIA_TAP_ENDPOINTS,
         "gaiadr3.gaia_source + pinned left joins",
     ),
     "classical_names": (

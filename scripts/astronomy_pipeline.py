@@ -86,6 +86,12 @@ from classical_names import (
 
 GAVO_URL = "https://dc.g-vo.org/tap/sync"
 GAIA_URL = "https://gea.esac.esa.int/tap-server/tap/sync"
+GAIA_ARI_URL = "https://gaia.ari.uni-heidelberg.de/tap/sync"
+# Ordered Gaia DR3 TAP endpoints serving the identical ``gaiadr3`` schema. The
+# primary ESA archive is tried first; when it is down or answers with anything but
+# a valid CSV result, the whole enrichment is re-run on the next mirror. See
+# docs/data/astronomy-pipeline.md (Upstream outages and mirror fallback).
+GAIA_TAP_ENDPOINTS = (GAIA_URL, GAIA_ARI_URL)
 WDS_URL = "https://www.astro.gsu.edu/wds/Webtextfiles/wds_precise.txt"
 WDS_FORMAT_URL = "https://www.astro.gsu.edu/wds/Webtextfiles/wdsweb_format.txt"
 LY_PER_PC = 3.261563777
@@ -243,10 +249,82 @@ def tap_csv(
     open_request = opener.open if opener is not None else urllib.request.urlopen
     with open_request(request, timeout=180) as response:
         raw = response.read()
-    reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
-    if reader.fieldnames is None:
-        raise ValueError("TAP response has no CSV header")
-    return list(reader)
+        headers = getattr(response, "headers", None)
+        content_type = headers.get("Content-Type", "") if headers is not None else ""
+    return parse_tap_csv(raw, content_type=content_type or "")
+
+
+class TapResponseError(ValueError):
+    """A TAP endpoint answered, but not with a usable CSV result."""
+
+
+def parse_tap_csv(
+    raw: bytes,
+    *,
+    content_type: str = "",
+    expected_columns: list[str] | None = None,
+) -> list[dict[str, str]]:
+    """Parse a TAP CSV body, rejecting HTML/VOTable error or outage pages.
+
+    Archives under maintenance can answer HTTP 200 with an HTML landing page, and
+    TAP services report query errors as VOTable XML. Neither is a CSV result, so
+    both raise ``TapResponseError`` instead of being parsed as data.
+    """
+    leading = raw.lstrip()[:512].lower()
+    if "html" in content_type.lower() or leading.startswith((b"<!doctype", b"<html")):
+        raise TapResponseError("TAP response is an HTML page, not CSV")
+    if leading.startswith(b"<"):
+        raise TapResponseError("TAP response is XML (VOTable error or status), not CSV")
+    try:
+        reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+        if reader.fieldnames is None:
+            raise TapResponseError("TAP response has no CSV header")
+        rows = list(reader)
+    except (csv.Error, UnicodeDecodeError) as error:
+        raise TapResponseError(f"TAP response is not valid CSV: {error}") from error
+    if expected_columns is not None and list(reader.fieldnames) != list(expected_columns):
+        raise TapResponseError(
+            "TAP response columns differ from the projected contract: "
+            f"{list(reader.fieldnames)!r}"
+        )
+    return rows
+
+
+def tap_csv_with_fallback(
+    endpoints: Iterable[str],
+    queries: list[str],
+    *,
+    expected_columns: list[str] | None = None,
+) -> tuple[str, list[list[dict[str, str]]]]:
+    """Run every query against the first endpoint that answers all of them.
+
+    Each endpoint must serve the identical schema for the exact ADQL. A transport
+    error, HTTP error status (including 5xx outages), timeout, or non-CSV body on
+    any query abandons that endpoint and re-runs the complete query list on the
+    next one, so one extract always comes from exactly one recorded endpoint.
+    """
+    failures: list[str] = []
+    for endpoint in endpoints:
+        try:
+            results = []
+            for query in queries:
+                rows = tap_csv(endpoint, query)
+                if expected_columns is not None and rows and list(rows[0]) != list(expected_columns):
+                    raise TapResponseError(
+                        "TAP response columns differ from the projected contract: "
+                        f"{list(rows[0])!r}"
+                    )
+                results.append(rows)
+        except (OSError, http.client.HTTPException, ValueError, csv.Error) as error:
+            failures.append(f"{endpoint}: {type(error).__name__}: {error}")
+            print(f"TAP endpoint unavailable, trying the next mirror: {failures[-1]}")
+            continue
+        if failures:
+            print(f"Using TAP mirror {endpoint} after {len(failures)} failed endpoint(s)")
+        return endpoint, results
+    raise RuntimeError(
+        "Every TAP endpoint failed: " + "; ".join(failures)
+    )
 
 
 def vizier_asu_query_failure_message(text: str) -> str | None:
@@ -717,7 +795,8 @@ def gaia_query(ids: list[str]) -> str:
         "LEFT OUTER JOIN gaiadr3.astrophysical_parameters AS ap USING (source_id)",
         "LEFT OUTER JOIN gaiadr3.vari_classifier_result AS vc USING (source_id)",
         f"WHERE g.source_id IN ({identifier_list})",
-        "ORDER BY g.source_id",
+        # Unqualified: USING merges source_id, and ARI rejects g.source_id here.
+        "ORDER BY source_id",
     ])
 
 
@@ -743,6 +822,50 @@ def _write_wds() -> dict[str, Any]:
         "format_sha256": sha256(WDS_FORMAT_PATH), "row_count": len(lines),
         "acknowledgement": ACKNOWLEDGEMENTS["wds"],
     }
+
+
+def pinned_wds_manifest() -> dict[str, Any] | None:
+    """Return the committed WDS manifest when its snapshot files still verify."""
+    manifest_path = SOURCE_DIR / "wds-membership.json"
+    if not (manifest_path.exists() and WDS_PATH.exists() and WDS_FORMAT_PATH.exists()):
+        return None
+    source = dict(read_json(manifest_path).get("source") or {})
+    contents = read_gzip(WDS_PATH)
+    if (
+        source.get("endpoint") != WDS_URL
+        or source.get("format_url") != WDS_FORMAT_URL
+        or source.get("compressed_sha256") != sha256(WDS_PATH)
+        or source.get("uncompressed_sha256") != sha256_bytes(contents)
+        or source.get("format_sha256") != sha256(WDS_FORMAT_PATH)
+        or source.get("row_count") != len([line for line in contents.splitlines() if line.strip()])
+    ):
+        return None
+    source.pop("candidate_row_count", None)
+    source.pop("candidate_sha256", None)
+    return source
+
+
+def fetch_wds_or_reuse_pinned() -> dict[str, Any]:
+    """Download WDS, or reuse the verified pinned snapshot when GSU is unreachable.
+
+    WDS has no equivalent mirror. When its only endpoint fails (outage, timeout,
+    TLS or HTTP error) the committed catalogue bytes are reused unchanged, and the
+    manifest keeps their original retrieval metadata; membership extraction is
+    still recomputed. An unverifiable pinned snapshot fails the refresh.
+    """
+    try:
+        return _write_wds()
+    except (OSError, http.client.HTTPException, ValueError) as error:
+        pinned = pinned_wds_manifest()
+        if pinned is None:
+            raise RuntimeError(
+                f"WDS endpoint failed and the pinned WDS snapshot does not verify: {error}"
+            ) from error
+        print(
+            f"WDS endpoint unavailable ({type(error).__name__}: {error}); reusing the "
+            f"pinned WDS snapshot retrieved at {pinned.get('retrieved_at')}"
+        )
+        return pinned
 
 
 WDS_COORDINATE = re.compile(r"^(\d{2})(\d{2})(\d{2}(?:\.\d+)?)([+-])(\d{2})(\d{2})(\d{2}(?:\.\d+)?)$")
@@ -1898,13 +2021,13 @@ def refresh() -> None:
     selected_ids = sorted({decimal_id(row["source_id"]) for row in gcns} | {decimal_id(row["gaia_dr3_id"]) for row in cns5 if decimal_id(row["gaia_dr3_id"])})
     selected_ids = [identifier for identifier in selected_ids if identifier]
     gaia_rows: list[dict[str, str]] = []
-    queries: list[str] = []
+    chunks = [selected_ids[start:start + 500] for start in range(0, len(selected_ids), 500)]
+    queries: list[str] = [gaia_query(input_ids) for input_ids in chunks]
     query_accounting: list[dict[str, Any]] = []
-    for start in range(0, len(selected_ids), 500):
-        input_ids = selected_ids[start:start + 500]
-        query = gaia_query(input_ids)
-        queries.append(query)
-        returned = tap_csv(GAIA_URL, query)
+    gaia_endpoint, gaia_results = tap_csv_with_fallback(
+        GAIA_TAP_ENDPOINTS, queries, expected_columns=GAIA_COLUMNS
+    )
+    for input_ids, query, returned in zip(chunks, queries, gaia_results):
         query_accounting.append(
             {
                 "adql": query,
@@ -1917,10 +2040,10 @@ def refresh() -> None:
         )
         gaia_rows.extend(returned)
     gaia = normalise_rows(GAIA_COLUMNS, gaia_rows, "source_id")
-    write_extract("gaia_dr3", GAIA_COLUMNS, gaia, manifest("gaia_dr3", endpoint=GAIA_URL, table="gaiadr3.gaia_source + pinned left joins", query="\n\n".join(queries), rows=gaia, columns=GAIA_COLUMNS, extra={"release": "Gaia DR3", "queries": query_accounting, "input_source_id_sha256": sha256_bytes("\n".join(selected_ids).encode()), "unmatched_source_ids": sorted(set(selected_ids) - {row["source_id"] for row in gaia})}))
+    write_extract("gaia_dr3", GAIA_COLUMNS, gaia, manifest("gaia_dr3", endpoint=gaia_endpoint, table="gaiadr3.gaia_source + pinned left joins", query="\n\n".join(queries), rows=gaia, columns=GAIA_COLUMNS, extra={"release": "Gaia DR3", "queries": query_accounting, "input_source_id_sha256": sha256_bytes("\n".join(selected_ids).encode()), "unmatched_source_ids": sorted(set(selected_ids) - {row["source_id"] for row in gaia})}))
     refresh_classical_names_snapshot()
     c20pc_refresh = refresh_c20pc_snapshot()
-    wds_manifest = _write_wds()
+    wds_manifest = fetch_wds_or_reuse_pinned()
     prior_candidates = (
         read_json(CANDIDATES_PATH) if CANDIDATES_PATH.exists() else None
     )
