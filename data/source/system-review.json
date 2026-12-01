@@ -1,16 +1,17 @@
 {
   "schema_version": "1.0.0",
   "accepted_candidate_sha256": "b313dd046c18db144b94799074856bc7964bd5719216996eab85674d8959d97b",
-  "reviewer": "PENDING independent agent astronomy snapshot review (ADR-0023, BE-22 Gamma Leporis A anchor refresh) under Captain-delegated authority; provisionally stamped by the orchestrating developer so the review branch validates, not yet accepted",
+  "reviewer": "Independent agent astronomy snapshot review (ADR-0023, BE-22 Gamma Leporis A anchor refresh) under Captain-delegated authority, with orchestrator confirmation of both checksums and Captain approval of the Gamma Leporis A alias override",
   "reviewed_at": "2026-12-01",
   "notes": {
-    "kind": "adr-0023-acceptance-pending",
+    "kind": "adr-0023-acceptance",
     "previous_accepted_candidate_sha256": "14692b9f0c0122ca0165b83afd26aeca61859c0b5ca3dad3edb32035854dbe40",
     "accepted_candidate_sha256": "b313dd046c18db144b94799074856bc7964bd5719216996eab85674d8959d97b",
-    "reviewers": "Pending: an independent read-only Codex review must recompute both checksums and confirm the permitted change classes before this branch lands; the orchestrator then replaces this provisional attribution.",
-    "source_commit": "21b6033",
+    "reviewers": "An independent Codex review plus the orchestrator; both checksums were recomputed. Maciej approved the \"Gamma Leporis A\" alias override on 1 Dec 2026.",
+    "source_commit": "21b6033a94a04c3ea4bdceece3fd4a9d11abeb61",
     "permitted_changes": "ADR-0016 bootstrap and 20-ly context sphere for stellar-system-002265 (Gamma Leporis); GCNS growth 644 to 672 rows; 28 components adopted ADR-0011 GCNS median Bayesian Cartesian geometry in place of CNS5/Astropy (median 0.0055 pc, max 0.331 pc at stellar-component-002716); refresh metadata; Gaia DR3 enrichment from the ARI mirror with value-identical rows; WDS membership extraction grew 3666 to 3680 rows from the same pinned WDS catalogue bytes.",
-    "prohibited_changes_checked": "No system or component ID added or removed; no name, alias, membership, adopted-component, source-authority, review-override or accepted-WDS change in system-candidates.json.",
+    "prohibited_changes_checked": "No system or component ID added or removed; no name, alias, membership, adopted-component, source-authority, review-override or accepted-WDS change in system-candidates.json. system-review.json records one new alias override: the Captain-approved \"Gamma Leporis A\" alternate on stellar-system-002265.",
+    "captain_approval_gamma_leporis_a": "Maciej, 1 Dec 2026: \"Gamma Leporis A\" is unmapped. Should be. Approves adding that narrative name as a reviewed alias of stellar-system-002265 in system-review.json, keeping the preferred name Gamma Leporis and existing catalogue alternates.",
     "standing_rule_22_nov_2026": "Maciej, 22 Nov 2026: astronomy is physical data, the more precise data is used, accepted positions and checksums are updated without asking him, and bots do the ADR-0023 review.",
     "standing_rule_1_dec_2026": "Maciej, 1 Dec 2026: when an upstream astronomy or data source is down, fall back to an alternate mirror automatically without asking him."
   },
