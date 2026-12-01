@@ -512,18 +512,6 @@
       "promotion": null
     },
     {
-      "id": "candidate:jacques",
-      "kind": "character",
-      "name": "Jacques",
-      "aliases": [],
-      "mentions": ["2.59", "2.60"],
-      "note": "2.59: Bob scout bound for Delta Pavonis in Mario's survey, ~22 months out; tau too high for a timely talk (013-014, 033). 2.60: due in 18 months; could send Claude help (032, 034).",
-      "promotion": {
-        "chapter": "2.63",
-        "entity_id": "character:jacques"
-      }
-    },
-    {
       "id": "candidate:japan",
       "kind": "location",
       "name": "Japan",
