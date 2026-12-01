@@ -94,7 +94,8 @@
     {
       "character_id": "character:mulder",
       "role": "lead",
-      "location_id": "location:eta-cassiopeiae"
+      "location_id": "location:eta-cassiopeiae",
+      "origin_location_id": "location:epsilon-eridani"
     },
     {
       "character_id": "character:spike",

@@ -155,6 +155,17 @@ export function JourneyCard({
         </dd>
         <dt>When</dt>
         <dd className="journey-when">
+          {!journey.departure && leg.arrival.origin_location_id && (
+            // A launch origin: no earlier stop, so no chapter or date.
+            <span className="journey-stop journey-origin">
+              Set out from{" "}
+              {entities.has(leg.arrival.origin_location_id) ? (
+                entityLink(leg.arrival.origin_location_id)
+              ) : (
+                <span>{systemLabel(leg.from_astronomy_system_id)}</span>
+              )}
+            </span>
+          )}
           {journey.departure && (
             <span className="journey-stop">
               Last seen{at(journey.departure)} ·{" "}

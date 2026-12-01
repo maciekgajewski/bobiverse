@@ -62,11 +62,17 @@ decision 8). Landing on `master` and deploying are not authorised yet.
   departure entries.
 - In-transit Bob departures in the exploration layer, superseded by a completed
   Bob arrival in the destination (ADR-0038 decision 8).
+- Launch origins (Maciej, 1 December 2026): optional `origin_location_id` on a
+  character's earliest appearance (schema, `narrative:validate`, data-model
+  and extraction docs), giving the initial leg origin → location with no
+  invented earlier chapter in Travel history, the Journey card and the
+  exploration layer. Mulder's 2.4 appearance launches from Epsilon Eridani.
 - Unit, component, e2e and performance tests. Updates to the technical design.
 
 ## Out of scope
 
-- Leg derivation rules, apart from in-transit exploration corridors.
+- Leg derivation rules, apart from in-transit exploration corridors and
+  launch origins.
 - Search entries, URLs and deep links for journeys.
 - Named or described journeys.
 
@@ -108,3 +114,7 @@ plus CSP before review.
   85.3 ms, frame interval median 33.3 ms either way. The batched
   `LineSegments2` fallback is not needed; the new layer-on scenario in
   `tests/performance/character-travel-selection.spec.ts` guards it.
+- Merged master `862069f` (BE-21 launch-origin stops) with `--no-ff`.
+- Added `origin_location_id` and Mulder's 2.4 origin; at Read through 3.76 the
+  Bob exploration graph is one component rooted at Sol with no unlinked
+  Bob-visited system (`tests/unit/launch-origin.test.ts`).

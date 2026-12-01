@@ -779,6 +779,13 @@ function NarrativeDetails({
                   {routeNote && (
                     <span className="travel-route-note">{routeNote}</span>
                   )}
+                  {stop.origin_location_id &&
+                    stop.origin_astronomy_system_id && (
+                      // A launch origin has no stop of its own.
+                      <span className="travel-route-note travel-origin-note">
+                        {`Set out from ${String(entities.get(stop.origin_location_id)?.name ?? stop.origin_location_id)}`}
+                      </span>
+                    )}
                 </li>
               );
             })}

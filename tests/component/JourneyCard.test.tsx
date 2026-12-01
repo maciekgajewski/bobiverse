@@ -234,6 +234,34 @@ describe("ADR-0038 Journey card", () => {
     ).toContain("Barnard's Star");
   });
 
+  it("shows a launch origin with no departure chapter", async () => {
+    const user = userEvent.setup();
+    const launch = {
+      ...arrival,
+      origin_location_id: solSystem.id,
+      origin_astronomy_system_id: SOL,
+    };
+    const { container, onSelect } = renderJourney({
+      journey: {
+        ...journey,
+        departure: null,
+        leg: { ...leg, arrival: launch },
+      },
+    });
+    const when = container.querySelector(".journey-when") as HTMLElement;
+    expect(when).toHaveTextContent(/^Set out from Fixture Sol/);
+    expect(when).not.toHaveTextContent("Last seen");
+    // Only the arrival has a chapter.
+    expect(
+      within(when).getAllByRole("button", { name: /Chapter/ }),
+    ).toHaveLength(1);
+    await user.click(within(when).getByRole("button", { name: /Fixture Sol/ }));
+    expect(onSelect).toHaveBeenLastCalledWith({
+      kind: "narrative",
+      id: solSystem.id,
+    });
+  });
+
   it("says In transit for a transit journey", () => {
     const { container } = renderJourney({
       journey: {
@@ -279,6 +307,33 @@ describe("ADR-0038 entry points", () => {
       kind: "travel",
       id: `${bob.id}@1.2#0`,
     });
+  });
+
+  it("Travel history names a launch origin on the first stop", () => {
+    render(
+      <ObjectInspector
+        selection={{ kind: "narrative", id: bob.id }}
+        narrativeItem={item(bob)}
+        world={world}
+        systems={[]}
+        assets={{ assets: [] }}
+        onSelect={vi.fn()}
+        onChapterSelect={vi.fn()}
+        travelStops={[
+          {
+            ...arrival,
+            origin_location_id: solSystem.id,
+            origin_astronomy_system_id: SOL,
+          },
+        ]}
+        isJourneyAvailable={() => true}
+        sectionState={{ overview: true, lineage: false, travelHistory: true }}
+      />,
+    );
+    expect(screen.getByText("Set out from Fixture Sol")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Journey arriving in Chapter 1.2" }),
+    ).toBeInTheDocument();
   });
 
   it("Chronicle arrivals and departures link to their journey", async () => {

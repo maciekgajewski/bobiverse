@@ -174,6 +174,10 @@
         "role": { "enum": ["lead", "other"] },
         "location_id": { "$ref": "#/$defs/location_id" },
         "route": { "$ref": "#/$defs/travel_route" },
+        "origin_location_id": {
+          "$ref": "#/$defs/location_id",
+          "description": "Launch origin: on a character's earliest (introducing) appearance only, the location they set out from to reach this appearance's location, when the chapter says so. Draws the initial travel leg origin -> location at this chapter, with no earlier chapter; must differ from the appearance's location and lie in a mapped star system at this chapter's moment."
+        },
         "notable_journey": {
           "const": true,
           "description": "PDM-33: the leg arriving at this appearance is a hand-picked notable journey, drawn in the Bob exploration map layer even when it is not a first arrival. Works for straight and ADR-0037 routed legs alike; omit rather than false."
