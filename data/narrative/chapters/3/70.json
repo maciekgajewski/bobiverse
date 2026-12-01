@@ -1,0 +1,59 @@
+{
+  "chapter": "3.70",
+  "title": "70 - Extermination",
+  "summary": "As [[character:icarus]] and [[character:daedalus]] close on Gliese 877, [[technology:guppi-interface|Guppy]] handles incoming traffic that Icarus can barely follow under time dilation. Icarus sends a [[technology:backup|backup]], leaves [[technology:vr|VR]], and orders Guppy to warn the local Bobs away. The pair synchronize their approach from opposite sides, release their payloads, and flee in opposite directions. [[technology:suddar|SUDDAR]] detects the unfinished Dyson sphere. The former [[location:ee-1|innermost planet of Epsilon Eridani]] and the former largest moon of [[location:ee-3|its third planet]] hit opposite poles of the star simultaneously at nearly light speed. The impacts drive shock waves inward, intensifying fusion until the star explodes. Icarus estimates that radiation sterilizes the system in about 90 minutes and that the expanding star takes three hours to engulf it. The two must keep up their relativistic flight for several light-years before considering slowing down. Icarus dedicates the strike to the [[species:pav|Pav]] and other species killed by the [[species:others|Others]].",
+  "date": "2257-04",
+  "location_id": "location:gliese-877",
+  "introducing": [
+    {
+      "id": "event:destruction-of-gliese-877",
+      "name": "Destruction of Gliese 877",
+      "date": "2257-04",
+      "location_id": "location:gliese-877",
+      "description": "A strike on the [[species:others|Others]]' home system using two bodies from [[location:epsilon-eridani]]. The simultaneous impacts at opposite poles trigger runaway fusion and a stellar explosion whose radiation sterilizes the system.",
+      "participant_ids": ["character:icarus", "character:daedalus"]
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:icarus",
+      "current_state": "He has released Epsilon Eridani’s former innermost planet on a collision course and is fleeing toward the galactic center. He expects to maintain relativistic flight for several light-years before he can consider slowing down."
+    },
+    {
+      "entity_id": "character:daedalus",
+      "current_state": "He has released the former moon on a collision course and is fleeing in the opposite direction from Icarus. He also needs to stay at relativistic speed for several light-years."
+    },
+    {
+      "entity_id": "location:ee-1",
+      "state": "Removed from its original system, the planet is destroyed after striking Gliese 877’s north pole."
+    },
+    {
+      "entity_id": "location:gliese-877",
+      "state": "Impacts at both stellar poles drive a fusion surge and an explosion. Icarus gives roughly 90 minutes for radiation to sterilize the system and three hours for the expanding star to engulf it."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:icarus",
+      "role": "lead",
+      "location_id": "location:gliese-877"
+    },
+    {
+      "character_id": "character:daedalus",
+      "role": "other",
+      "location_id": "location:gliese-877"
+    }
+  ],
+  "mentions": [
+    "character:mario",
+    "species:others",
+    "technology:guppi-interface",
+    "technology:backup",
+    "technology:vr",
+    "location:epsilon-eridani",
+    "technology:suddar",
+    "species:pav",
+    "location:zeta-tucanae",
+    "location:ee-3"
+  ]
+}

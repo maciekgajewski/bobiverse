@@ -1,0 +1,53 @@
+{
+  "chapter": "3.58",
+  "title": "58 - Arrival",
+  "summary": "As [[vessel:hulk-1]] slows in Sol, [[character:herschel]] and [[character:neil]] regain live [[technology:vr|VR]] contact. [[character:riker|Will]], whose own session is full, joins theirs and asks to be called Will. [[technology:jeeves]] serves him coffee as he recalls Neil's suspicion that the [[species:others|Others]] used the surveillance gap at [[location:gliese-877]] to launch a fleet. Will reports that a large force has been detected. He doubts they can defeat it and expects it to reach firing range of [[location:earth]] before they can stop it. Just under fourteen million [[species:human|humans]] remain there, with three million single-occupant stasis pods built locally and five million reported aboard Bellerophon. There is too little time to build larger stasis rooms, which would still need equipment for each occupant. Shuttles can lift a million people per wave, and the carrier has bays ready for more pods. Neil suggests a lottery. Will thinks it may be fairest but favors starting with the largest enclaves and choosing an efficient route between them. He hopes the defenders can protect those left behind.",
+  "date": "2257-04",
+  "location_id": "location:sol",
+  "updates": [
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He has reached Sol with Neil and restored live VR contact. Their carrier is ready for its own pod complement and has bays prepared for additional pods."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He has reached Sol with Herschel and confirms that the carrier is prepared to receive the local pods. He proposes a lottery for the limited evacuation berths."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He now asks to be called Will. He expects the Others to reach weapons range of Earth before they can be stopped. With too few pods for everyone, he favors starting at the largest enclaves and following an efficient route."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "It has reached Sol with five million stasis pods reported aboard. Its crew has set up their pods and prepared several bays for the locally built units, with space planned for up to fourteen million evacuees."
+    },
+    {
+      "entity_id": "location:earth",
+      "state": "Just under fourteen million people remain. Three million stasis pods were built locally and the arriving carrier reports another five million. Shuttles can lift a million people per wave, but the pod shortage leaves almost half the population without places."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "technology:jeeves",
+    "species:others",
+    "location:gliese-877",
+    "species:human"
+  ]
+}

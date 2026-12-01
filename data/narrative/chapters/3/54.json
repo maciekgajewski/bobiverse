@@ -1,0 +1,36 @@
+{
+  "chapter": "3.54",
+  "title": "54 - Party",
+  "summary": "One of Justin's great-granddaughters welcomes [[character:riker]] to a family reunion for [[character:justin-hendricks|Justin]]'s 75th birthday. The gathering means more to Riker than the parties [[character:robert-johansson|the original Bob]] used to dislike. He considers sampling the food to preserve its flavors for [[technology:vr|VR]], but realizes he is putting off seeing Justin. The retired admiral reminds him of [[character:julia-hendricks|Julia]] and [[character:andrea-johansson|Andrea]]. Justin still declines replication. He has little desire for the obligations he sees the Bobs carrying and expects to face death peacefully. When Justin asks why Riker visits less often, Riker admits that both the conflict with the [[species:others|Others]] and his own choices play a part. The memories of relatives who have died remain vivid, particularly those of Julia, and Justin is the only family member he still keeps in touch with. Justin takes comfort in knowing Riker will remember him.",
+  "date": "2257-03",
+  "location_id": "location:romulus",
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He sees less of his family as the conflict with the Others occupies him and memories of relatives who have died weigh on him. Justin is the only relative he still keeps in touch with."
+    },
+    {
+      "entity_id": "character:justin-hendricks",
+      "current_state": "A retired admiral, he celebrates his 75th birthday with his extended family. He still declines replication and expects to face death peacefully."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:sol"
+    },
+    {
+      "character_id": "character:justin-hendricks",
+      "role": "other",
+      "location_id": "location:romulus"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "character:robert-johansson",
+    "character:julia-hendricks",
+    "character:andrea-johansson",
+    "species:others"
+  ]
+}
