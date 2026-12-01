@@ -46,6 +46,10 @@ interface Window {
     legCount: number;
     pulseLayers: number;
     chevrons: number;
+    /** ADR-0037 non-direct legs. */
+    curvedLegs: number;
+    courseChanges: number;
+    inTransitLegs: number;
   };
 }
 
