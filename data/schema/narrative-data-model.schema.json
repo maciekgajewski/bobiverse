@@ -351,6 +351,13 @@
       "properties": {
         "entity_id": { "$ref": "#/$defs/technology_id" },
         "effective_date": { "$ref": "#/$defs/date" },
+        "milestone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\[\\]]*$",
+          "description": "ADR-0036: marks this update as a major update in the technology's Chronicle, with a short original plain-text label (no inline links). Update metadata: it is never an entity property."
+        },
         "name": { "type": "string", "minLength": 1 },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }]

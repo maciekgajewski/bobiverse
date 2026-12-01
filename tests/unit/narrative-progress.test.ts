@@ -39,6 +39,7 @@ const empty: ReaderProgress = {
     overview: true,
     lineage: false,
     travelHistory: false,
+    chronicle: false,
   },
 };
 
@@ -97,6 +98,7 @@ describe("reader progress", () => {
         overview: false,
         lineage: true,
         travelHistory: true,
+        chronicle: true,
       },
     };
     persistReaderProgress(saved);
@@ -202,7 +204,12 @@ describe("reader progress", () => {
         chapters,
         [],
       ).characterInspectorSections,
-    ).toEqual({ overview: false, lineage: false, travelHistory: false });
+    ).toEqual({
+      overview: false,
+      lineage: false,
+      travelHistory: false,
+      chronicle: false,
+    });
   });
 
   it("keeps timeline panning within the normalized visible-content range", () => {

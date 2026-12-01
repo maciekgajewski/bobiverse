@@ -6,6 +6,9 @@ The approved Phase 2 desktop interaction design is
 The approved guided local-system interaction and rendering design is
 [`guided-system-view.md`](guided-system-view.md).
 
+The proposed per-entity Chronicle design, awaiting Maciej's review, is
+[`chronicle.md`](chronicle.md).
+
 Reference images:
 
 - `reference/desktop-concept.png`: original desktop atmosphere and composition

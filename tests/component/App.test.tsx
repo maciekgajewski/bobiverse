@@ -2891,6 +2891,61 @@ describe("atlas shell", () => {
       expect(saved().furthestChapterRead).toBe("2.68");
     });
 
+    // The Chronicle's chapter links are card chapter links too
+    // (selectCardChapter): one history step, and Back returns to the card.
+    it("a Chronicle chapter link pushes one entry and Back returns to the card", async () => {
+      window.localStorage.setItem(
+        "bobiverse.app-state.v2",
+        JSON.stringify({
+          furthestChapterRead: "2.68",
+          viewChapter: "2.68",
+          displayDate: "2212",
+          mode: "chapter",
+          timelineZoom: 1,
+          timelinePan: 0,
+        }),
+      );
+      const history = spyHistory();
+      const user = userEvent.setup();
+      render(<App />);
+      await user.type(
+        screen.getByRole("searchbox", { name: "Search visible objects" }),
+        "Jacques",
+      );
+      await user.click(
+        screen.getByRole("button", { name: /^Jacques(?:Active)?$/ }),
+      );
+      const inspector = desktopInspector();
+      expect(history.push).toHaveBeenCalledTimes(1);
+      const toggle = within(inspector).getByRole("button", {
+        name: "Chronicle",
+      });
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await user.click(toggle);
+      const list = inspector.querySelector("ol.chronicle") as HTMLElement;
+      await user.click(
+        within(list).getAllByRole("button", { name: /^Chapter 2\.64\b/ })[0]!,
+      );
+      await settle();
+      expect(
+        inspector.querySelector(
+          '.chapter-inspector-details[data-chapter="2.64"]',
+        ),
+      ).not.toBeNull();
+      expect(history.push).toHaveBeenCalledTimes(2);
+      expect(window.history.state).toMatchObject({ layer: "card", index: 1 });
+
+      await user.click(within(inspector).getByRole("button", { name: "Back" }));
+      expect(
+        await within(inspector).findByRole("heading", { name: "Jacques" }),
+      ).toBeInTheDocument();
+      // The Chronicle stays open: section state is shared and persisted.
+      expect(
+        within(inspector).getByRole("button", { name: "Chronicle" }),
+      ).toHaveAttribute("aria-expanded", "true");
+      expect(history.push).toHaveBeenCalledTimes(2);
+    });
+
     // A card chapter link that moves the view prunes cards the new view no
     // longer allows, and collapses the adjacent duplicates that pruning
     // leaves, so every Back step changes the card (BOB-20261130-PTEHZH).

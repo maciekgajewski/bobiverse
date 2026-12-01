@@ -40,6 +40,8 @@ import {
 import { SystemDetails } from "./SystemDetails";
 import { ObjectItemBullet } from "./ObjectBrowserIcons";
 import { NarrativeText } from "./NarrativeText";
+import { ChronicleSection } from "./ChronicleSection";
+import type { ChronicleView } from "../narrative/chronicle";
 import type { SystemViewEntry } from "../system-view";
 import { ENABLE_ENTER_SYSTEM } from "../features";
 import { ChapterStepper } from "./ChapterStepper";
@@ -358,6 +360,7 @@ function NarrativeDetails({
   systemEntry,
   onEnterSystem,
   inlineLinkFallbacks,
+  chronicle,
 }: {
   item: NarrativeBrowserItem;
   world: NarrativeWorld;
@@ -374,6 +377,7 @@ function NarrativeDetails({
   systemEntry: SystemViewEntry | null;
   onEnterSystem: (entry: SystemViewEntry) => void;
   inlineLinkFallbacks: ReadonlyMap<string, readonly string[]>;
+  chronicle: ChronicleView | null;
 }) {
   const { entity } = item;
   const name = String(entity.name);
@@ -426,6 +430,22 @@ function NarrativeDetails({
     world,
     assets,
     item.speciesPresentation,
+  );
+  // Chronicle (docs/design/chronicle.md): after Current state, before
+  // Lineage and Travel history on a character card.
+  const chronicleSection = chronicle && (
+    <ChronicleSection
+      chronicle={chronicle}
+      currentName={name}
+      entities={entities}
+      expanded={sectionState.chronicle ?? false}
+      onToggle={() => onToggleSection("chronicle")}
+      onSelect={onSelect}
+      onChapterSelect={onChapterSelect}
+      readThroughChapter={readThroughChapter}
+      chapters={chapters}
+      prose={prose}
+    />
   );
   // ADR-0035: "Character · a Bob", "Character · Replicant" or the bare type.
   const replicantLabel =
@@ -640,6 +660,7 @@ function NarrativeDetails({
             )}
         </dl>
       )}
+      {entity.entity_type === "character" && chronicleSection}
       {ancestors.length > 0 && (
         <CharacterSection
           title="Lineage"
@@ -757,6 +778,7 @@ function NarrativeDetails({
             />
           </dl>
         )}
+      {entity.entity_type !== "character" && chronicleSection}
       {astronomySystem && (
         <section className="joined-astronomy">
           <h3>Mapped astronomy</h3>
@@ -1090,6 +1112,7 @@ export function ObjectInspector({
   onComponentSelect = () => undefined,
   showHistoryControls = true,
   inlineLinkFallbacks = noInlineLinkFallbacks,
+  chronicle = null,
 }: {
   selection: SelectionIdentity | null;
   narrativeItem: NarrativeBrowserItem | null;
@@ -1136,6 +1159,8 @@ export function ObjectInspector({
    * not project (`preparedInlineLinkFallbackLabels`, ADR-0029).
    */
   inlineLinkFallbacks?: ReadonlyMap<string, readonly string[]>;
+  /** The selected entity's Chronicle (`chronicleView`), or null for none. */
+  chronicle?: ChronicleView | null;
 }) {
   if (dateContext)
     return (
@@ -1204,6 +1229,7 @@ export function ObjectInspector({
           systemEntry={systemEntry}
           onEnterSystem={onEnterSystem}
           inlineLinkFallbacks={inlineLinkFallbacks}
+          chronicle={chronicle}
         />
         {enteredSystem && (
           <ComponentChooser
