@@ -374,6 +374,32 @@ A/B or Omicron2 Eridani, as `member_of_system` children of the system.
 Sol is a permanent, valid exception: the Sun stays a separate star entity
 (`location:sol`) in the Solar System, which the schema and validator require.
 
+### Non-direct travel
+
+Travel legs are straight by default. Author a `route` on an arrival appearance
+(ADR-0037, [`design/nonlinear-travel-paths.md`](design/nonlinear-travel-paths.md))
+only where the chapter explicitly describes a path that is not direct, never by
+inference, and with sealed evidence like any other claim:
+
+- A curved approach or detour: `shape: "arc"`, `bow: "slight"` or `"wide"`, and
+  exactly one of `bow_away_from_location_id` or `bow_toward_location_id` naming
+  an already mapped place the source relates the curve to.
+- A path through named places: `shape: "via"` with the mapped
+  `via_location_ids` in order, only for places the source names.
+- A mid-flight course change: keep the journey on its `transit` location. In
+  the chapter where the turn happens, update that location with the new
+  `destination_location_id` and `course_change: { "turn": "early" | "midway" |
+  "late" }`, choosing the token the source supports (`midway` when it does not
+  say). One course change per journey. On the arrival appearance, author
+  `route: { "transit_location_id": … }`.
+
+Never author coordinates, distances, angles or unmapped deep-space points for a
+route; when no mapped place fits, leave the leg straight. Route references are
+not mention targets. List every `route` and `course_change` in the chapter's
+extraction-check summary for review. `narrative:validate` checks that every
+reference resolves to a mapped system other than the arrival's and that a
+journey's end matches its destination.
+
 ### System surveys
 
 Beginning with Chapter `1.16`, a source-described system survey overrides ordinary

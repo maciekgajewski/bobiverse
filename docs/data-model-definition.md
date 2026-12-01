@@ -193,9 +193,125 @@ the identical listing below documents its shared definitions.
           "$ref": "#/$defs/character_id"
         },
         "role": { "enum": ["lead", "other"] },
-        "location_id": { "$ref": "#/$defs/location_id" }
+        "location_id": { "$ref": "#/$defs/location_id" },
+        "route": { "$ref": "#/$defs/travel_route" }
       },
       "additionalProperties": false
+    },
+    "travel_route": {
+      "type": "object",
+      "description": "ADR-0037: the non-direct shape of the leg that arrives at this appearance. Qualitative tokens and mapped location IDs only, never coordinates. Absent means a straight leg.",
+      "properties": {
+        "shape": {
+          "enum": ["arc", "via"],
+          "description": "arc: one smooth schematic bow; via: through the named via_location_ids."
+        },
+        "bow": {
+          "enum": ["slight", "wide"],
+          "description": "How far an arc bows from the straight line, as a qualitative token."
+        },
+        "bow_away_from_location_id": {
+          "$ref": "#/$defs/location_id",
+          "description": "A mapped location the arc bows away from; never an endpoint."
+        },
+        "bow_toward_location_id": {
+          "$ref": "#/$defs/location_id",
+          "description": "A mapped location the arc bows toward; never an endpoint."
+        },
+        "via_location_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/location_id" },
+          "description": "Ordered mapped locations the path passes, only where the chapter names them."
+        },
+        "transit_location_id": {
+          "$ref": "#/$defs/location_id",
+          "description": "The transit location of a journey whose course changed (location_update course_change); the leg is drawn from its origin through the turn."
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["shape"],
+          "not": { "required": ["transit_location_id"] }
+        },
+        {
+          "required": ["transit_location_id"],
+          "not": {
+            "anyOf": [
+              { "required": ["shape"] },
+              { "required": ["bow"] },
+              { "required": ["bow_away_from_location_id"] },
+              { "required": ["bow_toward_location_id"] },
+              { "required": ["via_location_ids"] }
+            ]
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": ["shape"],
+            "properties": { "shape": { "const": "arc" } }
+          },
+          "then": {
+            "required": ["bow"],
+            "oneOf": [
+              { "required": ["bow_away_from_location_id"] },
+              { "required": ["bow_toward_location_id"] }
+            ],
+            "not": { "required": ["via_location_ids"] }
+          }
+        },
+        {
+          "if": {
+            "required": ["shape"],
+            "properties": { "shape": { "const": "via" } }
+          },
+          "then": {
+            "required": ["via_location_ids"],
+            "not": {
+              "anyOf": [
+                { "required": ["bow"] },
+                { "required": ["bow_away_from_location_id"] },
+                { "required": ["bow_toward_location_id"] }
+              ]
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "course_change": {
+      "type": "object",
+      "required": ["turn"],
+      "properties": {
+        "turn": {
+          "enum": ["early", "midway", "late"],
+          "description": "Roughly where along the old heading the journey turned, as a qualitative token."
+        }
+      },
+      "additionalProperties": false,
+      "description": "ADR-0037: this update's destination_location_id is a mid-flight course change. Only on updates of transit locations, at most once per journey."
+    },
+    "status_event": {
+      "type": "object",
+      "required": ["date", "kind"],
+      "properties": {
+        "date": { "$ref": "#/$defs/date" },
+        "kind": {
+          "type": "string",
+          "enum": ["died", "restored_from_backup"]
+        },
+        "backup_date": { "$ref": "#/$defs/date" },
+        "event_id": { "$ref": "#/$defs/event_id" }
+      },
+      "additionalProperties": false
+    },
+    "status_events": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/status_event" }
     },
     "character": {
       "type": "object",
@@ -915,8 +1031,10 @@ the identical listing below documents its shared definitions.
         },
         "destination_location_id": {
           "anyOf": [{ "$ref": "#/$defs/location_id" }, { "type": "null" }]
-        }
+        },
+        "course_change": { "$ref": "#/$defs/course_change" }
       },
+      "dependentRequired": { "course_change": ["destination_location_id"] },
       "anyOf": [
         { "required": ["name"] },
         { "required": ["kind"] },
@@ -1658,6 +1776,17 @@ support a moot. If its location is absent, the appearance
 inherits the chapter's `location_id`. If neither is available, it must reference an
 explicit unmapped location entity rather than inventing or silently omitting a place.
 
+An appearance may carry an optional `route` (ADR-0037) describing a non-direct leg
+that arrives there, with qualitative tokens and mapped location IDs only, never
+coordinates: `shape: "arc"` with `bow` (`slight` or `wide`) and exactly one of
+`bow_away_from_location_id` or `bow_toward_location_id`; `shape: "via"` with an
+ordered, unique `via_location_ids`; or `transit_location_id` alone, which ends a
+transit journey whose course changed. Every reference must be an available,
+non-transit location in a mapped system other than the arrival's at the arrival
+chapter's moment; a journey's end must arrive in its destination system from a
+mapped origin. Route references are not mention targets and add no activity. The
+derived curve is schematic and presentation only.
+
 An event is a first-class `event:` entity introduced in a chapter. Its complete
 contract is defined below. The enclosing chapter supplies its reveal chapter, so the
 event does not repeat that value.
@@ -1815,7 +1944,12 @@ as a number.
 
 `transit` is always an unmapped root. It requires `origin_location_id` and
 `destination_location_id`, each resolving to a distinct non-transit location; it has
-neither a containment parent nor an astronomy reference. The second validation layer
+neither a containment parent nor an astronomy reference. A `location_update` of a
+transit location may mark a new `destination_location_id` as a mid-flight course
+change with `course_change: { "turn": "early" | "midway" | "late" }` (ADR-0037). It
+requires the destination field, must name a destination different from the current
+one, is allowed at most once per journey, and is never allowed on another kind. It
+takes effect at the chapter's date and is update metadata, not a location property. The second validation layer
 checks all table pairs, parent-tree acyclicity, mapped-system ancestry, unmapped
 propagation, and the final projected location after a location update. A
 `location_update` permits every location property except `id`; after applying it, the

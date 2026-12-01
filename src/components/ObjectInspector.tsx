@@ -11,6 +11,7 @@ import type {
   NarrativeRecord,
   NarrativeWorld,
 } from "../narrative/model";
+import { travelRouteNote } from "../narrative/travel-route-copy";
 import {
   characterAncestors,
   compareNarrativeChapters,
@@ -724,6 +725,7 @@ function NarrativeDetails({
           <ul className="travel-history">
             {[...travelStops].reverse().map((stop) => {
               const location = entities.get(stop.location_id);
+              const routeNote = travelRouteNote(stop, entities);
               return (
                 <li key={`${stop.source_chapter}-${stop.appearance_index}`}>
                   {location ? (
@@ -751,6 +753,9 @@ function NarrativeDetails({
                     {" · "}
                     {displayDate(stop.effective_date)}
                   </span>
+                  {routeNote && (
+                    <span className="travel-route-note">{routeNote}</span>
+                  )}
                 </li>
               );
             })}

@@ -27,6 +27,24 @@ describe("shared visual-system styles", () => {
     expect(styles).not.toMatch(/^select::-(?:webkit-)?scrollbar/m);
   });
 
+  it("sizes Chronicle entries to the inspector body and travel-history rhythm", () => {
+    expect(styles).toMatch(
+      /\.chronicle li\s*{[^}]*font-size:\s*0\.78rem;[^}]*line-height:\s*1\.55;/s,
+    );
+    expect(styles).toMatch(
+      /\.inspector-section p\s*{[^}]*font-size:\s*0\.78rem;[^}]*line-height:\s*1\.55;/s,
+    );
+    expect(styles).toMatch(
+      /\.relationship-context\s*{[^}]*font-size:\s*0\.68rem;/s,
+    );
+    expect(styles).toMatch(
+      /\.inspector-section p\.chronicle-divider\s*{[^}]*font-size:\s*0\.68rem;/s,
+    );
+    expect(styles).not.toMatch(
+      /\.chronicle-divider\s*{[^}]*font-size:\s*0\.85em;/s,
+    );
+  });
+
   it("keeps the compact chapter timeline centered on its endpoint dots", () => {
     expect(styles).toMatch(
       /\.chapter-track::before\s*{[^}]*right:\s*2\.75rem;[^}]*left:\s*2\.75rem;/s,

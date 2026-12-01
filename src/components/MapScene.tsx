@@ -54,6 +54,12 @@ import {
   advanceTravelPulseOffset,
   travelRouteOpacity,
 } from "../domain/travel-route-visual";
+import {
+  polylineLength,
+  polylinePointAt,
+  travelRouteGeometry,
+  type TravelRouteGeometry,
+} from "../domain/travel-path";
 import { resolveCaptionOpacities } from "../domain/caption-visibility";
 import notoSansRegularUrl from "../assets/fonts/NotoSans-Regular.ttf?url";
 import {
@@ -201,11 +207,22 @@ function TravelRoutes({
   const reducedMotion = useReducedMotion();
   const byId = new Map(systems.map((system) => [system.id, system]));
   const newestIndex = legs.length - 1;
+  const travelled = legs.filter((leg) => !leg.in_transit).length;
+  const curvedLegs = legs.filter(
+    (leg) => leg.path?.kind === "arc" || leg.path?.kind === "via",
+  ).length;
+  const courseChanges = legs.filter(
+    (leg) => leg.path?.kind === "course_change",
+  ).length;
+  const inTransitLegs = legs.length - travelled;
   useEffect(() => {
     const presentation = {
       legCount: legs.length,
-      pulseLayers: reducedMotion ? 0 : legs.length,
-      chevrons: reducedMotion ? legs.length * 2 : 0,
+      pulseLayers: reducedMotion ? 0 : travelled,
+      chevrons: reducedMotion ? travelled * 2 : 0,
+      curvedLegs,
+      courseChanges,
+      inTransitLegs,
     };
     window.__bobTravelRoutePresentation = presentation;
     return () => {
@@ -213,7 +230,15 @@ function TravelRoutes({
         delete window.__bobTravelRoutePresentation;
       }
     };
-  }, [legs.length, reducedMotion]);
+  }, [
+    legs.length,
+    reducedMotion,
+    travelled,
+    curvedLegs,
+    courseChanges,
+    inTransitLegs,
+  ]);
+  const position = (id: string) => byId.get(id)?.render_position;
   return (
     <group raycast={ignoreRaycast} renderOrder={-2}>
       {legs.map((leg, index) => {
@@ -221,12 +246,17 @@ function TravelRoutes({
         const to = byId.get(leg.to_astronomy_system_id);
         if (!from || !to) return null;
         const age = newestIndex <= 0 ? 1 : index / newestIndex;
-        const key = `${leg.from_astronomy_system_id}-${leg.to_astronomy_system_id}-${leg.arrival.source_chapter}-${leg.arrival.appearance_index}`;
+        const key = `${leg.from_astronomy_system_id}-${leg.to_astronomy_system_id}-${leg.arrival.source_chapter}-${leg.arrival.appearance_index}${leg.in_transit ? "-transit" : ""}`;
         return (
           <TravelRouteSegment
             key={key}
-            from={from.render_position}
-            to={to.render_position}
+            geometry={travelRouteGeometry(
+              from.render_position,
+              to.render_position,
+              leg.path,
+              position,
+            )}
+            inTransit={leg.in_transit === true}
             age={age}
             reducedMotion={reducedMotion}
           />
@@ -237,31 +267,24 @@ function TravelRoutes({
 }
 
 function TravelRouteSegment({
-  from,
-  to,
+  geometry,
+  inTransit,
   age,
   reducedMotion,
 }: {
-  from: StellarSystem["render_position"];
-  to: StellarSystem["render_position"];
+  geometry: TravelRouteGeometry;
+  inTransit: boolean;
   age: number;
   reducedMotion: boolean;
 }) {
   const pulse = useRef<Line2 | LineSegments2>(null);
-  const start = new Vector3(from.x, from.y, from.z);
-  const end = new Vector3(to.x, to.y, to.z);
-  const direction = end.clone().sub(start);
-  const length = direction.length();
-  const unitDirection = direction.clone().normalize();
-  const arrowOrientation = new Quaternion().setFromUnitVectors(
-    new Vector3(0, 1, 0),
-    unitDirection,
-  );
-  const points: [number, number, number][] = [start.toArray(), end.toArray()];
+  const points = geometry.points;
+  const length = polylineLength(points);
   const opacity = travelRouteOpacity(age);
   const dashSize = Math.max(0.045, Math.min(0.18, length * 0.025));
+  const arrowLength = Math.max(0.045, Math.min(0.12, length * 0.018));
   useFrame((_, delta) => {
-    if (!reducedMotion && pulse.current) {
+    if (!reducedMotion && !inTransit && pulse.current) {
       pulse.current.material.dashOffset = advanceTravelPulseOffset(
         pulse.current.material.dashOffset,
         delta,
@@ -269,36 +292,82 @@ function TravelRouteSegment({
       );
     }
   });
+  const chevron = (fraction: number, scale = 1) => {
+    const { position, tangent } = polylinePointAt(points, fraction);
+    const orientation = new Quaternion().setFromUnitVectors(
+      new Vector3(0, 1, 0),
+      tangent,
+    );
+    const size = arrowLength * scale;
+    return (
+      <mesh
+        key={fraction}
+        position={position}
+        quaternion={orientation}
+        raycast={ignoreRaycast}
+        renderOrder={-1}
+      >
+        <coneGeometry args={[size * 0.42, size, 5, 1, false]} />
+        <meshBasicMaterial
+          color="#b7f8ff"
+          transparent
+          opacity={opacity * 0.9}
+          blending={AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+    );
+  };
   return (
     <group raycast={ignoreRaycast} renderOrder={-2}>
-      <Line
-        points={points}
-        color="#148db6"
-        transparent
-        opacity={opacity * 0.12}
-        lineWidth={8}
-        depthWrite={false}
-        raycast={ignoreRaycast}
-      />
-      <Line
-        points={points}
-        color="#22c9ed"
-        transparent
-        opacity={opacity * 0.42}
-        lineWidth={3.4}
-        depthWrite={false}
-        raycast={ignoreRaycast}
-      />
-      <Line
-        points={points}
-        color="#a5f5ff"
-        transparent
-        opacity={opacity}
-        lineWidth={0.9}
-        depthWrite={false}
-        raycast={ignoreRaycast}
-      />
-      {!reducedMotion && (
+      {/* ADR-0037: an in-transit leg is dashed with an arrowhead and no
+          pulse; a travelled leg keeps the layered beam. */}
+      {inTransit ? (
+        <Line
+          points={points}
+          color="#22c9ed"
+          transparent
+          opacity={opacity * 0.7}
+          lineWidth={1.6}
+          dashed
+          dashSize={dashSize}
+          gapSize={dashSize * 1.4}
+          depthWrite={false}
+          raycast={ignoreRaycast}
+        />
+      ) : (
+        <>
+          <Line
+            points={points}
+            color="#148db6"
+            transparent
+            opacity={opacity * 0.12}
+            lineWidth={8}
+            depthWrite={false}
+            raycast={ignoreRaycast}
+          />
+          <Line
+            points={points}
+            color="#22c9ed"
+            transparent
+            opacity={opacity * 0.42}
+            lineWidth={3.4}
+            depthWrite={false}
+            raycast={ignoreRaycast}
+          />
+          <Line
+            points={points}
+            color="#a5f5ff"
+            transparent
+            opacity={opacity}
+            lineWidth={0.9}
+            depthWrite={false}
+            raycast={ignoreRaycast}
+          />
+        </>
+      )}
+      {!reducedMotion && !inTransit && (
         <Line
           ref={pulse}
           points={points}
@@ -313,34 +382,41 @@ function TravelRouteSegment({
           raycast={ignoreRaycast}
         />
       )}
-      {reducedMotion &&
-        [0.38, 0.68].map((fraction) => {
-          const position = start
-            .clone()
-            .add(direction.clone().multiplyScalar(fraction));
-          const arrowLength = Math.max(0.045, Math.min(0.12, length * 0.018));
-          return (
-            <mesh
-              key={fraction}
-              position={position}
-              quaternion={arrowOrientation}
-              raycast={ignoreRaycast}
-              renderOrder={-1}
-            >
-              <coneGeometry
-                args={[arrowLength * 0.42, arrowLength, 5, 1, false]}
-              />
-              <meshBasicMaterial
-                color="#b7f8ff"
-                transparent
-                opacity={opacity * 0.9}
-                blending={AdditiveBlending}
-                depthWrite={false}
-                toneMapped={false}
-              />
-            </mesh>
-          );
-        })}
+      {geometry.abandoned && (
+        <Line
+          points={geometry.abandoned}
+          color="#a5f5ff"
+          transparent
+          opacity={0.35}
+          lineWidth={0.8}
+          dashed
+          dashSize={dashSize * 0.6}
+          gapSize={dashSize * 0.9}
+          depthWrite={false}
+          raycast={ignoreRaycast}
+        />
+      )}
+      {geometry.turnPoint && (
+        <mesh
+          position={geometry.turnPoint}
+          raycast={ignoreRaycast}
+          renderOrder={-1}
+        >
+          <torusGeometry
+            args={[arrowLength * 0.45, arrowLength * 0.08, 6, 20]}
+          />
+          <meshBasicMaterial
+            color="#e5fdff"
+            transparent
+            opacity={0.8}
+            side={DoubleSide}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      )}
+      {inTransit && chevron(1, 1.4)}
+      {reducedMotion && !inTransit && [0.38, 0.68].map((f) => chevron(f))}
     </group>
   );
 }
