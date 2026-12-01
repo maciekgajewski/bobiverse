@@ -62,6 +62,7 @@ import {
   isSelectionEligibleForMap,
   projectNarrativeMap,
 } from "./narrative/map";
+import { chronicleView } from "./narrative/chronicle";
 import {
   systemViewEntryForNarrativeSelection,
   type SystemViewEntry,
@@ -606,6 +607,14 @@ export default function App() {
     const stops = characterTravelHistories.get(selection.id) ?? [];
     return { stops, legs: characterTravelLegs(stops) };
   }, [characterTravelHistories, narrativeWorld, selection, systemMode]);
+  // The Chronicle is built for the open card only (docs/design/chronicle.md).
+  const selectedChronicle = useMemo(
+    () =>
+      narrativeCorpus && !systemMode && selection?.kind === "narrative"
+        ? chronicleView(narrativeCorpus, narrativeWorld, selection.id)
+        : null,
+    [narrativeWorld, selection, systemMode],
+  );
   const selectedSystemEntry = systemViewEntryForNarrativeSelection(
     narrativeWorld,
     mapProjection.contextSystems,
@@ -1776,6 +1785,7 @@ export default function App() {
             readThroughChapter={progress.furthestChapterRead}
             chapters={narrativeChapters}
             travelStops={selectedCharacterTravel.stops}
+            chronicle={selectedChronicle}
             sectionState={progress.characterInspectorSections}
             onToggleSection={(section) =>
               setApplicationProjection((current) => ({
@@ -1901,6 +1911,7 @@ export default function App() {
             readThroughChapter={progress.furthestChapterRead}
             chapters={narrativeChapters}
             travelStops={selectedCharacterTravel.stops}
+            chronicle={selectedChronicle}
             sectionState={progress.characterInspectorSections}
             onToggleSection={(section) =>
               setApplicationProjection((current) => ({

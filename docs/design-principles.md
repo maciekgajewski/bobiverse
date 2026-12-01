@@ -1,7 +1,7 @@
 # Design principles: the companion's constitution
 
 Status: Accepted 2026-11-16 (Maciej; ADR-0031)
-Last updated: 2026-11-22
+Last updated: 2026-11-30
 
 These are Maciej's governing design principles for the Bobiverse companion, in his
 words, made coherent. They are written for developers, agents and readers alike.
@@ -71,10 +71,13 @@ knowledge up to the hard ceiling.
 - The **current state** section masks everything chronologically after the soft
   ceiling. It is labelled "as of chapter X" or "as of year Y".
 - The card therefore changes with both ceilings.
+- The **Chronicle** lists the entity's known history in story-time order, every
+  entry from a chapter up to the hard ceiling; entries after the soft ceiling stay
+  visible, dimmed, below a divider ([design](design/chronicle.md),
+  [ADR-0036](adrs/0036-technology-milestone-field.md)).
 
 ### 2.6 Future features
 
-- A per-entity **chronicle**: the history of a character or a place.
 - **Years as entities**, with previous and next like chapter cards, each listing the
   events of that year known up to the hard ceiling.
 
@@ -240,7 +243,7 @@ Ordered; each step is its own task and review.
    > chapters revealed about that time, never going past the chapter you have read
    > up to.
 
-6. **Later.** A per-entity chronicle (the history of a character or a place), and
-   years as entities with previous and next like chapter cards, each listing that
-   year's events known up to Read through. Arbitrary time points for the date
-   selector.
+6. **Later.** Years as entities with previous and next like chapter cards, each
+   listing that year's events known up to Read through. Arbitrary time points for
+   the date selector. (The per-entity Chronicle, first planned here, is built:
+   [design](design/chronicle.md).)

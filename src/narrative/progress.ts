@@ -144,10 +144,17 @@ export interface CharacterInspectorSectionState {
   overview: boolean;
   lineage: boolean;
   travelHistory: boolean;
+  /** The Chronicle disclosure on every entity card; collapsed by default (D5). */
+  chronicle?: boolean;
 }
 
 export function defaultCharacterInspectorSectionState(): CharacterInspectorSectionState {
-  return { overview: true, lineage: false, travelHistory: false };
+  return {
+    overview: true,
+    lineage: false,
+    travelHistory: false,
+    chronicle: false,
+  };
 }
 
 export function normalizeCharacterInspectorSectionState(
@@ -169,6 +176,10 @@ export function normalizeCharacterInspectorSectionState(
       typeof record.travelHistory === "boolean"
         ? record.travelHistory
         : defaults.travelHistory,
+    chronicle:
+      typeof record.chronicle === "boolean"
+        ? record.chronicle
+        : defaults.chronicle,
   };
 }
 
