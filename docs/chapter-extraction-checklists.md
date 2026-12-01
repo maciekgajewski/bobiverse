@@ -62,6 +62,13 @@ spawning for both passes; the run's own records attest those settings.
 6. Assemble the review package (§Review package).
 7. After C1, record the run outputs with `scripts/chapter_promotion.py record`
    (allowlisted files only, never book text; §Checksum provenance).
+8. For every newly introduced Bob or other replicant in the chapter, complete the
+   parent lookup in §Lineage before leaving `parent_id` unset: search earlier
+   chapters and the source text for maker, builder, creator, or parent, and for
+   cohort, batch, squad, scouting or survey program, generation/clone/copy of a
+   named character, and other clear contextual parent identification. Author
+   `replicant_of` (ADR-0035) on the introducing record when the source
+   establishes the character as a replicant.
 
 ## C. Promotion and post-write
 
