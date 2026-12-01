@@ -30,6 +30,18 @@
         "system_count": 90
       },
       {
+        "anchor_id": "stellar-system-002265",
+        "anchor_position_pc": {
+          "xg": -5.5566816,
+          "yg": -5.9166303,
+          "zg": -3.6606164
+        },
+        "gcns_boundary_pc": 100.0,
+        "radius_ly": 20.0,
+        "source_record_count": 87,
+        "system_count": 79
+      },
+      {
         "anchor_id": "stellar-system-002424",
         "anchor_position_pc": {
           "xg": -3.6881852,
@@ -210,7 +222,7 @@
         "system_count": 79
       }
     ],
-    "generated_at": "2026-11-24T18:54:24+00:00",
+    "generated_at": "2026-12-01T18:36:12+00:00",
     "render_mapping": "scene.x=Xg; scene.y=Zg; scene.z=-Yg",
     "sources": {
       "c20pc": {
@@ -239,13 +251,13 @@
       },
       "gcns": {
         "acknowledgement": "Gaia Catalogue of Nearby Stars data from GAVO DC.",
-        "normalised_sha256": "5f3191ba602a394657bbd82c5726b681499e8c6c604d3b6dcd0f8fa61b528945",
-        "row_count": 644
+        "normalised_sha256": "2a2bb682ca8eb6a344dc48dc9f5686c2ad085b7c86d14804557e2bd08756f22f",
+        "row_count": 672
       },
       "wds": {
         "acknowledgement": "This research has made use of the Washington Double Star Catalog maintained at the U.S. Naval Observatory.",
-        "candidate_row_count": 3666,
-        "candidate_sha256": "c75aa67c208de13617f350292a6c163a80b2486537163f8237dbb701131dceb4",
+        "candidate_row_count": 3680,
+        "candidate_sha256": "5ef1f724131906a4ea80304fc713ccc16824ca12adf5bb7ee1457ac0d6dfeb6e",
         "row_count": 157995,
         "snapshot_sha256": "c6d787afcd633230b38b7d935dc814ef6f7d2913c946d5c674902a0c1ae724c4"
       }
@@ -19884,6 +19896,113 @@
       }
     },
     {
+      "alternates": ["CNS5 2039", "Gaia DR3 5700706729031126656"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.1012337,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "2039",
+          "designation": "GJ 300",
+          "gaia_enrichment": {
+            "bp_rp": 2.9472322,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 12.363419,
+            "phot_g_mean_mag": 10.67168,
+            "phot_rp_mean_mag": 9.416186,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 0.16111009,
+            "radial_velocity_km_s": 8.934515,
+            "radius_solar": null,
+            "spectral_type": "M",
+            "star_class_probability": 0.9976672,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "5700706729031126656",
+          "icrs": {
+            "dec_deg": -21.55502398567159,
+            "epoch_year": null,
+            "parallax_error_mas": 0.02362702,
+            "parallax_mas": 123.20329,
+            "ra_deg": 123.17043503163158
+          },
+          "id": "stellar-component-005164",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "2039",
+            "cns6_system_id": "183",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "5700706729031126656",
+            "gcns_source_id": "5700706729031126656",
+            "gj_id": "300",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.9472322,
+            "g_magnitude": 10.67168
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:2039", "gaia-dr3:5700706729031126656"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.9472322,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 8.192711448818,
+      "distance_uncertainty_pc": 0.1277385,
+      "id": "stellar-system-004283",
+      "name": "GJ 300",
+      "position_pc": {
+        "xg": -3.8857622,
+        "yg": -7.145495,
+        "zg": 0.98146534
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-005164",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:2039", "gaia-dr3:5700706729031126656"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -3.8857622,
+        "y": 0.98146534,
+        "z": 7.145495
+      }
+    },
+    {
       "alternates": ["CNS5 326", "HIP 5496"],
       "components": [
         {
@@ -21718,6 +21837,220 @@
         "x": 8.010094,
         "y": 1.3224688,
         "z": 2.560391
+      }
+    },
+    {
+      "alternates": ["CNS5 2148", "Gaia DR3 5639391810273308416"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.3352805,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "2148",
+          "designation": "GJ 318",
+          "gaia_enrichment": {
+            "bp_rp": 0.23041058,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 11.900727,
+            "phot_g_mean_mag": 11.822395,
+            "phot_rp_mean_mag": 11.670317,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": null,
+            "radial_velocity_km_s": null,
+            "radius_solar": null,
+            "spectral_type": "B",
+            "star_class_probability": 4.9933235e-5,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "5639391810273308416",
+          "icrs": {
+            "dec_deg": -32.93649496565008,
+            "epoch_year": null,
+            "parallax_error_mas": 0.020453347,
+            "parallax_mas": 117.396126,
+            "ra_deg": 130.37950135632184
+          },
+          "id": "stellar-component-005110",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "2148",
+            "cns6_system_id": "211",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "5639391810273308416",
+            "gcns_source_id": "5639391810273308416",
+            "gj_id": "318",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 0.23041058,
+            "g_magnitude": 11.822395
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:2148", "gaia-dr3:5639391810273308416"],
+          "visual": {
+            "color_family": "blue-white",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 0.23041058,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "B",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 8.517419509421,
+      "distance_uncertainty_pc": 0.189974,
+      "id": "stellar-system-004236",
+      "name": "GJ 318",
+      "position_pc": {
+        "xg": -2.2615042,
+        "yg": -8.169853,
+        "zg": 0.8279709
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-005110",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:2148", "gaia-dr3:5639391810273308416"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -2.2615042,
+        "y": 0.8279709,
+        "z": 8.169853
+      }
+    },
+    {
+      "alternates": ["CNS5 1888", "Gaia DR3 3142052633276822144"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": null,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1888",
+          "designation": "GJ 3454",
+          "gaia_enrichment": {
+            "bp_rp": 3.3350277,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 13.498255,
+            "phot_g_mean_mag": 12.013568,
+            "phot_rp_mean_mag": 10.163227,
+            "phot_variable_flag": "VARIABLE",
+            "radial_velocity_error_km_s": null,
+            "radial_velocity_km_s": null,
+            "radius_solar": null,
+            "spectral_type": "M",
+            "star_class_probability": 0.9999394,
+            "variability_class": "LPV",
+            "variability_class_score": 0.4466176
+          },
+          "gaia_source_id": "3142052633276822144",
+          "icrs": {
+            "dec_deg": 7.07727654944032,
+            "epoch_year": 2016.0,
+            "parallax_error_mas": 0.97,
+            "parallax_mas": 116.6,
+            "ra_deg": 114.105717187893
+          },
+          "id": "stellar-component-002899",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "AB",
+            "cns5_id": "1888",
+            "cns6_system_id": "215",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "3142052633276822144",
+            "gcns_source_id": null,
+            "gj_id": "3454",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 3.3350277,
+            "g_magnitude": 12.013568
+          },
+          "provenance": {
+            "catalogues": ["CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "CNS5 astrometry transformed by Astropy"
+          },
+          "source_identities": ["cns5:1888", "gaia-dr3:3142052633276822144"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 3.3350277,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 8.576329331046,
+      "distance_uncertainty_pc": 0.071346822051,
+      "id": "stellar-system-002390",
+      "name": "GJ 3454",
+      "position_pc": {
+        "xg": -7.106035960289,
+        "yg": -4.384024415899,
+        "zg": 1.959083368936
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002899",
+        "catalogues": ["CNS5", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1888", "gaia-dr3:3142052633276822144"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -7.106035960289,
+        "y": 1.959083368936,
+        "z": 4.384024415899
       }
     },
     {
@@ -24384,6 +24717,294 @@
       }
     },
     {
+      "alternates": [
+        "CNS5 1900",
+        "CNS5 1901",
+        "Gaia DR3 5717278911884258176",
+        "Gaia DR3 5717278911884264576"
+      ],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.022184,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1901",
+          "designation": "GJ 283",
+          "gaia_enrichment": {
+            "bp_rp": 0.341712,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 13.089419,
+            "phot_g_mean_mag": 12.970207,
+            "phot_rp_mean_mag": 12.747707,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": null,
+            "radial_velocity_km_s": null,
+            "radius_solar": null,
+            "spectral_type": "B",
+            "star_class_probability": 4.9933235e-5,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "5717278911884258176",
+          "icrs": {
+            "dec_deg": -17.41606611553706,
+            "epoch_year": null,
+            "parallax_error_mas": 0.018100515,
+            "parallax_mas": 109.34396,
+            "ra_deg": 115.09192337695882
+          },
+          "id": "stellar-component-005170",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "A",
+            "cns5_id": "1901",
+            "cns6_system_id": "259",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "5717278911884258176",
+            "gcns_source_id": "5717278911884258176",
+            "gj_id": "283",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 0.341712,
+            "g_magnitude": 12.970207
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1901", "gaia-dr3:5717278911884258176"],
+          "visual": {
+            "color_family": "blue-white",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 0.341712,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "B",
+              "wds_spectral_type": null
+            }
+          }
+        },
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.0867008,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1900",
+          "designation": "GJ 283",
+          "gaia_enrichment": {
+            "bp_rp": 4.3793364,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 16.885386,
+            "phot_g_mean_mag": 13.95689,
+            "phot_rp_mean_mag": 12.506049,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": null,
+            "radial_velocity_km_s": null,
+            "radius_solar": null,
+            "spectral_type": "M",
+            "star_class_probability": 0.99999815,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "5717278911884264576",
+          "icrs": {
+            "dec_deg": -17.415137719851018,
+            "epoch_year": null,
+            "parallax_error_mas": 0.03917484,
+            "parallax_mas": 109.254486,
+            "ra_deg": 115.0860829678518
+          },
+          "id": "stellar-component-005171",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "B",
+            "cns5_id": "1900",
+            "cns6_system_id": "259",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "5717278911884264576",
+            "gcns_source_id": "5717278911884264576",
+            "gj_id": "283",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 4.3793364,
+            "g_magnitude": 13.95689
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1900", "gaia-dr3:5717278911884264576"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 4.3793364,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 9.146199194764,
+      "distance_uncertainty_pc": 0.233081,
+      "id": "stellar-system-004287",
+      "name": "GJ 283",
+      "position_pc": {
+        "xg": -5.3754654,
+        "yg": -7.3891435,
+        "zg": 0.39735347
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-005170",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": [
+          "cns5:1900",
+          "cns5:1901",
+          "gaia-dr3:5717278911884258176",
+          "gaia-dr3:5717278911884264576"
+        ],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -5.3754654,
+        "y": 0.39735347,
+        "z": 7.3891435
+      }
+    },
+    {
+      "alternates": ["CNS5 1799"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": null,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1799",
+          "designation": "GJ 11055",
+          "gaia_enrichment": null,
+          "gaia_source_id": null,
+          "icrs": {
+            "dec_deg": -29.2977789,
+            "epoch_year": 2000.0,
+            "parallax_error_mas": 2.1,
+            "parallax_mas": 109.3,
+            "ra_deg": 108.3439963
+          },
+          "id": "stellar-component-000087",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1799",
+            "cns6_system_id": "260",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": null,
+            "gcns_source_id": null,
+            "gj_id": "11055",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": null,
+            "g_magnitude": null
+          },
+          "provenance": {
+            "catalogues": ["CNS5"],
+            "enrichment": null,
+            "position": "CNS5 astrometry transformed by Astropy"
+          },
+          "source_identities": ["cns5:1799"],
+          "visual": {
+            "color_family": "neutral",
+            "derivation": "Gaia DR3 bp_rp fixed bands; neutral when unavailable",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": null,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": null,
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 9.149130832571,
+      "distance_uncertainty_pc": 0.175783849482,
+      "id": "stellar-system-000087",
+      "name": "GJ 11055",
+      "position_pc": {
+        "xg": -4.310901257998,
+        "yg": -7.953962506237,
+        "zg": -1.362793375631
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-000087",
+        "catalogues": ["CNS5"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1799"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -4.310901257998,
+        "y": -1.362793375631,
+        "z": 7.953962506237
+      }
+    },
+    {
       "alternates": ["CNS5 983", "Gaia DR3 3303349202364648320"],
       "components": [
         {
@@ -25111,6 +25732,113 @@
         "x": 3.484670228611,
         "y": -8.552338662986,
         "z": 0.669670681454
+      }
+    },
+    {
+      "alternates": ["CNS5 1933", "Gaia DR3 3085716990368639744"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.3989514,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1933",
+          "designation": "GJ 1103",
+          "gaia_enrichment": {
+            "bp_rp": 3.1158705,
+            "effective_temperature_k": 3074.9465,
+            "logg_gspphot": 5.019,
+            "luminosity_solar": 0.0046229255,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 13.479244,
+            "phot_g_mean_mag": 11.653467,
+            "phot_rp_mean_mag": 10.363374,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 0.28316718,
+            "radial_velocity_km_s": 39.19755,
+            "radius_solar": 0.23957428,
+            "spectral_type": "M",
+            "star_class_probability": 0.9996609,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "3085716990368639744",
+          "icrs": {
+            "dec_deg": -0.006769120798188667,
+            "epoch_year": null,
+            "parallax_error_mas": 0.04206865,
+            "parallax_mas": 107.848785,
+            "ra_deg": 117.97896837066911
+          },
+          "id": "stellar-component-002857",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1933",
+            "cns6_system_id": "271",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "3085716990368639744",
+            "gcns_source_id": "3085716990368639744",
+            "gj_id": "1103",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 3.1158705,
+            "g_magnitude": 11.653467
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1933", "gaia-dr3:3085716990368639744"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 effective temperature; approximate fixed temperature bands",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 3.1158705,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": 3074.9465,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 9.272400002108,
+      "distance_uncertainty_pc": 0.003634,
+      "id": "stellar-system-002352",
+      "name": "GJ 1103",
+      "position_pc": {
+        "xg": -6.913017,
+        "yg": -5.7928047,
+        "zg": 2.1519785
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002857",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1933", "gaia-dr3:3085716990368639744"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -6.913017,
+        "y": 2.1519785,
+        "z": 5.7928047
       }
     },
     {
@@ -27685,6 +28413,113 @@
         "x": -5.094157,
         "y": 0.7639104,
         "z": -8.443643
+      }
+    },
+    {
+      "alternates": ["CNS5 2051", "Gaia DR3 5699418131466175488"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.3941109,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "2051",
+          "designation": "GJ 11201",
+          "gaia_enrichment": {
+            "bp_rp": 2.77528,
+            "effective_temperature_k": 3189.2764,
+            "logg_gspphot": 4.9691,
+            "luminosity_solar": 0.007910796,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 12.599783,
+            "phot_g_mean_mag": 11.059386,
+            "phot_rp_mean_mag": 9.824503,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 0.5797414,
+            "radial_velocity_km_s": 45.259007,
+            "radius_solar": 0.29134193,
+            "spectral_type": "M",
+            "star_class_probability": 0.99648726,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "5699418131466175488",
+          "icrs": {
+            "dec_deg": -23.737393793190947,
+            "epoch_year": null,
+            "parallax_error_mas": 0.02692017,
+            "parallax_mas": 101.04082,
+            "ra_deg": 123.79719661239764
+          },
+          "id": "stellar-component-005163",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "2051",
+            "cns6_system_id": "326",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "5699418131466175488",
+            "gcns_source_id": "5699418131466175488",
+            "gj_id": "11201",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.77528,
+            "g_magnitude": 11.059386
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:2051", "gaia-dr3:5699418131466175488"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 effective temperature; approximate fixed temperature bands",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.77528,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": 3189.2764,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 9.897075426982,
+      "distance_uncertainty_pc": 0.002626,
+      "id": "stellar-system-004282",
+      "name": "GJ 11201",
+      "position_pc": {
+        "xg": -4.371764,
+        "yg": -8.815109,
+        "zg": 1.0647229
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-005163",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:2051", "gaia-dr3:5699418131466175488"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -4.371764,
+        "y": 1.0647229,
+        "z": 8.815109
       }
     },
     {
@@ -30282,6 +31117,113 @@
         "x": -3.2307224,
         "y": -5.5049605,
         "z": 8.24196
+      }
+    },
+    {
+      "alternates": ["CNS5 1893", "Gaia DR3 5715352842388433664", "HIP 37217"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.1027454,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1893",
+          "designation": "GJ 3459",
+          "gaia_enrichment": {
+            "bp_rp": 2.5610094,
+            "effective_temperature_k": 3319.3884,
+            "logg_gspphot": 4.9397,
+            "luminosity_solar": 0.011274904,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 12.006372,
+            "phot_g_mean_mag": 10.61079,
+            "phot_rp_mean_mag": 9.445363,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 0.21510103,
+            "radial_velocity_km_s": -29.039768,
+            "radius_solar": 0.3210659,
+            "spectral_type": "M",
+            "star_class_probability": 1.0000273e-6,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "5715352842388433664",
+          "icrs": {
+            "dec_deg": -21.226690956258572,
+            "epoch_year": null,
+            "parallax_error_mas": 0.021124408,
+            "parallax_mas": 95.663445,
+            "ra_deg": 114.67284553042101
+          },
+          "id": "stellar-component-005169",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1893",
+            "cns6_system_id": "389",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "5715352842388433664",
+            "gcns_source_id": "5715352842388433664",
+            "gj_id": "3459",
+            "hd_id": null,
+            "hip_id": "37217",
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.5610094,
+            "g_magnitude": 10.61079
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1893", "gaia-dr3:5715352842388433664"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 effective temperature; approximate fixed temperature bands",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.5610094,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": 3319.3884,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 10.452400432454,
+      "distance_uncertainty_pc": 0.185358,
+      "id": "stellar-system-004286",
+      "name": "GJ 3459",
+      "position_pc": {
+        "xg": -5.6789956,
+        "yg": -8.77492,
+        "zg": 0.049626295
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-005169",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1893", "gaia-dr3:5715352842388433664"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -5.6789956,
+        "y": 0.049626295,
+        "z": 8.77492
       }
     },
     {
@@ -33067,6 +34009,113 @@
       }
     },
     {
+      "alternates": ["CNS5 1533", "Gaia DR3 3329959136109041536", "HIP 29316"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": null,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1533",
+          "designation": "GJ 228",
+          "gaia_enrichment": {
+            "bp_rp": 2.3741236,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 10.646098,
+            "phot_g_mean_mag": 9.506332,
+            "phot_rp_mean_mag": 8.271975,
+            "phot_variable_flag": "VARIABLE",
+            "radial_velocity_error_km_s": null,
+            "radial_velocity_km_s": null,
+            "radius_solar": null,
+            "spectral_type": "M",
+            "star_class_probability": 1.0000273e-6,
+            "variability_class": "LPV",
+            "variability_class_score": 0.33745983
+          },
+          "gaia_source_id": "3329959136109041536",
+          "icrs": {
+            "dec_deg": 10.32031948666298,
+            "epoch_year": 1991.25,
+            "parallax_error_mas": 3.5,
+            "parallax_mas": 91.6500015258789,
+            "ra_deg": 92.7281938952604
+          },
+          "id": "stellar-component-003059",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "AB",
+            "cns5_id": "1533",
+            "cns6_system_id": "454",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "3329959136109041536",
+            "gcns_source_id": null,
+            "gj_id": "228",
+            "hd_id": null,
+            "hip_id": "29316",
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.3741236,
+            "g_magnitude": 9.506332
+          },
+          "provenance": {
+            "catalogues": ["CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "CNS5 astrometry transformed by Astropy"
+          },
+          "source_identities": ["cns5:1533", "gaia-dr3:3329959136109041536"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.3741236,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 10.911074559203,
+      "distance_uncertainty_pc": 0.416680418128,
+      "id": "stellar-system-002527",
+      "name": "GJ 228",
+      "position_pc": {
+        "xg": -10.283056409759,
+        "yg": -3.56194712453,
+        "zg": -0.789196801983
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-003059",
+        "catalogues": ["CNS5", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1533", "gaia-dr3:3329959136109041536"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -10.283056409759,
+        "y": -0.789196801983,
+        "z": 3.56194712453
+      }
+    },
+    {
       "alternates": [
         "8 Trianguli",
         "CNS5 583",
@@ -33907,6 +34956,113 @@
       }
     },
     {
+      "alternates": ["CNS5 1808", "Gaia DR3 3059246454092369024"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.216702,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1808",
+          "designation": "GJ 11061",
+          "gaia_enrichment": {
+            "bp_rp": 2.9142733,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 13.532238,
+            "phot_g_mean_mag": 11.861726,
+            "phot_rp_mean_mag": 10.617965,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 1.3405958,
+            "radial_velocity_km_s": 11.800237,
+            "radius_solar": null,
+            "spectral_type": "M",
+            "star_class_probability": 0.99648726,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "3059246454092369024",
+          "icrs": {
+            "dec_deg": -5.0193865914700995,
+            "epoch_year": null,
+            "parallax_error_mas": 0.02877511,
+            "parallax_mas": 89.82025,
+            "ra_deg": 109.32310142871492
+          },
+          "id": "stellar-component-002835",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1808",
+            "cns6_system_id": "486",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "3059246454092369024",
+            "gcns_source_id": "3059246454092369024",
+            "gj_id": "11061",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.9142733,
+            "g_magnitude": 11.861726
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1808", "gaia-dr3:3059246454092369024"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.9142733,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 11.133083564103,
+      "distance_uncertainty_pc": 0.003754,
+      "id": "stellar-system-002334",
+      "name": "GJ 11061",
+      "position_pc": {
+        "xg": -8.468413,
+        "yg": -7.1962967,
+        "zg": 0.6669668
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002835",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1808", "gaia-dr3:3059246454092369024"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -8.468413,
+        "y": 0.6669668,
+        "z": 7.1962967
+      }
+    },
+    {
       "alternates": [
         "13 Persei",
         "CNS5 686",
@@ -34118,6 +35274,113 @@
       }
     },
     {
+      "alternates": ["CNS5 1532", "Gaia DR3 5571142580908768384"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.2784852,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1532",
+          "designation": "GJ 1088",
+          "gaia_enrichment": {
+            "bp_rp": 2.7100773,
+            "effective_temperature_k": 3245.239,
+            "logg_gspphot": 4.9449,
+            "luminosity_solar": 0.01005908,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 12.505356,
+            "phot_g_mean_mag": 10.995794,
+            "phot_rp_mean_mag": 9.795279,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 0.1941968,
+            "radial_velocity_km_s": 31.03151,
+            "radius_solar": 0.3172817,
+            "spectral_type": "M",
+            "star_class_probability": 1.0000273e-6,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "5571142580908768384",
+          "icrs": {
+            "dec_deg": -43.40164255784951,
+            "epoch_year": null,
+            "parallax_error_mas": 0.020640425,
+            "parallax_mas": 89.37096,
+            "ra_deg": 92.7211184738034
+          },
+          "id": "stellar-component-005065",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1532",
+            "cns6_system_id": "489",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "5571142580908768384",
+            "gcns_source_id": "5571142580908768384",
+            "gj_id": "1088",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.7100773,
+            "g_magnitude": 10.995794
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1532", "gaia-dr3:5571142580908768384"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 effective temperature; approximate fixed temperature bands",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.7100773,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": 3245.239,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 11.189202988702,
+      "distance_uncertainty_pc": 0.00276,
+      "id": "stellar-system-004202",
+      "name": "GJ 1088",
+      "position_pc": {
+        "xg": -3.3516657,
+        "yg": -9.545842,
+        "zg": -4.7792783
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-005065",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1532", "gaia-dr3:5571142580908768384"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -3.3516657,
+        "y": -4.7792783,
+        "z": 9.545842
+      }
+    },
+    {
       "alternates": ["CNS5 1152", "Gaia DR3 3184351876391975808", "HIP 21556"],
       "components": [
         {
@@ -34222,6 +35485,113 @@
         "x": -8.17205,
         "y": -6.375519,
         "z": 4.275589
+      }
+    },
+    {
+      "alternates": ["CNS5 1446", "Gaia DR3 3218697767783768320"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.0092648,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1446",
+          "designation": "GJ 1086",
+          "gaia_enrichment": {
+            "bp_rp": 0.6977968,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 14.690135,
+            "phot_g_mean_mag": 14.425181,
+            "phot_rp_mean_mag": 13.992338,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": null,
+            "radial_velocity_km_s": null,
+            "radius_solar": null,
+            "spectral_type": "B",
+            "star_class_probability": 0.99973214,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "3218697767783768320",
+          "icrs": {
+            "dec_deg": -0.17152175238197023,
+            "epoch_year": null,
+            "parallax_error_mas": 0.021058416,
+            "parallax_mas": 89.11207,
+            "ra_deg": 87.83167502627973
+          },
+          "id": "stellar-component-002961",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1446",
+            "cns6_system_id": "494",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "3218697767783768320",
+            "gcns_source_id": "3218697767783768320",
+            "gj_id": "1086",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 0.6977968,
+            "g_magnitude": 14.425181
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1446", "gaia-dr3:3218697767783768320"],
+          "visual": {
+            "color_family": "blue-white",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 0.6977968,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "B",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 11.221746561391,
+      "distance_uncertainty_pc": 0.00267,
+      "id": "stellar-system-002442",
+      "name": "GJ 1086",
+      "position_pc": {
+        "xg": -9.801473,
+        "yg": -4.803475,
+        "zg": -2.6048706
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002961",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1446", "gaia-dr3:3218697767783768320"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -9.801473,
+        "y": -2.6048706,
+        "z": 4.803475
       }
     },
     {
@@ -34833,6 +36203,113 @@
       }
     },
     {
+      "alternates": ["CNS5 1519", "Gaia DR3 2911981886751531648", "HIP 29052"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.2625209,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1519",
+          "designation": "GJ 10871",
+          "gaia_enrichment": {
+            "bp_rp": 2.5547876,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 12.128116,
+            "phot_g_mean_mag": 10.737674,
+            "phot_rp_mean_mag": 9.573328,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 0.16895887,
+            "radial_velocity_km_s": 13.460116,
+            "radius_solar": null,
+            "spectral_type": "M",
+            "star_class_probability": 1.0000273e-6,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "2911981886751531648",
+          "icrs": {
+            "dec_deg": -25.745763611837013,
+            "epoch_year": null,
+            "parallax_error_mas": 0.018660428,
+            "parallax_mas": 87.70201,
+            "ra_deg": 91.9313221336463
+          },
+          "id": "stellar-component-002699",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1519",
+            "cns6_system_id": "518",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "2911981886751531648",
+            "gcns_source_id": "2911981886751531648",
+            "gj_id": "10871",
+            "hd_id": null,
+            "hip_id": "29052",
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.5547876,
+            "g_magnitude": 10.737674
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1519", "gaia-dr3:2911981886751531648"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.5547876,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 11.402273484796,
+      "distance_uncertainty_pc": 0.002343,
+      "id": "stellar-system-002227",
+      "name": "GJ 10871",
+      "position_pc": {
+        "xg": -6.550047,
+        "yg": -8.436728,
+        "zg": -3.9912837
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002699",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1519", "gaia-dr3:2911981886751531648"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -6.550047,
+        "y": -3.9912837,
+        "z": 8.436728
+      }
+    },
+    {
       "alternates": ["CNS5 1455", "Gaia DR3 4656782698309778432"],
       "components": [
         {
@@ -35249,6 +36726,113 @@
         "x": 10.811396,
         "y": -3.8589618,
         "z": -0.2671489
+      }
+    },
+    {
+      "alternates": ["CNS5 1798", "Gaia DR3 3059182338820698624"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.2095805,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1798",
+          "designation": "GJ 11054",
+          "gaia_enrichment": {
+            "bp_rp": 2.3263788,
+            "effective_temperature_k": 3432.3484,
+            "logg_gspphot": 4.8057,
+            "luminosity_solar": 0.019060282,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 11.39381,
+            "phot_g_mean_mag": 10.169039,
+            "phot_rp_mean_mag": 9.067431,
+            "phot_variable_flag": "VARIABLE",
+            "radial_velocity_error_km_s": 0.47315732,
+            "radial_velocity_km_s": -9.206959,
+            "radius_solar": 0.4447672,
+            "spectral_type": "M",
+            "star_class_probability": 1.0000273e-6,
+            "variability_class": "SOLAR_LIKE",
+            "variability_class_score": 0.063609324
+          },
+          "gaia_source_id": "3059182338820698624",
+          "icrs": {
+            "dec_deg": -5.198202455814469,
+            "epoch_year": null,
+            "parallax_error_mas": 0.025045197,
+            "parallax_mas": 87.00701,
+            "ra_deg": 108.29665561709618
+          },
+          "id": "stellar-component-002834",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1798",
+            "cns6_system_id": "529",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "3059182338820698624",
+            "gcns_source_id": "3059182338820698624",
+            "gj_id": "11054",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.3263788,
+            "g_magnitude": 10.169039
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1798", "gaia-dr3:3059182338820698624"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 effective temperature; approximate fixed temperature bands",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.3263788,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": 3432.3484,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 11.493361461495,
+      "distance_uncertainty_pc": 0.003169,
+      "id": "stellar-system-002333",
+      "name": "GJ 11054",
+      "position_pc": {
+        "xg": -8.7909975,
+        "yg": -7.387503,
+        "zg": 0.49042845
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002834",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1798", "gaia-dr3:3059182338820698624"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -8.7909975,
+        "y": 0.49042845,
+        "z": 7.387503
       }
     },
     {
@@ -36076,6 +37660,96 @@
       }
     },
     {
+      "alternates": ["CNS5 1581"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": null,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1581",
+          "designation": "GJ 10916",
+          "gaia_enrichment": null,
+          "gaia_source_id": null,
+          "icrs": {
+            "dec_deg": -4.9401492,
+            "epoch_year": 2000.0,
+            "parallax_error_mas": 1.7,
+            "parallax_mas": 86.5,
+            "ra_deg": 95.7913723
+          },
+          "id": "stellar-component-000061",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1581",
+            "cns6_system_id": "546",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": null,
+            "gcns_source_id": null,
+            "gj_id": "10916",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": null,
+            "g_magnitude": null
+          },
+          "provenance": {
+            "catalogues": ["CNS5"],
+            "enrichment": null,
+            "position": "CNS5 astrometry transformed by Astropy"
+          },
+          "source_identities": ["cns5:1581"],
+          "visual": {
+            "color_family": "neutral",
+            "derivation": "Gaia DR3 bp_rp fixed bands; neutral when unavailable",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": null,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": null,
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 11.560693641619,
+      "distance_uncertainty_pc": 0.227204383708,
+      "id": "stellar-system-000061",
+      "name": "GJ 10916",
+      "position_pc": {
+        "xg": -9.463221211692,
+        "yg": -6.415205905509,
+        "zg": -1.715288594921
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-000061",
+        "catalogues": ["CNS5"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1581"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -9.463221211692,
+        "y": -1.715288594921,
+        "z": 6.415205905509
+      }
+    },
+    {
       "alternates": ["CNS5 713", "Gaia DR3 5185493447310441728"],
       "components": [
         {
@@ -36394,6 +38068,113 @@
         "x": -11.271682000786,
         "y": -2.66025088105,
         "z": 0.876976300295
+      }
+    },
+    {
+      "alternates": ["CNS5 1571", "Gaia DR3 5550620058937466880"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.2027154,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1571",
+          "designation": "GJ 10906",
+          "gaia_enrichment": {
+            "bp_rp": 2.7316122,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 13.54747,
+            "phot_g_mean_mag": 12.016486,
+            "phot_rp_mean_mag": 10.815858,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 0.37103775,
+            "radial_velocity_km_s": -6.7058835,
+            "radius_solar": null,
+            "spectral_type": "M",
+            "star_class_probability": 0.9976672,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "5550620058937466880",
+          "icrs": {
+            "dec_deg": -49.09274147732291,
+            "epoch_year": null,
+            "parallax_error_mas": 0.016728261,
+            "parallax_mas": 85.909744,
+            "ra_deg": 95.27757860461126
+          },
+          "id": "stellar-component-005036",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1571",
+            "cns6_system_id": "553",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "5550620058937466880",
+            "gcns_source_id": "5550620058937466880",
+            "gj_id": "10906",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.7316122,
+            "g_magnitude": 12.016486
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1571", "gaia-dr3:5550620058937466880"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.7316122,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 11.640125429193,
+      "distance_uncertainty_pc": 0.0023,
+      "id": "stellar-system-004181",
+      "name": "GJ 10906",
+      "position_pc": {
+        "xg": -2.3345478,
+        "yg": -10.294113,
+        "zg": -4.90649
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-005036",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1571", "gaia-dr3:5550620058937466880"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -2.3345478,
+        "y": -4.90649,
+        "z": 10.294113
       }
     },
     {
@@ -36915,6 +38696,113 @@
       }
     },
     {
+      "alternates": ["CNS5 1322", "Gaia DR3 4822636399484228224"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 17.883001,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1322",
+          "designation": "GJ 10750",
+          "gaia_enrichment": {
+            "bp_rp": 2.8111095,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 11.931643,
+            "phot_g_mean_mag": 10.348972,
+            "phot_rp_mean_mag": 9.120533,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 1.0567693,
+            "radial_velocity_km_s": -1.9771314,
+            "radius_solar": null,
+            "spectral_type": "M",
+            "star_class_probability": 0.99648726,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "4822636399484228224",
+          "icrs": {
+            "dec_deg": -35.36592307249036,
+            "epoch_year": null,
+            "parallax_error_mas": 0.28980097,
+            "parallax_mas": 85.451904,
+            "ra_deg": 79.34425241093663
+          },
+          "id": "stellar-component-004408",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1322",
+            "cns6_system_id": "563",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "4822636399484228224",
+            "gcns_source_id": "4822636399484228224",
+            "gj_id": "10750",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.8111095,
+            "g_magnitude": 10.348972
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1322", "gaia-dr3:4822636399484228224"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.8111095,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 11.7048517326,
+      "distance_uncertainty_pc": 0.04039,
+      "id": "stellar-system-003657",
+      "name": "GJ 10750",
+      "position_pc": {
+        "xg": -5.012181,
+        "yg": -8.361199,
+        "zg": -6.478576
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-004408",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1322", "gaia-dr3:4822636399484228224"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -5.012181,
+        "y": -6.478576,
+        "z": 8.361199
+      }
+    },
+    {
       "alternates": ["CNS5 719", "Gaia DR3 4721111481504887040", "HIP 13389"],
       "components": [
         {
@@ -37019,6 +38907,113 @@
         "x": 1.7770146,
         "y": -8.807425,
         "z": 7.570203
+      }
+    },
+    {
+      "alternates": ["CNS5 1650", "Gaia DR3 3100542495921276160"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 0.991245,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1650",
+          "designation": "GJ 10967",
+          "gaia_enrichment": {
+            "bp_rp": 2.2497244,
+            "effective_temperature_k": 3527.1802,
+            "logg_gspphot": 4.6527,
+            "luminosity_solar": 0.04015451,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 10.482492,
+            "phot_g_mean_mag": 9.310769,
+            "phot_rp_mean_mag": 8.232768,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 0.14820567,
+            "radial_velocity_km_s": 47.823483,
+            "radius_solar": 0.53660774,
+            "spectral_type": "M",
+            "star_class_probability": 1.0000273e-6,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "3100542495921276160",
+          "icrs": {
+            "dec_deg": -5.875749795160788,
+            "epoch_year": null,
+            "parallax_error_mas": 0.016994588,
+            "parallax_mas": 84.7969,
+            "ra_deg": 100.05875121900114
+          },
+          "id": "stellar-component-002870",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1650",
+            "cns6_system_id": "571",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "3100542495921276160",
+            "gcns_source_id": "3100542495921276160",
+            "gj_id": "10967",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.2497244,
+            "g_magnitude": 9.310769
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1650", "gaia-dr3:3100542495921276160"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 effective temperature; approximate fixed temperature bands",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.2497244,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": 3527.1802,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 11.792724687343,
+      "distance_uncertainty_pc": 0.002429,
+      "id": "stellar-system-002365",
+      "name": "GJ 10967",
+      "position_pc": {
+        "xg": -9.39206,
+        "yg": -7.0521383,
+        "zg": -1.0606177
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002870",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1650", "gaia-dr3:3100542495921276160"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -9.39206,
+        "y": -1.0606177,
+        "z": 7.0521383
       }
     },
     {
@@ -38679,6 +40674,113 @@
         "x": -10.215235743188,
         "y": -5.367436564978,
         "z": 3.944690461511
+      }
+    },
+    {
+      "alternates": ["CNS5 1594", "Gaia DR3 5556620540565785600"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.0971074,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1594",
+          "designation": "GJ 10927",
+          "gaia_enrichment": {
+            "bp_rp": 3.2832718,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 21.504343,
+            "phot_g_mean_mag": 19.795998,
+            "phot_rp_mean_mag": 18.221071,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": null,
+            "radial_velocity_km_s": null,
+            "radius_solar": null,
+            "spectral_type": null,
+            "star_class_probability": 0.99999666,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "5556620540565785600",
+          "icrs": {
+            "dec_deg": -45.36352820069851,
+            "epoch_year": null,
+            "parallax_error_mas": 0.35834682,
+            "parallax_mas": 82.024765,
+            "ra_deg": 96.19120978811503
+          },
+          "id": "stellar-component-005043",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1594",
+            "cns6_system_id": "640",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "5556620540565785600",
+            "gcns_source_id": "5556620540565785600",
+            "gj_id": "10927",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 3.2832718,
+            "g_magnitude": 19.795998
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1594", "gaia-dr3:5556620540565785600"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 bp_rp fixed bands; neutral when unavailable",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 3.2832718,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": null,
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 12.19638656429,
+      "distance_uncertainty_pc": 0.052627,
+      "id": "stellar-system-004187",
+      "name": "GJ 10927",
+      "position_pc": {
+        "xg": -3.1912827,
+        "yg": -10.729095,
+        "zg": -4.8429413
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-005043",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1594", "gaia-dr3:5556620540565785600"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -3.1912827,
+        "y": -4.8429413,
+        "z": 10.729095
       }
     },
     {
@@ -41528,6 +43630,220 @@
       }
     },
     {
+      "alternates": ["CNS5 1633", "Gaia DR3 3104733181410232576"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 8.991086,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1633",
+          "designation": "GJ 10957",
+          "gaia_enrichment": {
+            "bp_rp": 3.5020008,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 14.826764,
+            "phot_g_mean_mag": 12.687793,
+            "phot_rp_mean_mag": 11.324763,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 2.5748363,
+            "radial_velocity_km_s": 51.864746,
+            "radius_solar": null,
+            "spectral_type": "M",
+            "star_class_probability": 0.99999666,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "3104733181410232576",
+          "icrs": {
+            "dec_deg": -4.0547741963145425,
+            "epoch_year": null,
+            "parallax_error_mas": 0.30849776,
+            "parallax_mas": 79.16386,
+            "ra_deg": 98.87393995438822
+          },
+          "id": "stellar-component-002874",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1633",
+            "cns6_system_id": "706",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "3104733181410232576",
+            "gcns_source_id": "3104733181410232576",
+            "gj_id": "10957",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 3.5020008,
+            "g_magnitude": 12.687793
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1633", "gaia-dr3:3104733181410232576"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 3.5020008,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 12.630011610336,
+      "distance_uncertainty_pc": 0.0488915,
+      "id": "stellar-system-002368",
+      "name": "GJ 10957",
+      "position_pc": {
+        "xg": -10.3334465,
+        "yg": -7.1644397,
+        "zg": -1.1865414
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002874",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1633", "gaia-dr3:3104733181410232576"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -10.3334465,
+        "y": -1.1865414,
+        "z": 7.1644397
+      }
+    },
+    {
+      "alternates": ["CNS5 1406", "Gaia DR3 3217523558083415040"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.1761235,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1406",
+          "designation": "GJ 10799",
+          "gaia_enrichment": {
+            "bp_rp": 4.121176,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 21.652287,
+            "phot_g_mean_mag": 19.131502,
+            "phot_rp_mean_mag": 17.53111,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": null,
+            "radial_velocity_km_s": null,
+            "radius_solar": null,
+            "spectral_type": null,
+            "star_class_probability": 0.99999714,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "3217523558083415040",
+          "icrs": {
+            "dec_deg": -0.9823154098644139,
+            "epoch_year": null,
+            "parallax_error_mas": 0.36030874,
+            "parallax_mas": 78.94509,
+            "ra_deg": 84.96740404897075
+          },
+          "id": "stellar-component-002960",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1406",
+            "cns6_system_id": "708",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "3217523558083415040",
+            "gcns_source_id": "3217523558083415040",
+            "gj_id": "10799",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 4.121176,
+            "g_magnitude": 19.131502
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1406", "gaia-dr3:3217523558083415040"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 bp_rp fixed bands; neutral when unavailable",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 4.121176,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": null,
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 12.670244026027,
+      "distance_uncertainty_pc": 0.060726,
+      "id": "stellar-system-002441",
+      "name": "GJ 10799",
+      "position_pc": {
+        "xg": -10.978265,
+        "yg": -5.2266994,
+        "zg": -3.5629194
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002960",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1406", "gaia-dr3:3217523558083415040"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -10.978265,
+        "y": -3.5629194,
+        "z": 5.2266994
+      }
+    },
+    {
       "alternates": ["CNS5 5794", "Gaia DR3 6343965492773694464"],
       "components": [
         {
@@ -42060,6 +44376,96 @@
         "x": 11.634194,
         "y": -1.6861627,
         "z": 5.009633
+      }
+    },
+    {
+      "alternates": ["CNS5 1395"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": null,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1395",
+          "designation": "GJ 10791",
+          "gaia_enrichment": null,
+          "gaia_source_id": null,
+          "icrs": {
+            "dec_deg": -30.927585,
+            "epoch_year": 2017.14,
+            "parallax_error_mas": 3.8,
+            "parallax_mas": 78.1,
+            "ra_deg": 84.186801
+          },
+          "id": "stellar-component-000035",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1395",
+            "cns6_system_id": "732",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": null,
+            "gcns_source_id": null,
+            "gj_id": "10791",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": null,
+            "g_magnitude": null
+          },
+          "provenance": {
+            "catalogues": ["CNS5"],
+            "enrichment": null,
+            "position": "CNS5 astrometry transformed by Astropy"
+          },
+          "source_identities": ["cns5:1395"],
+          "visual": {
+            "color_family": "neutral",
+            "derivation": "Gaia DR3 bp_rp fixed bands; neutral when unavailable",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": null,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": null,
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 12.804097311139,
+      "distance_uncertainty_pc": 0.622990650222,
+      "id": "stellar-system-000035",
+      "name": "GJ 10791",
+      "position_pc": {
+        "xg": -6.421194309191,
+        "yg": -9.226692669703,
+        "zg": -6.130360020063
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-000035",
+        "catalogues": ["CNS5"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1395"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -6.421194309191,
+        "y": -6.130360020063,
+        "z": 9.226692669703
       }
     },
     {
@@ -42998,6 +45404,327 @@
         "x": 12.138187,
         "y": 1.6186465,
         "z": 4.032872
+      }
+    },
+    {
+      "alternates": ["CNS5 1557", "Gaia DR3 2944727125434832768"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.0292135,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1557",
+          "designation": "GJ 10897",
+          "gaia_enrichment": {
+            "bp_rp": 2.9429045,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 13.944573,
+            "phot_g_mean_mag": 12.255983,
+            "phot_rp_mean_mag": 11.001669,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 0.45078543,
+            "radial_velocity_km_s": 33.660942,
+            "radius_solar": null,
+            "spectral_type": "M",
+            "star_class_probability": 0.99296397,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "2944727125434832768",
+          "icrs": {
+            "dec_deg": -16.439272619106042,
+            "epoch_year": null,
+            "parallax_error_mas": 0.020371374,
+            "parallax_mas": 77.5357,
+            "ra_deg": 93.79958215965655
+          },
+          "id": "stellar-component-002728",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1557",
+            "cns6_system_id": "747",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "2944727125434832768",
+            "gcns_source_id": "2944727125434832768",
+            "gj_id": "10897",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.9429045,
+            "g_magnitude": 12.255983
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1557", "gaia-dr3:2944727125434832768"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.9429045,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 12.897462675033,
+      "distance_uncertainty_pc": 0.003811,
+      "id": "stellar-system-002249",
+      "name": "GJ 10897",
+      "position_pc": {
+        "xg": -8.969892,
+        "yg": -8.622043,
+        "zg": -3.397934
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002728",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1557", "gaia-dr3:2944727125434832768"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -8.969892,
+        "y": -3.397934,
+        "z": 8.622043
+      }
+    },
+    {
+      "alternates": ["CNS5 1361", "Gaia DR3 3210731015768096000", "HIP 25623"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 0.97431624,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1361",
+          "designation": "GJ 204",
+          "gaia_enrichment": {
+            "bp_rp": 1.3723569,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 7.8614364,
+            "phot_g_mean_mag": 7.242388,
+            "phot_rp_mean_mag": 6.4890795,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 0.1256757,
+            "radial_velocity_km_s": -55.698418,
+            "radius_solar": null,
+            "spectral_type": "K",
+            "star_class_probability": 0.99861324,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "3210731015768096000",
+          "icrs": {
+            "dec_deg": -3.503099306330114,
+            "epoch_year": null,
+            "parallax_error_mas": 0.019757157,
+            "parallax_mas": 77.34987,
+            "ra_deg": 82.10736002059835
+          },
+          "id": "stellar-component-002955",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1361",
+            "cns6_system_id": "755",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "3210731015768096000",
+            "gcns_source_id": "3210731015768096000",
+            "gj_id": "204",
+            "hd_id": null,
+            "hip_id": "25623",
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 1.3723569,
+            "g_magnitude": 7.242388
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1361", "gaia-dr3:3210731015768096000"],
+          "visual": {
+            "color_family": "orange",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 1.3723569,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "K",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 12.928337501443,
+      "distance_uncertainty_pc": 0.003355,
+      "id": "stellar-system-002436",
+      "name": "GJ 204",
+      "position_pc": {
+        "xg": -10.8792515,
+        "yg": -5.400322,
+        "zg": -4.429483
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002955",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1361", "gaia-dr3:3210731015768096000"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -10.8792515,
+        "y": -4.429483,
+        "z": 5.400322
+      }
+    },
+    {
+      "alternates": ["CNS5 1416", "Gaia DR3 3023121827755777280"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.1164893,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1416",
+          "designation": "GJ 2045",
+          "gaia_enrichment": {
+            "bp_rp": 3.43812,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 15.577138,
+            "phot_g_mean_mag": 13.475401,
+            "phot_rp_mean_mag": 12.139018,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 2.0078342,
+            "radial_velocity_km_s": 33.730682,
+            "radius_solar": null,
+            "spectral_type": "M",
+            "star_class_probability": 0.9999922,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "3023121827755777280",
+          "icrs": {
+            "dec_deg": -5.461181586870268,
+            "epoch_year": null,
+            "parallax_error_mas": 0.022624217,
+            "parallax_mas": 77.083786,
+            "ra_deg": 85.55220113669213
+          },
+          "id": "stellar-component-002805",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1416",
+            "cns6_system_id": "759",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "3023121827755777280",
+            "gcns_source_id": "3023121827755777280",
+            "gj_id": "2045",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 3.43812,
+            "g_magnitude": 13.475401
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1416", "gaia-dr3:3023121827755777280"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 3.43812,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 12.974763687874,
+      "distance_uncertainty_pc": 0.408985,
+      "id": "stellar-system-002306",
+      "name": "GJ 2045",
+      "position_pc": {
+        "xg": -10.704739,
+        "yg": -6.155534,
+        "zg": -3.98277
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002805",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1416", "gaia-dr3:3023121827755777280"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -10.704739,
+        "y": -3.98277,
+        "z": 6.155534
       }
     },
     {
@@ -44133,6 +46860,96 @@
       }
     },
     {
+      "alternates": ["CNS5 1604"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": null,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1604",
+          "designation": "GJ 10934",
+          "gaia_enrichment": null,
+          "gaia_source_id": null,
+          "icrs": {
+            "dec_deg": -11.241101,
+            "epoch_year": 2000.0,
+            "parallax_error_mas": 4.0,
+            "parallax_mas": 75.0,
+            "ra_deg": 96.8336576
+          },
+          "id": "stellar-component-000063",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1604",
+            "cns6_system_id": "826",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": null,
+            "gcns_source_id": null,
+            "gj_id": "10934",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": null,
+            "g_magnitude": null
+          },
+          "provenance": {
+            "catalogues": ["CNS5"],
+            "enrichment": null,
+            "position": "CNS5 astrometry transformed by Astropy"
+          },
+          "source_identities": ["cns5:1604"],
+          "visual": {
+            "color_family": "neutral",
+            "derivation": "Gaia DR3 bp_rp fixed bands; neutral when unavailable",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": null,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": null,
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 13.333333333333,
+      "distance_uncertainty_pc": 0.711111111111,
+      "id": "stellar-system-000063",
+      "name": "GJ 10934",
+      "position_pc": {
+        "xg": -9.99830052075,
+        "yg": -8.48635196466,
+        "zg": -2.406988742485
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-000063",
+        "catalogues": ["CNS5"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1604"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -9.99830052075,
+        "y": -2.406988742485,
+        "z": 8.48635196466
+      }
+    },
+    {
       "alternates": ["CNS5 981", "Gaia DR3 65829792677145344"],
       "components": [
         {
@@ -44327,6 +47144,113 @@
         "x": 8.903939144348,
         "y": -8.722327117184,
         "z": 4.78473395948
+      }
+    },
+    {
+      "alternates": ["CNS5 1102", "Gaia DR3 4884761177275202176"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.2083122,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1102",
+          "designation": "GJ 10613",
+          "gaia_enrichment": {
+            "bp_rp": 3.1264505,
+            "effective_temperature_k": null,
+            "logg_gspphot": null,
+            "luminosity_solar": null,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 14.289796,
+            "phot_g_mean_mag": 12.451043,
+            "phot_rp_mean_mag": 11.163345,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 0.46071786,
+            "radial_velocity_km_s": 19.107918,
+            "radius_solar": null,
+            "spectral_type": "M",
+            "star_class_probability": 0.99952716,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "4884761177275202176",
+          "icrs": {
+            "dec_deg": -30.802598323056248,
+            "epoch_year": null,
+            "parallax_error_mas": 0.023076449,
+            "parallax_mas": 74.86337,
+            "ra_deg": 66.63566693368529
+          },
+          "id": "stellar-component-004456",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1102",
+            "cns6_system_id": "831",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "4884761177275202176",
+            "gcns_source_id": "4884761177275202176",
+            "gj_id": "10613",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 3.1264505,
+            "g_magnitude": 12.451043
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1102", "gaia-dr3:4884761177275202176"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 spectral classification; approximate class family",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 3.1264505,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": null,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 13.357403523743,
+      "distance_uncertainty_pc": 0.004177,
+      "id": "stellar-system-003695",
+      "name": "GJ 10613",
+      "position_pc": {
+        "xg": -6.139586,
+        "yg": -7.5463457,
+        "zg": -9.153053
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-004456",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1102", "gaia-dr3:4884761177275202176"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -6.139586,
+        "y": -9.153053,
+        "z": 7.5463457
       }
     },
     {
@@ -45241,6 +48165,113 @@
         "x": -5.12759638014,
         "y": -11.895426901615,
         "z": 4.39840652376
+      }
+    },
+    {
+      "alternates": ["CNS5 1567", "Gaia DR3 2891695137006940544"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.1277071,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1567",
+          "designation": "GJ 10904",
+          "gaia_enrichment": {
+            "bp_rp": 2.4520216,
+            "effective_temperature_k": 3204.4326,
+            "logg_gspphot": 4.374,
+            "luminosity_solar": 0.016353535,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 12.110982,
+            "phot_g_mean_mag": 10.793456,
+            "phot_rp_mean_mag": 9.65896,
+            "phot_variable_flag": "VARIABLE",
+            "radial_velocity_error_km_s": 0.18328446,
+            "radial_velocity_km_s": 5.304002,
+            "radius_solar": 0.41536194,
+            "spectral_type": "M",
+            "star_class_probability": 0.99296397,
+            "variability_class": "SOLAR_LIKE",
+            "variability_class_score": 0.19732155
+          },
+          "gaia_source_id": "2891695137006940544",
+          "icrs": {
+            "dec_deg": -34.01941716022002,
+            "epoch_year": null,
+            "parallax_error_mas": 0.016205583,
+            "parallax_mas": 72.87365,
+            "ra_deg": 94.44578372665914
+          },
+          "id": "stellar-component-002687",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1567",
+            "cns6_system_id": "893",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "2891695137006940544",
+            "gcns_source_id": "2891695137006940544",
+            "gj_id": "10904",
+            "hd_id": null,
+            "hip_id": null,
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.4520216,
+            "g_magnitude": 10.793456
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1567", "gaia-dr3:2891695137006940544"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 effective temperature; approximate fixed temperature bands",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.4520216,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": 3204.4326,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 13.722279486397,
+      "distance_uncertainty_pc": 0.003001,
+      "id": "stellar-system-002216",
+      "name": "GJ 10904",
+      "position_pc": {
+        "xg": -6.1414013,
+        "yg": -11.214529,
+        "zg": -4.9818153
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002687",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1567", "gaia-dr3:2891695137006940544"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -6.1414013,
+        "y": -4.9818153,
+        "z": 11.214529
       }
     },
     {
@@ -46202,6 +49233,113 @@
         "x": -10.233218,
         "y": -8.64938,
         "z": -3.9353204
+      }
+    },
+    {
+      "alternates": ["CNS5 1471", "Gaia DR3 2910909931633597312", "HIP 28035"],
+      "components": [
+        {
+          "astrometry_quality": {
+            "parallax_over_error": null,
+            "ruwe": 1.222113,
+            "visibility_periods_used": null
+          },
+          "c20pc_enrichment": null,
+          "cns5_id": "1471",
+          "designation": "GJ 10840",
+          "gaia_enrichment": {
+            "bp_rp": 2.3944416,
+            "effective_temperature_k": 3265.5623,
+            "logg_gspphot": 4.1786,
+            "luminosity_solar": 0.042117774,
+            "non_single_star": "0",
+            "phot_bp_mean_mag": 11.05905,
+            "phot_g_mean_mag": 9.787544,
+            "phot_rp_mean_mag": 8.664608,
+            "phot_variable_flag": "NOT_AVAILABLE",
+            "radial_velocity_error_km_s": 0.15228525,
+            "radial_velocity_km_s": 54.332645,
+            "radius_solar": 0.64243287,
+            "spectral_type": "M",
+            "star_class_probability": 0.99861324,
+            "variability_class": null,
+            "variability_class_score": null
+          },
+          "gaia_source_id": "2910909931633597312",
+          "icrs": {
+            "dec_deg": -26.856545560260603,
+            "epoch_year": null,
+            "parallax_error_mas": 0.017248886,
+            "parallax_mas": 71.26068,
+            "ra_deg": 88.9316276873395
+          },
+          "id": "stellar-component-002698",
+          "identifiers": {
+            "bayer_designation": null,
+            "c20pc_source_key": null,
+            "cns5_component_id": "--",
+            "cns5_id": "1471",
+            "cns6_system_id": "940",
+            "flamsteed_designation": null,
+            "gaia_dr3_source_id": "2910909931633597312",
+            "gcns_source_id": "2910909931633597312",
+            "gj_id": "10840",
+            "hd_id": null,
+            "hip_id": "28035",
+            "hr_id": null,
+            "published_name": null,
+            "twomass_id": null,
+            "wise_id": null
+          },
+          "object_class": null,
+          "photometry": {
+            "bp_rp": 2.3944416,
+            "g_magnitude": 9.787544
+          },
+          "provenance": {
+            "catalogues": ["GCNS", "CNS5", "Gaia DR3"],
+            "enrichment": "Gaia DR3 left join",
+            "position": "gcns median Bayesian Cartesian geometry"
+          },
+          "source_identities": ["cns5:1471", "gaia-dr3:2910909931633597312"],
+          "visual": {
+            "color_family": "red",
+            "derivation": "Gaia DR3 effective temperature; approximate fixed temperature bands",
+            "intensity": 1.0,
+            "marker_radius": 0.09,
+            "pick_radius": 0.09,
+            "source_facts": {
+              "bp_rp": 2.3944416,
+              "c20pc_effective_temperature_k": null,
+              "c20pc_spectral_type": null,
+              "effective_temperature_k": 3265.5623,
+              "object_class": null,
+              "spectral_type": "M",
+              "wds_spectral_type": null
+            }
+          }
+        }
+      ],
+      "distance_from_sol_pc": 14.033104288222,
+      "distance_uncertainty_pc": 0.003339,
+      "id": "stellar-system-002226",
+      "name": "GJ 10840",
+      "position_pc": {
+        "xg": -7.878598,
+        "yg": -10.188281,
+        "zg": -5.572669
+      },
+      "provenance": {
+        "adopted_component_id": "stellar-component-002698",
+        "catalogues": ["CNS5", "GCNS", "Gaia DR3"],
+        "review_version": "1.0.0",
+        "source_object_ids": ["cns5:1471", "gaia-dr3:2910909931633597312"],
+        "wds_designations": []
+      },
+      "render_position": {
+        "x": -7.878598,
+        "y": -5.572669,
+        "z": 10.188281
       }
     },
     {
