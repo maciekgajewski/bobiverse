@@ -56125,11 +56125,11 @@
       "is_cns5_primary": true,
       "membership_key": "1038",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -6.064366208154,
-        "yg": -11.291485052088,
-        "zg": -6.76895071378
+        "xg": -6.0666747,
+        "yg": -11.295781,
+        "zg": -6.771527
       },
       "preferred_name_candidate": "GJ 218",
       "source_identities": ["cns5:1439", "gaia-dr3:2887328533953284096"],
@@ -56270,11 +56270,11 @@
       "is_cns5_primary": true,
       "membership_key": "893",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -6.139042336958,
-        "yg": -11.210224398175,
-        "zg": -4.979902509786
+        "xg": -6.1414013,
+        "yg": -11.214529,
+        "zg": -4.9818153
       },
       "preferred_name_candidate": "GJ 10904",
       "source_identities": ["cns5:1567", "gaia-dr3:2891695137006940544"],
@@ -56502,11 +56502,11 @@
       "is_cns5_primary": true,
       "membership_key": "1223",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -7.829208595027,
-        "yg": -10.766008891691,
-        "zg": -7.554625126759
+        "xg": -7.8294296,
+        "yg": -10.766311,
+        "zg": -7.5548377
       },
       "preferred_name_candidate": "GJ 3350",
       "source_identities": ["cns5:1374", "gaia-dr3:2905516483501493120"],
@@ -56557,11 +56557,11 @@
       "is_cns5_primary": true,
       "membership_key": "940",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -7.875508369332,
-        "yg": -10.184287817621,
-        "zg": -5.570483909469
+        "xg": -7.878598,
+        "yg": -10.188281,
+        "zg": -5.572669
       },
       "preferred_name_candidate": "GJ 10840",
       "source_identities": ["cns5:1471", "gaia-dr3:2910909931633597312"],
@@ -56784,11 +56784,11 @@
       "is_cns5_primary": true,
       "membership_key": "1162",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -9.777946862779,
-        "yg": -10.243824981979,
-        "zg": -5.046692440405
+        "xg": -9.777991,
+        "yg": -10.24387,
+        "zg": -5.0467153
       },
       "preferred_name_candidate": "GJ 3382",
       "source_identities": ["cns5:1505", "gaia-dr3:2918040883015489408"],
@@ -56983,11 +56983,11 @@
       "is_cns5_primary": true,
       "membership_key": "1225",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -9.531770366623,
-        "yg": -11.614586391165,
-        "zg": -3.169685506485
+        "xg": -9.502975,
+        "yg": -11.579496,
+        "zg": -3.1601098
       },
       "preferred_name_candidate": "GJ 10963",
       "source_identities": ["cns5:1645", "gaia-dr3:2926756741750933120"],
@@ -57007,11 +57007,11 @@
       "is_cns5_primary": false,
       "membership_key": "1225",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -9.531749601373,
-        "yg": -11.614593889009,
-        "zg": -3.169720476636
+        "xg": -9.73691,
+        "yg": -11.864583,
+        "zg": -3.237945
       },
       "preferred_name_candidate": "GJ 10962",
       "source_identities": ["cns5:1644", "gaia-dr3:2926756814770728064"],
@@ -57318,11 +57318,11 @@
       "is_cns5_primary": true,
       "membership_key": "747",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -8.969960880967,
-        "yg": -8.62211120962,
-        "zg": -3.397960309901
+        "xg": -8.969892,
+        "yg": -8.622043,
+        "zg": -3.397934
       },
       "preferred_name_candidate": "GJ 10897",
       "source_identities": ["cns5:1557", "gaia-dr3:2944727125434832768"],
@@ -58560,11 +58560,11 @@
       "is_cns5_primary": true,
       "membership_key": "1127",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -10.849340659118,
-        "yg": -9.024778172406,
-        "zg": -4.714025784305
+        "xg": -10.906679,
+        "yg": -9.072473,
+        "zg": -4.7389393
       },
       "preferred_name_candidate": "Eta Leporis",
       "source_identities": ["cns5:1474", "gaia-dr3:2995725777563537792"],
@@ -59420,11 +59420,11 @@
       "is_cns5_primary": true,
       "membership_key": "863",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -7.990813746436,
-        "yg": -10.904850783196,
-        "zg": -0.165459612242
+        "xg": -7.9902015,
+        "yg": -10.904013,
+        "zg": -0.16544712
       },
       "preferred_name_candidate": "GJ 3442",
       "source_identities": ["cns5:1846", "gaia-dr3:3026511175437908096"],
@@ -59942,11 +59942,11 @@
       "is_cns5_primary": false,
       "membership_key": "950",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -10.366296876441,
-        "yg": -9.259906995067,
-        "zg": 2.228733744105
+        "xg": -10.372699,
+        "yg": -9.265623,
+        "zg": 2.2301095
       },
       "preferred_name_candidate": "GJ 282",
       "source_identities": ["cns5:1898", "gaia-dr3:3057712188691831936"],
@@ -59967,11 +59967,11 @@
       "is_cns5_primary": true,
       "membership_key": "950",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -10.368634099452,
-        "yg": -9.257881843434,
-        "zg": 2.226273405182
+        "xg": -10.369242,
+        "yg": -9.258423,
+        "zg": 2.2264032
       },
       "preferred_name_candidate": "GJ 282",
       "source_identities": ["cns5:1897", "gaia-dr3:3057712223051571200"],
@@ -60143,11 +60143,11 @@
       "is_cns5_primary": false,
       "membership_key": "950",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -10.529658374536,
-        "yg": -9.110081804361,
-        "zg": 2.075077498149
+        "xg": -10.643093,
+        "yg": -9.208221,
+        "zg": 2.0974314
       },
       "preferred_name_candidate": "GJ 282",
       "source_identities": ["cns5:1886", "gaia-dr3:3060788519149063680"],
@@ -98917,11 +98917,11 @@
       "is_cns5_primary": true,
       "membership_key": "757",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -0.230898919909,
-        "yg": -11.158432662369,
-        "zg": -6.532484525687
+        "xg": -0.23090935,
+        "yg": -11.158894,
+        "zg": -6.5327544
       },
       "preferred_name_candidate": "GJ 2046",
       "source_identities": [
@@ -99330,11 +99330,11 @@
       "is_cns5_primary": true,
       "membership_key": "1048",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -2.396885688579,
-        "yg": -11.865348164759,
-        "zg": -8.081278094288
+        "xg": -2.3985984,
+        "yg": -11.873822,
+        "zg": -8.0870495
       },
       "preferred_name_candidate": "GJ 10771",
       "source_identities": ["cns5:1356", "gaia-dr3:4772342676044749952"],
@@ -100556,11 +100556,11 @@
       "is_cns5_primary": true,
       "membership_key": "1599",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -7.599625837261,
-        "yg": -11.8194185443,
-        "zg": -9.206477625545
+        "xg": -7.606351,
+        "yg": -11.829876,
+        "zg": -9.214623
       },
       "preferred_name_candidate": "GJ 10751",
       "source_identities": ["cns5:1325", "gaia-dr3:4825880783419986432"],
@@ -101636,11 +101636,11 @@
       "is_cns5_primary": true,
       "membership_key": "1303",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -8.191860992136,
-        "yg": -9.185211766955,
-        "zg": -9.68598956497
+        "xg": -8.196442,
+        "yg": -9.190347,
+        "zg": -9.691405
       },
       "preferred_name_candidate": "GJ 10675",
       "source_identities": ["cns5:1196", "gaia-dr3:4880837088995421952"],
@@ -101660,11 +101660,11 @@
       "is_cns5_primary": false,
       "membership_key": "1303",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -8.191595335893,
-        "yg": -9.185755818522,
-        "zg": -9.685698295243
+        "xg": -8.185306,
+        "yg": -9.178701,
+        "zg": -9.678261
       },
       "preferred_name_candidate": "GJ 10676",
       "source_identities": ["cns5:1197", "gaia-dr3:4880837088995983360"],
@@ -113457,11 +113457,11 @@
       "is_cns5_primary": true,
       "membership_key": "507",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": 0.327000104216,
-        "yg": -11.156618802027,
-        "zg": 1.600345697351
+        "xg": 0.32704395,
+        "yg": -11.158158,
+        "zg": 1.6005667
       },
       "preferred_name_candidate": "GJ 370",
       "source_identities": ["cns5:2433", "gaia-dr3:5412947081295024896"],
@@ -113667,11 +113667,11 @@
       "is_cns5_primary": true,
       "membership_key": "300",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -0.25518089362,
-        "yg": -9.49158510743,
-        "zg": 1.44198552251
+        "xg": -0.25523466,
+        "yg": -9.493544,
+        "zg": 1.4422832
       },
       "preferred_name_candidate": "GJ 358",
       "source_identities": ["cns5:2390", "gaia-dr3:5425628298649940608"],
@@ -113715,11 +113715,11 @@
       "is_cns5_primary": true,
       "membership_key": "627",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -0.975849555199,
-        "yg": -12.035092405123,
-        "zg": 1.042523377604
+        "xg": -0.9765955,
+        "yg": -12.044276,
+        "zg": 1.0433191
       },
       "preferred_name_candidate": "GJ 11346",
       "source_identities": ["cns5:2292", "gaia-dr3:5427791278545931264"],
@@ -114783,11 +114783,11 @@
       "is_cns5_primary": true,
       "membership_key": "841",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -0.145492268663,
-        "yg": -12.033004249796,
-        "zg": -5.970616651132
+        "xg": -0.14554222,
+        "yg": -12.037052,
+        "zg": -5.972625
       },
       "preferred_name_candidate": "GJ 10930",
       "source_identities": ["cns5:1598", "gaia-dr3:5481843025342799104"],
@@ -115074,11 +115074,11 @@
       "is_cns5_primary": true,
       "membership_key": "793",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -1.071570001681,
-        "yg": -12.005628899042,
-        "zg": -5.295052600164
+        "xg": -1.0717859,
+        "yg": -12.008037,
+        "zg": -5.2961144
       },
       "preferred_name_candidate": "GJ 3403",
       "source_identities": ["cns5:1643", "gaia-dr3:5497072086021346688"],
@@ -115587,11 +115587,11 @@
       "is_cns5_primary": true,
       "membership_key": "491",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -2.046598854697,
-        "yg": -10.993028593405,
-        "zg": 0.432489306474
+        "xg": -2.046846,
+        "yg": -10.994349,
+        "zg": 0.43254134
       },
       "preferred_name_candidate": "GJ 320",
       "source_identities": ["cns5:2159", "gaia-dr3:5528866839863569024"],
@@ -115851,11 +115851,11 @@
       "is_cns5_primary": true,
       "membership_key": "679",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -3.518527703139,
-        "yg": -11.891096555833,
-        "zg": -1.125377825892
+        "xg": -3.5208728,
+        "yg": -11.899018,
+        "zg": -1.1261275
       },
       "preferred_name_candidate": "GJ 11140",
       "source_identities": ["cns5:1950", "gaia-dr3:5538156819768871552"],
@@ -117288,11 +117288,11 @@
       "is_cns5_primary": true,
       "membership_key": "674",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -5.066072636057,
-        "yg": -11.354014922201,
-        "zg": -0.141370328651
+        "xg": -5.062715,
+        "yg": -11.346486,
+        "zg": -0.14127666
       },
       "preferred_name_candidate": "GJ 3466",
       "source_identities": ["cns5:1951", "gaia-dr3:5600272625752039296"],
@@ -117312,11 +117312,11 @@
       "is_cns5_primary": false,
       "membership_key": "674",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -5.066091197757,
-        "yg": -11.354007294907,
-        "zg": -0.141317728534
+        "xg": -5.0876126,
+        "yg": -11.402237,
+        "zg": -0.1419181
       },
       "preferred_name_candidate": "GJ 3466",
       "source_identities": ["cns5:1952", "gaia-dr3:5600272629670698880"],
@@ -118002,11 +118002,11 @@
       "is_cns5_primary": true,
       "membership_key": "632",
       "membership_reason": "CNS5 grouping",
-      "position_derivation": "CNS5 astrometry transformed by Astropy",
+      "position_derivation": "gcns median Bayesian Cartesian geometry",
       "position_pc": {
-        "xg": -3.69079951954,
-        "yg": -11.54047315904,
-        "zg": 1.053977330051
+        "xg": -3.6915288,
+        "yg": -11.542748,
+        "zg": 1.0541852
       },
       "preferred_name_candidate": "GJ 309",
       "source_identities": ["cns5:2114", "gaia-dr3:5640565607657897728"],
@@ -223803,5 +223803,5 @@
       "wds_membership_evidence": []
     }
   ],
-  "wds_candidate_sha256": "c75aa67c208de13617f350292a6c163a80b2486537163f8237dbb701131dceb4"
+  "wds_candidate_sha256": "5ef1f724131906a4ea80304fc713ccc16824ca12adf5bb7ee1457ac0d6dfeb6e"
 }
