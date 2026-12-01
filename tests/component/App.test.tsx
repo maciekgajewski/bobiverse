@@ -2211,6 +2211,55 @@ describe("atlas shell", () => {
     expect(reset).toBeDisabled();
   });
 
+  it("puts Map layers under Reset view, persists Bob travels and announces it (PDM-33)", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const map = screen.getByRole("region", {
+      name: "Interactive three dimensional nearby stellar-system map",
+    });
+    const controls = map.querySelector<HTMLElement>(".map-controls")!;
+    const buttons = within(controls).getAllByRole("button");
+    expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Reset view",
+      "Map layers",
+    ]);
+    const before = JSON.parse(
+      window.localStorage.getItem("bobiverse.app-state.v2") ?? "{}",
+    ) as Record<string, unknown>;
+    await user.click(
+      within(controls).getByRole("button", { name: "Map layers" }),
+    );
+    await user.click(screen.getByRole("switch", { name: "Bob travels" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Bob travels shown.");
+    const stored = JSON.parse(
+      window.localStorage.getItem("bobiverse.app-state.v2")!,
+    ) as Record<string, unknown>;
+    expect(stored.mapLayers).toEqual({ bobTravels: true });
+    expect(stored.furthestChapterRead ?? null).toBe(
+      before.furthestChapterRead ?? null,
+    );
+    expect(stored.viewChapter ?? null).toBe(before.viewChapter ?? null);
+    await user.keyboard("{Escape}");
+    expect(
+      within(controls).getByRole("button", {
+        name: "Map layers, Bob travels on",
+      }),
+    ).toHaveFocus();
+    cleanup();
+    render(<App />);
+    expect(
+      screen.getByRole("button", { name: "Map layers, Bob travels on" }),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Map layers, Bob travels on" }),
+    );
+    await user.click(screen.getByRole("switch", { name: "Bob travels" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Bob travels hidden.");
+    expect(
+      window.localStorage.getItem("bobiverse.app-state.v2") ?? "",
+    ).not.toContain("mapLayers");
+  });
+
   it("closes the expanded astronomy notice with Escape and restores focus", async () => {
     const user = userEvent.setup();
     render(<App />);

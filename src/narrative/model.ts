@@ -201,6 +201,11 @@ export interface CharacterTravelStop {
   /** ADR-0037: the resolved shape of the leg arriving here; absent: straight. */
   route?: TravelLegPath;
   /**
+   * PDM-33: the appearance marks the leg arriving here as a hand-picked
+   * notable journey for the Bob exploration map layer.
+   */
+  notable_journey?: true;
+  /**
    * ADR-0037: for an arrival that ends a transit journey
    * (`route.transit_location_id`), the journey's origin system, which is the
    * leg's departure even though the previous stop is the unmapped transit.
@@ -246,7 +251,7 @@ export function characterAncestors(
   return ancestors;
 }
 
-function travelPresentationOrdering(
+export function travelPresentationOrdering(
   left: Pick<
     CharacterTravelStop,
     "effective_date" | "source_chapter" | "appearance_index"
@@ -550,6 +555,7 @@ export function projectCharacterTravelHistories(
       };
       if (isPlainRecord(appearance.route))
         routesByStop.set(stop, appearance.route);
+      if (appearance.notable_journey === true) stop.notable_journey = true;
       stops.push(stop);
       stopsByCharacter.set(characterId, stops);
       appearanceDates.add(effectiveDate);
@@ -817,6 +823,18 @@ function legPath(
 export function characterTravelLegs(
   stops: readonly CharacterTravelStop[],
 ): CharacterTravelLeg[] {
+  return collapseTravelLegs(characterTravelLegCandidates(stops));
+}
+
+/**
+ * Every definite adjacent interstellar leg in presentation order, before
+ * repeated endpoint pairs collapse, plus the ADR-0037 in-transit leg. The Bob
+ * exploration layer (PDM-33) needs the earliest traversal, which collapsing
+ * to the newest would hide.
+ */
+export function characterTravelLegCandidates(
+  stops: readonly CharacterTravelStop[],
+): CharacterTravelLeg[] {
   const candidates: CharacterTravelLeg[] = [];
   for (let index = 1; index < stops.length; index += 1) {
     const departure = stops[index - 1]!;
@@ -869,21 +887,34 @@ export function characterTravelLegs(
       in_transit: true,
     });
   }
+  return candidates;
+}
+
+/**
+ * The corridor a leg belongs to: straight legs share one per unordered
+ * endpoint pair; a non-direct or in-transit leg is its own traversal.
+ */
+export function travelLegCorridorKey(candidate: CharacterTravelLeg): string {
+  return candidate.path || candidate.in_transit
+    ? [
+        candidate.from_astronomy_system_id,
+        candidate.to_astronomy_system_id,
+        JSON.stringify(candidate.path ?? null),
+        candidate.in_transit ? "in-transit" : "",
+      ].join("\u0000")
+    : [candidate.from_astronomy_system_id, candidate.to_astronomy_system_id]
+        .sort()
+        .join("\u0000");
+}
+
+function collapseTravelLegs(
+  candidates: readonly CharacterTravelLeg[],
+): CharacterTravelLeg[] {
   const latestByPair = new Map<string, CharacterTravelLeg>();
   for (const candidate of candidates) {
     // Straight legs collapse by unordered endpoint pair, as before. A
     // non-direct or in-transit leg is its own traversal.
-    const key =
-      candidate.path || candidate.in_transit
-        ? [
-            candidate.from_astronomy_system_id,
-            candidate.to_astronomy_system_id,
-            JSON.stringify(candidate.path ?? null),
-            candidate.in_transit ? "in-transit" : "",
-          ].join("\u0000")
-        : [candidate.from_astronomy_system_id, candidate.to_astronomy_system_id]
-            .sort()
-            .join("\u0000");
+    const key = travelLegCorridorKey(candidate);
     const existing = latestByPair.get(key);
     if (
       !existing ||
@@ -2303,7 +2334,8 @@ function chapterSemanticError(
 }
 
 /**
- * ADR-0037 second layer: at the arrival chapter's moment, with the chapters
+ * ADR-0037 second layer (and PDM-33 `notable_journey`, whose arrival must be
+ * mapped): at the arrival chapter's moment, with the chapters
  * read so far, the arrival and every arc or via reference lie in mapped
  * systems other than the arrival's, and a route that ends a transit journey
  * arrives in the journey's destination system from a mapped origin.
@@ -2317,7 +2349,9 @@ function assertTravelRoutesMapped(
       .map((appearance, index) => [appearance, index] as const)
       .filter(
         (entry): entry is readonly [NarrativeRecord, number] =>
-          isPlainRecord(entry[0]) && isPlainRecord(entry[0].route),
+          isPlainRecord(entry[0]) &&
+          (isPlainRecord(entry[0].route) ||
+            entry[0].notable_journey !== undefined),
       );
     if (routed.length === 0) continue;
     const id = chapterId(chapter);
@@ -2329,10 +2363,19 @@ function assertTravelRoutesMapped(
       date,
     );
     for (const [appearance, appearanceIndex] of routed) {
-      const pointer = `/appearances/${appearanceIndex}/route`;
-      const route = appearance.route as NarrativeRecord;
       const arrivalId = appearance.location_id ?? chapter.location_id;
       const arrival = mappedSystemAt(projection, arrivalId);
+      // PDM-33: a hand-picked notable journey ends in a mapped system, so
+      // the Bob exploration layer can draw the leg that arrives there.
+      if (appearance.notable_journey !== undefined && !arrival)
+        throw chapterSemanticError(
+          id,
+          `/appearances/${appearanceIndex}/notable_journey`,
+          `a notable journey needs an arrival in a mapped system; ${String(arrivalId)} has none at ${date}.`,
+        );
+      if (!isPlainRecord(appearance.route)) continue;
+      const pointer = `/appearances/${appearanceIndex}/route`;
+      const route = appearance.route as NarrativeRecord;
       if (!arrival)
         throw chapterSemanticError(
           id,

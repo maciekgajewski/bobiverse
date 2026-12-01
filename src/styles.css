@@ -857,8 +857,12 @@ h2 {
   flex: none;
   flex-direction: column;
   align-items: flex-end;
+  gap: 0.4rem; /* 6.4px: Layers sits directly under Reset view (PDM-33). */
   margin-left: auto;
   pointer-events: auto;
+}
+.map-control {
+  position: relative;
 }
 .reset-view {
   display: grid;
@@ -907,10 +911,151 @@ h2 {
   cursor: default;
   opacity: 0.4;
 }
+.layers-icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.layers-button {
+  position: relative;
+}
+.layers-button.active {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  background: rgb(12 40 52 / 90%);
+}
+.layers-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px rgb(125 233 255 / 80%);
+}
+.layers-popover {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 6;
+  width: 16.25rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0.55rem 0.6rem 0.6rem;
+  border: 1px solid var(--line-hair);
+  border-radius: 0.65rem;
+  color: var(--text-primary);
+  background: rgb(7 13 26 / 94%);
+  box-shadow:
+    0 14px 38px rgb(0 0 0 / 55%),
+    0 0 0 1px rgb(125 233 255 / 6%),
+    inset 0 1px rgb(125 233 255 / 7%);
+}
+.layers-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--line-subtle);
+}
+.layers-popover-header .eyebrow {
+  margin: 0;
+  color: var(--accent-cyan);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.layers-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #c9d8ef;
+  background: transparent;
+  cursor: pointer;
+}
+.layers-close .close-icon {
+  width: 16px;
+  height: 16px;
+}
+.layers-row {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  gap: 0.55rem;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0.35rem 0.35rem 0;
+}
+.layers-row-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--accent-cyan);
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+.layers-row-text {
+  display: grid;
+  gap: 0.1rem;
+}
+.layers-row-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.layers-row-hint {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+.layers-switch {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line-accent);
+  border-radius: 12px;
+  background: #13233a;
+  cursor: pointer;
+}
+.layers-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #c9d8ef;
+  transition: left 120ms ease-out;
+}
+.layers-switch[aria-checked="true"] {
+  border-color: rgb(125 233 255 / 70%);
+  background: rgb(21 78 101 / 75%);
+}
+.layers-switch[aria-checked="true"] .layers-switch-thumb {
+  left: 18px;
+  background: var(--accent-cyan);
+}
+.layers-switch:focus-visible,
+.layers-close:focus-visible {
+  outline: 3px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+/* Tooltips open to the left of their button, so Reset view's never covers
+   the Layers button below it (PDM-33). */
 .reset-view-tooltip {
   position: absolute;
-  top: calc(100% + 0.4rem);
-  right: 0;
+  top: 50%;
+  right: calc(100% + 0.4rem);
+  transform: translateY(-50%);
   padding: 0.25rem 0.5rem;
   border: 1px solid var(--line-accent);
   border-radius: var(--radius-control);

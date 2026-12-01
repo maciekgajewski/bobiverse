@@ -138,6 +138,38 @@ export interface ReaderProgress {
   timelinePan: number;
   browserGroups: BrowserGroupState;
   characterInspectorSections: CharacterInspectorSectionState;
+  /**
+   * PDM-33 map overlays. Absent means every layer is off (the default), so
+   * older stored states and the default state stay unchanged.
+   */
+  mapLayers?: MapLayerState;
+}
+
+/** PDM-33: which optional map overlays are on. */
+export interface MapLayerState {
+  bobTravels: boolean;
+}
+
+/** Only an explicit `true` turns a layer on; absent when every layer is off. */
+export function normalizeMapLayerState(
+  candidate: unknown,
+): MapLayerState | undefined {
+  const record =
+    candidate && typeof candidate === "object" && !Array.isArray(candidate)
+      ? (candidate as Record<string, unknown>)
+      : {};
+  return record.bobTravels === true ? { bobTravels: true } : undefined;
+}
+
+/** The progress with the Bob travels layer on or off; never moves a ceiling. */
+export function setBobTravelsLayer(
+  progress: ReaderProgress,
+  bobTravels: boolean,
+): ReaderProgress {
+  const next: ReaderProgress = { ...progress };
+  delete next.mapLayers;
+  if (bobTravels) next.mapLayers = { bobTravels: true };
+  return next;
 }
 
 export interface CharacterInspectorSectionState {
@@ -229,7 +261,8 @@ export function isDefaultReaderProgress(progress: ReaderProgress): boolean {
     JSON.stringify(progress.browserGroups) ===
       JSON.stringify(empty.browserGroups) &&
     JSON.stringify(progress.characterInspectorSections) ===
-      JSON.stringify(empty.characterInspectorSections)
+      JSON.stringify(empty.characterInspectorSections) &&
+    !progress.mapLayers?.bobTravels
   );
 }
 
@@ -262,6 +295,7 @@ export function normalizeReaderProgress(
       ? (candidate as Record<string, unknown>)
       : {};
   const furthest = knownChapter(chapters, record.furthestChapterRead);
+  const mapLayers = normalizeMapLayerState(record.mapLayers);
   if (!furthest)
     return {
       ...emptyReaderProgress(),
@@ -269,6 +303,7 @@ export function normalizeReaderProgress(
       characterInspectorSections: normalizeCharacterInspectorSectionState(
         record.characterInspectorSections,
       ),
+      ...(mapLayers ? { mapLayers } : {}),
     };
   const requestedView = knownChapter(chapters, record.viewChapter);
   const view =
@@ -313,6 +348,7 @@ export function normalizeReaderProgress(
     characterInspectorSections: normalizeCharacterInspectorSectionState(
       record.characterInspectorSections,
     ),
+    ...(mapLayers ? { mapLayers } : {}),
   };
 }
 

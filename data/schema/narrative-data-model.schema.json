@@ -173,7 +173,11 @@
         },
         "role": { "enum": ["lead", "other"] },
         "location_id": { "$ref": "#/$defs/location_id" },
-        "route": { "$ref": "#/$defs/travel_route" }
+        "route": { "$ref": "#/$defs/travel_route" },
+        "notable_journey": {
+          "const": true,
+          "description": "PDM-33: the leg arriving at this appearance is a hand-picked notable journey, drawn in the Bob exploration map layer even when it is not a first arrival. Works for straight and ADR-0037 routed legs alike; omit rather than false."
+        }
       },
       "additionalProperties": false
     },

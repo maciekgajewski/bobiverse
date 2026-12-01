@@ -28,6 +28,7 @@ import { GalacticPlaneGrid } from "./GalacticPlaneGrid";
 import { GalacticStarfield } from "./GalacticStarfield";
 import type { StellarSystem } from "../domain/types";
 import type { CharacterTravelLeg } from "../narrative/model";
+import type { ExplorationCorridor } from "../narrative/map-layers";
 import type { NarrativeSystemStatus } from "../narrative/map";
 import type { ResolvedSpeciesPresentation } from "../narrative/species-presentation";
 import {
@@ -86,6 +87,8 @@ interface MapSceneProps {
   speciesPresentations: ReadonlyMap<string, ResolvedSpeciesPresentation>;
   activeSystemIds: ReadonlySet<string>;
   travelLegs?: readonly CharacterTravelLeg[];
+  /** PDM-33 Bob exploration layer, drawn muted under `travelLegs`. */
+  explorationCorridors?: readonly ExplorationCorridor[];
   travelSystems?: readonly StellarSystem[];
   resetToken: number;
   zoomedSystemId: string | null;
@@ -260,6 +263,103 @@ function TravelRoutes({
             age={age}
             reducedMotion={reducedMotion}
           />
+        );
+      })}
+    </group>
+  );
+}
+
+/**
+ * PDM-33 "Bob travels" layer: muted slate-cyan corridors with no pulse and no
+ * chevrons, equal weight (no age fade), drawn under any selected character's
+ * bright route. They share ADR-0037's geometry (`travelRouteGeometry`), so a
+ * selected beam sits exactly on its corridor. Never raycast, never framed.
+ */
+function ExplorationCorridors({
+  systems,
+  corridors,
+}: {
+  systems: readonly StellarSystem[];
+  corridors: readonly ExplorationCorridor[];
+}) {
+  const byId = new Map(systems.map((system) => [system.id, system]));
+  const position = (id: string) => byId.get(id)?.render_position;
+  const drawn = corridors.filter(
+    (corridor) =>
+      byId.has(corridor.leg.from_astronomy_system_id) &&
+      byId.has(corridor.leg.to_astronomy_system_id),
+  );
+  const shared = drawn.filter(
+    (corridor) => corridor.character_ids.length > 1,
+  ).length;
+  const curved = drawn.filter((corridor) => corridor.leg.path).length;
+  useEffect(() => {
+    const presentation = {
+      corridorCount: drawn.length,
+      sharedCorridors: shared,
+      curvedCorridors: curved,
+    };
+    window.__bobExplorationLayerPresentation = presentation;
+    return () => {
+      if (window.__bobExplorationLayerPresentation === presentation)
+        delete window.__bobExplorationLayerPresentation;
+    };
+  }, [drawn.length, shared, curved]);
+  return (
+    <group raycast={ignoreRaycast} renderOrder={-3}>
+      {drawn.map((corridor) => {
+        const { leg } = corridor;
+        const geometry = travelRouteGeometry(
+          byId.get(leg.from_astronomy_system_id)!.render_position,
+          byId.get(leg.to_astronomy_system_id)!.render_position,
+          leg.path,
+          position,
+        );
+        const key = `${leg.from_astronomy_system_id}-${leg.to_astronomy_system_id}-${leg.arrival.source_chapter}-${leg.arrival.appearance_index}-${leg.path?.kind ?? "straight"}`;
+        return (
+          <group key={key} raycast={ignoreRaycast} renderOrder={-3}>
+            <Line
+              points={geometry.points}
+              color="#1a3a4d"
+              transparent
+              opacity={0.42}
+              lineWidth={9.5}
+              depthWrite={false}
+              raycast={ignoreRaycast}
+            />
+            <Line
+              points={geometry.points}
+              color="#5aa3b8"
+              transparent
+              opacity={0.72}
+              lineWidth={corridor.character_ids.length > 1 ? 2.6 : 2}
+              depthWrite={false}
+              raycast={ignoreRaycast}
+            />
+            <Line
+              points={geometry.points}
+              color="#b7e4ee"
+              transparent
+              opacity={0.48}
+              lineWidth={0.8}
+              depthWrite={false}
+              raycast={ignoreRaycast}
+            />
+            {geometry.abandoned && (
+              <Line
+                points={geometry.abandoned}
+                color="#5aa3b8"
+                transparent
+                opacity={0.3}
+                lineWidth={0.8}
+                dashed
+                dashSize={0.05}
+                gapSize={0.08}
+                depthWrite={false}
+                raycast={ignoreRaycast}
+              />
+            )}
+          </group>
         );
       })}
     </group>
@@ -1353,6 +1453,7 @@ function Scene({
   speciesPresentations,
   activeSystemIds,
   travelLegs = [],
+  explorationCorridors = [],
   travelSystems = systems,
   resetToken,
   zoomedSystemId,
@@ -1537,6 +1638,12 @@ function Scene({
       </Suspense>
       <ambientLight intensity={0.7} />
       {!zoomed && <GalacticPlaneGrid />}
+      {!zoomed && explorationCorridors.length > 0 && (
+        <ExplorationCorridors
+          systems={travelSystems}
+          corridors={explorationCorridors}
+        />
+      )}
       {!zoomed && travelLegs.length > 0 && (
         <TravelRoutes systems={travelSystems} legs={travelLegs} />
       )}

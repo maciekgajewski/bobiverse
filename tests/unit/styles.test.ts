@@ -53,4 +53,14 @@ describe("shared visual-system styles", () => {
       /\.chapter-track-entry,\s*\.chapter-track-zero\s*{[^}]*min-width:\s*5\.5rem;/s,
     );
   });
+
+  it("opens map-control tooltips to the left so Reset view never covers Layers (PDM-33)", () => {
+    const tooltip = /\.reset-view-tooltip \{([^}]*)\}/.exec(styles)![1]!;
+    expect(tooltip).toMatch(/right:\s*calc\(100% \+ 0\.4rem\)/);
+    expect(tooltip).toMatch(/top:\s*50%/);
+    expect(tooltip).not.toMatch(/top:\s*calc\(100%/);
+    const controls = /\.map-controls \{([^}]*)\}/.exec(styles)![1]!;
+    expect(controls).toMatch(/flex-direction:\s*column/);
+    expect(controls).toMatch(/gap:\s*0\.4rem/);
+  });
 });

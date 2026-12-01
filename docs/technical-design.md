@@ -628,7 +628,8 @@ non-modal bottom sheet over the live map, with peek, half and full snaps, a 44px
 grabber alternative to dragging, and an object trail of real parent links in its
 header; landscape phones get a right-hand drawer instead
 (`tasks/BOB-20261114-H960PW-mobile-snap-sheet.md`). The map above the sheet stays
-pannable and tappable, while Tab stays inside the sheet. Map tools such as **Reset view** are icon controls inside the map, and
+pannable and tappable, while Tab stays inside the sheet. Map tools such as **Reset view** and **Map layers** are icon controls stacked in the map's top-right corner
+(their tooltips open to the left so they never cover the next control), and
 source attribution is a notice chip in the map's corner. The collapsed chip always
 shows the short backdrop credit `NASA/GSFC SVS · ESA/Gaia/DPAC`; one tap or Enter
 expands it to the catalogue line, the source acknowledgements and the prescribed
@@ -999,7 +1000,15 @@ the abandoned heading. A final stop at a transit location adds one dashed
 in-transit leg with an arrowhead toward the destination known at the soft ceiling.
 Unresolvable references straighten the leg; all curve points are presentation only
 (`src/domain/travel-path.ts`), and the Travel history row describes the path in
-words. Every eligible character history and its
+words. The **Map layers** control (PDM-33, `L`, a focus-trapped popover dialog) has one
+overlay, **Bob travels** ("Bob exploration"), off by default and persisted as
+`mapLayers.bobTravels` in `bobiverse.app-state.v2`; toggling it never moves the
+camera. It draws the exploration tree (`src/narrative/map-layers.ts`): for each
+star system, only the leg that carried the first Bob (`character:robert-johansson`
+or a character whose `replicant_of` is him) there, within both ceilings, plus any
+appearance tagged `notable_journey: true`. Co-arrivals on the same path merge into
+one corridor. Corridors share the ADR-0037 path geometry and render as muted
+slate-cyan lines without pulses, beneath any selected character's route. Every eligible character history and its
 historical endpoints are derived once per reader projection, so character selection
 uses an indexed lookup rather than rebuilding a world for every appearance. Routes
 disappear outside ordinary interstellar mode. Character inspectors use persisted shared **Overview**,
