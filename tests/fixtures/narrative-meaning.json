@@ -193,10 +193,11 @@
   },
   {
     "chapter": "1.45",
-    "kind": "unset",
+    "kind": "field",
     "subject": "character:bart",
     "field": "parent_id",
-    "basis": "Captain approval 2026-11-13 (1.45)"
+    "expected": "character:calvin",
+    "basis": "Maciej ruling 2026-12-01 (BE-18 1.45)"
   },
   {
     "chapter": "1.45",
