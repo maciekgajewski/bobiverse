@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { NEWEST_RELEASE_NOTES_VERSION } from "../../src/release-notes";
 
-// PDM-33 Map Layers control and the "Bob travels" (Bob exploration) layer.
+// PDM-33 Map Layers control and the "Bob exploration" layer.
 
 async function seed(page: Page, extra: Record<string, unknown> = {}) {
   await page.addInitScript(
@@ -86,7 +86,7 @@ test("the Layers button sits under Reset view and Reset view's tooltip stays cle
   expect(tip.y + tip.height).toBeLessThanOrEqual(layersBox.y);
 });
 
-test("Bob travels draws the exploration corridors, persists, and never moves the camera or ceilings", async ({
+test("Bob exploration draws the exploration corridors, persists, and never moves the camera or ceilings", async ({
   page,
 }) => {
   await seed(page);
@@ -99,7 +99,7 @@ test("Bob travels draws the exploration corridors, persists, and never moves the
   ).toBeUndefined();
 
   await page.keyboard.press("l");
-  const toggle = page.getByRole("switch", { name: "Bob travels" });
+  const toggle = page.getByRole("switch", { name: "Bob exploration" });
   await expect(toggle).toBeFocused();
   await toggle.press("Space");
   await expect(toggle).toHaveAttribute("aria-checked", "true");
@@ -109,7 +109,7 @@ test("Bob travels draws the exploration corridors, persists, and never moves the
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Map layers" })).toBeHidden();
   await expect(
-    page.getByRole("button", { name: "Map layers, Bob travels on" }),
+    page.getByRole("button", { name: "Map layers, Bob exploration on" }),
   ).toBeFocused();
   expectSameView(viewBefore, await settledCamera(page));
 
@@ -143,7 +143,7 @@ test("Bob travels draws the exploration corridors, persists, and never moves the
   });
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Map layers, Bob travels on" }),
+    page.getByRole("button", { name: "Map layers, Bob exploration on" }),
   ).toBeVisible();
   expect(
     await page.evaluate(() => window.__bobExplorationLayerPresentation),

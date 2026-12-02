@@ -7,8 +7,8 @@ Last updated: 2026-12-01
 ## Objective and user-visible outcome
 
 A **Map layers** icon button sits under **Reset view** in the map's top-right
-corner. It opens a small popover with one overlay switch, **Bob travels**
-("Bob exploration"). When it is on, the map shows how the Bobs spread out: one
+corner. It opens a small popover with one overlay switch, **Bob exploration**,
+with no subtitle. When it is on, the map shows how the Bobs spread out: one
 muted slate-cyan corridor for the first Bob arrival into each star system, plus
 hand-picked notable journeys, all within the reader's Read through and Viewed at
 ceilings. A selected character's bright pulsed route still draws on top.
@@ -36,7 +36,7 @@ changes, no deploy and no landing.
 - `LayersControl` (button, badge, popover dialog, `L` / `Esc`, focus trap,
   click-outside) and the `.map-controls` stack; Reset view's tooltip opens left.
 - `ReaderProgress.mapLayers.bobTravels`, persisted in `bobiverse.app-state.v2`
-  (absent means off); toggling announces "Bob travels shown." / "hidden." and
+  (absent means off); toggling announces "Bob exploration shown." / "hidden." and
   never changes the camera or either ceiling.
 - `bobExplorationCorridors` in `src/narrative/map-layers.ts`: first-arrival tree,
   co-arrival dedup by corridor, notable journeys.
@@ -78,10 +78,10 @@ review.
 1. Open the app: a stacked-layers button sits just under Reset view (desktop and
    phone). Hover Reset view: its tooltip opens to the left and does not cover
    the Layers button.
-2. Press `L` (or tap the button): the Layers popover opens with **Bob travels**
-   and the subtitle "Bob exploration". Press `Esc`: it closes and focus returns
+2. Press `L` (or tap the button): the Layers popover opens with **Bob exploration**
+   and no subtitle. Press `Esc`: it closes and focus returns
    to the button. Typing `l` in the search box does not open it.
-3. Turn **Bob travels** on: a cyan dot appears on the button, muted corridors
+3. Turn **Bob exploration** on: a cyan dot appears on the button, muted corridors
    fan out from Sol, and the camera does not move.
 4. Step Read through back and forward: corridors appear only for systems the
    Bobs have reached by then; a return trip never adds a second line.

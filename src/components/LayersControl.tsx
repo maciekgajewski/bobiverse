@@ -59,7 +59,7 @@ function RouteGlyph() {
 
 /**
  * PDM-33 Map Layers control: a 44×44 button in the top-right map stack and a
- * compact popover with overlay switches (today only "Bob travels"). `L`
+ * compact popover with overlay switches (today only "Bob exploration"). `L`
  * toggles the popover unless typing or another dialog is open; Escape and
  * Close return focus to the button; focus is trapped while it is open; a
  * click on the map closes it without changing the map selection. Toggling a
@@ -120,7 +120,6 @@ export function LayersControl({
   const button = useRef<HTMLButtonElement>(null);
   const popover = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const hintId = useId();
 
   const close = useCallback((returnFocus: boolean) => {
     setOpen(false);
@@ -202,7 +201,9 @@ export function LayersControl({
         ref={button}
         type="button"
         className={`reset-view layers-button${bobTravels ? " active" : ""}`}
-        aria-label={bobTravels ? "Map layers, Bob travels on" : "Map layers"}
+        aria-label={
+          bobTravels ? "Map layers, Bob exploration on" : "Map layers"
+        }
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="layers-popover"
@@ -240,9 +241,6 @@ export function LayersControl({
             <RouteGlyph />
             <div className="layers-row-text">
               <span id={titleId} className="layers-row-title">
-                Bob travels
-              </span>
-              <span id={hintId} className="layers-row-hint">
                 Bob exploration
               </span>
             </div>
@@ -252,7 +250,6 @@ export function LayersControl({
               className="layers-switch"
               aria-checked={bobTravels}
               aria-labelledby={titleId}
-              aria-describedby={hintId}
               onClick={() => onBobTravelsChange(!bobTravels)}
             >
               <span className="layers-switch-thumb" aria-hidden="true" />
