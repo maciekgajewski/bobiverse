@@ -950,7 +950,8 @@ test("mobile detail window has an X close icon and tap-sized history in one head
     inspector.getByRole("heading", { name: "Solar System" }),
   ).toBeVisible();
   const close = inspector.getByRole("button", { name: "Close" });
-  await expect(close).toBeFocused();
+  // The sheet itself takes initial focus, not the X.
+  await expect(inspector).toBeFocused();
   await expect(close).not.toContainText("Close");
   await expect(
     inspector.getByRole("button", { name: "Enter system" }),
@@ -1364,7 +1365,7 @@ test("compact chapter inspection shares relationships and focus behavior", async
   await expect(
     inspector.getByRole("heading", { name: "Bob Version 2.0" }),
   ).toBeVisible();
-  await expect(inspector.getByRole("button", { name: "Close" })).toBeFocused();
+  await expect(inspector).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   expect(
     await inspector.evaluate((element) =>
@@ -2397,7 +2398,7 @@ for (const viewport of [
     await menuButton.click();
     const drawer = page.getByRole("dialog", { name: "Menu" });
     await expect(drawer).toBeVisible();
-    await expect(drawer.getByRole("button", { name: "Close" })).toBeFocused();
+    await expect(drawer).toBeFocused();
     await expect(drawer.getByLabel("As of", { exact: true })).toHaveCount(0);
     // As of lives on the map pill; the menu has no mode toggle or timeline
     // panel (BOB-20261202-XXR0DP).
@@ -2625,7 +2626,8 @@ test("desktop chrome keeps the workspace with a slimmer bar and a larger map", a
 async function expectAboutDialogContent(page: Page) {
   const dialog = page.getByRole("dialog", { name: "What is this?" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+  // The dialog itself takes initial focus, not Close.
+  await expect(dialog).toBeFocused();
   const box = await dialog.boundingBox();
   const viewport = page.viewportSize()!;
   expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -2700,8 +2702,11 @@ test("desktop About dialog opens from the title link and closes three ways", asy
   // Centred, 520px wide.
   expect(box!.width).toBeCloseTo(520, 0);
   expect(Math.abs(box!.x + box!.width / 2 - 640)).toBeLessThan(2);
-  // Focus stays inside: Close, the caption link, the three body links,
-  // Credits links, Forget my progress, then back to Close.
+  // Focus stays inside: the dialog takes initial focus, Tab reaches Close,
+  // then the caption link, the three body links, Credits links, Forget my
+  // progress, then back to Close.
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
   for (const name of [
     "Admiral Ackbar",
     "Dennis E. Taylor",
@@ -2878,7 +2883,7 @@ test("compact About caption opens GUPPI's card in the detail sheet", async ({
   await expect(
     sheet.getByRole("heading", { level: 2, name: "GUPPI interface" }),
   ).toBeVisible();
-  await expect(sheet.getByRole("button", { name: "Close" })).toBeFocused();
+  await expect(sheet).toBeFocused();
 });
 
 // Compact chapter selector (Variant A): top-bar chip and chapter picker.
