@@ -56,16 +56,18 @@ describe("PDM-33 LayersControl", () => {
     const dialog = screen.getByRole("dialog", { name: "Map layers" });
     expect(dialog).toHaveTextContent("Layers");
     expect(dialog).toHaveTextContent("Bob exploration");
+    expect(dialog).not.toHaveTextContent("Bob travels");
+    expect(dialog.querySelector(".layers-row-hint")).toBeNull();
     expect(dialog).not.toHaveTextContent(/base map|stars & systems/i);
-    const toggle = screen.getByRole("switch", { name: "Bob travels" });
+    const toggle = screen.getByRole("switch", { name: "Bob exploration" });
     expect(toggle).toHaveFocus();
     expect(toggle).toHaveAttribute("aria-checked", "false");
-    expect(toggle).toHaveAccessibleDescription("Bob exploration");
+    expect(toggle).not.toHaveAccessibleDescription();
     await user.click(toggle);
     expect(onChange).toHaveBeenCalledWith(true);
     expect(toggle).toHaveAttribute("aria-checked", "true");
     const button = screen.getByRole("button", {
-      name: "Map layers, Bob travels on",
+      name: "Map layers, Bob exploration on",
     });
     expect(button).toHaveAttribute("aria-expanded", "true");
     expect(button.querySelector(".layers-badge")).not.toBeNull();
@@ -110,7 +112,7 @@ describe("PDM-33 LayersControl", () => {
     render(<Harness />);
     await user.keyboard("l");
     const close = screen.getByRole("button", { name: "Close layers" });
-    const toggle = screen.getByRole("switch", { name: "Bob travels" });
+    const toggle = screen.getByRole("switch", { name: "Bob exploration" });
     expect(toggle).toHaveFocus();
     await user.tab();
     expect(close).toHaveFocus();

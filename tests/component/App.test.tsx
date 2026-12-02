@@ -2216,7 +2216,7 @@ describe("atlas shell", () => {
     expect(reset).toBeDisabled();
   });
 
-  it("puts Map layers under Reset view, persists Bob travels and announces it (PDM-33)", async () => {
+  it("puts Map layers under Reset view, persists Bob exploration and announces it (PDM-33)", async () => {
     const user = userEvent.setup();
     render(<App />);
     const map = screen.getByRole("region", {
@@ -2234,8 +2234,10 @@ describe("atlas shell", () => {
     await user.click(
       within(controls).getByRole("button", { name: "Map layers" }),
     );
-    await user.click(screen.getByRole("switch", { name: "Bob travels" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Bob travels shown.");
+    await user.click(screen.getByRole("switch", { name: "Bob exploration" }));
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Bob exploration shown.",
+    );
     const stored = JSON.parse(
       window.localStorage.getItem("bobiverse.app-state.v2")!,
     ) as Record<string, unknown>;
@@ -2247,19 +2249,21 @@ describe("atlas shell", () => {
     await user.keyboard("{Escape}");
     expect(
       within(controls).getByRole("button", {
-        name: "Map layers, Bob travels on",
+        name: "Map layers, Bob exploration on",
       }),
     ).toHaveFocus();
     cleanup();
     render(<App />);
     expect(
-      screen.getByRole("button", { name: "Map layers, Bob travels on" }),
+      screen.getByRole("button", { name: "Map layers, Bob exploration on" }),
     ).toBeInTheDocument();
     await user.click(
-      screen.getByRole("button", { name: "Map layers, Bob travels on" }),
+      screen.getByRole("button", { name: "Map layers, Bob exploration on" }),
     );
-    await user.click(screen.getByRole("switch", { name: "Bob travels" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Bob travels hidden.");
+    await user.click(screen.getByRole("switch", { name: "Bob exploration" }));
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Bob exploration hidden.",
+    );
     expect(
       window.localStorage.getItem("bobiverse.app-state.v2") ?? "",
     ).not.toContain("mapLayers");

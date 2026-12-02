@@ -1878,7 +1878,7 @@ export default function App() {
                     progress: setBobTravelsLayer(current.progress, on),
                   }));
                   setSelectionStatus(
-                    on ? "Bob travels shown." : "Bob travels hidden.",
+                    on ? "Bob exploration shown." : "Bob exploration hidden.",
                   );
                 }}
               />

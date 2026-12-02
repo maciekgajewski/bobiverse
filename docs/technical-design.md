@@ -1023,7 +1023,7 @@ in-transit leg with an arrowhead toward the destination known at the soft ceilin
 Unresolvable references straighten the leg; all curve points are presentation only
 (`src/domain/travel-path.ts`), and the Travel history row describes the path in
 words. The **Map layers** control (PDM-33, `L`, a focus-trapped popover dialog) has one
-overlay, **Bob travels** ("Bob exploration"), off by default and persisted as
+overlay, **Bob exploration**, off by default and persisted as
 `mapLayers.bobTravels` in `bobiverse.app-state.v2`; toggling it never moves the
 camera. It draws the exploration tree (`src/narrative/map-layers.ts`): for each
 star system, only the leg that carried the first Bob (`character:robert-johansson`
