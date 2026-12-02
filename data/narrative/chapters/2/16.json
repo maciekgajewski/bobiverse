@@ -53,7 +53,7 @@
     },
     {
       "entity_id": "species:others",
-      "description": "A species that [[character:mario]] holds responsible for killing the life on the planets of [[location:beta-hydri]] and [[location:zeta-tucanae]] and extracting their metals and rare elements; on Zeta Tucanae's habitable-zone planet they killed billions of sentient beings and collected the bodies, and on [[location:gl19-4]] they left almost no animal life. Mario believes they mine metal on a vast scale to build something, probably more of themselves, and [[character:howard]] judges them probably more advanced technologically."
+      "description": "A species that [[character:mario]] holds responsible for killing the life on the planets of [[location:beta-hydri]] and [[location:zeta-tucanae]] and extracting their metals and rare elements; on Zeta Tucanae's habitable-zone planet they killed [[species:zeta-tucanae-sentients|billions of sentient beings]] and collected the bodies, and on [[location:gl19-4]] they left almost no animal life. Mario believes they mine metal on a vast scale to build something, probably more of themselves, and [[character:howard]] judges them probably more advanced technologically."
     }
   ],
   "appearances": [

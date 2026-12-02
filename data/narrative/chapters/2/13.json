@@ -62,7 +62,7 @@
     },
     {
       "entity_id": "species:others",
-      "description": "A species to which [[character:mario]] attributes the stripping of metals from [[location:beta-hydri]] and [[location:zeta-tucanae]] and the killing of life found there. On [[location:gl19-4]] they left almost no animal life; on Zeta Tucanae's habitable-zone planet they killed billions of sentient beings and collected the bodies. Mario believes they mine metal on a vast scale to build something, probably more of themselves."
+      "description": "A species to which [[character:mario]] attributes the stripping of metals from [[location:beta-hydri]] and [[location:zeta-tucanae]] and the killing of life found there. On [[location:gl19-4]] they left almost no animal life; on Zeta Tucanae's habitable-zone planet they killed [[species:zeta-tucanae-sentients|billions of sentient beings]] and collected the bodies. Mario believes they mine metal on a vast scale to build something, probably more of themselves."
     },
     {
       "entity_id": "technology:mechanical-ants",
