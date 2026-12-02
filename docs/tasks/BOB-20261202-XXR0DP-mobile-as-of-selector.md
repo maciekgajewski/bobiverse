@@ -109,3 +109,8 @@ plus CSP run before review.
 ### 2026-12-02 (Europe/Warsaw)
 
 - Implementation on `bob-20261202-mobile-as-of` from origin/master `fe3d9c5`.
+- Merged origin/master `b03c3ad` (BE-24 data only). Fast checks green; full
+  3-browser e2e at `a6b4d44`: 318 passed, 11 skipped, 1 failed (Firefox, the
+  320px quick-jump fit). Fixed by dropping the jump icons and letting the chapter
+  wrap at ≤359px; `mobile-as-of` and `phone` specs then passed on all three
+  browsers (52 passed, 2 skipped). CSP: 3 passed.

@@ -3461,6 +3461,20 @@ h2 {
   font-size: 0.68rem;
   font-weight: 400;
 }
+/* 320px: drop the jump icons, and if "Latest read · Ch N" still does not fit,
+   its chapter wraps under the label instead of overflowing the button. */
+@media (max-width: 359px) {
+  .as-of-jump {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0 0.3rem;
+    padding: 0.2rem 0.35rem;
+    line-height: 1.15;
+  }
+  .as-of-jump .jump-icon {
+    display: none;
+  }
+}
 .as-of-jump[aria-pressed="true"] {
   border-color: var(--accent-cyan);
   background: rgb(125 233 255 / 18%);

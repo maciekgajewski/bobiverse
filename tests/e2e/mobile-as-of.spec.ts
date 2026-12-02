@@ -257,10 +257,14 @@ test("320x640: the pill keeps 18px beside Search and the quick jumps fit", async
       const box = element.getBoundingClientRect();
       return (
         element.scrollWidth <= element.clientWidth + 1 &&
-        [...element.children].every((child) => {
-          const inner = child.getBoundingClientRect();
-          return inner.left >= box.left - 0.5 && inner.right <= box.right + 0.5;
-        })
+        [...element.children]
+          .filter((child) => getComputedStyle(child).display !== "none")
+          .every((child) => {
+            const inner = child.getBoundingClientRect();
+            return (
+              inner.left >= box.left - 0.5 && inner.right <= box.right + 0.5
+            );
+          })
       );
     });
     expect(fits).toBe(true);
