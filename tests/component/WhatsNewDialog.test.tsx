@@ -42,12 +42,16 @@ const NOTES: readonly ReleaseNote[] = [
 ];
 
 describe("WhatsNewDialog", () => {
-  it("is a labelled modal dialog with Close focused on open", () => {
+  it("is a labelled modal dialog focused on open, not its Close button", () => {
     render(<WhatsNewDialog onClose={vi.fn()} notes={NOTES} />);
     const dialog = screen.getByRole("dialog", { name: "What\u2019s new" });
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(dialog).toHaveClass("about-dialog", "whats-new-dialog");
-    expect(within(dialog).getByRole("button", { name: "Close" })).toHaveFocus();
+    expect(dialog).toHaveFocus();
+    expect(dialog).toHaveAttribute("tabindex", "-1");
+    expect(
+      within(dialog).getByRole("button", { name: "Close" }),
+    ).not.toHaveFocus();
   });
 
   it("lists every release, newest first, with its highlights", () => {

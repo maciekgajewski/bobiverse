@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   ABOUT_IMAGE_ALT,
@@ -272,10 +278,14 @@ export function InfoDialogFrame({
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    closeButton.current?.focus();
+  // Initial focus is the dialog itself (tabIndex -1, no outline), per
+  // WAI-ARIA APG for a content dialog: it is announced with its title, Tab
+  // reaches the first control, and a touch tap that opened it paints no focus
+  // ring on the X. Set in the layout phase of the opening commit, not on a
+  // timer, so the browser keeps the opening gesture's modality.
+  useLayoutEffect(() => {
+    dialog.current?.focus({ preventScroll: true });
   }, []);
 
   // Escape closes; Tab and Shift+Tab stay inside the dialog. The listener is
@@ -325,7 +335,6 @@ export function InfoDialogFrame({
         <header className="about-header">
           <h2 id={titleId}>{title}</h2>
           <button
-            ref={closeButton}
             type="button"
             className="about-close"
             aria-label="Close"

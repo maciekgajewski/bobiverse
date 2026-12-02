@@ -2,11 +2,13 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { CloseIcon } from "./icons";
+import { useFocusAfterCommit } from "./useFocusAfterCommit";
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -121,10 +123,17 @@ export function LayersControl({
   const popover = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
-  const close = useCallback((returnFocus: boolean) => {
-    setOpen(false);
-    if (returnFocus) button.current?.focus();
-  }, []);
+  // Focus returns to the Layers button in the commit that closes the popover,
+  // not on a timer or mid-event, so the browser keeps the modality of the
+  // dismissal (useFocusAfterCommit).
+  const focusAfterCommit = useFocusAfterCommit(open);
+  const close = useCallback(
+    (returnFocus: boolean) => {
+      setOpen(false);
+      if (returnFocus) focusAfterCommit(() => button.current);
+    },
+    [focusAfterCommit],
+  );
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -145,9 +154,15 @@ export function LayersControl({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [close, open]);
 
-  useEffect(() => {
+  // Initial focus is the layer switch (the first control; the dialog has no
+  // close-first tab stop), set in the opening commit's layout phase.
+  useLayoutEffect(() => {
     if (!open) return;
     popover.current?.querySelector<HTMLElement>('[role="switch"]')?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         // Close only the popover, not a parent sheet or panel.

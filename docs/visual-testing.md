@@ -571,8 +571,11 @@ On a phone in portrait (about 390×844) and landscape (about 844×390), and on d
   same as the dock and the **As of** picker's **Change**.
 - The menu opens a right-hand drawer with **Search**, **Inspect
   selection** (when something is selected), **Reset view**, **What's new**
-  and **What is this?**. Close, Escape and tapping outside close it and the panels
-  it opens, and focus returns to the menu button.
+  and **What is this?**. Opening it focuses the drawer itself, not the X, so a
+  touch tap paints no focus ring on Close; Tab from the drawer reaches the X and
+  paints the keyboard ring. Close, Escape and tapping outside close it and the
+  panels it opens, and focus returns to the menu button, keeping the modality of
+  the closing gesture (no ring after a tap, a ring after a key).
 - The astronomy notice is a chip in the map's bottom-right corner, collapsed by
   default, that shows "NASA/GSFC SVS · ESA/Gaia/DPAC" in full. Tapping it shows the
   catalogue line, acknowledgements and the backdrop credit link; tapping again or
@@ -588,8 +591,9 @@ On a phone in portrait (about 390×844) and landscape (about 844×390), and on d
 On a phone in portrait (about 390×844), with an object open in the detail window:
 
 - The window has no text **Close** button. A 44px X icon named **Close** sits in its
-  top-right corner. It, Escape and tapping outside close the window, and focus returns
-  to the menu button.
+  top-right corner. The sheet itself takes initial focus (no ring on the X after a
+  touch open). It, Escape and tapping outside close the window, and focus returns
+  to the menu button, with no ring after a tap and a ring after a key.
 - The **Back** and **Forward** history arrows are 44px tap targets on the same header
   row as the X, to its left, with visibly distinct disabled states.
 - There is no **Enter system** button on phones or desktop while `ENABLE_ENTER_SYSTEM`
@@ -610,8 +614,9 @@ On a phone in portrait (about 390×844):
 - The header shows 44px **Back** and **Forward**, the object trail (for example
   `Solar System › Sol › Earth`, current object in bold) and the 44px X. Following a
   relationship or a trail link updates the trail and history and keeps the height.
-- The X and Escape close the sheet with focus on the menu button. There is no
-  backdrop; tapping the map no longer closes the sheet unless it clears the selection.
+- The X and Escape close the sheet with focus on the menu button (no ring after a
+  tap, a ring after a key). There is no backdrop; tapping the map no longer closes
+  the sheet unless it clears the selection.
 
 On a phone in landscape (about 844×390) the detail view is a right-hand drawer about
 320px wide below the top bar, with no grabber, and the map to its left stays usable.
@@ -677,8 +682,9 @@ On a phone in portrait (about 390×844):
   sits at the top of the map, to the right of the chapter badge and left of
   **Reset view**, with a clear gap between the pill and Reset view. It is not
   attached to the detail sheet.
-- Tapping the pill opens **Search** (the former Browse objects panel). Escape,
-  Close and tapping the backdrop close it and return focus to the pill.
+- Tapping the pill opens **Search** (the former Browse objects panel), focusing
+  the panel itself rather than Close. Escape, Close and tapping the backdrop close
+  it and return focus to the pill, with no ring after a tap and a ring after a key.
 - The menu still has a **Search** row. That row opens the same panel; closing
   it returns focus to the Menu button.
 
@@ -787,8 +793,8 @@ screen, and on desktop (about 1440×900):
   rows only up to Read through, and a footer "Read through · Book X · Ch Y" with
   **Change**. Nothing in it can raise Read through.
 - Tapping a row applies it and closes the picker with no card; focus returns to
-  the pill. **Inspect ›** opens the card. **Change** opens the Read-through
-  picker and its confirmation.
+  the pill with no ring after a tap and a ring after a keyboard close. **Inspect ›**
+  opens the card. **Change** opens the Read-through picker and its confirmation.
 - At 320px nothing overflows, and **Latest read · Ch N** fits inside its button.
 - The phone menu has no Chapter/Date toggle or Timeline and progress row.
 - Desktop shows the badge, dock and Read-through control exactly as before.
