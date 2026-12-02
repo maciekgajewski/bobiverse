@@ -675,7 +675,15 @@ selection and details must not depend exclusively on precise 3D picking (a
 journey card, ADR-0038, also opens from a Travel history row or a star-system
 Chronicle arrival or departure entry). Controls need
 accessible labels, visible keyboard focus, sufficient contrast, 44-by-44 CSS-pixel
-phone targets, and non-color-only state cues. Dense Date-mode plot event points are
+phone targets, and non-color-only state cues. Compact panels and modal dialogs
+(Menu, Search, the detail sheet, About, What's new, the As-of and Read-through
+pickers, and Map layers) take initial focus on the dialog container itself, or
+on the active row or first switch in a picker or popover, never on Close. The
+container is programmatically focusable and paints no focus ring; Tab reaches
+the first control. Focus moves in the layout phase of the commit that opens or
+closes the layer, not on a timer, so a touch tap does not paint a
+`:focus-visible` ring on Close or on the opener after dismiss, while keyboard
+use still does. Dense Date-mode plot event points are
 the narrow exception: their compact visible dots remain individually pointer- and
 keyboard-operable because expanding their hit targets would obscure neighbouring,
 time-identical points.

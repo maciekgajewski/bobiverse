@@ -1445,7 +1445,12 @@ describe("atlas shell", () => {
     expect(menu).toHaveAttribute("aria-expanded", "false");
     await user.click(menu);
     const drawer = screen.getByRole("dialog", { name: "Menu" });
-    expect(within(drawer).getByRole("button", { name: "Close" })).toHaveFocus();
+    // Initial focus is the panel itself, not the X (no ring on a touch tap).
+    expect(drawer).toHaveFocus();
+    expect(drawer).toHaveAttribute("tabindex", "-1");
+    expect(
+      within(drawer).getByRole("button", { name: "Close" }),
+    ).not.toHaveFocus();
     expect(within(drawer).queryByLabelText("As of")).not.toBeInTheDocument();
     for (const name of ["Search", "Reset view"]) {
       expect(within(drawer).getByRole("button", { name })).toBeEnabled();
@@ -1459,6 +1464,7 @@ describe("atlas shell", () => {
     await user.click(menu);
     await user.click(screen.getByRole("button", { name: "Search" }));
     expect(screen.getByRole("dialog", { name: "Search" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Search" })).toHaveFocus();
     expect(
       screen.queryByRole("dialog", { name: "Menu" }),
     ).not.toBeInTheDocument();
@@ -1485,6 +1491,53 @@ describe("atlas shell", () => {
     await waitFor(() => expect(menu).toHaveFocus());
   });
 
+  it("moves focus into and out of the compact panels in the commit, not on a timer, and keeps Tab inside them", async () => {
+    vi.stubGlobal("matchMedia", compactMatchMedia);
+    const user = userEvent.setup();
+    render(<App />);
+    const menu = screen.getByRole("button", { name: "Menu" });
+
+    // Opening: the dialog itself holds focus as soon as the click is
+    // processed, with no waiting on a timer.
+    await user.click(menu);
+    const drawer = screen.getByRole("dialog", { name: "Menu" });
+    expect(drawer).toHaveFocus();
+    const close = within(drawer).getByRole("button", { name: "Close" });
+    const buttons = within(drawer).getAllByRole("button");
+    // Tab from the container reaches the first control, the X.
+    await user.tab();
+    expect(close).toHaveFocus();
+    // Shift+Tab from the container wraps to the last control rather than
+    // leaving the dialog backwards.
+    drawer.focus();
+    await user.tab({ shift: true });
+    expect(buttons.at(-1)).toHaveFocus();
+    await user.tab();
+    expect(close).toHaveFocus();
+
+    // Closing with the X returns focus to Menu in the same commit.
+    await user.click(close);
+    expect(
+      screen.queryByRole("dialog", { name: "Menu" }),
+    ).not.toBeInTheDocument();
+    expect(menu).toHaveFocus();
+
+    // Escape returns it too.
+    await user.click(menu);
+    expect(screen.getByRole("dialog", { name: "Menu" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(menu).toHaveFocus();
+
+    // Search: the dialog itself is focused (no on-screen keyboard is forced
+    // up); Menu > Search moves focus to the Search dialog.
+    await user.click(menu);
+    await user.click(screen.getByRole("button", { name: "Search" }));
+    const search = screen.getByRole("dialog", { name: "Search" });
+    expect(search).toHaveFocus();
+    await user.tab();
+    expect(within(search).getByRole("button", { name: "Close" })).toHaveFocus();
+  });
+
   it("closes the compact detail window with an X icon beside its history controls", async () => {
     vi.stubGlobal("matchMedia", compactMatchMedia);
     const user = userEvent.setup();
@@ -1502,7 +1555,10 @@ describe("atlas shell", () => {
       name: "Selected object",
     });
     const close = within(dialog).getByRole("button", { name: "Close" });
-    await waitFor(() => expect(close).toHaveFocus());
+    // The sheet itself takes initial focus, not the X.
+    expect(dialog).toHaveFocus();
+    expect(dialog).toHaveAttribute("tabindex", "-1");
+    expect(close).not.toHaveFocus();
     // An icon, not the old text button.
     expect(close).not.toHaveTextContent("Close");
     expect(close.querySelector("svg.close-icon")).toBeInTheDocument();
@@ -1745,7 +1801,7 @@ describe("atlas shell", () => {
     expect(link).toHaveAttribute("aria-haspopup", "dialog");
     await user.click(link);
     const dialog = screen.getByRole("dialog", { name: "What is this?" });
-    expect(within(dialog).getByRole("button", { name: "Close" })).toHaveFocus();
+    expect(dialog).toHaveFocus();
     expect(document.querySelector("main.app-shell")).toHaveAttribute("inert");
     expect(dialog.closest("main")).toBeNull();
 
@@ -1794,11 +1850,7 @@ describe("atlas shell", () => {
       screen.queryByRole("dialog", { name: "Menu" }),
     ).not.toBeInTheDocument();
     const dialog = screen.getByRole("dialog", { name: "What is this?" });
-    await waitFor(() =>
-      expect(
-        within(dialog).getByRole("button", { name: "Close" }),
-      ).toHaveFocus(),
-    );
+    expect(dialog).toHaveFocus();
     await user.click(document.querySelector(".about-backdrop")!);
     expect(
       screen.queryByRole("dialog", { name: "What is this?" }),
@@ -1927,11 +1979,7 @@ describe("atlas shell", () => {
     expect(
       within(sheet).getByRole("heading", { level: 2, name: "GUPPI interface" }),
     ).toBeInTheDocument();
-    await waitFor(() =>
-      expect(
-        within(sheet).getByRole("button", { name: "Close" }),
-      ).toHaveFocus(),
-    );
+    await waitFor(() => expect(sheet).toHaveFocus());
   });
 
   it("has no As of select, mode toggle or timeline panel in the compact menu, in either mode", async () => {
@@ -2374,11 +2422,7 @@ describe("atlas shell", () => {
         screen.queryByRole("dialog", { name: "Menu" }),
       ).not.toBeInTheDocument();
       const dialog = whatsNew()!;
-      await waitFor(() =>
-        expect(
-          within(dialog).getByRole("button", { name: "Close" }),
-        ).toHaveFocus(),
-      );
+      expect(dialog).toHaveFocus();
       await user.click(document.querySelector(".about-backdrop")!);
       expect(whatsNew()).not.toBeInTheDocument();
       await waitFor(() => expect(menu).toHaveFocus());

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useLayoutEffect, useRef, type RefObject } from "react";
 
 /**
  * Moves focus into an open confirmation and back to its Read through control
@@ -12,7 +12,9 @@ export function useReadThroughConfirmationFocus(
   readThroughControl: RefObject<HTMLElement | null>,
 ): void {
   const confirmationWasOpen = useRef(false);
-  useEffect(() => {
+  // Layout phase of the committing render, not a timer or a passive effect, so
+  // the browser keeps the modality of the tap or key press that caused it.
+  useLayoutEffect(() => {
     if (!active) return;
     if (pendingReadThrough !== null) {
       confirmationWasOpen.current = true;

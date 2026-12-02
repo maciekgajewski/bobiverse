@@ -49,6 +49,13 @@ describe("DetailSheet", () => {
     ).toBeInTheDocument();
   });
 
+  it("can take programmatic focus without a ring or a tab stop", () => {
+    render(<Harness />);
+    expect(sheet()).toHaveAttribute("tabindex", "-1");
+    sheet().focus();
+    expect(sheet()).toHaveFocus();
+  });
+
   it("cycles peek, half and full from the grabber without dragging", async () => {
     const user = userEvent.setup();
     render(<Harness initial="peek" />);

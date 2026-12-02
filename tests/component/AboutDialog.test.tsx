@@ -27,7 +27,7 @@ const SOURCE = "https://starwars.fandom.com/wiki/File:Ackbar-NEGTC.png";
 describe("AboutDialog", () => {
   afterEach(() => cleanup());
 
-  it("is a labelled modal dialog with Close focused on open", () => {
+  it("is a labelled modal dialog focused on open, not its Close button", () => {
     render(<AboutDialog onClose={() => undefined} />);
     const dialog = screen.getByRole("dialog", { name: "What is this?" });
     expect(dialog).toHaveAttribute("aria-modal", "true");
@@ -36,7 +36,13 @@ describe("AboutDialog", () => {
     expect(
       within(dialog).getByRole("heading", { level: 2, name: "What is this?" }),
     ).toHaveAttribute("id", "about-title");
-    expect(within(dialog).getByRole("button", { name: "Close" })).toHaveFocus();
+    // WAI-ARIA APG: the container takes initial focus, so a touch tap that
+    // opened the dialog never paints a focus ring on the X.
+    expect(dialog).toHaveFocus();
+    expect(dialog).toHaveAttribute("tabindex", "-1");
+    expect(
+      within(dialog).getByRole("button", { name: "Close" }),
+    ).not.toHaveFocus();
     expect(dialog.querySelector(".about-body")).toHaveAttribute(
       "tabindex",
       "-1",
@@ -169,6 +175,8 @@ describe("AboutDialog", () => {
     );
     const dialog = screen.getByRole("dialog", { name: "What is this?" });
     const close = within(dialog).getByRole("button", { name: "Close" });
+    expect(dialog).toHaveFocus();
+    await user.tab();
     expect(close).toHaveFocus();
     await user.tab();
     expect(within(dialog).getByRole("button", { name: "GUPPI" })).toHaveFocus();
@@ -241,6 +249,8 @@ describe("AboutDialog", () => {
     const source = within(dialog).getByRole("link", {
       name: "github.com/maciekgajewski/bobiverse",
     });
+    expect(dialog).toHaveFocus();
+    await user.tab();
     expect(close).toHaveFocus();
     await user.tab();
     expect(captionLink).toHaveFocus();
@@ -270,6 +280,11 @@ describe("AboutDialog", () => {
     dialog.focus();
     await user.tab();
     expect(close).toHaveFocus();
+    // Shift+Tab from the dialog container (initial focus) wraps to the last
+    // control instead of leaving the modal backwards.
+    dialog.focus();
+    await user.tab({ shift: true });
+    expect(last).toHaveFocus();
     expect(screen.getByRole("button", { name: "Outside" })).not.toHaveFocus();
   });
 

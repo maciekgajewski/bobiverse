@@ -35,6 +35,9 @@ interface DragState {
  * on landscape phones (CSS). The grabber cycles the snaps by tap, Enter or
  * Space, and the arrow keys step them, so dragging is never the only way to
  * resize it. A drag tracks the pointer and then jumps to the chosen snap.
+ * The sheet is programmatically focusable (`tabIndex` -1, no outline): the
+ * caller focuses it on open, so the dialog is announced and Tab reaches its
+ * first control without a focus ring on the X after a touch tap.
  */
 export function DetailSheet({
   sheetRef,
@@ -118,6 +121,7 @@ export function DetailSheet({
       data-snap={snap}
       data-dragging={dragHeight === null ? undefined : "true"}
       style={dragHeight === null ? undefined : { height: `${dragHeight}px` }}
+      tabIndex={-1}
       role="dialog"
       aria-modal="false"
       aria-label={label}

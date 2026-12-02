@@ -86,8 +86,10 @@ export function ChapterPicker({
       `[role="radio"][data-chapter="${key}"]`,
     );
 
-  // Initial focus: the current radio, scrolled into view.
-  useEffect(() => {
+  // Initial focus: the current radio, scrolled into view. Set in the opening
+  // commit's layout phase, not on a timer, so the browser keeps the modality
+  // of the tap or key press that opened the picker.
+  useLayoutEffect(() => {
     const radio = radioFor(focusKey);
     radio?.focus();
     radio?.scrollIntoView?.({ block: "center" });

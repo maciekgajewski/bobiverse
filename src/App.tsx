@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -858,22 +859,23 @@ export default function App() {
         setSelectionStatus("Selection cleared.");
       }
     }
-    window.setTimeout(() => {
-      if (panel === "browser" && origin === "pill") {
-        searchButton.current?.focus();
-      } else {
-        menuButton.current?.focus();
-      }
-    }, 0);
-  }, [mobilePanel, selection]);
+    // Focus returns in the commit that closes the panel, not on a timer, so
+    // the browser keeps the pointer or keyboard modality of the dismissal
+    // (a touch tap on the X paints no focus ring on the opener).
+    focusAfterCommit(() =>
+      panel === "browser" && origin === "pill"
+        ? searchButton.current
+        : menuButton.current,
+    );
+  }, [focusAfterCommit, mobilePanel, selection]);
   const openSearch = (origin: "pill" | "menu") => {
     searchOrigin.current = origin;
     setMobilePanel("browser");
   };
   const closeAstronomyNotice = useCallback(() => {
     setAstronomyNoticeOpen(false);
-    window.setTimeout(() => astronomyNoticeButton.current?.focus(), 0);
-  }, []);
+    focusAfterCommit(() => astronomyNoticeButton.current);
+  }, [focusAfterCommit]);
   const resetView = () => setResetToken((value) => value + 1);
   // The compact menu closes when About opens, so focus returns to the Menu
   // button (as for every compact panel); on desktop it returns to the
@@ -927,18 +929,15 @@ export default function App() {
       contextSystemIds,
     );
 
-  useEffect(() => {
+  // Initial focus on open goes to the panel container itself (tabIndex -1,
+  // no focus ring), as WAI-ARIA APG advises for a content dialog: the dialog
+  // is announced with its name, Tab reaches its first control, and a touch
+  // tap never paints a ring on the X. It runs in the layout phase of the
+  // commit that opens the panel, not on a timer, so the browser keeps the
+  // modality of the opening tap or key press.
+  useLayoutEffect(() => {
     if (!mobilePanel) return;
-    // The X takes initial focus in every compact panel, wherever it sits in
-    // the header row.
-    const focus = window.setTimeout(() => {
-      const panel = mobilePanelElement.current;
-      (
-        panel?.querySelector<HTMLElement>(".close-panel") ??
-        panel?.querySelector<HTMLElement>(FOCUSABLE_PANEL_ELEMENTS)
-      )?.focus();
-    }, 0);
-    return () => window.clearTimeout(focus);
+    mobilePanelElement.current?.focus({ preventScroll: true });
   }, [mobilePanel]);
 
   useEffect(() => {
@@ -975,21 +974,19 @@ export default function App() {
       const panel = mobilePanel;
       setPendingReadThrough(null);
       setMobilePanel(null);
-      window.setTimeout(() => {
-        const destination =
-          panel === "browser"
-            ? document.querySelector<HTMLElement>(".left-rail input")
-            : panel === "menu"
-              ? document.getElementById("topbar-read-through")
-              : document.querySelector<HTMLElement>(
-                  ".right-rail button, .right-rail a, #topbar-read-through",
-                );
-        destination?.focus();
-      }, 0);
+      focusAfterCommit(() =>
+        panel === "browser"
+          ? document.querySelector<HTMLElement>(".left-rail input")
+          : panel === "menu"
+            ? document.getElementById("topbar-read-through")
+            : document.querySelector<HTMLElement>(
+                ".right-rail button, .right-rail a, #topbar-read-through",
+              ),
+      );
     };
     compactLayout.addEventListener("change", closeAtDesktop);
     return () => compactLayout.removeEventListener("change", closeAtDesktop);
-  }, [mobilePanel]);
+  }, [focusAfterCommit, mobilePanel]);
   // Every compact panel, the non-modal detail sheet included, keeps Tab and
   // Shift+Tab inside itself so focus never disappears behind it.
   const containPanelFocus = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -1000,10 +997,15 @@ export default function App() {
     if (!focusable?.length) return;
     const first = focusable[0]!;
     const last = focusable[focusable.length - 1]!;
-    if (event.shiftKey && document.activeElement === first) {
+    const active = document.activeElement;
+    // Focus starts on the panel container (initial focus on open). Natively,
+    // Shift+Tab from it would leave the panel backwards, so wrap to the last
+    // control; Tab goes to the first, as it would natively.
+    const onContainer = active === mobilePanelElement.current;
+    if (event.shiftKey && (active === first || onContainer)) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
+    } else if (!event.shiftKey && (active === last || onContainer)) {
       event.preventDefault();
       first.focus();
     }
@@ -2050,8 +2052,8 @@ export default function App() {
             <>
               {/* Matches ObjectInspector: history shows for a selection,
                   never for a Date context. DOM order follows the visual
-                  order (history, trail, X); the X still takes initial
-                  focus. */}
+                  order (history, trail, X); the sheet itself takes
+                  initial focus, not the X. */}
               {selection && !activeDateContext && (
                 <>
                   <InspectorHistoryControls
@@ -2157,6 +2159,7 @@ export default function App() {
           <div
             className={`mobile-panel ${mobilePanel}`}
             ref={mobilePanelElement}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={mobilePanel === "menu" ? "Menu" : "Search"}

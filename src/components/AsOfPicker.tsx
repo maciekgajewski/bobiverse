@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -208,7 +209,9 @@ export function AsOfPicker({
     ].find((element) => element.dataset.key === key);
 
   // Initial focus: the active row, centred; otherwise the pressed quick jump.
-  useEffect(() => {
+  // Set in the opening commit's layout phase, not on a timer, so the browser
+  // keeps the modality of the tap or key press that opened the picker.
+  useLayoutEffect(() => {
     const row = tabbableKey ? rowFor(tabbableKey) : undefined;
     if (row && tabbableKey === activeKey) {
       row.focus();

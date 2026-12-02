@@ -453,6 +453,11 @@ h2 {
 .mobile-panel {
   display: none;
 }
+/* The panel container takes initial focus on open (tabIndex -1); it is not a
+   control, so it paints no focus ring. Its controls keep theirs. */
+.mobile-panel:focus {
+  outline: none;
+}
 .left-rail,
 .right-rail {
   background: rgb(7 13 26 / 82%);
