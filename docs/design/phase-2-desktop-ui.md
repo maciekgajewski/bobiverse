@@ -139,6 +139,10 @@ remains operable before the later mobile design:
 - all Phase 2 functions remain reachable sequentially, although they are not shown
   simultaneously.
 
+BOB-20261202-XXR0DP later replaced this compact **Timeline and progress** panel with
+the map's **As of** pill and touch picker (see `../technical-design.md` §10); the
+Read-through confirmation contract is unchanged.
+
 BOB-016 may refine this composition for phone and tablet use. It must not be the first
 task to make desktop zoom usable.
 

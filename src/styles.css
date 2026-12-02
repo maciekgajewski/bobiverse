@@ -2721,38 +2721,6 @@ h2 {
   .compact-menu-heading h2 {
     margin: 0;
   }
-  .compact-menu .knowledge-control {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .compact-menu .knowledge-control label {
-    margin: 0;
-    font-size: 0.62rem;
-  }
-  .compact-menu .knowledge-control select {
-    min-height: var(--tap);
-    font: inherit;
-    font-size: 1rem;
-  }
-  .compact-menu .timeline-mode {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-    padding: 0;
-    border: 0;
-  }
-  .compact-menu .timeline-mode button {
-    min-height: var(--tap);
-    border: 1px solid var(--line-accent);
-    background: #13233a;
-    font-size: 0.8rem;
-  }
-  .compact-menu .timeline-mode button.active {
-    border-color: rgb(125 233 255 / 60%);
-    background: rgb(21 78 101 / 45%);
-  }
   .menu-row {
     display: flex;
     align-items: center;
@@ -2842,42 +2810,6 @@ h2 {
   .mobile-panel.browser {
     inset: 0;
     border-radius: 0;
-  }
-  .mobile-panel.timeline {
-    inset: 0.5rem;
-    max-height: none;
-    border: 1px solid var(--line-accent);
-    border-radius: 0.75rem;
-  }
-  .compact-timeline-heading {
-    margin-bottom: 0.85rem;
-  }
-  .mobile-panel.timeline .timeline-dock {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-  .mobile-panel.timeline .timeline-mode {
-    flex-direction: row;
-  }
-  .mobile-panel.timeline .chapter-navigation {
-    flex-direction: column;
-    overflow-x: auto;
-  }
-  .mobile-panel.timeline .knowledge-control {
-    width: min(100%, 18rem);
-    flex-basis: auto;
-  }
-  .mobile-panel.timeline .chapter-track {
-    min-height: 7.2rem;
-  }
-  .mobile-panel.timeline .date-navigation {
-    min-height: 5rem;
   }
   /* One header row: the close icon top-right and, in the detail sheet, the
      Back/Forward history top-left with the object trail between them, all
@@ -3287,4 +3219,468 @@ h2 {
 }
 .journey-stop {
   display: block;
+}
+
+/* Compact As-of pill and picker (BOB-20261202-XXR0DP). The pill replaces the
+   map badge at <= 1199px only; desktop keeps the badge and the dock. Cyan
+   names the viewed chapter or date (soft ceiling); gold stays reserved for
+   Read through (hard ceiling). The picker reuses the `.chapter-picker`
+   shell: a bottom sheet in portrait, the right drawer on short landscape. */
+.as-of-pill {
+  display: none;
+}
+@media (max-width: 1199px) {
+  .as-of-pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.45rem;
+    height: var(--tap);
+    min-height: var(--tap);
+    /* Never collides with Search and Reset view down to 320px. */
+    max-width: min(11rem, calc(100vw - 185px));
+    min-width: 0;
+    margin: 0;
+    padding: 0 0.65rem 0 0.85rem;
+    border: 1px solid var(--line-hair);
+    border-radius: 999px;
+    color: var(--text-primary);
+    background: rgb(10 18 32 / 92%);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 35%);
+    font: inherit;
+    text-align: left;
+    pointer-events: auto;
+    cursor: pointer;
+    transition:
+      border-color 120ms ease-out,
+      background-color 120ms ease-out,
+      transform 80ms ease-out;
+  }
+  .as-of-pill[hidden] {
+    display: none;
+  }
+  .as-of-pill:active {
+    background: rgb(16 32 52 / 94%);
+    box-shadow: inset 0 2px 6px rgb(0 0 0 / 55%);
+    transform: scale(0.94);
+  }
+  .as-of-pill:focus-visible {
+    outline: 3px solid var(--accent-cyan);
+    outline-offset: 2px;
+  }
+  .as-of-pill[aria-expanded="true"] {
+    border-color: var(--accent-cyan);
+  }
+  /* No Read through yet: nothing to pick, so it stays a plain label. */
+  .as-of-pill.is-static {
+    padding-right: 0.85rem;
+    cursor: default;
+  }
+  .as-of-pill.is-static:active {
+    background: rgb(10 18 32 / 92%);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 35%);
+    transform: none;
+  }
+  .as-of-pill.is-static .as-of-pill-caption {
+    color: var(--text-muted);
+  }
+  .as-of-pill .chevron-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: var(--accent-cyan);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+  }
+  .system-mode .as-of-pill {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+/* 320px: a slimmer pill keeps 18px of map between Search and Reset view. */
+@media (max-width: 359px) {
+  .as-of-pill {
+    gap: 0.3rem;
+    padding: 0 0.45rem 0 0.6rem;
+  }
+  .as-of-pill.is-static {
+    padding-right: 0.6rem;
+  }
+}
+.as-of-pill-text {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+  line-height: 1.15;
+}
+.as-of-pill-caption {
+  color: var(--accent-cyan);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.as-of-pill-value {
+  overflow: hidden;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chapter-picker.as-of-picker {
+  height: min(41rem, 88svh);
+}
+.as-of-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.35rem 0.5rem 1.1rem;
+}
+.as-of-header .eye-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: var(--accent-cyan);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.as-of-title {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 1px;
+}
+.as-of-title h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.as-of-title p {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.as-of-inspect {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: var(--tap);
+  padding: 0 0.5rem 0 0.7rem;
+  border: 1px solid rgb(125 233 255 / 40%);
+  border-radius: 999px;
+  color: #cdeeff;
+  background: rgb(10 24 42 / 92%);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.as-of-inspect .chevron-right-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--accent-cyan);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+.as-of-picker .chapter-picker-close {
+  margin-left: 0;
+}
+.as-of-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  padding: 0 0.9rem;
+}
+.as-of-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.as-of-tabs [role="tab"] {
+  flex: none;
+}
+.as-of-tabs .calendar-glyph {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: var(--accent-cyan);
+  stroke-linecap: round;
+  stroke-width: 1.7;
+}
+.as-of-jumps {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.as-of-jump {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 0.5rem;
+  border: 1px solid var(--line-accent);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  background: #0d1a2c;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.as-of-jump .jump-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: var(--accent-cyan);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+}
+.as-of-jump small {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 400;
+}
+/* 320px: drop the jump icons, and if "Latest read · Ch N" still does not fit,
+   its chapter wraps under the label instead of overflowing the button. */
+@media (max-width: 359px) {
+  .as-of-jump {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0 0.3rem;
+    padding: 0.2rem 0.35rem;
+    line-height: 1.15;
+  }
+  .as-of-jump .jump-icon {
+    display: none;
+  }
+}
+.as-of-jump[aria-pressed="true"] {
+  border-color: var(--accent-cyan);
+  background: rgb(125 233 255 / 18%);
+}
+.as-of-listwrap {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.as-of-list {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 0.3rem;
+  min-height: 0;
+  margin: 0 -0.9rem;
+  padding: 0.35rem 0.9rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.as-of-year-group {
+  display: grid;
+  gap: 0.3rem;
+}
+.as-of-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  background: #0b1626;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.as-of-row-main {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.25;
+}
+.as-of-row-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.as-of-row-title {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.as-of-row-date {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+}
+.as-of-row-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+.as-of-row-mark svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.as-of-row-mark .check-icon {
+  stroke: var(--accent-cyan);
+}
+.as-of-row-mark .shield-icon {
+  stroke: #ffd26d;
+}
+.as-of-row[aria-checked="true"] {
+  border-color: var(--accent-cyan);
+  background: rgb(125 233 255 / 16%);
+  box-shadow: inset 0 0 0 1px rgb(125 233 255 / 30%);
+}
+.as-of-row[aria-checked="true"] .as-of-row-date {
+  color: #cdeeff;
+}
+.as-of-row:hover {
+  border-color: var(--accent-cyan);
+}
+.as-of-year {
+  position: sticky;
+  z-index: 1;
+  top: -0.35rem;
+  margin: 0 -0.9rem;
+  padding: 0.35rem 1.3rem 0.2rem;
+  color: #ffd26d;
+  background: #0a1220;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.as-of-fade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 22px;
+  background: linear-gradient(transparent, #0a1220);
+  pointer-events: none;
+}
+.as-of-fade.top {
+  top: 0;
+  bottom: auto;
+  height: 10px;
+  background: linear-gradient(#0a1220, transparent);
+}
+.as-of-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.9rem calc(0.6rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line-hair);
+  background: #0a1220;
+}
+.as-of-footer .shield-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: #ffd26d;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.as-of-footer p {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  line-height: 1.3;
+}
+.as-of-footer p strong {
+  display: block;
+  color: #ffe2a0;
+  font-size: 0.76rem;
+}
+.as-of-footer button {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 0.8rem;
+  border: 1px solid rgb(255 210 109 / 45%);
+  border-radius: 999px;
+  color: #ffe2a0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.as-of-picker button:focus-visible {
+  outline: 3px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+/* Short landscape: the existing side drawer, with a tighter vertical rhythm
+   so about three and a half rows stay visible at 390px height. */
+@media (max-width: 1199px) and (max-height: 500px) {
+  .chapter-picker.as-of-picker {
+    height: 100svh;
+  }
+  .as-of-header {
+    padding: 0.15rem 0.35rem 0.15rem 0.9rem;
+  }
+  .as-of-body {
+    gap: 0.4rem;
+    padding: 0 0.7rem;
+  }
+  .as-of-tabs [role="tab"] {
+    min-height: 36px;
+    padding-inline: 0.55rem;
+  }
+  .as-of-jump {
+    min-height: 40px;
+  }
+  .as-of-list {
+    margin-inline: -0.7rem;
+    padding-inline: 0.7rem;
+  }
+  .as-of-row {
+    min-height: 44px;
+    padding-block: 0.2rem;
+  }
+  .as-of-year {
+    margin-inline: -0.7rem;
+  }
+  .as-of-footer {
+    padding: 0.3rem 0.7rem calc(0.3rem + env(safe-area-inset-bottom));
+  }
+  .as-of-footer button {
+    min-height: 40px;
+  }
 }

@@ -469,11 +469,11 @@ unchanged. Clear the map selection with an empty canvas click: Date context must
 also dismiss, with no retained object details or history. Leave Date mode: Date
 context must not remain. Reload the page with Date mode restored from persistence: Date context must not reappear (it is not
 persisted). At a CSS viewport of **720 × 700**, without first selecting an object,
-open **Timeline and progress**, enter Date mode, activate a dot, and confirm the compact inspector dialog shows
-the same Date context without requiring a separate Inspect action. Close it and
-confirm **Inspect selection** receives focus and reopens the standalone context.
+open the **As of** pill, pick a row in **Story dates**, then tap **Inspect ›** and confirm the compact
+inspector dialog shows the same Date context. Close it and
+confirm **Inspect selection** reopens the standalone context.
 
-Repeat the compact timeline/progress flow at a CSS viewport below 1200 pixels and at
+Repeat the compact As-of flow at a CSS viewport below 1200 pixels and at
 200% browser zoom. Also inspect a short desktop viewport with reduced motion enabled.
 Exercise empty search, no selection, explicitly unmapped,
 WebGL unavailable, missing astronomy coverage, and invalid narrative projection
@@ -568,9 +568,9 @@ On a phone in portrait (about 390×844) and landscape (about 844×390), and on d
 - The top bar is one slim row: "Star Map", **Read through**, and on phones a menu
   button. The map fills everything below it, edge to edge on phones.
 - **Read through** in the bar asks for confirmation before revealing a chapter, the
-  same as the dock and the Timeline and progress panel.
-- The menu opens a right-hand drawer with Chapter/Date mode, **Search**, **Inspect
-  selection** (when something is selected), **Timeline and progress**, **Reset view**
+  same as the dock and the **As of** picker's **Change**.
+- The menu opens a right-hand drawer with **Search**, **Inspect
+  selection** (when something is selected), **Reset view**, **What's new**
   and **What is this?**. Close, Escape and tapping outside close it and the panels
   it opens, and focus returns to the menu button.
 - The astronomy notice is a chip in the map's bottom-right corner, collapsed by
@@ -656,18 +656,17 @@ On a phone in portrait (about 390×844) and landscape (about 844×390), and on d
 
 On a phone in portrait (about 390×844) and on desktop (about 1280×800):
 
-- The phone menu has no **As of** select. It still has Chapter/Date
-  mode, **Search**, **Inspect selection** (when something is selected),
-  **Timeline and progress**, **Reset view** and **What is this?**.
+- The phone menu has no **As of** select (see BOB-20261202-XXR0DP for the
+  map's **As of** pill).
 - Pick a later chapter in the **Read through** pill and confirm it: the pill, the map
-  badge (`As of Chapter N`), the map and the object
+  badge or phone pill (`As of Chapter N`), the map and the object
   browser all move to that chapter, in Chapter mode, even if you were looking at an
   earlier chapter, at a date, or at the zero state.
 - Pick an earlier chapter and confirm it: the view moves back to that chapter and
   nothing from later chapters stays visible.
 - Cancel leaves the pill and the view unchanged.
-- On desktop, and in the phone's **Timeline and progress** panel, **As of** and
-  the chapter track can still look back at an earlier chapter without
+- On desktop **As of** and the chapter track, and on phones the **As of** pill,
+  can still look back at an earlier chapter without
   changing the pill.
 
 ## BOB-20261115-7FQJCG Search rename and floating Search pill
@@ -772,3 +771,24 @@ On desktop (about 1440×900) and a phone in portrait (about 390×844):
   the pre-book zero state and removes every app-owned localStorage key
   (`bobiverse.` prefix); Cancel leaves stored state unchanged. The original
   About wording and the Ackbar caption are unchanged.
+
+## BOB-20261202-XXR0DP mobile As-of selector
+
+On a phone in portrait (about 390×844), landscape (about 844×390), a 320px-wide
+screen, and on desktop (about 1440×900):
+
+- Below 1200px an **As of** pill (caption "AS OF", value `Chapter N` or a short
+  date, chevron) sits left of **Search**, 44px tall, with at least 18px between
+  Search and **Reset view** at 320px. Before any Read through it is a static
+  label without a chevron. It hides while its picker or the menu is open.
+- Tapping it opens a bottom sheet (portrait) or right-hand drawer (landscape):
+  header with the current chapter or date and **Inspect ›**, tabs per unlocked
+  book and **Story dates**, **Latest read** and **Pre-book zero state** jumps,
+  rows only up to Read through, and a footer "Read through · Book X · Ch Y" with
+  **Change**. Nothing in it can raise Read through.
+- Tapping a row applies it and closes the picker with no card; focus returns to
+  the pill. **Inspect ›** opens the card. **Change** opens the Read-through
+  picker and its confirmation.
+- At 320px nothing overflows, and **Latest read · Ch N** fits inside its button.
+- The phone menu has no Chapter/Date toggle or Timeline and progress row.
+- Desktop shows the badge, dock and Read-through control exactly as before.

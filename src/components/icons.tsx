@@ -79,3 +79,57 @@ export function ChevronIcon() {
     </svg>
   );
 }
+
+/** "Viewing" eye for the As-of picker header (BOB-20261202-XXR0DP). */
+export function EyeIcon() {
+  return (
+    <svg className="eye-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="2.8" />
+    </svg>
+  );
+}
+
+/** Calendar mark for the As-of picker's Story dates tab. */
+export function CalendarGlyph() {
+  return (
+    <svg className="calendar-glyph" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4" y="5.5" width="16" height="14" rx="2" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+    </svg>
+  );
+}
+
+export function CheckIcon() {
+  return (
+    <svg className="check-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m5.5 12.5 4.2 4.2 8.8-9.2" />
+    </svg>
+  );
+}
+
+/** "Jump to the end" arrow (→|) for the Latest read quick jump. */
+export function JumpToEndIcon() {
+  return (
+    <svg className="jump-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 12h12M11.5 7.5 16 12l-4.5 4.5M20 6v12" />
+    </svg>
+  );
+}
+
+/** "Jump to the start" arrow (|←) for the Pre-book quick jump. */
+export function JumpToStartIcon() {
+  return (
+    <svg className="jump-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 12H8M12.5 7.5 8 12l4.5 4.5M4 6v12" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon() {
+  return (
+    <svg className="chevron-right-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m9.5 6.5 5.5 5.5-5.5 5.5" />
+    </svg>
+  );
+}

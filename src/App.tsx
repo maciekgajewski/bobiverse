@@ -4,6 +4,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { ABOUT_CAPTION_ENTITY_ID, AboutDialog } from "./components/AboutDialog";
@@ -24,6 +25,7 @@ import {
   type AppDialog,
   type AppHistoryState,
 } from "./app-history";
+import { AsOfPicker, AsOfPill } from "./components/AsOfPicker";
 import { DetailSheet } from "./components/DetailSheet";
 import { InspectorBreadcrumb } from "./components/InspectorBreadcrumb";
 import { StarMap, type MapScale } from "./components/MapScene";
@@ -45,7 +47,6 @@ import {
   CloseIcon,
   ResetViewIcon,
   SearchIcon,
-  TimelineModeToggle,
   TopbarReadThrough,
 } from "./components/ProgressControls";
 import { TimelineDock } from "./components/TimelineDock";
@@ -137,7 +138,7 @@ const SYSTEM_VIEW_HISTORY_KEY = "bobiverse.system-view";
 interface SystemMode {
   entry: SystemViewEntry;
 }
-type MobilePanel = "menu" | "browser" | "inspector" | "timeline";
+type MobilePanel = "menu" | "browser" | "inspector";
 const ASTRONOMY_CATALOGUE_LINE =
   "GCNS · CNS5 · Gaia DR3 · WDS · Kirkpatrick 20-pc census · VizieR IV/27A";
 const FOCUSABLE_PANEL_ELEMENTS =
@@ -437,6 +438,26 @@ function isCompactLayout(): boolean {
   );
 }
 
+function subscribeCompactLayout(onChange: () => void): () => void {
+  if (typeof window.matchMedia !== "function") return () => undefined;
+  const query = window.matchMedia("(max-width: 1199px)");
+  query.addEventListener?.("change", onChange);
+  return () => query.removeEventListener?.("change", onChange);
+}
+
+/**
+ * Whether the compact layout (<= 1199px) is active. The compact As-of pill
+ * replaces the map badge only there, so the desktop DOM stays unchanged
+ * (BOB-20261202-XXR0DP).
+ */
+function useCompactLayout(): boolean {
+  return useSyncExternalStore(
+    subscribeCompactLayout,
+    isCompactLayout,
+    () => false,
+  );
+}
+
 export default function App() {
   const systems = nearbySystems?.systems ?? EMPTY_SYSTEMS;
   const [boot] = useState(() => bootHistory(loadInitialProjection(systems)));
@@ -459,7 +480,7 @@ export default function App() {
   const [selectionStatus, setSelectionStatus] = useState("");
   const [mobilePanel, setMobilePanel] = useState<MobilePanel | null>(null);
   // Compact detail sheet height. Map taps open it at peek so the map stays
-  // in view; the browser, timeline and menu open it at half.
+  // in view; the browser and menu open it at half.
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>("half");
   const menuButton = useRef<HTMLButtonElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
@@ -495,11 +516,21 @@ export default function App() {
     "dock",
   );
   const [chapterPickerOpen, setChapterPickerOpen] = useState(false);
-  // About, What's new and the Read through picker make the shell inert.
-  // Focus goes back to their opener once the close has committed and the
-  // shell can take focus again, not on a timer (useFocusAfterCommit).
+  // The compact As-of picker (BOB-20261202-XXR0DP). Its footer **Change**
+  // asks the top-bar Read through chip to open its own picker.
+  const [asOfPickerOpen, setAsOfPickerOpen] = useState(false);
+  const [readThroughPickerRequest, setReadThroughPickerRequest] = useState(0);
+  const asOfPill = useRef<HTMLButtonElement>(null);
+  const compactLayout = useCompactLayout();
+  // About, What's new, the Read through picker and the As-of picker make the
+  // shell inert. Focus goes back to their opener once the close has
+  // committed and the shell can take focus again, not on a timer
+  // (useFocusAfterCommit).
   const shellInert =
-    aboutOrigin !== null || whatsNewOrigin !== null || chapterPickerOpen;
+    aboutOrigin !== null ||
+    whatsNewOrigin !== null ||
+    chapterPickerOpen ||
+    (asOfPickerOpen && compactLayout);
   const focusAfterCommit = useFocusAfterCommit(shellInert);
   const [dateContext, setDateContext] = useState<string | null>(null);
   const [mapScale, setMapScale] = useState<MapScale>({
@@ -809,7 +840,7 @@ export default function App() {
     systemMode,
   ]);
 
-  // Menu, timeline and Search-from-menu return focus to the Menu button.
+  // Menu and Search-from-menu return focus to the Menu button.
   // Search opened from the map pill returns focus to the pill.
   // X and Escape on the detail sheet fully dismiss the card, as an empty map
   // tap does; browser history then walks back to the base entry
@@ -922,6 +953,20 @@ export default function App() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [closeMobilePanel, mobilePanel, pendingReadThrough]);
 
+  // Crossing to the desktop layout closes the compact As-of picker; the
+  // desktop dock then holds As of.
+  useEffect(() => {
+    if (!asOfPickerOpen || typeof window.matchMedia !== "function") return;
+    const compactQuery = window.matchMedia("(max-width: 1199px)");
+    const closeAtDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) return;
+      setAsOfPickerOpen(false);
+      focusAfterCommit(() => document.getElementById("topbar-read-through"));
+    };
+    compactQuery.addEventListener("change", closeAtDesktop);
+    return () => compactQuery.removeEventListener("change", closeAtDesktop);
+  }, [asOfPickerOpen, focusAfterCommit]);
+
   useEffect(() => {
     if (!mobilePanel || typeof window.matchMedia !== "function") return;
     const compactLayout = window.matchMedia("(max-width: 1199px)");
@@ -932,15 +977,13 @@ export default function App() {
       setMobilePanel(null);
       window.setTimeout(() => {
         const destination =
-          panel === "timeline"
-            ? document.getElementById("desktop-read-through")
-            : panel === "browser"
-              ? document.querySelector<HTMLElement>(".left-rail input")
-              : panel === "menu"
-                ? document.getElementById("topbar-read-through")
-                : document.querySelector<HTMLElement>(
-                    ".right-rail button, .right-rail a, #topbar-read-through",
-                  );
+          panel === "browser"
+            ? document.querySelector<HTMLElement>(".left-rail input")
+            : panel === "menu"
+              ? document.getElementById("topbar-read-through")
+              : document.querySelector<HTMLElement>(
+                  ".right-rail button, .right-rail a, #topbar-read-through",
+                );
         destination?.focus();
       }, 0);
     };
@@ -1493,6 +1536,36 @@ export default function App() {
       ),
     );
   };
+  // The compact As-of picker only moves the soft ceiling: a chapter row and
+  // Latest read go through `selectKnowledge`, Pre-book through
+  // `returnToZeroKnowledge` and a story date through `selectDate` without a
+  // Date context, so none of them writes Read through or opens a card. Each
+  // closes the sheet and returns focus to the pill (BOB-20261202-XXR0DP).
+  const asOfPickerShown = asOfPickerOpen && compactLayout;
+  const closeAsOfPicker = useCallback(() => {
+    setAsOfPickerOpen(false);
+    focusAfterCommit(() => asOfPill.current);
+  }, [focusAfterCommit]);
+  const pickAsOf = (apply: () => void) => {
+    apply();
+    closeAsOfPicker();
+  };
+  // Inspect › opens today's chapter card (or the Date context card) at half
+  // snap, as the badge link did; the sheet closes without moving focus to
+  // the pill, because the card takes it.
+  const inspectAsOf = () => {
+    setAsOfPickerOpen(false);
+    if (!progress.viewChapter || !progress.displayDate) return;
+    if (progress.mode === "date") selectDate(progress.displayDate, true);
+    else selectTimelineChapter(progress.viewChapter);
+  };
+  // Footer Change opens the existing Read through picker, whose choice still
+  // goes through the shared confirmation.
+  const changeReadThroughFromAsOf = () => {
+    setAsOfPickerOpen(false);
+    setReadThroughPickerRequest((request) => request + 1);
+    setChapterPickerOpen(true);
+  };
   const zoomTimeline = (zoom: number, pan: number) =>
     setApplicationProjection((current) => ({
       ...current,
@@ -1609,6 +1682,7 @@ export default function App() {
             onConfirmReadThrough={confirmPendingReadThrough}
             onCancelReadThrough={() => setPendingReadThrough(null)}
             onPickerOpenChange={setChapterPickerOpen}
+            openRequest={readThroughPickerRequest}
           />
           {systemMode && (
             <button
@@ -1733,23 +1807,40 @@ export default function App() {
             </>
           )}
           <div className="map-top-chrome">
-            <span className="map-narrative-badge" aria-live="polite">
-              {progress.viewChapter &&
-              progress.displayDate &&
-              progress.mode === "chapter" ? (
-                <>
-                  {"As of "}
-                  <ChapterLink
-                    chapter={progress.viewChapter}
-                    readThroughChapter={progress.furthestChapterRead}
-                    onChapterSelect={selectTimelineChapter}
-                    chapters={narrativeChapters}
-                  />
-                </>
-              ) : (
-                viewStatus
-              )}
-            </span>
+            {/* Compact layouts (<= 1199px) get the tappable As-of pill,
+                which opens the As-of picker; desktop keeps the badge and its
+                chapter-card link (BOB-20261202-XXR0DP). The top bar's
+                visually hidden view status stays the live region. */}
+            {compactLayout ? (
+              <AsOfPill
+                progress={progress}
+                open={asOfPickerShown}
+                hidden={
+                  asOfPickerShown ||
+                  Boolean(mobilePanel && mobilePanel !== "inspector")
+                }
+                pillRef={asOfPill}
+                onOpen={() => setAsOfPickerOpen(true)}
+              />
+            ) : (
+              <span className="map-narrative-badge" aria-live="polite">
+                {progress.viewChapter &&
+                progress.displayDate &&
+                progress.mode === "chapter" ? (
+                  <>
+                    {"As of "}
+                    <ChapterLink
+                      chapter={progress.viewChapter}
+                      readThroughChapter={progress.furthestChapterRead}
+                      onChapterSelect={selectTimelineChapter}
+                      chapters={narrativeChapters}
+                    />
+                  </>
+                ) : (
+                  viewStatus
+                )}
+              </span>
+            )}
             <button
               ref={searchButton}
               type="button"
@@ -1927,7 +2018,6 @@ export default function App() {
       </section>
       <TimelineDock
         idPrefix="desktop"
-        renderConfirmation={mobilePanel !== "timeline"}
         chapters={narrativeChapters}
         progress={progress}
         meaningfulDates={meaningfulDates}
@@ -2069,13 +2159,7 @@ export default function App() {
             ref={mobilePanelElement}
             role="dialog"
             aria-modal="true"
-            aria-label={
-              mobilePanel === "menu"
-                ? "Menu"
-                : mobilePanel === "browser"
-                  ? "Search"
-                  : "Timeline and progress"
-            }
+            aria-label={mobilePanel === "menu" ? "Menu" : "Search"}
             onKeyDown={containPanelFocus}
           >
             <div className="compact-panel-header">
@@ -2095,12 +2179,6 @@ export default function App() {
                   <p className="eyebrow">Bobiverse · astronomy atlas</p>
                   <h2>Star Map</h2>
                 </div>
-                <TimelineModeToggle
-                  progress={progress}
-                  meaningfulDates={meaningfulDates}
-                  onDate={selectDate}
-                  onChapterMode={returnToChapterMode}
-                />
                 <button
                   type="button"
                   className="button menu-row menu-search"
@@ -2118,13 +2196,6 @@ export default function App() {
                     Inspect selection
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="button menu-row timeline-command"
-                  onClick={() => setMobilePanel("timeline")}
-                >
-                  Timeline and progress
-                </button>
                 <button
                   type="button"
                   className="button menu-row menu-reset-view"
@@ -2160,7 +2231,7 @@ export default function App() {
                   What is this?
                 </button>
               </nav>
-            ) : mobilePanel === "browser" ? (
+            ) : (
               <ObjectBrowser
                 groups={visibleBrowserGroups}
                 astronomySystems={astronomySearchSystems}
@@ -2173,39 +2244,23 @@ export default function App() {
                 onToggle={toggleBrowserGroup}
                 onSelect={selectExternalObject}
               />
-            ) : (
-              <>
-                <div className="compact-timeline-heading">
-                  <p className="eyebrow">Spoiler-safe navigation</p>
-                  <h2>Timeline and progress</h2>
-                </div>
-                <TimelineDock
-                  idPrefix="compact"
-                  chapters={narrativeChapters}
-                  progress={progress}
-                  meaningfulDates={meaningfulDates}
-                  meaningfulDateSources={meaningfulDateSources}
-                  pendingReadThrough={
-                    readThroughOrigin === "topbar" ? null : pendingReadThrough
-                  }
-                  onReadThroughChoice={(chapter) => {
-                    setReadThroughOrigin("dock");
-                    setPendingReadThrough(chapter);
-                  }}
-                  onConfirmReadThrough={confirmPendingReadThrough}
-                  onCancelReadThrough={() => setPendingReadThrough(null)}
-                  onReturnToZeroState={returnToZeroKnowledge}
-                  onKnowledgeChapter={selectKnowledge}
-                  onChapterTimeline={selectTimelineChapter}
-                  onDate={selectDate}
-                  onChapterMode={returnToChapterMode}
-                  onZoom={zoomTimeline}
-                  onPan={panTimeline}
-                />
-              </>
             )}
           </div>
         </>
+      )}
+      {asOfPickerShown && (
+        <AsOfPicker
+          chapters={narrativeChapters}
+          progress={progress}
+          meaningfulDates={meaningfulDates}
+          meaningfulDateSources={meaningfulDateSources}
+          onChapter={(chapter) => pickAsOf(() => selectKnowledge(chapter))}
+          onZeroState={() => pickAsOf(returnToZeroKnowledge)}
+          onDate={(date) => pickAsOf(() => selectDate(date))}
+          onInspect={inspectAsOf}
+          onChangeReadThrough={changeReadThroughFromAsOf}
+          onClose={closeAsOfPicker}
+        />
       )}
       {aboutOrigin && (
         <AboutDialog

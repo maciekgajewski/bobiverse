@@ -1283,6 +1283,23 @@ export function formatNarrativeDate(value: string): string {
     : `${date.day} ${month} ${date.year}`;
 }
 
+/**
+ * Abbreviated story date for narrow chrome such as the compact As-of pill
+ * (BOB-20261202-XXR0DP): "17 Aug 2133", "Aug 2144" or "2144". The full form
+ * stays `formatNarrativeDate`.
+ */
+export function formatNarrativeDateShort(value: string): string {
+  const date = parseNarrativeDate(value);
+  if (date.precision === "year") return String(date.year);
+  const month = new Intl.DateTimeFormat("en", {
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(date.year, date.month! - 1, 1)));
+  return date.precision === "month"
+    ? `${month} ${date.year}`
+    : `${date.day} ${month} ${date.year}`;
+}
+
 export function narrativeDateAxisCoordinate(value: string): number {
   const date = parseNarrativeDate(value);
   const start = Date.UTC(date.year, 0, 1);

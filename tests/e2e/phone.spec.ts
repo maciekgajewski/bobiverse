@@ -72,7 +72,7 @@ for (const phone of PHONES) {
     }) => {
       await seedSeenNotes(page);
       await page.goto("/");
-      await expect(page.locator(".map-narrative-badge")).toBeVisible();
+      await expect(page.getByTestId("as-of-pill")).toBeVisible();
       await expectTopBarOnScreen(page);
       await page.getByRole("button", { name: "Menu" }).click();
       const drawer = page.getByRole("dialog", { name: "Menu" });
@@ -210,7 +210,7 @@ test.describe("iPhone Search focus", () => {
     test.skip(browserName !== "webkit", "iPhone emulation runs in WebKit");
     await seedSeenNotes(page);
     await page.goto("/");
-    await expect(page.locator(".map-narrative-badge")).toBeVisible();
+    await expect(page.getByTestId("as-of-pill")).toBeVisible();
     await page.evaluate(() => {
       (window as unknown as { __scrolls: number }).__scrolls = 0;
       window.addEventListener("scroll", () => {
