@@ -1017,17 +1017,21 @@ describe("atlas shell", () => {
     expect(
       screen.queryByRole("button", { name: "Inspect selection" }),
     ).not.toBeInTheDocument();
+    // The menu has no timeline panel any more: the As-of picker's Inspect ›
+    // opens the Date context card (BOB-20261202-XXR0DP).
+    await user.click(screen.getByRole("button", { name: "Close" }));
     await user.click(
-      screen.getByRole("button", { name: "Timeline and progress" }),
+      screen.getByRole("button", { name: "As of 24 Jun 2133. Change" }),
     );
-    const timeline = screen.getByRole("dialog", {
-      name: "Timeline and progress",
-    });
     await user.click(
-      within(timeline).getByRole("button", {
-        name: "Story state 1 of 1 · 24 June 2133 · revealed in Chapter 1.2",
-      }),
+      within(screen.getByRole("dialog", { name: "As of" })).getByRole(
+        "button",
+        { name: "Inspect 24 June 2133" },
+      ),
     );
+    expect(
+      screen.queryByRole("dialog", { name: "As of" }),
+    ).not.toBeInTheDocument();
     const inspector = await screen.findByRole("dialog", {
       name: "Selected object",
     });
@@ -1443,10 +1447,7 @@ describe("atlas shell", () => {
     const drawer = screen.getByRole("dialog", { name: "Menu" });
     expect(within(drawer).getByRole("button", { name: "Close" })).toHaveFocus();
     expect(within(drawer).queryByLabelText("As of")).not.toBeInTheDocument();
-    expect(
-      within(drawer).getByRole("button", { name: "Chapter mode" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    for (const name of ["Search", "Timeline and progress", "Reset view"]) {
+    for (const name of ["Search", "Reset view"]) {
       expect(within(drawer).getByRole("button", { name })).toBeEnabled();
     }
     await user.keyboard("{Escape}");
@@ -1469,19 +1470,6 @@ describe("atlas shell", () => {
     await user.click(document.querySelector(".compact-panel-backdrop")!);
     expect(
       screen.queryByRole("dialog", { name: "Search" }),
-    ).not.toBeInTheDocument();
-    await waitFor(() => expect(menu).toHaveFocus());
-
-    await user.click(menu);
-    await user.click(
-      screen.getByRole("button", { name: "Timeline and progress" }),
-    );
-    expect(
-      screen.getByRole("dialog", { name: "Timeline and progress" }),
-    ).toBeInTheDocument();
-    await user.click(document.querySelector(".compact-panel-backdrop")!);
-    expect(
-      screen.queryByRole("dialog", { name: "Timeline and progress" }),
     ).not.toBeInTheDocument();
     await waitFor(() => expect(menu).toHaveFocus());
 
@@ -1946,7 +1934,7 @@ describe("atlas shell", () => {
     );
   });
 
-  it("has no As of select in the compact menu, in either mode", async () => {
+  it("has no As of select, mode toggle or timeline panel in the compact menu, in either mode", async () => {
     window.localStorage.setItem(
       "bobiverse.app-state.v2",
       JSON.stringify({
@@ -1961,19 +1949,36 @@ describe("atlas shell", () => {
     vi.stubGlobal("matchMedia", compactMatchMedia);
     const user = userEvent.setup();
     render(<App />);
+    const expectSlimMenu = () => {
+      const drawer = screen.getByRole("dialog", { name: "Menu" });
+      expect(within(drawer).queryByLabelText("As of")).not.toBeInTheDocument();
+      expect(document.getElementById("menu-knowledge-through")).toBeNull();
+      for (const name of ["Chapter mode", "Date mode", "Timeline and progress"])
+        expect(
+          within(drawer).queryByRole("button", { name }),
+        ).not.toBeInTheDocument();
+      expect(
+        within(drawer)
+          .getAllByRole("button")
+          .map((button) => button.textContent?.trim()),
+      ).toEqual(["", "Search", "Reset view", "What’s new", "What is this?"]);
+      expect(document.querySelector(".mobile-panel .timeline-dock")).toBeNull();
+    };
     await user.click(screen.getByRole("button", { name: "Menu" }));
-    let drawer = screen.getByRole("dialog", { name: "Menu" });
-    expect(within(drawer).queryByLabelText("As of")).not.toBeInTheDocument();
-    expect(document.getElementById("menu-knowledge-through")).toBeNull();
-    await user.click(within(drawer).getByRole("button", { name: "Date mode" }));
-    if (!screen.queryByRole("dialog", { name: "Menu" })) {
-      await user.click(screen.getByRole("button", { name: "Menu" }));
-    }
-    drawer = screen.getByRole("dialog", { name: "Menu" });
+    expectSlimMenu();
+    await user.keyboard("{Escape}");
+    // Date mode now comes from the As-of picker's Story dates tab.
+    await user.click(
+      screen.getByRole("button", { name: "As of Chapter 1.2. Change" }),
+    );
+    const picker = screen.getByRole("dialog", { name: "As of" });
+    await user.click(within(picker).getByRole("tab", { name: "Story dates" }));
+    await user.click(within(picker).getAllByRole("radio")[0]!);
     expect(
-      within(drawer).getByRole("button", { name: "Date mode" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    expect(within(drawer).queryByLabelText("As of")).not.toBeInTheDocument();
+      screen.getByRole("button", { name: /^As of .*\d{4}\. Change$/ }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Menu" }));
+    expectSlimMenu();
   });
 
   describe("read-through drives the view (BOB-20261114-CTS3FN)", () => {
@@ -3397,5 +3402,344 @@ describe("atlas shell", () => {
       );
       expect(screen.getByText(emptyInspectorText)).toBeInTheDocument();
     });
+  });
+});
+
+describe("compact As-of pill and picker (BOB-20261202-XXR0DP)", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    window.history.replaceState({}, "", "/");
+  });
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.localStorage.setItem(
+      WHATS_NEW_STORAGE_KEY,
+      NEWEST_RELEASE_NOTES_VERSION,
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+  });
+  const seed = (progress: Record<string, unknown>) =>
+    window.localStorage.setItem(
+      "bobiverse.app-state.v2",
+      JSON.stringify({
+        mode: "chapter",
+        timelineZoom: 1,
+        timelinePan: 0,
+        ...progress,
+      }),
+    );
+  const stored = () =>
+    JSON.parse(window.localStorage.getItem("bobiverse.app-state.v2")!) as {
+      furthestChapterRead: string | null;
+      viewChapter: string | null;
+      mode: string;
+    };
+  const pill = () => screen.getByTestId("as-of-pill");
+  const picker = () => screen.getByRole("dialog", { name: "As of" });
+  const topbarChip = () => document.getElementById("topbar-read-through")!;
+  const openPicker = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(pill());
+    return picker();
+  };
+
+  it("keeps the desktop badge and chapter link and renders no pill at >= 1200px", () => {
+    seed({ furthestChapterRead: "1.2", viewChapter: "1.2" });
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      ...compactMatchMedia(query),
+      matches: false,
+    }));
+    render(<App />);
+    const badge = document.querySelector(".map-narrative-badge")!;
+    expect(badge).toHaveTextContent("As of Chapter 1.2");
+    expect(
+      within(badge as HTMLElement).getByRole("button", {
+        name: /Chapter 1\.2/,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("as-of-pill")).not.toBeInTheDocument();
+    expect(document.querySelector(".as-of-pill")).toBeNull();
+    // The desktop dock still has its As of select and mode toggle.
+    expect(document.getElementById("desktop-knowledge-through")).toHaveValue(
+      "1.2",
+    );
+    expect(screen.getByRole("button", { name: "Date mode" })).toBeEnabled();
+  });
+
+  it("replaces the badge with a tappable pill that opens the As-of picker, not the card", async () => {
+    seed({ furthestChapterRead: "1.2", viewChapter: "1.1" });
+    vi.stubGlobal("matchMedia", compactMatchMedia);
+    const user = userEvent.setup();
+    render(<App />);
+    expect(document.querySelector(".map-narrative-badge")).toBeNull();
+    expect(pill().tagName).toBe("BUTTON");
+    expect(pill()).toHaveAccessibleName("As of Chapter 1.1. Change");
+    expect(pill()).toHaveAttribute("aria-haspopup", "dialog");
+    expect(pill()).toHaveAttribute("aria-expanded", "false");
+    expect(pill()).toHaveTextContent(/^As of Chapter 1\.1$/);
+    expect(pill().querySelector(".chevron-icon")).not.toBeNull();
+    const sheet = await openPicker(user);
+    expect(within(sheet).getByText(/^Chapter 1\.1 · /)).toBeInTheDocument();
+    expect(pill()).toHaveAttribute("hidden");
+    expect(pill()).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.queryByRole("dialog", { name: "Selected object" }),
+    ).not.toBeInTheDocument();
+    expect(document.querySelector(".app-shell")).toHaveAttribute("inert");
+    await user.keyboard("{Escape}");
+    expect(
+      screen.queryByRole("dialog", { name: "As of" }),
+    ).not.toBeInTheDocument();
+    expect(pill()).not.toHaveAttribute("hidden");
+    await waitFor(() => expect(pill()).toHaveFocus());
+    expect(stored()).toMatchObject({
+      furthestChapterRead: "1.2",
+      viewChapter: "1.1",
+    });
+  });
+
+  it("is a static label without a chevron before any Read through", async () => {
+    vi.stubGlobal("matchMedia", compactMatchMedia);
+    const user = userEvent.setup();
+    render(<App />);
+    expect(pill().tagName).toBe("SPAN");
+    expect(pill()).toHaveClass("is-static");
+    expect(pill()).toHaveTextContent(/^As of Pre-book$/);
+    expect(pill().querySelector(".chevron-icon")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /^As of/ }),
+    ).not.toBeInTheDocument();
+    await user.click(pill());
+    expect(
+      screen.queryByRole("dialog", { name: "As of" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("hides the pill while the menu or Search is open", async () => {
+    seed({ furthestChapterRead: "1.2", viewChapter: "1.2" });
+    vi.stubGlobal("matchMedia", compactMatchMedia);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "Menu" }));
+    expect(pill()).toHaveAttribute("hidden");
+    await user.keyboard("{Escape}");
+    expect(pill()).not.toHaveAttribute("hidden");
+    await user.click(screen.getByRole("button", { name: "Search" }));
+    expect(screen.getByRole("dialog", { name: "Search" })).toBeInTheDocument();
+    expect(pill()).toHaveAttribute("hidden");
+  });
+
+  it("offers only unlocked books and chapters, never a locked one", async () => {
+    seed({ furthestChapterRead: "1.2", viewChapter: "1.2" });
+    vi.stubGlobal("matchMedia", compactMatchMedia);
+    const user = userEvent.setup();
+    render(<App />);
+    const sheet = await openPicker(user);
+    expect(
+      within(sheet)
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Book 1", "Story dates"]);
+    expect(within(sheet).getByRole("tab", { name: "Book 1" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(
+      within(sheet)
+        .getAllByRole("radio")
+        .map((radio) => radio.getAttribute("aria-label")),
+    ).toEqual(["Book 1, Chapter 1", "Book 1, Chapter 2"]);
+    expect(within(sheet).queryByText(/Chapter 1\.3\b/)).toBeNull();
+    expect(
+      within(sheet).getByRole("radio", { name: "Book 1, Chapter 2" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      within(sheet).getByRole("radio", { name: "Book 1, Chapter 2" }),
+    ).toHaveFocus();
+    // Titles of unlocked chapters show; the Read through row has the shield.
+    expect(within(sheet).getByText("Bob Version 2.0")).toBeInTheDocument();
+    expect(
+      within(sheet).getByText(/^Read through · Book 1 · Ch 2$/),
+    ).toBeInTheDocument();
+  });
+
+  it("adds a Book 2 tab only once Read through reaches Book 2", async () => {
+    seed({ furthestChapterRead: "2.1", viewChapter: "2.1" });
+    vi.stubGlobal("matchMedia", compactMatchMedia);
+    const user = userEvent.setup();
+    render(<App />);
+    const sheet = await openPicker(user);
+    expect(
+      within(sheet)
+        .getAllByRole("tab")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Book 1", "Book 2", "Story dates"]);
+    expect(
+      within(sheet)
+        .getAllByRole("radio")
+        .map((radio) => radio.getAttribute("aria-label")),
+    ).toEqual(["Book 2, Chapter 1"]);
+  });
+
+  it("applies a tapped chapter, closes the sheet without a card and keeps Read through", async () => {
+    seed({ furthestChapterRead: "1.2", viewChapter: "1.2" });
+    vi.stubGlobal("matchMedia", compactMatchMedia);
+    const user = userEvent.setup();
+    render(<App />);
+    const sheet = await openPicker(user);
+    await user.click(
+      within(sheet).getByRole("radio", { name: "Book 1, Chapter 1" }),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "As of" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("dialog", { name: "Selected object" }),
+    ).not.toBeInTheDocument();
+    expect(pill()).toHaveAccessibleName("As of Chapter 1.1. Change");
+    await waitFor(() => expect(pill()).toHaveFocus());
+    expect(topbarChip()).toHaveAccessibleName("Read through, Book 1 Chapter 2");
+    expect(stored()).toMatchObject({
+      furthestChapterRead: "1.2",
+      viewChapter: "1.1",
+      mode: "chapter",
+    });
+  });
+
+  it("jumps to Latest read and to the pre-book zero state without moving Read through", async () => {
+    seed({ furthestChapterRead: "1.2", viewChapter: "1.1" });
+    vi.stubGlobal("matchMedia", compactMatchMedia);
+    const user = userEvent.setup();
+    render(<App />);
+    let sheet = await openPicker(user);
+    const latest = within(sheet).getByRole("button", {
+      name: "Latest read, Chapter 1.2",
+    });
+    expect(latest).toHaveAttribute("aria-pressed", "false");
+    expect(latest).toHaveTextContent("Latest read· Ch 2");
+    await user.click(latest);
+    expect(pill()).toHaveAccessibleName("As of Chapter 1.2. Change");
+    expect(stored()).toMatchObject({
+      furthestChapterRead: "1.2",
+      viewChapter: "1.2",
+    });
+    sheet = await openPicker(user);
+    expect(
+      within(sheet).getByRole("button", { name: "Latest read, Chapter 1.2" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await user.click(
+      within(sheet).getByRole("button", { name: "Pre-book zero state" }),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "As of" }),
+    ).not.toBeInTheDocument();
+    expect(pill()).toHaveAccessibleName("As of Pre-book. Change");
+    expect(stored()).toMatchObject({
+      furthestChapterRead: "1.2",
+      viewChapter: null,
+    });
+    sheet = await openPicker(user);
+    expect(
+      within(sheet).getByRole("button", { name: "Pre-book zero state" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    // The zero view has no card to inspect and no Story dates.
+    expect(
+      within(sheet).queryByRole("button", { name: /^Inspect/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(sheet).queryByRole("tab", { name: "Story dates" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lists story dates vertically with reader-visible sources and applies one in Date mode", async () => {
+    seed({ furthestChapterRead: "1.2", viewChapter: "1.2" });
+    vi.stubGlobal("matchMedia", compactMatchMedia);
+    const user = userEvent.setup();
+    render(<App />);
+    const sheet = await openPicker(user);
+    await user.click(within(sheet).getByRole("tab", { name: "Story dates" }));
+    expect(
+      within(sheet).getByRole("tab", { name: "Story dates" }),
+    ).toHaveAttribute("aria-selected", "true");
+    const rows = within(sheet).getAllByRole("radio");
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row).toHaveAccessibleDescription(
+        /^Revealed in Chapters? 1\.[12](, 1\.[12])*$/,
+      );
+    }
+    expect(sheet.querySelector(".date-axis")).toBeNull();
+    const june = within(sheet).getByRole("radio", { name: "24 June 2133" });
+    await user.click(june);
+    expect(
+      screen.queryByRole("dialog", { name: "As of" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("dialog", { name: "Selected object" }),
+    ).not.toBeInTheDocument();
+    expect(pill()).toHaveAccessibleName("As of 24 Jun 2133. Change");
+    expect(stored()).toMatchObject({
+      furthestChapterRead: "1.2",
+      mode: "date",
+    });
+    const reopened = await openPicker(user);
+    expect(
+      within(reopened).getByText("Story date · 24 June 2133"),
+    ).toBeVisible();
+    expect(
+      within(reopened).getByRole("radio", { name: "24 June 2133" }),
+    ).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("opens the chapter card from Inspect ›", async () => {
+    seed({ furthestChapterRead: "1.2", viewChapter: "1.2" });
+    vi.stubGlobal("matchMedia", compactMatchMedia);
+    const user = userEvent.setup();
+    render(<App />);
+    const sheet = await openPicker(user);
+    await user.click(
+      within(sheet).getByRole("button", { name: "Inspect Chapter 1.2" }),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "As of" }),
+    ).not.toBeInTheDocument();
+    const card = await screen.findByRole("dialog", { name: "Selected object" });
+    expect(
+      within(card).getByRole("heading", { name: "Bob Version 2.0" }),
+    ).toBeInTheDocument();
+    expect(stored()).toMatchObject({
+      furthestChapterRead: "1.2",
+      viewChapter: "1.2",
+    });
+  });
+
+  it("footer Change opens the Read through picker, whose choice still needs confirmation", async () => {
+    seed({ furthestChapterRead: "1.2", viewChapter: "1.1" });
+    vi.stubGlobal("matchMedia", compactMatchMedia);
+    const user = userEvent.setup();
+    render(<App />);
+    const sheet = await openPicker(user);
+    await user.click(
+      within(sheet).getByRole("button", { name: "Change Read through" }),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "As of" }),
+    ).not.toBeInTheDocument();
+    const readThrough = screen.getByRole("dialog", { name: "Read through" });
+    expect(topbarChip()).toHaveAttribute("aria-expanded", "true");
+    await user.click(
+      within(readThrough).getByRole("radio", { name: "Book 1 · Chapter 3" }),
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Confirm read progress" }),
+    ).toBeInTheDocument();
+    expect(stored().furthestChapterRead).toBe("1.2");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(stored()).toMatchObject({
+      furthestChapterRead: "1.2",
+      viewChapter: "1.1",
+    });
+    expect(topbarChip()).toHaveAccessibleName("Read through, Book 1 Chapter 2");
   });
 });

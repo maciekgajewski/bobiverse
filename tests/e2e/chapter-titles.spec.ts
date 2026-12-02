@@ -96,11 +96,23 @@ for (const layout of [
     await seed(page, "1.59", "1.60");
     await page.goto("/");
 
-    // Badge: number-only for untitled 1.59.
+    // Badge (desktop) or As-of pill (phone): number-only for untitled 1.59.
+    // The phone pill opens the As-of picker; Inspect › opens the card
+    // (BOB-20261202-XXR0DP).
     const badge = page.locator(".map-narrative-badge");
-    await expect(badge).toContainText("As of Chapter 1.59");
-    await expect(badge.locator(".chapter-link-title")).toHaveCount(0);
-    await badge.getByRole("button", { name: "Chapter 1.59" }).click();
+    const pill = page.getByTestId("as-of-pill");
+    if (layout.compact) {
+      await expect(pill).toHaveText("As of Chapter 1.59");
+      await pill.click();
+      await page
+        .getByRole("dialog", { name: "As of" })
+        .getByRole("button", { name: "Inspect Chapter 1.59" })
+        .click();
+    } else {
+      await expect(badge).toContainText("As of Chapter 1.59");
+      await expect(badge.locator(".chapter-link-title")).toHaveCount(0);
+      await badge.getByRole("button", { name: "Chapter 1.59" }).click();
+    }
     const inspector = layout.compact
       ? page.getByRole("dialog", { name: "Selected object" })
       : page.getByRole("complementary", { name: "Object inspector" });
@@ -123,40 +135,64 @@ for (const layout of [
     await expect(inspector.getByRole("heading", { level: 2 })).toHaveText(
       LONG_TITLE,
     );
-    await expect(badge.locator(".chapter-link-title")).toHaveText(
-      ` · ${LONG_TITLE}`,
-    );
-    const link = badge.locator(".chapter-link.titled .chapter-link-clamp");
-    const metrics = await link.evaluate((element) => {
-      const style = window.getComputedStyle(element);
-      const box = element.getBoundingClientRect();
-      const badgeElement = element.closest(".map-narrative-badge")!;
-      const badgeStyle = window.getComputedStyle(badgeElement);
-      return {
-        truncated: element.scrollHeight > element.clientHeight + 1,
-        lineClamp: style.getPropertyValue("-webkit-line-clamp"),
-        lineHeight:
-          parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5,
-        height: box.height,
-        right: box.right,
-        badgeRight: badgeElement.getBoundingClientRect().right,
-        badgeHeight: badgeElement.getBoundingClientRect().height,
-        badgeLineHeight: parseFloat(badgeStyle.lineHeight),
-      };
-    });
-    expect(metrics.lineClamp).toBe("1");
-    expect(metrics.truncated).toBe(true);
-    // One line: the clamp ellipsizes the rest of the title.
-    expect(metrics.height).toBeLessThan(2 * metrics.lineHeight);
-    // Two lines at most: the badge text, then the ellipsized link.
-    expect(metrics.badgeHeight).toBeLessThanOrEqual(
-      2 * metrics.badgeLineHeight + 12,
-    );
-    expect(metrics.right).toBeLessThanOrEqual(metrics.badgeRight + 0.5);
-    expect(metrics.right).toBeLessThanOrEqual(layout.width);
-    await expect(
-      badge.getByRole("button", { name: `Chapter 1.60 · ${LONG_TITLE}` }),
-    ).toHaveAttribute("title", `Chapter 1.60 · ${LONG_TITLE}`);
+    if (layout.compact) {
+      // The pill never shows a title; the picker row does, ellipsized, and
+      // the future 1.61 row is never rendered.
+      await expect(pill).toHaveText("As of Chapter 1.60");
+      await pill.click();
+      const asOf = page.getByRole("dialog", { name: "As of" });
+      const row = asOf.getByRole("radio", { name: "Book 1, Chapter 60" });
+      await expect(row.locator(".as-of-row-title")).toHaveText(LONG_TITLE);
+      const rowMetrics = await row
+        .locator(".as-of-row-title")
+        .evaluate((element) => ({
+          truncated: element.scrollWidth > element.clientWidth,
+          right: element.getBoundingClientRect().right,
+        }));
+      expect(rowMetrics.truncated).toBe(true);
+      expect(rowMetrics.right).toBeLessThanOrEqual(layout.width);
+      await expect(
+        asOf.getByRole("radio", { name: "Book 1, Chapter 61" }),
+      ).toHaveCount(0);
+      await expectNoFutureTitle(page);
+      await page.keyboard.press("Escape");
+      await expect(asOf).toHaveCount(0);
+    } else {
+      await expect(badge.locator(".chapter-link-title")).toHaveText(
+        ` · ${LONG_TITLE}`,
+      );
+      const link = badge.locator(".chapter-link.titled .chapter-link-clamp");
+      const metrics = await link.evaluate((element) => {
+        const style = window.getComputedStyle(element);
+        const box = element.getBoundingClientRect();
+        const badgeElement = element.closest(".map-narrative-badge")!;
+        const badgeStyle = window.getComputedStyle(badgeElement);
+        return {
+          truncated: element.scrollHeight > element.clientHeight + 1,
+          lineClamp: style.getPropertyValue("-webkit-line-clamp"),
+          lineHeight:
+            parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5,
+          height: box.height,
+          right: box.right,
+          badgeRight: badgeElement.getBoundingClientRect().right,
+          badgeHeight: badgeElement.getBoundingClientRect().height,
+          badgeLineHeight: parseFloat(badgeStyle.lineHeight),
+        };
+      });
+      expect(metrics.lineClamp).toBe("1");
+      expect(metrics.truncated).toBe(true);
+      // One line: the clamp ellipsizes the rest of the title.
+      expect(metrics.height).toBeLessThan(2 * metrics.lineHeight);
+      // Two lines at most: the badge text, then the ellipsized link.
+      expect(metrics.badgeHeight).toBeLessThanOrEqual(
+        2 * metrics.badgeLineHeight + 12,
+      );
+      expect(metrics.right).toBeLessThanOrEqual(metrics.badgeRight + 0.5);
+      expect(metrics.right).toBeLessThanOrEqual(layout.width);
+      await expect(
+        badge.getByRole("button", { name: `Chapter 1.60 · ${LONG_TITLE}` }),
+      ).toHaveAttribute("title", `Chapter 1.60 · ${LONG_TITLE}`);
+    }
     await expect(
       stepper.getByRole("button", {
         name: "Next chapter, unavailable, at your read-through chapter",
@@ -245,11 +281,19 @@ test("phone 390x844: book 1 source titles show for read chapters", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page, "1.2", "1.2");
   await page.goto("/");
-  const badge = page.locator(".map-narrative-badge");
+  // The pill never shows the title; the As-of picker row does, and
+  // Inspect › opens the card (BOB-20261202-XXR0DP).
+  const pill = page.getByTestId("as-of-pill");
+  await expect(pill).toHaveText("As of Chapter 1.2");
+  await pill.click();
+  const asOf = page.getByRole("dialog", { name: "As of" });
   await expect(
-    badge.getByRole("button", { name: "Chapter 1.2 · Bob Version 2.0" }),
-  ).toBeVisible();
-  await badge.getByRole("button", { name: /^Chapter 1\.2/ }).click();
+    asOf.getByRole("radio", { name: "Book 1, Chapter 2" }),
+  ).toContainText("Bob Version 2.0");
+  await expect(
+    asOf.getByRole("radio", { name: "Book 1, Chapter 1" }),
+  ).toContainText("Bob Version 1.0");
+  await asOf.getByRole("button", { name: "Inspect Chapter 1.2" }).click();
   const sheet = page.getByRole("dialog", { name: "Selected object" });
   await expect(sheet.locator(".chapter-seq-current")).toHaveText("1.2");
   await expect(

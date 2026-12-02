@@ -632,11 +632,14 @@ those surfaces at once. Layout composition changes by viewport: it selects an
 appropriate focused arrangement of the same domain state and UI components rather
 than creating a separate mobile application or a parallel feature stack. The
 application shell uses a map-first phone composition: one slim command bar holds the
-identity, the compact **Read through** chip and a menu button; the menu drawer opens the
-browser, **Timeline and progress**, Chapter/Date mode and a secondary **Reset
-view** (it has no separate **As of** select, because confirming
-**Read through** already shows that chapter;
-`tasks/BOB-20261114-CTS3FN-read-through-drives-view.md`); and a selected item's inspector opens as a non-animated,
+identity, the compact **Read through** chip and a menu button; the menu drawer opens
+**Search**, **Inspect selection**, a secondary **Reset view**, **What's new** and
+**What is this?** (confirming **Read through** already shows that chapter;
+`tasks/BOB-20261114-CTS3FN-read-through-drives-view.md`); an **As of** pill on the
+map, left of **Search**, opens a touch picker on the Read-through picker shell for
+looking back at a read chapter or story date, whose footer **Change** is the only
+route to the Read-through picker and its confirmation
+(`tasks/BOB-20261202-XXR0DP-mobile-as-of-selector.md`); and a selected item's inspector opens as a non-animated,
 non-modal bottom sheet over the live map, with peek, half and full snaps, a 44px
 grabber alternative to dragging, and an object trail of real parent links in its
 header; landscape phones get a right-hand drawer instead
@@ -700,13 +703,17 @@ desktop implementation must not create a parallel domain or spoiler model.
 
 Below the simultaneous-layout breakpoint, including when 200% desktop zoom reduces
 the CSS viewport, the BOB-003 map-first browser and inspector panels remain in use.
-The command-bar menu additionally opens **Timeline and progress** as a non-animated
-modal panel containing the same `TimelineDock` component and shared projection state as the
-desktop dock. The compact panel provides a visible close control (a 44px X icon
-named **Close** in the panel's top-right corner), Escape dismissal, focus
-containment, and focus return. This is the BOB-015 desktop-zoom contract;
-BOB-016 may later recompose the same components for a first-class phone and tablet
-design without replacing their state or projection authority.
+The compact layout has no `TimelineDock`: the map's **As of** pill opens
+`AsOfPicker`, a modal dialog (bottom sheet in portrait, right-hand drawer when the
+viewport is at most 500px tall) over the same shared projection state. It lists one
+tab per unlocked book plus **Story dates**, renders rows only up to **Read
+through**, offers **Latest read** and **Pre-book zero state** jumps and an
+**Inspect ›** action, and never raises **Read through** itself; its footer
+**Change** opens the existing Read-through picker and confirmation. It provides a
+44px **Close**, Escape, backdrop and browser-Back dismissal, focus containment and
+focus return to the pill, and closes safely when the viewport crosses to desktop
+(`tasks/BOB-20261202-XXR0DP-mobile-as-of-selector.md`). This replaces the
+BOB-015 interim **Timeline and progress** panel.
 
 `ObjectBrowser` receives the centralized `NarrativeWorld` projection and its generated
 activity array. It groups only projected entities, searches only projected names and

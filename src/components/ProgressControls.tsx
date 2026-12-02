@@ -262,6 +262,13 @@ interface TopbarReadThroughProps {
   onCancelReadThrough: () => void;
   /** Reports whether the chapter picker is open, so the shell can go inert. */
   onPickerOpenChange?: (open: boolean) => void;
+  /**
+   * Each change opens the chapter picker, as a tap on the chip does: the
+   * compact As-of picker's footer **Change** (BOB-20261202-XXR0DP). The
+   * caller reports the open state itself; every choice still goes through
+   * the confirmation.
+   */
+  openRequest?: number;
 }
 
 /**
@@ -278,10 +285,16 @@ export function TopbarReadThrough({
   onConfirmReadThrough,
   onCancelReadThrough,
   onPickerOpenChange,
+  openRequest = 0,
 }: TopbarReadThroughProps) {
   const chip = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [seenOpenRequest, setSeenOpenRequest] = useState(openRequest);
+  if (openRequest !== seenOpenRequest) {
+    setSeenOpenRequest(openRequest);
+    setPickerOpen(true);
+  }
   // The shell is inert while the picker is open; the chip takes focus back
   // in the commit that closes it (useFocusAfterCommit).
   const focusChipAfterCommit = useFocusAfterCommit(pickerOpen);

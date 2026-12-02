@@ -110,33 +110,40 @@ for (const [width, height] of [
   [390, 844],
   [412, 915],
 ] as const) {
-  test(`phone ${width}x${height}: the badge link fits beside Search and Reset view and opens the chapter`, async ({
+  test(`phone ${width}x${height}: the As-of pill fits beside Search and Reset view and Inspect › opens the chapter`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
     await seed(page, "1.18");
     await page.goto("/");
-    const badge = page.locator(".map-narrative-badge");
+    // The pill opens the As-of picker, not the card; the card is one tap
+    // away via Inspect › (BOB-20261202-XXR0DP).
+    const pill = page.getByRole("button", {
+      name: "As of Chapter 1.18. Change",
+    });
     const search = page.locator(".search-pill");
     const reset = page.getByRole("button", { name: "Reset view" });
-    const link = badge.getByRole("button", { name: "Chapter 1.18" });
-    for (const element of [badge, search, reset, link]) {
+    await expect(page.locator(".map-narrative-badge")).toHaveCount(0);
+    for (const element of [pill, search, reset]) {
       await expect(element).toBeVisible();
       await expect(element).toBeInViewport({ ratio: 1 });
     }
-    const [b, s, r] = await Promise.all(
-      [badge, search, reset].map(
+    const [p, s, r] = await Promise.all(
+      [pill, search, reset].map(
         async (element) => (await element.boundingBox())!,
       ),
     );
-    expect(b.x + b.width).toBeLessThanOrEqual(s.x + 0.5);
+    expect(p.x + p.width).toBeLessThanOrEqual(s.x + 0.5);
     expect(s.x + s.width).toBeLessThanOrEqual(r.x + 0.5);
-    // The chapter number is not clipped by the two-line clamp.
-    const l = (await link.boundingBox())!;
-    expect(l.y + l.height).toBeLessThanOrEqual(b.y + b.height + 0.5);
-    expect(l.x + l.width).toBeLessThanOrEqual(b.x + b.width + 0.5);
 
-    await link.click();
+    await pill.click();
+    const asOf = page.getByRole("dialog", { name: "As of" });
+    await expect(asOf).toBeVisible();
+    await expect(
+      page.getByRole("dialog", { name: "Selected object" }),
+    ).toHaveCount(0);
+    await asOf.getByRole("button", { name: "Inspect Chapter 1.18" }).click();
+    await expect(asOf).toHaveCount(0);
     const sheet = page.getByRole("dialog", { name: "Selected object" });
     await expect(sheet.locator(".chapter-seq-eyebrow-word")).toHaveText(
       "Chapter",

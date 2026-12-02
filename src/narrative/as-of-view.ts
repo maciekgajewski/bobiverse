@@ -1,0 +1,75 @@
+import {
+  compareNarrativeChapters,
+  formatNarrativeDate,
+  formatNarrativeDateShort,
+} from "./model";
+import {
+  PRE_BOOK_LABEL,
+  type NarrativeChapterSummary,
+  type ReaderProgress,
+} from "./progress";
+
+// View helpers for the compact As-of pill and picker (BOB-20261202-XXR0DP).
+
+/** The viewed state the pill and the picker header describe. */
+export type AsOfView =
+  | { kind: "zero" }
+  | { kind: "chapter"; chapter: string; date: string }
+  | { kind: "date"; date: string };
+
+export function asOfView(progress: ReaderProgress): AsOfView {
+  if (!progress.viewChapter || !progress.displayDate) return { kind: "zero" };
+  return progress.mode === "date"
+    ? { kind: "date", date: progress.displayDate }
+    : {
+        kind: "chapter",
+        chapter: progress.viewChapter,
+        date: progress.displayDate,
+      };
+}
+
+/**
+ * Pill value: "Chapter 1.12" (never the title), an abbreviated story date in
+ * Date mode ("17 Aug 2133"), or "Pre-book" in the zero view.
+ */
+export function asOfPillValue(progress: ReaderProgress): string {
+  const view = asOfView(progress);
+  return view.kind === "chapter"
+    ? `Chapter ${view.chapter}`
+    : view.kind === "date"
+      ? formatNarrativeDateShort(view.date)
+      : "Pre-book";
+}
+
+/** Picker subtitle: "Chapter 1.12 · 17 August 2133" or "Story date · …". */
+export function asOfPickerSubtitle(progress: ReaderProgress): string {
+  const view = asOfView(progress);
+  return view.kind === "chapter"
+    ? `Chapter ${view.chapter} · ${formatNarrativeDate(view.date)}`
+    : view.kind === "date"
+      ? `Story date · ${formatNarrativeDate(view.date)}`
+      : PRE_BOOK_LABEL;
+}
+
+/**
+ * Chapters the As-of picker may offer: those at or before Read through, in
+ * reading order. Nothing is offered before a Read through is set.
+ */
+export function asOfUnlockedChapters(
+  chapters: readonly NarrativeChapterSummary[],
+  readThrough: string | null,
+): readonly NarrativeChapterSummary[] {
+  if (!readThrough) return [];
+  return chapters.filter(
+    ({ chapter }) => compareNarrativeChapters(chapter, readThrough) <= 0,
+  );
+}
+
+/** "Revealed in Chapter 1.9" / "Revealed in Chapters 1.12, 1.13". */
+export function revealedInLabel(sourceChapters: readonly string[]): string {
+  return sourceChapters.length === 1
+    ? `Revealed in Chapter ${sourceChapters[0]}`
+    : sourceChapters.length > 1
+      ? `Revealed in Chapters ${sourceChapters.join(", ")}`
+      : "Reader-visible source";
+}

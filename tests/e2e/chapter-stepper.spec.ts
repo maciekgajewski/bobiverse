@@ -54,9 +54,21 @@ async function openChapterFromBadge(
   chapter: string,
   compact: boolean,
 ) {
-  const badge = page.locator(".map-narrative-badge");
-  await expect(badge).toContainText(`As of Chapter ${chapter}`);
-  await badge.getByRole("button", { name: `Chapter ${chapter}` }).click();
+  if (compact) {
+    // Phones: the As-of pill opens the picker; Inspect › opens the card
+    // (BOB-20261202-XXR0DP).
+    const pill = page.getByTestId("as-of-pill");
+    await expect(pill).toHaveText(`As of Chapter ${chapter}`);
+    await pill.click();
+    await page
+      .getByRole("dialog", { name: "As of" })
+      .getByRole("button", { name: `Inspect Chapter ${chapter}` })
+      .click();
+  } else {
+    const badge = page.locator(".map-narrative-badge");
+    await expect(badge).toContainText(`As of Chapter ${chapter}`);
+    await badge.getByRole("button", { name: `Chapter ${chapter}` }).click();
+  }
   const inspector = compact
     ? page.getByRole("dialog", { name: "Selected object" })
     : page.getByRole("complementary", { name: "Object inspector" });
@@ -160,9 +172,7 @@ test("phone 390x844: the eyebrow stepper walks chapters up to Read through", asy
     .getByRole("button", { name: "Next chapter, Chapter 1.3" })
     .click();
   await expect(sheet.locator(".chapter-seq-current")).toHaveText("1.3");
-  await expect(page.locator(".map-narrative-badge")).toContainText(
-    "As of Chapter 1.3",
-  );
+  await expect(page.getByTestId("as-of-pill")).toHaveText("As of Chapter 1.3");
   await expect(
     stepper.getByRole("button", {
       name: "Next chapter, unavailable, at your read-through chapter",

@@ -33,7 +33,20 @@ async function seed(page: Page, whatsNewSeen: string) {
 const historyLength = (page: Page) =>
   page.evaluate(() => window.history.length);
 
+// Desktop: the badge's chapter link. Phones: the As-of pill opens the
+// picker, whose Inspect › opens the card (BOB-20261202-XXR0DP).
 async function openChapterFromBadge(page: Page, chapter: string) {
+  await page.locator(".map-narrative-badge, .as-of-pill").first().waitFor();
+  const pill = page.getByTestId("as-of-pill");
+  if (await pill.count()) {
+    await expect(pill).toHaveText(`As of Chapter ${chapter}`);
+    await pill.click();
+    await page
+      .getByRole("dialog", { name: "As of" })
+      .getByRole("button", { name: `Inspect Chapter ${chapter}` })
+      .click();
+    return;
+  }
   const badge = page.locator(".map-narrative-badge");
   await expect(badge).toContainText(`As of Chapter ${chapter}`);
   await badge.getByRole("button", { name: `Chapter ${chapter}` }).click();

@@ -41,6 +41,20 @@ function dockReadThrough(page: Page) {
   return page.locator("#desktop-read-through");
 }
 
+// The view label: the desktop badge, or the compact As-of pill
+// (BOB-20261202-XXR0DP). Both read "As of Chapter 1.2" / "As of <date>".
+function asOfLabel(page: Page) {
+  return page.locator(".map-narrative-badge, .as-of-pill");
+}
+
+// Compact layouts: open the As-of picker from the on-map pill.
+async function openAsOfPicker(page: Page) {
+  await page.getByTestId("as-of-pill").click();
+  const picker = page.getByRole("dialog", { name: "As of" });
+  await expect(picker).toBeVisible();
+  return picker;
+}
+
 async function expandAstronomyNotice(page: Page): Promise<void> {
   const chip = page.getByRole("button", { name: /^Astronomy data credits:/ });
   if ((await chip.getAttribute("aria-expanded")) !== "true") await chip.click();
@@ -384,19 +398,21 @@ test("compact Date mode opens Date context in the inspector panel", async ({
     );
   });
   await page.goto("/");
-  await openMenuCommand(page, "Timeline and progress");
-  const timeline = page.getByRole("dialog", { name: "Timeline and progress" });
-  await expect(
-    timeline.getByRole("button", { name: "Date mode" }),
-  ).toHaveAttribute("aria-pressed", "true");
+  // Date mode is the As-of picker's Story dates tab; Inspect › opens the
+  // Date context card (BOB-20261202-XXR0DP).
+  await expect(page.getByTestId("as-of-pill")).toHaveAccessibleName(
+    "As of 24 Jun 2133. Change",
+  );
+  const asOf = await openAsOfPicker(page);
+  await expect(asOf.getByRole("tab", { name: "Story dates" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(
     page.getByRole("button", { name: "Inspect selection" }),
   ).toHaveCount(0);
-  await timeline
-    .getByRole("button", {
-      name: "Story state 1 of 1 · 24 June 2133 · revealed in Chapter 1.2",
-    })
-    .click();
+  await asOf.getByRole("button", { name: "Inspect 24 June 2133" }).click();
+  await expect(asOf).toHaveCount(0);
   const inspector = page.getByRole("dialog", { name: "Selected object" });
   await expect(inspector.getByText("Date context")).toBeVisible();
   await expect(
@@ -1333,13 +1349,16 @@ test("compact chapter inspection shares relationships and focus behavior", async
   });
   await page.goto("/");
 
-  await openMenuCommand(page, "Timeline and progress");
-  const timeline = page.getByRole("dialog", {
-    name: "Timeline and progress",
-  });
-  await timeline
-    .getByRole("button", { name: "Book 1, 2 — Bob Version 2.0" })
-    .click();
+  // A row applies the chapter without a card; Inspect › opens the card.
+  let asOf = await openAsOfPicker(page);
+  await asOf.getByRole("radio", { name: "Book 1, Chapter 2" }).click();
+  await expect(asOf).toHaveCount(0);
+  await expect(
+    page.getByRole("dialog", { name: "Selected object" }),
+  ).toHaveCount(0);
+  await expect(page.getByTestId("as-of-pill")).toBeFocused();
+  asOf = await openAsOfPicker(page);
+  await asOf.getByRole("button", { name: "Inspect Chapter 1.2" }).click();
 
   const inspector = page.getByRole("dialog", { name: "Selected object" });
   await expect(
@@ -1373,51 +1392,50 @@ test("compact chapter inspection shares relationships and focus behavior", async
   await expect(
     inspector.getByRole("heading", { name: "New Handeltown" }),
   ).toBeVisible();
-  await expect(page.locator(".map-narrative-badge")).toContainText(
-    "As of Chapter 1.2",
-  );
+  await expect(asOfLabel(page)).toContainText("As of Chapter 1.2");
 
   await page.keyboard.press("Escape");
   await expect(inspector).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
 });
 
-test("compact reflow keeps timeline progress reachable and traps focus", async ({
+test("compact reflow keeps As of reachable and traps focus", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 720, height: 700 });
   await page.goto("/");
 
   await expect(page.locator(".timeline-dock").first()).toBeHidden();
-  const menuCommand = page.getByRole("button", { name: "Menu" });
-  await openMenuCommand(page, "Timeline and progress");
+  // No Read through yet: a static label, nothing to pick.
+  const staticPill = page.getByTestId("as-of-pill");
+  await expect(staticPill).toHaveText("As of Pre-book");
+  await expect(staticPill).toHaveJSProperty("tagName", "SPAN");
+  await expect(page.locator(".as-of-pill .chevron-icon")).toHaveCount(0);
 
-  const panel = page.getByRole("dialog", { name: "Timeline and progress" });
-  await expect(panel).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Close" })).toBeFocused();
+  await chooseTopbarChapter(page, "Book 1 · Chapter 2");
+  const pill = page.getByRole("button", { name: "As of Chapter 1.2. Change" });
+  await expect(pill).toBeVisible();
+  const panel = await openAsOfPicker(page);
+  await expect(pill).toBeHidden();
+  await expect(
+    panel.getByRole("radio", { name: "Book 1, Chapter 2" }),
+  ).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   expect(
     await panel.evaluate((element) => element.contains(document.activeElement)),
   ).toBe(true);
-  await page.keyboard.press("Tab");
-  await expect(panel.getByRole("button", { name: "Close" })).toBeFocused();
-
-  await panel.getByLabel("Read through").selectOption("1.2");
-  await expect(
-    page.getByRole("dialog", { name: "Confirm read progress" }),
-  ).toBeVisible();
-  await page
-    .getByRole("dialog", { name: "Confirm read progress" })
-    .getByRole("button", { name: "Confirm read through" })
-    .click();
-  await expect(panel.getByLabel("As of", { exact: true })).toHaveValue("1.2");
-  await expect(page.locator(".map-narrative-badge")).toContainText(
-    "As of Chapter 1.2",
-  );
+  for (let step = 0; step < 12; step += 1) {
+    await page.keyboard.press("Tab");
+    expect(
+      await panel.evaluate((element) =>
+        element.contains(document.activeElement),
+      ),
+    ).toBe(true);
+  }
 
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
-  await expect(menuCommand).toBeFocused();
+  await expect(pill).toBeFocused();
   await expandAstronomyNotice(page);
   await expect(
     page.getByRole("link", { name: /Astronomy backdrop:/ }),
@@ -1431,35 +1449,26 @@ test("compact reflow keeps timeline progress reachable and traps focus", async (
   ).toBe(true);
 });
 
-test("crossing the desktop breakpoint closes compact timeline state safely", async ({
+test("crossing the desktop breakpoint closes the compact As-of picker safely", async ({
   page,
 }) => {
+  await seedChapter(page, "1.2");
   await page.setViewportSize({ width: 720, height: 700 });
   await page.goto("/");
-  await openMenuCommand(page, "Timeline and progress");
-  const compactPanel = page.getByRole("dialog", {
-    name: "Timeline and progress",
-  });
-  await compactPanel.getByLabel("Read through").selectOption("1.2");
-  await expect(
-    page.getByRole("dialog", { name: "Confirm read progress" }),
-  ).toBeVisible();
+  await openAsOfPicker(page);
 
   await page.setViewportSize({ width: 1200, height: 700 });
-  await expect(page.locator(".mobile-panel.timeline")).toHaveCount(0);
-  await expect(page.locator(".confirmation-layer")).toHaveCount(0);
-  const desktopReadThrough = page.locator("#desktop-read-through");
-  await expect(desktopReadThrough).toBeVisible();
-  await expect(desktopReadThrough).toHaveValue("");
-  await expect(desktopReadThrough).toBeFocused();
+  await expect(page.getByRole("dialog", { name: "As of" })).toHaveCount(0);
+  await expect(page.locator(".as-of-pill")).toHaveCount(0);
+  await expect(page.locator(".map-narrative-badge")).toBeVisible();
+  await expect(page.locator(".app-shell")).not.toHaveAttribute("inert");
+  await expect(page.locator("#topbar-read-through")).toBeFocused();
+  await expect(page.locator("#desktop-knowledge-through")).toHaveValue("1.2");
 
   await page.setViewportSize({ width: 720, height: 700 });
-  await expect(page.locator(".timeline-dock").first()).toBeHidden();
-  await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
-  await openMenuCommand(page, "Timeline and progress");
-  await expect(
-    page.getByRole("dialog", { name: "Timeline and progress" }),
-  ).toBeVisible();
+  await expect(page.locator(".map-narrative-badge")).toHaveCount(0);
+  await expect(page.getByTestId("as-of-pill")).toBeVisible();
+  await openAsOfPicker(page);
 });
 
 test("short phone viewport does not create page scrolling", async ({
@@ -1757,9 +1766,10 @@ for (const viewport of [
         .getByRole("button", { name: "Close" })
         .click();
     }
+    // Below the top chrome row: the compact As-of pill takes taps there.
     await page
       .getByTestId("star-map-canvas")
-      .click({ position: { x: 100, y: 40 } });
+      .click({ position: { x: 100, y: 72 } });
     await page.mouse.move(1, 1);
     await solStatusRail.hover({ position: { x: 40, y: 3 } });
     await expect(page.locator(".map-tooltip")).toContainText("Human homeworld");
@@ -1804,7 +1814,7 @@ for (const viewport of [
       .filter({ hasText: /^Sirius$/ });
     await page
       .getByTestId("star-map-canvas")
-      .click({ position: { x: 100, y: 40 } });
+      .click({ position: { x: 100, y: 72 } });
     // R3F/React can commit caption removal after the click protocol call returns.
     await expect(astronomyCaption).toHaveCount(0);
     await page.mouse.move(1, 1);
@@ -2389,13 +2399,11 @@ for (const viewport of [
     await expect(drawer).toBeVisible();
     await expect(drawer.getByRole("button", { name: "Close" })).toBeFocused();
     await expect(drawer.getByLabel("As of", { exact: true })).toHaveCount(0);
-    for (const name of [
-      "Close",
-      "Chapter mode",
-      "Search",
-      "Timeline and progress",
-      "Reset view",
-    ]) {
+    // As of lives on the map pill; the menu has no mode toggle or timeline
+    // panel (BOB-20261202-XXR0DP).
+    for (const name of ["Chapter mode", "Date mode", "Timeline and progress"])
+      await expect(drawer.getByRole("button", { name })).toHaveCount(0);
+    for (const name of ["Close", "Search", "Reset view"]) {
       const box = await drawer.getByRole("button", { name }).boundingBox();
       expect(box!.height, name).toBeGreaterThanOrEqual(43.5);
     }
@@ -2453,7 +2461,8 @@ for (const viewport of [
       12,
     );
     expect(resetBox!.y - map!.y).toBeLessThan(12);
-    const badge = await page.locator(".map-narrative-badge").boundingBox();
+    const badge = await page.getByTestId("as-of-pill").boundingBox();
+    expect(badge!.height).toBeCloseTo(44, 0);
     expect(badge!.x + badge!.width).toBeLessThan(resetBox!.x);
     await settleMapCamera(page);
     const before = await page.evaluate(
@@ -2468,7 +2477,7 @@ for (const viewport of [
   });
 }
 
-test("compact Search pill does not overlap the badge or Reset view and opens search", async ({
+test("compact Search pill does not overlap the As-of pill or Reset view and opens search", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -2477,7 +2486,7 @@ test("compact Search pill does not overlap the badge or Reset view and opens sea
   const map = page.locator("#map-stage");
   const pill = map.getByRole("button", { name: "Search" });
   const reset = map.getByRole("button", { name: "Reset view" });
-  const badge = page.locator(".map-narrative-badge");
+  const badge = page.getByTestId("as-of-pill");
   await expect(pill).toBeVisible();
   const pillBox = (await pill.boundingBox())!;
   const resetBox = (await reset.boundingBox())!;
@@ -2511,22 +2520,24 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 320, height: 640 },
 ]) {
-  test(`compact 1.61 badge wraps without truncation or overlap at ${viewport.width}x${viewport.height}`, async ({
+  test(`compact 1.61 As-of pill fits without truncation or overlap at ${viewport.width}x${viewport.height}`, async ({
     page,
   }) => {
     await seedChapter(page, "1.61");
     await page.setViewportSize(viewport);
     await page.goto("/");
     const map = page.locator("#map-stage");
-    const pill = map.getByRole("button", { name: "Search" });
+    const search = map.getByRole("button", { name: "Search" });
     const reset = map.getByRole("button", { name: "Reset view" });
-    const badge = page.locator(".map-narrative-badge");
-    await expect(badge).toHaveText("As of Chapter 1.61");
-    await expect(pill).toBeVisible();
-    const [pillBox, resetBox, badgeBox] = (await Promise.all([
-      pill.boundingBox(),
+    const asOf = page.getByRole("button", {
+      name: "As of Chapter 1.61. Change",
+    });
+    await expect(asOf).toHaveText("As of Chapter 1.61");
+    await expect(search).toBeVisible();
+    const [searchBox, resetBox, asOfBox] = (await Promise.all([
+      search.boundingBox(),
       reset.boundingBox(),
-      badge.boundingBox(),
+      asOf.boundingBox(),
     ])) as { x: number; y: number; width: number; height: number }[];
     const overlaps = (
       a: { x: number; y: number; width: number; height: number },
@@ -2536,44 +2547,24 @@ for (const viewport of [
       a.x + a.width > b.x &&
       a.y < b.y + b.height &&
       a.y + a.height > b.y;
-    expect(overlaps(badgeBox, pillBox)).toBe(false);
-    expect(overlaps(badgeBox, resetBox)).toBe(false);
-    expect(overlaps(pillBox, resetBox)).toBe(false);
-    // The pill and Reset view keep their full size.
-    expect(pillBox.height).toBeCloseTo(44, 0);
+    expect(overlaps(asOfBox, searchBox)).toBe(false);
+    expect(overlaps(asOfBox, resetBox)).toBe(false);
+    expect(overlaps(searchBox, resetBox)).toBe(false);
+    expect(asOfBox.x + asOfBox.width).toBeLessThanOrEqual(searchBox.x);
+    expect(asOfBox.height).toBeCloseTo(44, 0);
+    expect(searchBox.height).toBeCloseTo(44, 0);
     expect(resetBox.width).toBeCloseTo(44, 0);
-    expect(pillBox.x + pillBox.width).toBeLessThanOrEqual(viewport.width);
-    expect(resetBox.x + resetBox.width).toBeLessThanOrEqual(viewport.width);
-    // The whole text, including the chapter number, is shown: nothing is
-    // clipped horizontally or vertically, and it takes at most two lines.
-    const metrics = await badge.evaluate((element) => {
-      const style = getComputedStyle(element);
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      // The chapter is a button (inline-block in Chromium), whose box and
-      // text rects sit a pixel or so off the line's text rect; tops within
-      // 3px are one visual line.
-      const lineTops: number[] = [];
-      for (const rect of range.getClientRects())
-        if (lineTops.every((top) => Math.abs(top - rect.top) > 3))
-          lineTops.push(rect.top);
-      return {
-        scrollWidth: element.scrollWidth,
-        clientWidth: element.clientWidth,
-        scrollHeight: element.scrollHeight,
-        clientHeight: element.clientHeight,
-        lineHeight: parseFloat(style.lineHeight),
-        paddingY:
-          parseFloat(style.paddingTop) + parseFloat(style.paddingBottom),
-        lines: lineTops.length,
-      };
-    });
-    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
-    expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight);
-    expect(metrics.lines).toBeLessThanOrEqual(2);
-    expect(metrics.clientHeight).toBeLessThanOrEqual(
-      2 * metrics.lineHeight + metrics.paddingY + 1,
+    expect(resetBox.x - (searchBox.x + searchBox.width)).toBeGreaterThanOrEqual(
+      18,
     );
+    expect(resetBox.x + resetBox.width).toBeLessThanOrEqual(viewport.width);
+    // The chapter number is never ellipsized.
+    const value = page.locator(".as-of-pill-value");
+    expect(
+      await value.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth,
+      ),
+    ).toBe(true);
   });
 }
 
@@ -3046,15 +3037,9 @@ for (const viewport of [
 
     await chooseTopbarChapter(page, "Book 1 · Chapter 2");
     await expect(chip).toHaveText("1 · Ch 2");
-    await expect(page.locator(".map-narrative-badge")).toContainText(
-      "As of Chapter 1.2",
-    );
-    await openMenuCommand(page, "Timeline and progress");
-    await expect(
-      page
-        .getByRole("dialog", { name: "Timeline and progress" })
-        .getByLabel("Read through"),
-    ).toHaveValue("1.2");
+    await expect(asOfLabel(page)).toContainText("As of Chapter 1.2");
+    const asOf = await openAsOfPicker(page);
+    await expect(asOf.getByText("Read through · Book 1 · Ch 2")).toBeVisible();
   });
 }
 
@@ -3092,7 +3077,7 @@ for (const viewport of [
     });
     await page.goto("/");
     const compact = viewport.width < 1200;
-    const badge = page.locator(".map-narrative-badge");
+    const badge = asOfLabel(page);
     const chip = page.locator("#topbar-read-through");
     const stored = () =>
       page.evaluate(
@@ -3111,7 +3096,7 @@ for (const viewport of [
       const drawer = page.getByRole("dialog", { name: "Menu" });
       await expect(
         drawer.getByRole("button", { name: "Chapter mode" }),
-      ).toBeVisible();
+      ).toHaveCount(0);
       await expect(drawer.getByLabel("As of", { exact: true })).toHaveCount(0);
       await expect(drawer.locator("select")).toHaveCount(0);
       await page.keyboard.press("Escape");
@@ -3143,9 +3128,10 @@ for (const viewport of [
 
     // Backwards, from Date mode: the ceiling and the view both move back.
     if (compact) {
-      await openMenuCommand(page, "Date mode");
-      if (await page.getByRole("dialog", { name: "Menu" }).count())
-        await page.keyboard.press("Escape");
+      const asOf = await openAsOfPicker(page);
+      await asOf.getByRole("tab", { name: "Story dates" }).click();
+      await asOf.getByRole("radio").first().click();
+      await expect(asOf).toHaveCount(0);
     } else {
       await page.getByRole("button", { name: "Date mode" }).click();
     }
