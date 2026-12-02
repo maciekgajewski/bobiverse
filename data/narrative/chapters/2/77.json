@@ -26,6 +26,7 @@
     {
       "id": "event:pav-refugees-choose-new-world",
       "name": "Pav refugees choose a new world",
+      "date": "2221-04",
       "location_id": "location:delta-pavonis",
       "description": "Bill tells eight awakened refugees what happened to Aszjan, then offers them a choice of worlds on the Bobs’ behalf. After deliberation, Hazjiar speaks for the group in choosing HIP 84051-2, setting the destination for both refugee ships.",
       "participant_ids": [
