@@ -196,7 +196,7 @@ describe("parent_source (ADR-0039) review follow-ups", () => {
     expect(projected).not.toHaveProperty("parent_source");
   });
 
-  it("projectableIntroduction drops only the provenance key, on a copy", () => {
+  it("projectableIntroduction drops only the metadata keys, on a copy", () => {
     const source = {
       id: child,
       name: "Fixture Child",
@@ -210,7 +210,26 @@ describe("parent_source (ADR-0039) review follow-ups", () => {
       parent_id: parent,
     });
     expect(source).toHaveProperty("parent_source", "chapter");
-    expect(introductionMetadataKeys).toEqual(["id", "parent_source"]);
+    expect(introductionMetadataKeys).toEqual([
+      "id",
+      "parent_source",
+      "initial_destination_location_id",
+      "course_change",
+    ]);
+    // ADR-0040: a transit introduction's turn fields are metadata as well.
+    expect(
+      projectableIntroduction({
+        id: "location:transit",
+        kind: "transit",
+        initial_destination_location_id: "location:alpha",
+        course_change: { turn: "late" },
+        destination_location_id: "location:beta",
+      }),
+    ).toEqual({
+      id: "location:transit",
+      kind: "transit",
+      destination_location_id: "location:beta",
+    });
   });
 
   it("schema diagnostics list parent_source among the character properties", () => {

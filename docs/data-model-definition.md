@@ -300,7 +300,7 @@ the identical listing below documents its shared definitions.
         }
       },
       "additionalProperties": false,
-      "description": "ADR-0037: this update's destination_location_id is a mid-flight course change. Only on updates of transit locations, at most once per journey."
+      "description": "ADR-0037: this update's destination_location_id is a mid-flight course change. Only on updates of transit locations, or (ADR-0040) on a transit introduction beside initial_destination_location_id; at most once per journey."
     },
     "status_event": {
       "type": "object",
@@ -870,6 +870,10 @@ the identical listing below documents its shared definitions.
     "location": {
       "type": "object",
       "required": ["id", "name", "kind"],
+      "dependentRequired": {
+        "initial_destination_location_id": ["course_change"],
+        "course_change": ["initial_destination_location_id"]
+      },
       "properties": {
         "id": { "$ref": "#/$defs/location_id" },
         "first_mentioned": {
@@ -890,7 +894,15 @@ the identical listing below documents its shared definitions.
         "parent_relation": { "$ref": "#/$defs/parent_relation" },
         "astronomy_object_id": { "$ref": "#/$defs/astronomy_object_id" },
         "origin_location_id": { "$ref": "#/$defs/location_id" },
-        "destination_location_id": { "$ref": "#/$defs/location_id" }
+        "destination_location_id": { "$ref": "#/$defs/location_id" },
+        "initial_destination_location_id": {
+          "$ref": "#/$defs/location_id",
+          "description": "Transit introductions only (ADR-0040, amending ADR-0037): the destination the journey set out for before turning, in this same departure chapter, toward destination_location_id. Requires course_change."
+        },
+        "course_change": {
+          "$ref": "#/$defs/course_change",
+          "description": "With initial_destination_location_id only: the departure-chapter turn. Update metadata semantics; not a location property."
+        }
       },
       "allOf": [
         {
@@ -923,6 +935,8 @@ the identical listing below documents its shared definitions.
                 { "required": ["parent_location_id"] },
                 { "required": ["parent_relation"] },
                 { "required": ["origin_location_id"] },
+                { "required": ["initial_destination_location_id"] },
+                { "required": ["course_change"] },
                 { "required": ["destination_location_id"] }
               ]
             },
@@ -969,6 +983,8 @@ the identical listing below documents its shared definitions.
               "anyOf": [
                 { "required": ["astronomy_object_id"] },
                 { "required": ["origin_location_id"] },
+                { "required": ["initial_destination_location_id"] },
+                { "required": ["course_change"] },
                 { "required": ["destination_location_id"] }
               ]
             }
@@ -2001,7 +2017,14 @@ transit location may mark a new `destination_location_id` as a mid-flight course
 change with `course_change: { "turn": "early" | "midway" | "late" }` (ADR-0037). It
 requires the destination field, must name a destination different from the current
 one, is allowed at most once per journey, and is never allowed on another kind. It
-takes effect at the chapter's date and is update metadata, not a location property. The second validation layer
+takes effect at the chapter's date and is update metadata, not a location property.
+A journey that turns in its departure chapter (ADR-0040) records the turn on the
+transit introduction itself: `destination_location_id` is the new heading,
+`initial_destination_location_id` the destination it set out for, and
+`course_change` the turn token. Each requires the other, both are allowed only on a
+transit, and the initial destination must differ from the origin and the new
+destination. This is the journey's one course change. Both fields are journey
+metadata, not location properties, and they take effect with the introduction. The second validation layer
 checks all table pairs, parent-tree acyclicity, mapped-system ancestry, unmapped
 propagation, and the final projected location after a location update. A
 `location_update` permits every location property except `id`; after applying it, the
