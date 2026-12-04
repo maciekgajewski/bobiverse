@@ -70,6 +70,7 @@
     {
       "entity_id": "location:82-eridani-1",
       "name": "Takama-ga-hara",
+      "aliases": ["82 Eridani 1"],
       "description": "The inner of two planets in [[location:82-eridani]]'s comfort zone, lying at the zone's inside edge. Its jungle is dense, with heavy cloud, mist, and large predators.",
       "state": "The Japanese contingent has selected a northern settlement site where the ecosystem is less imposing. Settlers report a strong odor from the jungle.",
       "colony_of": ["species:human"],
@@ -78,6 +79,7 @@
     {
       "entity_id": "location:82-eridani-2",
       "name": "Asgard",
+      "aliases": ["82 Eridani 2"],
       "description": "The outer of two planets in [[location:82-eridani]]'s comfort zone, lying almost at the zone's outside edge. It has large bodies of water and two moons: a smaller one closer in and a larger, blue one farther out. Its climate is cooler than Takama-ga-hara’s, with steppe conditions predominating.",
       "surface_gravity_g": 1.07,
       "state": "The Canadian contingent has settled here. Residents complain about the heavier gravity and biting insects, and Mack has queued pest-control drones for printing.",
@@ -87,6 +89,7 @@
     {
       "entity_id": "location:82-eridani-2-moon-02",
       "name": "Valhalla",
+      "aliases": ["Moon 2"],
       "description": "The larger of [[location:82-eridani-2|82 Eridani 2]]'s two moons, orbiting farther from the planet. It shows a blue color, and [[character:milo]] suspects it may have open water. Its thin atmosphere needs a substantial pressure increase before settlement.",
       "surface_gravity_g": 0.8,
       "possible_colony_target": true,
