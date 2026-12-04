@@ -1,0 +1,64 @@
+{
+  "chapter": "4.13",
+  "title": "13 - Swimming with the Fish",
+  "date": "2333-12",
+  "location_id": "location:tantor",
+  "summary": "[[character:howard|Howard]] and [[character:bridget|Bridget]] leave their androids in [[location:tantor|Trantor]] and meet [[character:marcus|Marcus]] in VR to prepare for the expedition into [[location:topopolis|Heaven’s River]]. At [[location:moody-port|Moody Port]] on [[location:eta-cassiopeiae-3|Poseidon]], Marcus lends them dolphin-shaped [[technology:manny|androids]] and leads them to a pod. The automated reflexes help Howard keep pace, but Marcus explains that fitting in takes study. The dolphins recognize Marcus, who describes how he uses food rewards to favor breeding among individuals better at communicating and understanding. The pod goes still as a leviathan passes below. Back in VR, Bridget concludes that using an aquatic body should be manageable on the expedition.",
+  "introducing": [
+    {
+      "id": "location:moody-port",
+      "name": "Moody Port",
+      "kind": "locale",
+      "parent_location_id": "location:eta-cassiopeiae-3",
+      "parent_relation": "located_on",
+      "description": "A former major settlement site on Poseidon’s West Indies mat. Its facilities serve farming and aquaculture since residents moved to airborne cities.",
+      "state": "An underwater platform serves as the staging point for Marcus’s outing with Howard and Bridget in dolphin androids."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "location:tantor",
+      "name": "Trantor"
+    },
+    {
+      "entity_id": "character:howard",
+      "current_state": "He is still weighing how he feels about Bridget joining the expedition. On Poseidon he uses a dolphin android’s automated controls to recover his swimming rhythm and keep up with Marcus."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She resumes studying Quilt’s rapidly diversifying life after five years away. After testing a dolphin android, she expects the physical demands of using an aquatic body on the Quinlan expedition to be manageable."
+    },
+    {
+      "entity_id": "character:marcus",
+      "current_state": "He spends much of his time among Poseidon’s dolphins in an android and sees the work as a likely vocation. He rewards individuals better at communication and comprehension with food to favor their reproductive success."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:marcus",
+      "role": "other",
+      "location_id": "location:eta-cassiopeiae-3"
+    }
+  ],
+  "mentions": [
+    "location:epsilon-indi-1",
+    "location:klown-kar-planet",
+    "character:bob-replicant",
+    "technology:vr",
+    "location:topopolis",
+    "technology:manny",
+    "species:snarks",
+    "species:delta-eridani-natives",
+    "species:human"
+  ]
+}
