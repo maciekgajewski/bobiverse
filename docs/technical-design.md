@@ -993,6 +993,11 @@ first activation; later activation, restart, transfer, or recovery does not. The
 is invalid in zero state, is independently optional from `birth_date`, and follows
 ordinary set, replace, clear, reader-order, and story-time projection semantics.
 
+A record that sets `parent_id` may also carry optional `parent_source`
+([ADR-0039](adrs/0039-parent-source-provenance.md)): `chapter` or
+`genealogy_supplement`. It is write provenance for extraction review and tooling,
+not a projected property; no view reads it.
+
 A character may carry optional `replicant_of`
 ([ADR-0035](adrs/0035-replicant-of-field.md)), the original it is a replicant of.
 It is identity gated by Read through only, never by the soft ceiling. Validation

@@ -303,6 +303,7 @@
     "character": {
       "type": "object",
       "required": ["id", "name"],
+      "dependentRequired": { "parent_source": ["parent_id"] },
       "properties": {
         "id": { "$ref": "#/$defs/character_id" },
         "first_mentioned": {
@@ -313,6 +314,10 @@
         "gender": { "type": "string", "minLength": 1 },
         "species_id": { "$ref": "#/$defs/species_id" },
         "parent_id": { "$ref": "#/$defs/character_id" },
+        "parent_source": {
+          "enum": ["chapter", "genealogy_supplement"],
+          "description": "ADR-0039: provenance of this record's parent_id: chapter (the chapter text; the reading when absent) or genealogy_supplement (a book's genealogy front matter, such as Book 4's). Only alongside parent_id. Editorial provenance: never projected and never shown."
+        },
         "replicant_of": {
           "$ref": "#/$defs/character_id",
           "description": "ADR-0035: the original whose mind this character is a replicant of (every Bob: character:robert-johansson), not the copy source (parent_id). Identity, gated by Read through only."
@@ -337,6 +342,11 @@
     "character_update": {
       "type": "object",
       "required": ["entity_id"],
+      "if": { "required": ["parent_source"] },
+      "then": {
+        "required": ["parent_id"],
+        "properties": { "parent_id": { "$ref": "#/$defs/character_id" } }
+      },
       "properties": {
         "entity_id": { "$ref": "#/$defs/character_id" },
         "effective_date": { "$ref": "#/$defs/date" },
@@ -351,6 +361,10 @@
         },
         "parent_id": {
           "anyOf": [{ "$ref": "#/$defs/character_id" }, { "type": "null" }]
+        },
+        "parent_source": {
+          "enum": ["chapter", "genealogy_supplement"],
+          "description": "ADR-0039: provenance of this record's parent_id: chapter (the chapter text; the reading when absent) or genealogy_supplement (a book's genealogy front matter, such as Book 4's). Only alongside parent_id. Editorial provenance: never projected and never shown. On an update it needs a non-null parent_id."
         },
         "replicant_of": {
           "anyOf": [{ "$ref": "#/$defs/character_id" }, { "type": "null" }],

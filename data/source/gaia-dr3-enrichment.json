@@ -104088,7 +104088,7 @@
       "best_class_name",
       "best_class_score"
     ],
-    "endpoint": "https://gaia.ari.uni-heidelberg.de/tap/sync",
+    "endpoint": "https://gea.esac.esa.int/tap-server/tap/sync",
     "input_source_id_sha256": "9af3f693f7eda4b28e074e41161ed31b869ed941fa2de409ae2dee3b34e056c1",
     "normalised_sha256": "5326f79dcb0cf40722567c331589695c5b67d502b429666d5e5e18fe53a605cf",
     "queries": [
@@ -104160,7 +104160,7 @@
       }
     ],
     "release": "Gaia DR3",
-    "retrieved_at": "2026-12-01T18:35:44+00:00",
+    "retrieved_at": "2026-12-04T11:46:38+00:00",
     "row_count": 5477,
     "table": "gaiadr3.gaia_source + pinned left joins",
     "unmatched_source_ids": ["368876661388665"]
