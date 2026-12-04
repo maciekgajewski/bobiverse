@@ -22,6 +22,7 @@
     {
       "entity_id": "location:eta-leporis-2",
       "name": "Planet Boojum",
+      "aliases": ["Eta Leporis 2"],
       "surface_gravity_g": 0.86,
       "visual_description": "Dark blast scars and impact craters mark the surface. Broad stretches of burned terrain show no visible regrowth.",
       "state": "Scouts find radiation consistent with nuclear strikes and craters indicating bombardment from orbit. No nuclear winter or living vegetation is apparent. Bob suspects this was the habitat builders’ homeworld."

@@ -25,10 +25,10 @@
       "source": "Project-owned vector trace of the accepted Others icon concept."
     },
     {
-      "id": "asset:species-quinlan",
-      "path": "assets/species-icons/quinlan.svg",
+      "id": "asset:species-snarks",
+      "path": "assets/species-icons/snarks.svg",
       "role": "species_icon",
-      "source": "Project-owned vector trace of the accepted Quinlan icon concept."
+      "source": "Project-owned vector trace of the accepted Snarks icon concept."
     },
     {
       "id": "asset:species-unknown",
