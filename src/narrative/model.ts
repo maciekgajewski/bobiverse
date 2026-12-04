@@ -127,6 +127,8 @@ export interface NarrativeChapterDetail {
   bookNumber: string;
   bookTitle: string;
   localNumber: string;
+  /** The book part this chapter is in (`books.json` `parts`), if known. */
+  partNumber?: number | null;
   title: string;
   date: string;
   summary: string;
@@ -3347,6 +3349,7 @@ function validateNarrativeCorpusSemantics(
         courseChanged: false,
       });
   }
+  assertBookParts(books);
   for (const chapter of chapters) {
     const id = chapterId(chapter);
     if (chapterIds.has(id))
@@ -3798,6 +3801,7 @@ interface PreparedChapterDetailSource {
   bookNumber: string;
   bookTitle: string;
   localNumber: string;
+  partNumber: number | null;
   title: string;
   date: string;
   summary: string;
@@ -3829,6 +3833,64 @@ function deepFreeze<T>(value: T): T {
 
 function uniqueStringsInOrder(values: readonly string[]): string[] {
   return [...new Set(values)];
+}
+
+/**
+ * BOB-20261204-6ZZE3V: the part of its book that a chapter belongs to, from
+ * the book's optional `parts` in `books.json`: the last part whose
+ * `first_chapter` is at or before the chapter's local number. Null when the
+ * book records no parts or the chapter precedes the first part. Callers
+ * label only chapters the reader may see, so this never reveals a part.
+ */
+export function chapterPartNumber(
+  books: NarrativeRecord,
+  chapter: string,
+): number | null {
+  const [bookNumber, localNumber] = chapter.split(".");
+  const book = books[bookNumber!];
+  if (!isPlainRecord(book) || !Array.isArray(book.parts)) return null;
+  let part: number | null = null;
+  for (const candidate of book.parts) {
+    if (
+      isPlainRecord(candidate) &&
+      typeof candidate.number === "number" &&
+      typeof candidate.first_chapter === "number" &&
+      candidate.first_chapter <= Number(localNumber)
+    )
+      part = candidate.number;
+  }
+  return part;
+}
+
+/**
+ * `books.json` parts are in order: part numbers and first chapters both
+ * strictly increase, and no part starts past the book's `chapter_count`.
+ */
+function assertBookParts(books: NarrativeRecord): void {
+  for (const [bookNumber, candidate] of Object.entries(books)) {
+    if (!isPlainRecord(candidate) || !Array.isArray(candidate.parts)) continue;
+    let previous: NarrativeRecord | null = null;
+    for (const part of candidate.parts as NarrativeRecord[]) {
+      const number = Number(part.number);
+      const first = Number(part.first_chapter);
+      if (
+        previous &&
+        (number <= Number(previous.number) ||
+          first <= Number(previous.first_chapter))
+      )
+        throw new Error(
+          `Book ${bookNumber} parts must increase in number and first_chapter: part ${number} starts at chapter ${first}.`,
+        );
+      if (
+        typeof candidate.chapter_count === "number" &&
+        first > candidate.chapter_count
+      )
+        throw new Error(
+          `Book ${bookNumber} part ${number} starts at chapter ${first}, past its ${candidate.chapter_count} chapters.`,
+        );
+      previous = part;
+    }
+  }
 }
 
 function prepareChapterDetailSource(
@@ -3863,6 +3925,7 @@ function prepareChapterDetailSource(
     bookNumber: bookNumber!,
     bookTitle: asString(book.title, `Book ${bookNumber} title`),
     localNumber: localNumber!,
+    partNumber: chapterPartNumber(books, reference),
     title: asString(chapter.title, `Chapter ${reference} title`),
     date: chapterDate(chapter),
     summary: asString(chapter.summary, `Chapter ${reference} summary`),
@@ -5254,6 +5317,7 @@ export function projectNarrativeChapterDetail(
     bookNumber: source.bookNumber,
     bookTitle: source.bookTitle,
     localNumber: source.localNumber,
+    partNumber: source.partNumber,
     title: source.title,
     date: source.date,
     summary: source.summary,

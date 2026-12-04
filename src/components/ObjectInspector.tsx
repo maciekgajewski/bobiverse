@@ -1008,7 +1008,9 @@ function ChapterDetails({
   // for a read chapter (BOB-20261116-35B47D).
   const displayTitle = chapterDisplayTitle(detail);
   const heading = displayTitle ?? detail.title;
-  const pictureAlt = `Illustration for Book ${detail.bookNumber}, Chapter ${detail.localNumber}${
+  const partLabel =
+    typeof detail.partNumber === "number" ? `Part ${detail.partNumber}` : null;
+  const pictureAlt = `Illustration for Book ${detail.bookNumber}, ${partLabel ? `${partLabel}, ` : ""}Chapter ${detail.localNumber}${
     displayTitle ? `, ${displayTitle}` : ""
   }`;
   return (
@@ -1022,6 +1024,7 @@ function ChapterDetails({
         Book {detail.bookNumber} · {detail.bookTitle}
       </p>
       <div className="eyebrow chapter-title-label">
+        {partLabel && <span className="chapter-part-label">{partLabel} ·</span>}
         <span className="chapter-seq-eyebrow-word">Chapter</span>
         <ChapterStepper
           chapter={detail.chapter}

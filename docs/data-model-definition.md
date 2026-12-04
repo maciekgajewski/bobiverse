@@ -1633,6 +1633,16 @@ book `b` (`b > 1`) follows chapter `chapter_count` of book `b - 1`
 (`chapter-extraction.md`, §Candidate assembly and temporary corpus). A book may be
 catalogued before any of its chapters is canonical.
 
+A book split into parts while its chapter IDs run continuously (Book 4: `4.1`, `4.2`,
+…) may also list optional `parts` (BOB-20261204-6ZZE3V). This is an ordered array of
+`{ "number": N, "first_chapter": M }`, where `M` is a local chapter number. A part
+runs from its `first_chapter` to the chapter before the next part's. Validation
+requires part numbers and first chapters to increase strictly, and no part may start
+past `chapter_count`. Parts are labels only. The chapter card reads
+"Part N · Chapter" above a read chapter's number, and a chapter without a known part
+keeps its usual label. The app never lists parts, so a later part's existence or
+first chapter is never shown before it is read.
+
 ```json
 {
   "books": {
