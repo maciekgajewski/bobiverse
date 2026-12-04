@@ -9,6 +9,7 @@
       "id": "character:ralph",
       "name": "Ralph",
       "parent_id": "character:riker",
+      "parent_source": "genealogy_supplement",
       "replicant_of": "character:robert-johansson",
       "current_state": "At [[location:sol]], he watches the final assembly of the first two colony ships in person with [[character:riker]], [[character:homer]] and [[character:charles]]."
     },

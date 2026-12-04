@@ -150,7 +150,7 @@ Firefox, and WebKit. Confirm Human uses cyan, Deltans use violet after Chapter 1
 and the production specimen includes the gray Other / Unknown mask. Every non-Species
 object row must retain the ring-and-dot bullet. Review every
 specimen silhouette without relying on its colour, including the Pioneer-plaque-based
-Human head, Deltan ears/snout, Pav eye mask, Others teeth, Quinlan mouth, unknown
+Human head, Deltan ears/snout, Pav eye mask, Others teeth, Snarks mouth, unknown
 alien, twin-domes colony, globe-and-spark homeworld, barred decommissioned world,
 crosshair colony target, and four-axis prominent installation. On 2026-08-04 the
 Captain accepted this preserved cross-browser artifact as the task-specific visual

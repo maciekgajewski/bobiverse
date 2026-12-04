@@ -26,9 +26,9 @@
       "colour": "#FF6274"
     },
     {
-      "id": "species-style:quinlan",
-      "label": "Quinlan",
-      "icon_asset_id": "asset:species-quinlan",
+      "id": "species-style:snarks",
+      "label": "Snarks",
+      "icon_asset_id": "asset:species-snarks",
       "colour": "#58E0C2"
     },
     {
@@ -54,6 +54,10 @@
     {
       "species_id": "species:others",
       "style_id": "species-style:others"
+    },
+    {
+      "species_id": "species:snarks",
+      "style_id": "species-style:snarks"
     }
   ]
 }
