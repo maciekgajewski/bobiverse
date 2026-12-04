@@ -109,6 +109,8 @@ const entityProperties = {
     "astronomy_object_id",
     "origin_location_id",
     "destination_location_id",
+    "initial_destination_location_id",
+    "course_change",
     "first_mentioned",
   ]),
 } as const;

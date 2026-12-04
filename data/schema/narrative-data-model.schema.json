@@ -279,7 +279,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "ADR-0037: this update's destination_location_id is a mid-flight course change. Only on updates of transit locations, at most once per journey."
+      "description": "ADR-0037: this update's destination_location_id is a mid-flight course change. Only on updates of transit locations, or (ADR-0040) on a transit introduction beside initial_destination_location_id; at most once per journey."
     },
     "status_event": {
       "type": "object",
@@ -852,6 +852,10 @@
     "location": {
       "type": "object",
       "required": ["id", "name", "kind"],
+      "dependentRequired": {
+        "initial_destination_location_id": ["course_change"],
+        "course_change": ["initial_destination_location_id"]
+      },
       "properties": {
         "id": { "$ref": "#/$defs/location_id" },
         "first_mentioned": {
@@ -875,7 +879,15 @@
         "parent_relation": { "$ref": "#/$defs/parent_relation" },
         "astronomy_object_id": { "$ref": "#/$defs/astronomy_object_id" },
         "origin_location_id": { "$ref": "#/$defs/location_id" },
-        "destination_location_id": { "$ref": "#/$defs/location_id" }
+        "destination_location_id": { "$ref": "#/$defs/location_id" },
+        "initial_destination_location_id": {
+          "$ref": "#/$defs/location_id",
+          "description": "Transit introductions only (ADR-0040, amending ADR-0037): the destination the journey set out for before turning, in this same departure chapter, toward destination_location_id. Requires course_change."
+        },
+        "course_change": {
+          "$ref": "#/$defs/course_change",
+          "description": "With initial_destination_location_id only: the departure-chapter turn. Update metadata semantics; not a location property."
+        }
       },
       "allOf": [
         {
@@ -908,6 +920,8 @@
                 { "required": ["parent_location_id"] },
                 { "required": ["parent_relation"] },
                 { "required": ["origin_location_id"] },
+                { "required": ["initial_destination_location_id"] },
+                { "required": ["course_change"] },
                 { "required": ["destination_location_id"] }
               ]
             },
@@ -957,6 +971,8 @@
               "anyOf": [
                 { "required": ["astronomy_object_id"] },
                 { "required": ["origin_location_id"] },
+                { "required": ["initial_destination_location_id"] },
+                { "required": ["course_change"] },
                 { "required": ["destination_location_id"] }
               ]
             }
