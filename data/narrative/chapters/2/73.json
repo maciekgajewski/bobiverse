@@ -8,6 +8,7 @@
     {
       "id": "character:phineas",
       "name": "Phineas",
+      "parent_id": "character:jacques",
       "replicant_of": "character:robert-johansson",
       "description": "A replicant who, with Ferb, came online in time to refine Jacques's plan to remove Pav by force before the [[species:others|Others]] arrive. He runs the collection at Mheijr with anesthetic-gas and retrieval drones, then raids three nearby bases to fill his ship.",
       "current_state": "He has cleared Mheijr and taken additional evacuees from three bases. His ship is within 100 people of capacity."
@@ -15,6 +16,7 @@
     {
       "id": "character:ferb",
       "name": "Ferb",
+      "parent_id": "character:jacques",
       "replicant_of": "character:robert-johansson",
       "description": "A replicant who came online alongside Phineas and helped refine Jacques's forced-evacuation plan for the [[species:pav|Pav]]. He handles the second chosen town, in another part of the same country, where his collection runs into difficulties and falls short of capacity.",
       "current_state": "His collection has encountered difficulties and is coming in below capacity. He tells Phineas that he appears ready to go."
@@ -53,7 +55,6 @@
   ],
   "mentions": [
     "event:battle-for-delta-pavonis",
-    "character:jacques",
     "species:pav",
     "technology:subspace-communications",
     "species:others"

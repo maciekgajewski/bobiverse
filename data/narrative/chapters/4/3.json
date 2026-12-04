@@ -1,0 +1,124 @@
+{
+  "chapter": "4.3",
+  "title": "3 - Trouble",
+  "summary": "[[character:bob-replicant|Bob]] sets up an orbital factory and relays on the outskirts of [[location:eta-leporis]]. His scouts find evidence that [[character:bender|Bender]] diverted toward the system and apparently entered it. Bob detects infrared emissions between two planetary orbits and brief narrowband signals, but can only speculate about their sources. At a virtual moot, [[character:jeremy|Morlock]] challenges the search on grounds of possible interference with a native civilization. [[character:bill|Bill]] and [[character:riker|Will]] tell Bob how far some later generations of Bobs have diverged. Bob is visiting Will by manny on [[location:82-eridani-2-moon-02|Valhalla]] when [[technology:guppi-interface|GUPPI]] reports the loss of every scout following Bender’s trail inside the system. Two craft appear in a surviving scan, and Bob and Bill suspect they used lasers. They nickname the craft [[vessel:boojums|Boojums]]. Bob launches low-signature scouts across the system and takes a wide path around it himself. A separate team searching along Bender’s projected trajectory sends back an image of wreckage from a second-version Heaven vessel, which Bob takes to be Bender’s.",
+  "date": "2331-09",
+  "location_id": "location:eta-leporis",
+  "introducing": [
+    {
+      "id": "location:eta-leporis-2",
+      "name": "Eta Leporis 2",
+      "kind": "planet",
+      "parent_location_id": "location:eta-leporis",
+      "parent_relation": "orbits",
+      "orbital_order": 2,
+      "description": "The second planet of Eta Leporis lies in the system’s habitable zone, inside the gap associated with its infrared anomaly. Bob detects no radio signal indicating habitation on the planet."
+    },
+    {
+      "id": "location:eta-leporis-3",
+      "name": "Eta Leporis 3",
+      "kind": "planet",
+      "parent_location_id": "location:eta-leporis",
+      "parent_relation": "orbits",
+      "orbital_order": 3,
+      "description": "The third planet of Eta Leporis orbits immediately beyond the gap that Bob identifies as the source region of the system’s unusual infrared emissions."
+    },
+    {
+      "id": "character:jeremy",
+      "name": "Jeremy",
+      "aliases": ["Morlock"],
+      "replicant_of": "character:robert-johansson",
+      "description": "A Bob replicant who goes by Morlock and argues for leaving a possible native civilization at Eta Leporis undisturbed.",
+      "current_state": "He keeps his identity metadata private at the moot and challenges Bob’s approach to searching for Bender."
+    },
+    {
+      "id": "vessel:boojums",
+      "name": "Boojums",
+      "description": "Bob and Bill’s nickname for skeletal space patrol craft about twenty feet long. They carry fusion torches and external dishes, use radar, and appear to use beam weapons. Bob suspects the craft are automated."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "location:bender-transit-to-gamma-leporis-a",
+      "destination_location_id": "location:eta-leporis",
+      "course_change": {
+        "turn": "early"
+      }
+    },
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He has backed up to Ultima Thule and launched scouts designed to limit detection. Scouts searching along Bender’s projected trajectory have found wreckage he associates with Bender."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "Still missing. Scouts trace his apparent entry into Eta Leporis and find a torn piece of a second-version Heaven vessel that Bob identifies as his."
+    },
+    {
+      "entity_id": "location:eta-leporis",
+      "description": "A stellar system whose unusual infrared emissions and recurring dips in starlight make it a target in the search for Bender. A large artificial structure is one proposed explanation for the readings. Six planets have been detected, with the second in the habitable zone and the infrared signal coming from between the second and third orbits.",
+      "state": "Bob has an orbital factory and an active interstellar relay. He detects brief narrowband signals, and unidentified patrol craft have destroyed his first scouts inside the system."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He has changed his credentials and advises Bob to do the same. He helps analyze the Eta Leporis patrol footage and points Bob to designs for reducing radar detection."
+    },
+    {
+      "entity_id": "character:henry-roberts",
+      "current_state": "Bill says he is sailing on Quilt after giving up sailing on Poseidon."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He no longer administers the colonies at 82 Eridani. He now lives on Valhalla and works on its terraforming, adopting a scruffier manny to signal his retirement."
+    },
+    {
+      "entity_id": "location:82-eridani-2-moon-02",
+      "state": "The air is still thin for humans. Terraforming makes the moon warmer, wetter and richer in oxygen, and the team aims to introduce Earth life slowly enough for native organisms to adapt."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    }
+  ],
+  "mentions": [
+    "technology:von-neumann-probe",
+    "species:others",
+    "location:dyson-sphere",
+    "technology:autofactory",
+    "location:delta-eridani",
+    "technology:guppi-interface",
+    "technology:roamers",
+    "technology:relay-station",
+    "character:hal",
+    "location:epsilon-eridani",
+    "technology:vr",
+    "character:archimedes",
+    "character:bridget",
+    "location:klown-kar-planet",
+    "location:eta-cassiopeiae-3",
+    "character:howard",
+    "location:82-eridani",
+    "location:82-eridani-2",
+    "technology:manny",
+    "location:earth",
+    "species:human",
+    "technology:suddar",
+    "technology:ami",
+    "character:ernesto-medeiros",
+    "technology:surge-drive",
+    "technology:subspace-communications",
+    "organization:bobnet"
+  ]
+}
