@@ -58,6 +58,18 @@
       "promotion": null
     },
     {
+      "id": "candidate:arcadia-river",
+      "kind": "location",
+      "name": "Arcadia River",
+      "aliases": [],
+      "mentions": ["4.17"],
+      "note": "4.17: Bill identifies it as the waterway at Garack’s Spine. (claim 022)",
+      "promotion": {
+        "chapter": "4.19",
+        "entity_id": "location:arcadia-river"
+      }
+    },
+    {
       "id": "candidate:archimedes-son",
       "kind": "character",
       "name": "Archimedes' son",
@@ -101,7 +113,7 @@
       "kind": "technology",
       "name": "Bishop Rings",
       "aliases": [],
-      "mentions": ["4.6"],
+      "mentions": ["4.6", "4.16"],
       "note": "4.6: Bill lists these as a better-known habitat concept than the topopolis (claim 027)",
       "promotion": null
     },
@@ -141,7 +153,10 @@
         "4.1",
         "4.2",
         "4.3",
-        "4.8"
+        "4.8",
+        "4.11",
+        "4.12",
+        "4.20"
       ],
       "note": "2.32; 2.34; 2.39 VR/43 (004); 2.44 ball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 grim; 2.70 weekly; 2.72 VR; 2.74; 2.77; 3.2: due (017)",
       "promotion": null
@@ -153,6 +168,15 @@
       "aliases": [],
       "mentions": ["4.6"],
       "note": "4.6: Bill describes her existence as a rumor (claim 005)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:bobtube",
+      "kind": "technology",
+      "name": "BobTube",
+      "aliases": [],
+      "mentions": ["4.19"],
+      "note": "4.19: Bob recalls its overdubbed videos of Pav mealtimes. (claim 022)",
       "promotion": null
     },
     {
@@ -169,7 +193,7 @@
       "kind": "organization",
       "name": "Borg",
       "aliases": [],
-      "mentions": ["4.5", "4.8"],
+      "mentions": ["4.5", "4.8", "4.12", "4.14"],
       "note": "4.5: Bob cites the Borg as a group organized around a shared interest (claim 020)",
       "promotion": null
     },
@@ -214,16 +238,19 @@
       "kind": "technology",
       "name": "Canvas",
       "aliases": [],
-      "mentions": ["3.62"],
+      "mentions": ["3.62", "4.13"],
       "note": "3.62: An airborne computer display Bridget uses to examine a diagram of Quilt’s native life (claim 006).",
-      "promotion": null
+      "promotion": {
+        "chapter": "4.16",
+        "entity_id": "technology:canvas"
+      }
     },
     {
       "id": "candidate:casimir-power-core",
       "kind": "technology",
       "name": "Casimir power core",
       "aliases": [],
-      "mentions": ["3.51", "3.60", "3.64", "3.69", "4.3"],
+      "mentions": ["3.51", "3.60", "3.64", "3.69", "4.3", "4.11"],
       "note": "3.51: Bill schedules a report from Garfield on the Casimir power core (claim 007)",
       "promotion": null
     },
@@ -381,6 +408,24 @@
       "promotion": null
     },
     {
+      "id": "candidate:emergency-management",
+      "kind": "organization",
+      "name": "Emergency Management",
+      "aliases": [],
+      "mentions": ["4.15"],
+      "note": "4.15: A municipal office on Quin that Bridget selects as a place to investigate (claim 014)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:eternity-solutions",
+      "kind": "organization",
+      "name": "Eternity Solutions",
+      "aliases": [],
+      "mentions": ["4.12"],
+      "note": "4.12: Two Asgard replicants attending the moot are customers (claim 025)",
+      "promotion": null
+    },
+    {
       "id": "candidate:exodus-43",
       "kind": "vessel",
       "name": "Exodus-43",
@@ -421,7 +466,7 @@
       "kind": "technology",
       "name": "fibrex",
       "aliases": [],
-      "mentions": ["3.13", "3.19", "3.35", "3.56", "3.59"],
+      "mentions": ["3.13", "3.19", "3.35", "3.56", "3.59", "4.20"],
       "note": "3.13: Transparent material used for the dome over the Helium prototype (claim 009). 3.19: Amhor’s dome material retains less infrared than standard glass (claim 007).",
       "promotion": null
     },
@@ -555,6 +600,15 @@
       }
     },
     {
+      "id": "candidate:hand-of-ar",
+      "kind": "location",
+      "name": "Hand of Ar",
+      "aliases": [],
+      "mentions": ["4.17"],
+      "note": "4.17: Bob names it as the travelers’ origin when an officer questions them. (claim 033)",
+      "promotion": null
+    },
+    {
       "id": "candidate:harvard",
       "kind": "organization",
       "name": "Harvard",
@@ -669,6 +723,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:mat-war",
+      "kind": "event",
+      "name": "Mat War",
+      "aliases": [],
+      "mentions": ["4.20"],
+      "note": "4.20: Marcus dates an earlier period of widespread remote work on Poseidon to the aftermath of this conflict (claim 019).",
+      "promotion": null
+    },
+    {
       "id": "candidate:matryoshka-brain",
       "kind": "technology",
       "name": "Matryoshka Brain",
@@ -768,6 +831,24 @@
       "promotion": null
     },
     {
+      "id": "candidate:newholme",
+      "kind": "location",
+      "name": "Newholme",
+      "aliases": [],
+      "mentions": ["4.13"],
+      "note": "4.13: Marcus cites work there to develop and breed an intelligent flying species. (claim 036)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:nirvana",
+      "kind": "location",
+      "name": "Nirvana",
+      "aliases": [],
+      "mentions": ["4.17"],
+      "note": "4.17: Bill supplies this English rendering for one of the habitat’s four rivers. (claim 023)",
+      "promotion": null
+    },
+    {
       "id": "candidate:nn-4285",
       "kind": "location",
       "name": "NN 4285",
@@ -781,7 +862,7 @@
       "kind": "technology",
       "name": "O’Neill cylinders",
       "aliases": [],
-      "mentions": ["4.6", "4.8"],
+      "mentions": ["4.6", "4.8", "4.17"],
       "note": "4.6: A rotating habitat design Bill uses to explain the topopolis (claim 027)",
       "promotion": null
     },
@@ -834,6 +915,24 @@
       "promotion": null
     },
     {
+      "id": "candidate:pams",
+      "kind": "technology",
+      "name": "pams",
+      "aliases": [],
+      "mentions": ["4.16"],
+      "note": "4.16: Human-space currency measured by the value of a minute of autofactory operation (claim 030)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:paradise",
+      "kind": "location",
+      "name": "Paradise",
+      "aliases": [],
+      "mentions": ["4.17"],
+      "note": "4.17: Bill supplies this English rendering for one of the habitat’s four rivers. (claim 023)",
+      "promotion": null
+    },
+    {
       "id": "candidate:pav-council",
       "kind": "organization",
       "name": "Pav Council",
@@ -849,6 +948,15 @@
       "aliases": [],
       "mentions": ["3.31"],
       "note": "3.31: Inner moon used by Marcus to hide buster squads (claim 010)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:perimeter-security",
+      "kind": "organization",
+      "name": "Perimeter Security",
+      "aliases": [],
+      "mentions": ["4.13"],
+      "note": "4.13: Marcus intends to report the leviathan near the mat to this group. (claim 030)",
       "promotion": null
     },
     {
@@ -904,8 +1012,17 @@
       "kind": "event",
       "name": "Prometheus expedition",
       "aliases": [],
-      "mentions": ["4.3"],
+      "mentions": ["4.3", "4.16"],
       "note": "4.3: Bob alludes to an earlier expedition while discussing Howard and Bridget’s survey work (claim 027)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:randall",
+      "kind": "character",
+      "name": "Randall",
+      "aliases": [],
+      "mentions": ["4.11"],
+      "note": "4.11: A drone operator identifies probable repairs when the drones encounter a maintenance bot. The drone operators are Gamers, so a Bob if promoted (claim 016)",
       "promotion": null
     },
     {
@@ -1017,7 +1134,10 @@
       "aliases": [],
       "mentions": ["4.8"],
       "note": "4.8: Proposed mechanism for matching the inner shell’s rotation on entry and shedding that motion on departure (claim 032)",
-      "promotion": null
+      "promotion": {
+        "chapter": "4.11",
+        "entity_id": "technology:spin-transfer"
+      }
     },
     {
       "id": "candidate:stanford-tori",
@@ -1035,7 +1155,10 @@
       "aliases": [],
       "mentions": ["4.5", "4.6", "4.8", "4.9"],
       "note": "4.5: Nickname for Morlock’s group, which advocates formal noninterference and opposes human contact (claim 017)",
-      "promotion": null
+      "promotion": {
+        "chapter": "4.12",
+        "entity_id": "organization:starfleet"
+      }
     },
     {
       "id": "candidate:steve",
@@ -1074,6 +1197,24 @@
       "promotion": null
     },
     {
+      "id": "candidate:university-of-landing",
+      "kind": "organization",
+      "name": "University of Landing",
+      "aliases": [],
+      "mentions": ["4.16"],
+      "note": "4.16: Vulcan university where Gilligan formerly chaired a department and now teaches as a guest using an android (claim 005)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:utopia",
+      "kind": "location",
+      "name": "Utopia",
+      "aliases": [],
+      "mentions": ["4.17"],
+      "note": "4.17: Bill supplies this English rendering for one of the habitat’s four rivers. (claim 023)",
+      "promotion": null
+    },
+    {
       "id": "candidate:vancouver-island",
       "kind": "location",
       "name": "Vancouver Island",
@@ -1098,6 +1239,18 @@
       "aliases": [],
       "mentions": ["4.9"],
       "note": "4.9: The unnamed megastructure specialist retired here after becoming a replicant (claim 022)",
+      "promotion": {
+        "chapter": "4.16",
+        "entity_id": "location:vulcan-post-life-arcology"
+      }
+    },
+    {
+      "id": "candidate:west-indies",
+      "kind": "location",
+      "name": "West Indies",
+      "aliases": [],
+      "mentions": ["4.13"],
+      "note": "4.13: Poseidon plant mat where Moody Port is situated. (claim 016)",
       "promotion": null
     },
     {
