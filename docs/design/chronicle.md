@@ -47,20 +47,20 @@ The Chronicle is derived, never authored, by one narrative-layer function
 through, as travel histories do (UI code must not rebuild activity itself,
 technical design §12).
 
-| Entry kind         | Source                                                                    | Types                            |
-| ------------------ | ------------------------------------------------------------------------- | -------------------------------- |
-| Introduced         | `introducing`, or `first_mentioned` chapter if earlier                    | all                              |
-| State              | `current_state` / `state` write                                           | character, org, vessel, location |
-| Renamed, alias     | `name`, `aliases` writes                                                  | all with those fields            |
-| Life status        | `status_events` (died, restored from backup)                              | character                        |
-| Lineage            | own `parent_id`; children whose `parent_id` points here                   | character                        |
-| Event              | events with it as participant or location (D7)                            | character, location              |
-| Occurrence         | the event's own date, location and participants                           | event                            |
-| Settlement         | `colony_of`, `possible_colony_target` changes; reverse for species        | location, species                |
-| Visitors           | appearances and chapter locations here, one entry per chapter listing who | location other than star system  |
-| Arrival, departure | interstellar travel legs ending or starting in the system (D7)            | star system                      |
-| Mentioned          | `mentions`                                                                | all but technology               |
-| Milestone          | new field, see §4                                                         | technology                       |
+| Entry kind         | Source                                                                    | Types                                                                                |
+| ------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Introduced         | `introducing`, or `first_mentioned` chapter if earlier                    | all                                                                                  |
+| State              | `current_state` / `state` write                                           | character, org, vessel, location                                                     |
+| Renamed, alias     | `name`, `aliases` writes                                                  | character, species, organization, vessel, location (not technology or event updates) |
+| Life status        | `status_events` (died, restored from backup)                              | character                                                                            |
+| Lineage            | own `parent_id`; children whose `parent_id` points here                   | character                                                                            |
+| Event              | events with it as participant or location (D7)                            | character, location                                                                  |
+| Occurrence         | the event's own date, location and participants                           | event                                                                                |
+| Settlement         | `colony_of`, `possible_colony_target` changes; reverse for species        | location, species                                                                    |
+| Visitors           | appearances and chapter locations here, one entry per chapter listing who | location other than star system                                                      |
+| Arrival, departure | interstellar travel legs ending or starting in the system (D7)            | star system                                                                          |
+| Mentioned          | `mentions`                                                                | all but technology                                                                   |
+| Milestone          | new field, see §4                                                         | technology                                                                           |
 
 `description` rewrites produce no entry: the description is the hard-ceiling fusion
 already shown above (rule (f)), and "description revised" tells the reader nothing.

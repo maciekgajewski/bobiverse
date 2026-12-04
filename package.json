@@ -17,7 +17,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\" \"tests/**/*.{ts,tsx}\" \"data/**/*.json\" \"*.{js,json,ts}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css,json}\" \"tests/**/*.{ts,tsx}\" \"data/**/*.json\" \"*.{js,json,ts}\"",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm run narrative:manifest && tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
     "data:refresh": "./.venv/bin/python scripts/refresh_gaia_snapshot.py",
