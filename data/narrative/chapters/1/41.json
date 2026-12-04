@@ -16,6 +16,7 @@
     {
       "entity_id": "technology:subspace-communications",
       "name": "SCUT",
+      "aliases": ["subspace communications"],
       "description": "SCUT, the Subspace Communications Universal Transceiver, carries signals through subspace; its notes describe instantaneous communication across interstellar distances, using the same object and [[technology:vr]] interfaces as earlier tests. Those tests predicted dropouts at about twenty-five light-years, so longer links must be relayed."
     },
     {

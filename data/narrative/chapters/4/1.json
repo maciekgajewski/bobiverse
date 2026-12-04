@@ -17,6 +17,7 @@
     {
       "entity_id": "location:hip-84051-2",
       "name": "New Pav",
+      "aliases": ["HIP 84051-2"],
       "state": "The Pav population has grown substantially in roughly seventy years since resettlement, with cities established across several continents."
     },
     {

@@ -47,6 +47,7 @@
     {
       "entity_id": "technology:guppi-interface",
       "name": "GUPPI",
+      "aliases": ["GUPPI interface"],
       "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface."
     }
   ]
