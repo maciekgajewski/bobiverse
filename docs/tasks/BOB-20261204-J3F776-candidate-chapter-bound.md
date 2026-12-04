@@ -1,6 +1,6 @@
 # BOB-20261204-J3F776: treat a missing books.json chapter_count as no upper bound
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline; Book 4 extraction)
 Last updated: 2026-12-04
 
@@ -12,8 +12,10 @@ candidate mention in a catalogued but still-incomplete book (Book 4) failed
 `narrative:validate`.
 
 After this task, a missing `chapter_count` means no upper bound: any
-positive chapter number in that book is accepted. A present count still
-rejects chapters past it, and an unknown book is still rejected. There is
+positive chapter number in that book is accepted. An explicit
+`chapter_count: None` is treated the same as a missing count. A present
+count (including `0`) still rejects chapters past it, and an unknown
+book is still rejected. There is
 no user-visible app change.
 
 ## Binding references
@@ -86,3 +88,8 @@ alone.
 - 2026-12-04: implemented on `bob-20261204-candidate-chapter-bound` from
   master `c09ee6617d9f38f4c1268b55c7df3a821336771d`. Not landed; awaits
   independent Codex review.
+- 2026-12-04: independent Codex review approved `2a93218` with no blockers
+  and asked for coverage of explicit `chapter_count: None` (same as a
+  missing count) and `chapter_count: 0` (rejects every positive chapter).
+  Those tests are added. Status is Done; landing on master follows this
+  fold-in.
