@@ -2837,28 +2837,6 @@ function openingSummarySentence(summary: string): string {
 }
 
 /**
- * Introduction keys that are not entity properties. ADR-0040: a transit
- * introduction's departure-chapter turn (`initial_destination_location_id`
- * with `course_change`) is journey metadata read by `transitCourseAt`, like
- * an update's `course_change`, so no projection carries it.
- */
-export const introductionMetadataKeys = [
-  "id",
-  "initial_destination_location_id",
-  "course_change",
-];
-
-/** An introduction as projected: a clone without its metadata keys. */
-export function projectableIntroduction(
-  introduced: NarrativeRecord,
-): NarrativeRecord {
-  const clone = structuredClone(introduced);
-  for (const key of introductionMetadataKeys)
-    if (key !== "id") delete clone[key];
-  return clone;
-}
-
-/**
  * Update keys that address or date the write, or mark it for editorial checks
  * (`supersedes`, sentence preservation), rather than set an entity property.
  */
@@ -2882,9 +2860,17 @@ export type ParentSource = (typeof parentSources)[number];
 /**
  * Introduction keys that are not entity properties. ADR-0039 `parent_source`
  * records where the introduction's `parent_id` comes from; it is editorial
- * provenance, so no projection carries it.
+ * provenance. ADR-0040: a transit introduction's departure-chapter turn
+ * (`initial_destination_location_id` with `course_change`) is journey metadata
+ * read by `transitCourseAt`, like an update's `course_change`. No projection
+ * carries any of them.
  */
-export const introductionMetadataKeys = ["id", "parent_source"];
+export const introductionMetadataKeys = [
+  "id",
+  "parent_source",
+  "initial_destination_location_id",
+  "course_change",
+];
 
 /** An introduction as projected: a clone without its metadata keys. */
 export function projectableIntroduction(
