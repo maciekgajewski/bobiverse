@@ -30,7 +30,8 @@
     {
       "id": "character:locutus",
       "name": "Locutus",
-      "description": "A member of the expedition planning group who works on the team designing androids to imitate the Snarks. His virtual avatar uses armored Borg styling with a steampunk influence.",
+      "replicant_of": "character:robert-johansson",
+      "description": "A Bob replicant on the team designing androids to imitate the Snarks. His virtual avatar uses armored Borg styling with a steampunk influence.",
       "current_state": "His team plans to start with autonomous functions and musculature. He requests better scans and footage of the Snarks in motion and asks for help from a biologist with anatomical expertise."
     }
   ],
