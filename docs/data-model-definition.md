@@ -334,6 +334,10 @@ the identical listing below documents its shared definitions.
         "gender": { "type": "string", "minLength": 1 },
         "species_id": { "$ref": "#/$defs/species_id" },
         "parent_id": { "$ref": "#/$defs/character_id" },
+        "parent_source": {
+          "enum": ["chapter", "genealogy_supplement"],
+          "description": "ADR-0039: provenance of this record's parent_id. Only alongside parent_id; never projected or shown."
+        },
         "replicant_of": {
           "$ref": "#/$defs/character_id",
           "description": "ADR-0035: the original whose mind this character is a replicant of (every Bob: character:robert-johansson), not the copy source (parent_id). Identity, gated by Read through only."
@@ -372,6 +376,10 @@ the identical listing below documents its shared definitions.
         },
         "parent_id": {
           "anyOf": [{ "$ref": "#/$defs/character_id" }, { "type": "null" }]
+        },
+        "parent_source": {
+          "enum": ["chapter", "genealogy_supplement"],
+          "description": "ADR-0039: provenance of this update's parent_id, which must then be a character_id, not null."
         },
         "replicant_of": {
           "anyOf": [{ "$ref": "#/$defs/character_id" }, { "type": "null" }],
@@ -2079,21 +2087,22 @@ identity, and colour is reinforced by a shape-distinct silhouette.
 A character introduction uses the `character` schema above. Its only required fields
 are a canonical `character:` ID and a nonempty reader-visible `name`.
 
-| Field           | Type                                      | Meaning                                                                                                                                                                                  |
-| --------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`            | `character_id`                            | Immutable stable identifier.                                                                                                                                                             |
-| `name`          | nonempty string                           | Reader-visible display name.                                                                                                                                                             |
-| `gender`        | optional nonempty string                  | Reader-visible free text; no global gender vocabulary is imposed.                                                                                                                        |
-| `species_id`    | optional `species_id`                     | Reference to an introduced species entity.                                                                                                                                               |
-| `parent_id`     | optional `character_id`                   | One source-supported direct parent character.                                                                                                                                            |
-| `replicant_of`  | optional `character_id`                   | ADR-0035: the original this character is a replicant of; every Bob: `character:robert-johansson`.                                                                                        |
-| `description`   | optional nonempty string                  | Who the character is: a stable identity blurb (about 300 characters as a guideline, not a hard limit). Optional inline `[[kind:slug]]` links are allowed. Distinct from `current_state`. |
-| `current_state` | optional nonempty string                  | One or two concise sentences describing only the character's condition as of its date.                                                                                                   |
-| `picture_id`    | optional `asset_id`                       | Chapter-controlled assignment of a manually curated image asset.                                                                                                                         |
-| `aliases`       | optional array of unique nonempty strings | Additional reader-visible names that become searchable only when introduced or updated.                                                                                                  |
-| `birth_date`    | optional `date`                           | Known birth date at the available story-time precision.                                                                                                                                  |
-| `birth_chapter` | optional `chapter`                        | Chapter that explicitly depicts or establishes the character's birth or cloning.                                                                                                         |
-| `status_events` | optional nonempty array of status events  | Events this write reveals (`died` or `restored_from_backup`). See below.                                                                                                                 |
+| Field           | Type                                         | Meaning                                                                                                                                                                                  |
+| --------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | `character_id`                               | Immutable stable identifier.                                                                                                                                                             |
+| `name`          | nonempty string                              | Reader-visible display name.                                                                                                                                                             |
+| `gender`        | optional nonempty string                     | Reader-visible free text; no global gender vocabulary is imposed.                                                                                                                        |
+| `species_id`    | optional `species_id`                        | Reference to an introduced species entity.                                                                                                                                               |
+| `parent_id`     | optional `character_id`                      | One source-supported direct parent character.                                                                                                                                            |
+| `parent_source` | optional `chapter` or `genealogy_supplement` | ADR-0039: where this record's `parent_id` comes from; only with `parent_id`; provenance, never projected.                                                                                |
+| `replicant_of`  | optional `character_id`                      | ADR-0035: the original this character is a replicant of; every Bob: `character:robert-johansson`.                                                                                        |
+| `description`   | optional nonempty string                     | Who the character is: a stable identity blurb (about 300 characters as a guideline, not a hard limit). Optional inline `[[kind:slug]]` links are allowed. Distinct from `current_state`. |
+| `current_state` | optional nonempty string                     | One or two concise sentences describing only the character's condition as of its date.                                                                                                   |
+| `picture_id`    | optional `asset_id`                          | Chapter-controlled assignment of a manually curated image asset.                                                                                                                         |
+| `aliases`       | optional array of unique nonempty strings    | Additional reader-visible names that become searchable only when introduced or updated.                                                                                                  |
+| `birth_date`    | optional `date`                              | Known birth date at the available story-time precision.                                                                                                                                  |
+| `birth_chapter` | optional `chapter`                           | Chapter that explicitly depicts or establishes the character's birth or cloning.                                                                                                         |
+| `status_events` | optional nonempty array of status events     | Events this write reveals (`died` or `restored_from_backup`). See below.                                                                                                                 |
 
 The `character_update` schema permits every character field except `id`. `name` must
 remain a nonempty string; every optional field, including `description`, may be
@@ -2142,6 +2151,16 @@ resolve only against zero state, earlier chapters, or earlier introductions in t
 same chapter. The model intentionally imposes no cycle check, character-type
 restriction, multiple-parent form, creator field, or authored reverse child list.
 Consumers may derive reverse genealogy from the effective forward references.
+
+`parent_source` (ADR-0039) records where a record's `parent_id` comes from:
+`chapter` (the chapter text) or `genealogy_supplement` (a book's genealogy front
+matter, such as the Book 4 Bob genealogy). It is optional, and an absent value reads
+as `chapter`. It is allowed only in a record that sets `parent_id`: the schema
+requires `parent_id` beside it on a character (`dependentRequired`), and a non-null
+`parent_id` beside it on an update. It describes that one write, not the character,
+so it is editorial provenance like `supersedes`: no projection carries it, the
+reader-facing views ignore it, and it never changes what any ceiling shows. A later
+write that replaces the parent states its own provenance.
 
 `replicant_of` (ADR-0035) names the original whose mind the character is a
 replicant of: every Bob carries `character:robert-johansson`, whatever his

@@ -1719,7 +1719,7 @@ function finalAccumulatedEntities(
         `Introduction ID in ${chapterId(chapter)}`,
       );
       entities.set(id, {
-        ...structuredClone(introduced),
+        ...projectableIntroduction(introduced),
         id,
         entity_type: entityType(id),
       });
@@ -2746,7 +2746,28 @@ const updateMetadataKeys = [
   "milestone",
   // ADR-0037: marks a transit destination write as a mid-flight course change.
   "course_change",
+  // ADR-0039: where the write's parent_id comes from; provenance, not projected.
+  "parent_source",
 ];
+
+/** ADR-0039: the sources a character's `parent_id` may come from. */
+export const parentSources = ["chapter", "genealogy_supplement"] as const;
+
+export type ParentSource = (typeof parentSources)[number];
+
+/**
+ * Introduction keys that are not entity properties. ADR-0039 `parent_source`
+ * records where the introduction's `parent_id` comes from; it is editorial
+ * provenance, so no projection carries it.
+ */
+const introductionMetadataKeys = ["id", "parent_source"];
+
+/** An introduction as projected: a clone without its provenance keys. */
+function projectableIntroduction(introduced: NarrativeRecord): NarrativeRecord {
+  const clone = structuredClone(introduced);
+  delete clone.parent_source;
+  return clone;
+}
 
 /**
  * The story date from which a chapter-authored write takes effect. Reader order
@@ -4146,7 +4167,7 @@ function projectRevealedEntities(
         introduced,
         { date: factDate, sourceChapter },
         latestMoments,
-        ["id"],
+        introductionMetadataKeys,
         softCeiling,
       );
       accumulateWriteStatusEvents(
@@ -4821,7 +4842,7 @@ export function collectNarrativeActivity(
       );
       const id = asString(introduced.id, `Introduction ID in ${sourceChapter}`);
       const entity: NarrativeEntity = {
-        ...structuredClone(introduced),
+        ...projectableIntroduction(introduced),
         id,
         entity_type: entityType(id),
       };
