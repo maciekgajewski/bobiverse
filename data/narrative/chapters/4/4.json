@@ -1,0 +1,45 @@
+{
+  "chapter": "4.4",
+  "title": "4 - Collection Run",
+  "summary": "[[technology:roamers|ROAMers]] secure metal ingots in [[vessel:hulk-1|Bellerophon]]’s hold as [[character:herschel|Herschel]] and [[character:neil|Neil]] replenish their supplies through a deal arranged by [[character:jacques|Jacques]]. The [[species:pav|Pav]]’s curt response on approach and the Bobs’ history with them, the [[species:others|Others]], and the [[species:delta-eridani-natives|Deltans]] lead Herschel to worry that a stronger starfaring civilization could threaten [[species:human|humanity]]. Neil initially considers doubling the number of [[technology:asteroid-mover|mover plates]] and setting out to explore. They cite [[character:icarus|Icarus]], [[character:daedalus|Daedalus]], and [[character:phineas|Phineas]] as examples of Bobs heading off. Herschel proposes founding a distant colony as a safeguard for humanity. The freighter still carries its evacuation stasis pods, and Neil suggests using the new stock to build another 32 plates for greater acceleration. They consider the Perseus arm and need to find volunteers.",
+  "date": "2332-10",
+  "location_id": "location:hip-84051-2",
+  "updates": [
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He jointly runs Bellerophon with Neil and wants to establish a distant human colony to improve humanity’s chances of surviving a future conflict."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He jointly runs Bellerophon with Herschel and is warming to the colony proposal. He thinks the new material could supply 32 additional mover plates for much greater acceleration."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "The freighter is taking on metal ingots at New Pav and still carries all its Great Exodus stasis pods. Herschel regards the ship and pods as surplus to current needs."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:hip-84051"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:hip-84051"
+    }
+  ],
+  "mentions": [
+    "technology:roamers",
+    "character:jacques",
+    "species:pav",
+    "species:others",
+    "species:delta-eridani-natives",
+    "species:human",
+    "technology:asteroid-mover",
+    "character:icarus",
+    "character:daedalus",
+    "character:phineas"
+  ]
+}

@@ -97,6 +97,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:bishop-rings",
+      "kind": "technology",
+      "name": "Bishop Rings",
+      "aliases": [],
+      "mentions": ["4.6"],
+      "note": "4.6: Bill lists these as a better-known habitat concept than the topopolis (claim 027)",
+      "promotion": null
+    },
+    {
       "id": "candidate:bob-moot",
       "kind": "event",
       "name": "Bob-moot",
@@ -128,9 +137,40 @@
         "3.63",
         "3.73",
         "3.74",
-        "3.76"
+        "3.76",
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.8"
       ],
       "note": "2.32; 2.34; 2.39 VR/43 (004); 2.44 ball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 grim; 2.70 weekly; 2.72 VR; 2.74; 2.77; 3.2: due (017)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:bobbi",
+      "kind": "character",
+      "name": "Bobbi",
+      "aliases": [],
+      "mentions": ["4.6"],
+      "note": "4.6: Bill describes her existence as a rumor (claim 005)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:boojum-androids",
+      "kind": "technology",
+      "name": "Boojum androids",
+      "aliases": [],
+      "mentions": ["4.9"],
+      "note": "4.9: Locutus’s team is designing androids to mimic the natives’ movement and anatomy (claim 016)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:borg",
+      "kind": "organization",
+      "name": "Borg",
+      "aliases": [],
+      "mentions": ["4.5", "4.8"],
+      "note": "4.5: Bob cites the Borg as a group organized around a shared interest (claim 020)",
       "promotion": null
     },
     {
@@ -183,7 +223,7 @@
       "kind": "technology",
       "name": "Casimir power core",
       "aliases": [],
-      "mentions": ["3.51", "3.60", "3.64", "3.69"],
+      "mentions": ["3.51", "3.60", "3.64", "3.69", "4.3"],
       "note": "3.51: Bill schedules a report from Garfield on the Casimir power core (claim 007)",
       "promotion": null
     },
@@ -194,6 +234,15 @@
       "aliases": [],
       "mentions": ["2.31"],
       "note": "2.31: the Bobs' sister's descendants, on Romulus; Julia is its spokesperson (claims 004-007, 013). Earlier: plain text in 1.54 data.",
+      "promotion": null
+    },
+    {
+      "id": "candidate:cone-of-silence",
+      "kind": "technology",
+      "name": "Cone of Silence",
+      "aliases": [],
+      "mentions": ["4.3"],
+      "note": "4.3: A VR feature for reducing ambient noise that Bill uses to make a conversation private (claim 023)",
       "promotion": null
     },
     {
@@ -314,6 +363,15 @@
       }
     },
     {
+      "id": "candidate:dyson-swarm",
+      "kind": "technology",
+      "name": "Dyson Swarm",
+      "aliases": [],
+      "mentions": ["4.6"],
+      "note": "4.6: Bob guesses the structure could be this type before viewing the scan (claim 025)",
+      "promotion": null
+    },
+    {
       "id": "candidate:earth-moon-l5",
       "kind": "location",
       "name": "Earth–Moon L5",
@@ -395,6 +453,18 @@
       "promotion": null
     },
     {
+      "id": "candidate:gamers",
+      "kind": "organization",
+      "name": "Gamers",
+      "aliases": [],
+      "mentions": ["4.1"],
+      "note": "4.1: Gandalf’s group runs live-action role-playing campaigns in VR. Ferb mainly designs campaigns for them (claim 033).",
+      "promotion": {
+        "chapter": "4.8",
+        "entity_id": "organization:gamers"
+      }
+    },
+    {
       "id": "candidate:gamma-pavonis",
       "kind": "location",
       "name": "Gamma Pavonis",
@@ -416,6 +486,18 @@
       "promotion": null
     },
     {
+      "id": "candidate:gandalf",
+      "kind": "character",
+      "name": "Gandalf",
+      "aliases": [],
+      "mentions": ["4.1"],
+      "note": "4.1: Ferb identifies the Gamers as Gandalf’s group while explaining his campaign design work (claim 033).",
+      "promotion": {
+        "chapter": "4.9",
+        "entity_id": "character:gandalf"
+      }
+    },
+    {
       "id": "candidate:genetic-banks",
       "kind": "technology",
       "name": "Genetic Banks",
@@ -431,6 +513,24 @@
       "aliases": [],
       "mentions": ["2.60"],
       "note": "2.60: nearest star beyond Gamma Pavonis, more than two light-years farther away, so Claude doubts the Others will skip Gamma again (025-026).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:great-exodus",
+      "kind": "event",
+      "name": "Great Exodus",
+      "aliases": [],
+      "mentions": ["4.4"],
+      "note": "4.4: Bellerophon still carries all its stasis pods from this evacuation effort (claim 017).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:great-romulan-presidential-scandal",
+      "kind": "event",
+      "name": "Great Romulan Presidential Scandal",
+      "aliases": [],
+      "mentions": ["4.2"],
+      "note": "4.2: The Bobs recall the scandal and say Cranston could not substantiate Howard’s involvement (claim 039)",
       "promotion": null
     },
     {
@@ -512,6 +612,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:jaegers",
+      "kind": "organization",
+      "name": "Jaegers",
+      "aliases": [],
+      "mentions": ["4.6"],
+      "note": "4.6: Named among groups exploring unconventional spacecraft hulls (claim 017)",
+      "promotion": null
+    },
+    {
       "id": "candidate:japan",
       "kind": "location",
       "name": "Japan",
@@ -542,12 +651,30 @@
       }
     },
     {
+      "id": "candidate:large-magellanic-cloud",
+      "kind": "location",
+      "name": "Large Magellanic Cloud",
+      "aliases": [],
+      "mentions": ["4.1"],
+      "note": "4.1: Phineas is already travelling toward this galaxy and remains in periodic radio contact with Ferb (claim 031).",
+      "promotion": null
+    },
+    {
       "id": "candidate:maldives",
       "kind": "location",
       "name": "Maldives",
       "aliases": [],
       "mentions": ["2.14", "2.18", "2.26", "2.49"],
       "note": "Seeded from Maciej's 2.11-2.20 review (ADR-0032 Decided 3). 2.49: enclaves among Poseidon's first colonists (claim 030). Plain text in the 2.7 data, so first_mentioned should be 2.7 if promoted.",
+      "promotion": null
+    },
+    {
+      "id": "candidate:matryoshka-brain",
+      "kind": "technology",
+      "name": "Matryoshka Brain",
+      "aliases": [],
+      "mentions": ["4.3", "4.5"],
+      "note": "4.3: Bill reports that a group of Bobs is trying to build one, reportedly around a gray dwarf (claim 029)",
       "promotion": null
     },
     {
@@ -650,6 +777,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:oneill-cylinder",
+      "kind": "technology",
+      "name": "O’Neill cylinders",
+      "aliases": [],
+      "mentions": ["4.6", "4.8"],
+      "note": "4.6: A rotating habitat design Bill uses to explain the topopolis (claim 027)",
+      "promotion": null
+    },
+    {
       "id": "candidate:orion-cygnus-arm",
       "kind": "location",
       "name": "Orion-Cygnus arm",
@@ -669,6 +805,24 @@
         "chapter": "3.68",
         "entity_id": "event:others-attack-on-sol"
       }
+    },
+    {
+      "id": "candidate:others-war",
+      "kind": "event",
+      "name": "Others war",
+      "aliases": [],
+      "mentions": ["4.9"],
+      "note": "4.9: Hugh offers trauma from the conflict as one possible explanation for Starfleet’s stance (claim 013)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:outward-bound",
+      "kind": "organization",
+      "name": "Outward Bound",
+      "aliases": [],
+      "mentions": ["4.7", "4.10"],
+      "note": "4.7: Working name Will suggests for an emigration society in Omicron² Eridani (claim 021)",
+      "promotion": null
     },
     {
       "id": "candidate:p-eridani",
@@ -695,6 +849,15 @@
       "aliases": [],
       "mentions": ["3.31"],
       "note": "3.31: Inner moon used by Marcus to hide buster squads (claim 010)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:perseus-arm",
+      "kind": "location",
+      "name": "Perseus arm",
+      "aliases": [],
+      "mentions": ["4.4"],
+      "note": "4.4: A region Neil floats as a possible destination for a distant human settlement (claim 019).",
       "promotion": null
     },
     {
@@ -735,6 +898,15 @@
         "chapter": "3.8",
         "entity_id": "organization:poseidon-administrative-council"
       }
+    },
+    {
+      "id": "candidate:prometheus-expedition",
+      "kind": "event",
+      "name": "Prometheus expedition",
+      "aliases": [],
+      "mentions": ["4.3"],
+      "note": "4.3: Bob alludes to an earlier expedition while discussing Howard and Bridget’s survey work (claim 027)",
+      "promotion": null
     },
     {
       "id": "candidate:revolutionary-council",
@@ -782,6 +954,36 @@
       "promotion": null
     },
     {
+      "id": "candidate:silkies",
+      "kind": "organization",
+      "name": "Silkies",
+      "aliases": [],
+      "mentions": ["4.6"],
+      "note": "4.6: Named among groups exploring unconventional spacecraft hulls (claim 017)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:singularity-project",
+      "kind": "technology",
+      "name": "Singularity Project",
+      "aliases": [],
+      "mentions": ["4.6", "4.8", "4.9"],
+      "note": "4.6: Project pursued by the Skippies (claim 016)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:skippies",
+      "kind": "organization",
+      "name": "Skippies",
+      "aliases": [],
+      "mentions": ["4.5", "4.6", "4.8"],
+      "note": "4.5: Bill says they are trying to build a Matryoshka Brain and oppose contact with humans (claim 021)",
+      "promotion": {
+        "chapter": "4.9",
+        "entity_id": "organization:skippies"
+      }
+    },
+    {
       "id": "candidate:somatic-regeneration-from-genetic-material",
       "kind": "technology",
       "name": "Somatic Regeneration from Genetic Material",
@@ -797,6 +999,42 @@
       "aliases": [],
       "mentions": ["3.3"],
       "note": "3.3: Named jurisdiction where Kal serves as an assistant governor (claim 009)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:space-dragons",
+      "kind": "organization",
+      "name": "Space Dragons",
+      "aliases": [],
+      "mentions": ["4.6"],
+      "note": "4.6: Named among groups exploring unconventional spacecraft hulls (claim 017)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:spin-transfer",
+      "kind": "technology",
+      "name": "Spin Transfer",
+      "aliases": [],
+      "mentions": ["4.8"],
+      "note": "4.8: Proposed mechanism for matching the inner shell’s rotation on entry and shedding that motion on departure (claim 032)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:stanford-tori",
+      "kind": "technology",
+      "name": "Stanford tori",
+      "aliases": [],
+      "mentions": ["4.6"],
+      "note": "4.6: Bill lists these as a better-known habitat concept than the topopolis (claim 027)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:starfleet",
+      "kind": "organization",
+      "name": "Starfleet",
+      "aliases": [],
+      "mentions": ["4.5", "4.6", "4.8", "4.9"],
+      "note": "4.5: Nickname for Morlock’s group, which advocates formal noninterference and opposes human contact (claim 017)",
       "promotion": null
     },
     {
@@ -827,6 +1065,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:ultima-thule",
+      "kind": "location",
+      "name": "Ultima Thule",
+      "aliases": [],
+      "mentions": ["4.3"],
+      "note": "4.3: Bob backs up to Bill’s archive in Epsilon Eridani once the interstellar relay is online (claim 014)",
+      "promotion": null
+    },
+    {
       "id": "candidate:vancouver-island",
       "kind": "location",
       "name": "Vancouver Island",
@@ -842,6 +1089,15 @@
       "aliases": [],
       "mentions": ["2.49"],
       "note": "2.49: enclaves among Poseidon's first colonists, with Micronesia, the Maldives and Saint Lucia (claim 030). Island nation on Earth below location granularity.",
+      "promotion": null
+    },
+    {
+      "id": "candidate:vulcan-post-life-arcology",
+      "kind": "location",
+      "name": "Vulcan Post-Life Arcology",
+      "aliases": [],
+      "mentions": ["4.9"],
+      "note": "4.9: The unnamed megastructure specialist retired here after becoming a replicant (claim 022)",
       "promotion": null
     },
     {

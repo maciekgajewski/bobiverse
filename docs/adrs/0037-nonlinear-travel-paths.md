@@ -2,6 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-01
+Amended by: ADR-0040 (decision 3, the departure-chapter turn)
 
 ## Context
 
@@ -37,6 +38,10 @@ dashed toward the soft-ceiling destination.
    one course change per journey. The arrival appearance ends the journey with
    `route: { transit_location_id }`, and its leg departs from the journey's
    origin.
+   _Amended by ADR-0040: a turn
+   in the transit's departure chapter is recorded on the transit's introduction
+   with `initial_destination_location_id` and `course_change`, because a chapter
+   cannot update its own introduction. It is the journey's one course change._
 4. **Ceilings.**
    - A course change from an unread chapter does not exist for the map, so the
      turn and the new destination stay hidden at every soft ceiling.

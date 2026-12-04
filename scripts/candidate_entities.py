@@ -56,11 +56,18 @@ def catalogued(chapter: str, books: dict[str, Any]) -> bool:
     """A canonical chapter: inside the book catalogue (`books.json`).
 
     The chapter's data need not have landed yet: a candidate may name a
-    catalogued chapter whose record is still on its way.
+    catalogued chapter whose record is still on its way. A missing
+    `chapter_count` is not an upper bound: any positive chapter number in
+    that book is accepted. A present count still rejects numbers past it.
     """
     book, number = chapter_order(chapter)
     entry = books.get(str(book))
-    return isinstance(entry, dict) and 1 <= number <= int(entry.get("chapter_count", 0))
+    if not isinstance(entry, dict):
+        return False
+    raw_count = entry.get("chapter_count")
+    if raw_count is None:
+        return number >= 1
+    return 1 <= number <= int(raw_count)
 
 
 def load_chapters(narrative_root: Path) -> list[dict[str, Any]]:

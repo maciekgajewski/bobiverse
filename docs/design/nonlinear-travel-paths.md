@@ -89,7 +89,10 @@ change uses those fields plus one new update field:
 2. Chapter Y updates it with `destination_location_id: C` and
    `course_change: { "turn": "early" | "midway" | "late" }`. Location updates
    carry no `effective_date`, so the change takes effect at Y's date. A journey
-   changes course at most once; a second turn is a new transit location.
+   changes course at most once; a second turn is a new transit location. A turn
+   in the departure chapter itself goes on the introduction instead (ADR-0040):
+   `initial_destination_location_id` is the heading it set out for,
+   `destination_location_id` the new one, with `course_change` beside them.
 3. Chapter Z has an appearance at C with
    `route: { "transit_location_id": "location:<journey>" }`. Its leg departs
    from the journey's origin A, even though the previous stop is the unmapped
@@ -155,16 +158,21 @@ Geometry lives in `src/domain/travel-path.ts`.
   `shape: "arc"` requires `bow` and exactly one side reference. `shape: "via"`
   requires a non-empty, unique `via_location_ids`. `transit_location_id` stands
   alone. `course_change` is allowed on `location_update` only together with
-  `destination_location_id`.
+  `destination_location_id`, and on a transit introduction (ADR-0040) only
+  together with `initial_destination_location_id`, which in turn requires it.
 - **Semantic checks (`narrative:validate`).**
   - In reading order: every route reference is an available location, never the
     arrival location and never a transit location; `transit_location_id` names a
     transit location; `course_change` appears only on a transit location's
-    update, names a new destination, and at most once per journey.
+    update (or its introduction, ADR-0040), names a new destination, and at most
+    once per journey. An introduction's initial destination differs from the
+    origin and the new destination.
   - At the arrival chapter's moment, with the chapters read so far: the arrival
     and every reference lie in mapped systems, references outside the arrival's
     system, via systems all different; a journey's end arrives in its
-    destination system from a mapped origin in another system.
+    destination system from a mapped origin in another system; a course
+    change's abandoned heading is not in the same mapped system as the origin or
+    the new destination (an unmapped one is not an error).
   - A route on a leg that cannot be drawn (for example, the previous stop is in
     the same system) is not an error; the leg is simply not drawn, as before.
 - **Mentions and activity.** Route references are not structural mention

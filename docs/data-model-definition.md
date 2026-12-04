@@ -300,7 +300,7 @@ the identical listing below documents its shared definitions.
         }
       },
       "additionalProperties": false,
-      "description": "ADR-0037: this update's destination_location_id is a mid-flight course change. Only on updates of transit locations, at most once per journey."
+      "description": "ADR-0037: this update's destination_location_id is a mid-flight course change. Only on updates of transit locations, or (ADR-0040) on a transit introduction beside initial_destination_location_id; at most once per journey."
     },
     "status_event": {
       "type": "object",
@@ -324,6 +324,7 @@ the identical listing below documents its shared definitions.
     "character": {
       "type": "object",
       "required": ["id", "name"],
+      "dependentRequired": { "parent_source": ["parent_id"] },
       "properties": {
         "id": { "$ref": "#/$defs/character_id" },
         "first_mentioned": {
@@ -334,6 +335,10 @@ the identical listing below documents its shared definitions.
         "gender": { "type": "string", "minLength": 1 },
         "species_id": { "$ref": "#/$defs/species_id" },
         "parent_id": { "$ref": "#/$defs/character_id" },
+        "parent_source": {
+          "enum": ["chapter", "genealogy_supplement"],
+          "description": "ADR-0039: provenance of this record's parent_id. Only alongside parent_id; never projected or shown."
+        },
         "replicant_of": {
           "$ref": "#/$defs/character_id",
           "description": "ADR-0035: the original whose mind this character is a replicant of (every Bob: character:robert-johansson), not the copy source (parent_id). Identity, gated by Read through only."
@@ -358,6 +363,11 @@ the identical listing below documents its shared definitions.
     "character_update": {
       "type": "object",
       "required": ["entity_id"],
+      "if": { "required": ["parent_source"] },
+      "then": {
+        "required": ["parent_id"],
+        "properties": { "parent_id": { "$ref": "#/$defs/character_id" } }
+      },
       "properties": {
         "entity_id": { "$ref": "#/$defs/character_id" },
         "effective_date": { "$ref": "#/$defs/date" },
@@ -372,6 +382,10 @@ the identical listing below documents its shared definitions.
         },
         "parent_id": {
           "anyOf": [{ "$ref": "#/$defs/character_id" }, { "type": "null" }]
+        },
+        "parent_source": {
+          "enum": ["chapter", "genealogy_supplement"],
+          "description": "ADR-0039: provenance of this update's parent_id, which must then be a character_id, not null."
         },
         "replicant_of": {
           "anyOf": [{ "$ref": "#/$defs/character_id" }, { "type": "null" }],
@@ -914,6 +928,10 @@ the identical listing below documents its shared definitions.
     "location": {
       "type": "object",
       "required": ["id", "name", "kind"],
+      "dependentRequired": {
+        "initial_destination_location_id": ["course_change"],
+        "course_change": ["initial_destination_location_id"]
+      },
       "properties": {
         "id": { "$ref": "#/$defs/location_id" },
         "first_mentioned": {
@@ -939,7 +957,15 @@ the identical listing below documents its shared definitions.
         "parent_relation": { "$ref": "#/$defs/parent_relation" },
         "astronomy_object_id": { "$ref": "#/$defs/astronomy_object_id" },
         "origin_location_id": { "$ref": "#/$defs/location_id" },
-        "destination_location_id": { "$ref": "#/$defs/location_id" }
+        "destination_location_id": { "$ref": "#/$defs/location_id" },
+        "initial_destination_location_id": {
+          "$ref": "#/$defs/location_id",
+          "description": "Transit introductions only (ADR-0040, amending ADR-0037): the destination the journey set out for before turning, in this same departure chapter, toward destination_location_id. Requires course_change."
+        },
+        "course_change": {
+          "$ref": "#/$defs/course_change",
+          "description": "With initial_destination_location_id only: the departure-chapter turn. Update metadata semantics; not a location property."
+        }
       },
       "allOf": [
         {
@@ -972,6 +998,8 @@ the identical listing below documents its shared definitions.
                 { "required": ["parent_location_id"] },
                 { "required": ["parent_relation"] },
                 { "required": ["origin_location_id"] },
+                { "required": ["initial_destination_location_id"] },
+                { "required": ["course_change"] },
                 { "required": ["destination_location_id"] }
               ]
             },
@@ -1018,6 +1046,8 @@ the identical listing below documents its shared definitions.
               "anyOf": [
                 { "required": ["astronomy_object_id"] },
                 { "required": ["origin_location_id"] },
+                { "required": ["initial_destination_location_id"] },
+                { "required": ["course_change"] },
                 { "required": ["destination_location_id"] }
               ]
             }
@@ -1688,6 +1718,16 @@ book `b` (`b > 1`) follows chapter `chapter_count` of book `b - 1`
 (`chapter-extraction.md`, §Candidate assembly and temporary corpus). A book may be
 catalogued before any of its chapters is canonical.
 
+A book split into parts while its chapter IDs run continuously (Book 4: `4.1`, `4.2`,
+…) may also list optional `parts` (BOB-20261204-6ZZE3V). This is an ordered array of
+`{ "number": N, "first_chapter": M }`, where `M` is a local chapter number. A part
+runs from its `first_chapter` to the chapter before the next part's. Validation
+requires part numbers and first chapters to increase strictly, and no part may start
+past `chapter_count`. Parts are labels only. The chapter card reads
+"Part N · Chapter" above a read chapter's number, and a chapter without a known part
+keeps its usual label. The app never lists parts, so a later part's existence or
+first chapter is never shown before it is read.
+
 ```json
 {
   "books": {
@@ -2045,7 +2085,14 @@ transit location may mark a new `destination_location_id` as a mid-flight course
 change with `course_change: { "turn": "early" | "midway" | "late" }` (ADR-0037). It
 requires the destination field, must name a destination different from the current
 one, is allowed at most once per journey, and is never allowed on another kind. It
-takes effect at the chapter's date and is update metadata, not a location property. The second validation layer
+takes effect at the chapter's date and is update metadata, not a location property.
+A journey that turns in its departure chapter (ADR-0040) records the turn on the
+transit introduction itself: `destination_location_id` is the new heading,
+`initial_destination_location_id` the destination it set out for, and
+`course_change` the turn token. Each requires the other, both are allowed only on a
+transit, and the initial destination must differ from the origin and the new
+destination. This is the journey's one course change. Both fields are journey
+metadata, not location properties, and they take effect with the introduction. The second validation layer
 checks all table pairs, parent-tree acyclicity, mapped-system ancestry, unmapped
 propagation, and the final projected location after a location update. A
 `location_update` permits every location property except `id`; after applying it, the
@@ -2147,21 +2194,22 @@ identity, and colour is reinforced by a shape-distinct silhouette.
 A character introduction uses the `character` schema above. Its only required fields
 are a canonical `character:` ID and a nonempty reader-visible `name`.
 
-| Field           | Type                                      | Meaning                                                                                                                                                                                  |
-| --------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`            | `character_id`                            | Immutable stable identifier.                                                                                                                                                             |
-| `name`          | nonempty string                           | Reader-visible display name.                                                                                                                                                             |
-| `gender`        | optional nonempty string                  | Reader-visible free text; no global gender vocabulary is imposed.                                                                                                                        |
-| `species_id`    | optional `species_id`                     | Reference to an introduced species entity.                                                                                                                                               |
-| `parent_id`     | optional `character_id`                   | One source-supported direct parent character.                                                                                                                                            |
-| `replicant_of`  | optional `character_id`                   | ADR-0035: the original this character is a replicant of; every Bob: `character:robert-johansson`.                                                                                        |
-| `description`   | optional nonempty string                  | Who the character is: a stable identity blurb (about 300 characters as a guideline, not a hard limit). Optional inline `[[kind:slug]]` links are allowed. Distinct from `current_state`. |
-| `current_state` | optional nonempty string                  | One or two concise sentences describing only the character's condition as of its date.                                                                                                   |
-| `picture_id`    | optional `asset_id`                       | Chapter-controlled assignment of a manually curated image asset.                                                                                                                         |
-| `aliases`       | optional array of unique nonempty strings | Additional reader-visible names that become searchable only when introduced or updated.                                                                                                  |
-| `birth_date`    | optional `date`                           | Known birth date at the available story-time precision.                                                                                                                                  |
-| `birth_chapter` | optional `chapter`                        | Chapter that explicitly depicts or establishes the character's birth or cloning.                                                                                                         |
-| `status_events` | optional nonempty array of status events  | Events this write reveals (`died` or `restored_from_backup`). See below.                                                                                                                 |
+| Field           | Type                                         | Meaning                                                                                                                                                                                  |
+| --------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | `character_id`                               | Immutable stable identifier.                                                                                                                                                             |
+| `name`          | nonempty string                              | Reader-visible display name.                                                                                                                                                             |
+| `gender`        | optional nonempty string                     | Reader-visible free text; no global gender vocabulary is imposed.                                                                                                                        |
+| `species_id`    | optional `species_id`                        | Reference to an introduced species entity.                                                                                                                                               |
+| `parent_id`     | optional `character_id`                      | One source-supported direct parent character.                                                                                                                                            |
+| `parent_source` | optional `chapter` or `genealogy_supplement` | ADR-0039: where this record's `parent_id` comes from; only with `parent_id`; provenance, never projected.                                                                                |
+| `replicant_of`  | optional `character_id`                      | ADR-0035: the original this character is a replicant of; every Bob: `character:robert-johansson`.                                                                                        |
+| `description`   | optional nonempty string                     | Who the character is: a stable identity blurb (about 300 characters as a guideline, not a hard limit). Optional inline `[[kind:slug]]` links are allowed. Distinct from `current_state`. |
+| `current_state` | optional nonempty string                     | One or two concise sentences describing only the character's condition as of its date.                                                                                                   |
+| `picture_id`    | optional `asset_id`                          | Chapter-controlled assignment of a manually curated image asset.                                                                                                                         |
+| `aliases`       | optional array of unique nonempty strings    | Additional reader-visible names that become searchable only when introduced or updated.                                                                                                  |
+| `birth_date`    | optional `date`                              | Known birth date at the available story-time precision.                                                                                                                                  |
+| `birth_chapter` | optional `chapter`                           | Chapter that explicitly depicts or establishes the character's birth or cloning.                                                                                                         |
+| `status_events` | optional nonempty array of status events     | Events this write reveals (`died` or `restored_from_backup`). See below.                                                                                                                 |
 
 The `character_update` schema permits every character field except `id`. `name` must
 remain a nonempty string; every optional field, including `description`, may be
@@ -2210,6 +2258,16 @@ resolve only against zero state, earlier chapters, or earlier introductions in t
 same chapter. The model intentionally imposes no cycle check, character-type
 restriction, multiple-parent form, creator field, or authored reverse child list.
 Consumers may derive reverse genealogy from the effective forward references.
+
+`parent_source` (ADR-0039) records where a record's `parent_id` comes from:
+`chapter` (the chapter text) or `genealogy_supplement` (a book's genealogy front
+matter, such as the Book 4 Bob genealogy). It is optional, and an absent value reads
+as `chapter`. It is allowed only in a record that sets `parent_id`: the schema
+requires `parent_id` beside it on a character (`dependentRequired`), and a non-null
+`parent_id` beside it on an update. It describes that one write, not the character,
+so it is editorial provenance like `supersedes`: no projection carries it, the
+reader-facing views ignore it, and it never changes what any ceiling shows. A later
+write that replaces the parent states its own provenance.
 
 `replicant_of` (ADR-0035) names the original whose mind the character is a
 replicant of: every Bob carries `character:robert-johansson`, whatever his
