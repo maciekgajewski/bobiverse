@@ -1607,7 +1607,7 @@ function assertZeroStateSemantics(
     const entity = asRecord(candidate, "Zero-state entity");
     const id = asString(entity.id, "Zero-state entity ID");
     flattened.push({
-      ...structuredClone(entity),
+      ...projectableIntroduction(entity),
       id,
       entity_type: entityType(id),
     });
@@ -1705,7 +1705,10 @@ function finalAccumulatedEntities(
   chapters: readonly NarrativeRecord[],
 ): Map<string, NarrativeEntity> {
   const entities = new Map(
-    zeroStateEntities.map((entity) => [entity.id, structuredClone(entity)]),
+    zeroStateEntities.map((entity) => [
+      entity.id,
+      { ...projectableIntroduction(entity) } as NarrativeEntity,
+    ]),
   );
   for (const chapter of chapters) {
     for (const candidate of (chapter.introducing as unknown[] | undefined) ??
@@ -1719,7 +1722,7 @@ function finalAccumulatedEntities(
         `Introduction ID in ${chapterId(chapter)}`,
       );
       entities.set(id, {
-        ...structuredClone(introduced),
+        ...projectableIntroduction(introduced),
         id,
         entity_type: entityType(id),
       });
@@ -2746,7 +2749,31 @@ const updateMetadataKeys = [
   "milestone",
   // ADR-0037: marks a transit destination write as a mid-flight course change.
   "course_change",
+  // ADR-0039: where the write's parent_id comes from; provenance, not projected.
+  "parent_source",
 ];
+
+/** ADR-0039: the sources a character's `parent_id` may come from. */
+export const parentSources = ["chapter", "genealogy_supplement"] as const;
+
+export type ParentSource = (typeof parentSources)[number];
+
+/**
+ * Introduction keys that are not entity properties. ADR-0039 `parent_source`
+ * records where the introduction's `parent_id` comes from; it is editorial
+ * provenance, so no projection carries it.
+ */
+export const introductionMetadataKeys = ["id", "parent_source"];
+
+/** An introduction as projected: a clone without its metadata keys. */
+export function projectableIntroduction(
+  introduced: NarrativeRecord,
+): NarrativeRecord {
+  const clone = structuredClone(introduced);
+  for (const key of introductionMetadataKeys)
+    if (key !== "id") delete clone[key];
+  return clone;
+}
 
 /**
  * The story date from which a chapter-authored write takes effect. Reader order
@@ -2807,7 +2834,7 @@ function assertTemporalWrites(chapters: NarrativeRecord[]): void {
       addWrites(
         asRecord(introduced, `Introduction in ${sourceChapter}`),
         moment,
-        ["id"],
+        introductionMetadataKeys,
       );
     }
     for (const candidate of (chapter.updates as unknown[] | undefined) ?? []) {
@@ -4146,7 +4173,7 @@ function projectRevealedEntities(
         introduced,
         { date: factDate, sourceChapter },
         latestMoments,
-        ["id"],
+        introductionMetadataKeys,
         softCeiling,
       );
       accumulateWriteStatusEvents(
@@ -4821,7 +4848,7 @@ export function collectNarrativeActivity(
       );
       const id = asString(introduced.id, `Introduction ID in ${sourceChapter}`);
       const entity: NarrativeEntity = {
-        ...structuredClone(introduced),
+        ...projectableIntroduction(introduced),
         id,
         entity_type: entityType(id),
       };
