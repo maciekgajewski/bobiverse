@@ -340,7 +340,7 @@ function projectHistoricalLocations(
         introduced,
         { date, sourceChapter },
         latestMoments,
-        ["id"],
+        introductionMetadataKeys,
       );
       locations.set(id, location);
     }
@@ -670,10 +670,18 @@ function transitCourseAt(
     for (const candidate of (chapter.introducing as unknown[] | undefined) ??
       []) {
       if (!isPlainRecord(candidate) || candidate.id !== transitId) continue;
+      const initialId = stringOrNull(candidate.initial_destination_location_id);
       course = {
         originId: stringOrNull(candidate.origin_location_id),
         destinationId: stringOrNull(candidate.destination_location_id),
-        change: null,
+        // ADR-0039: a turn in the departure chapter itself.
+        change:
+          initialId && isPlainRecord(candidate.course_change)
+            ? {
+                abandonedId: initialId,
+                turn: candidate.course_change.turn as CourseChangeTurn,
+              }
+            : null,
       };
     }
     if (!course) continue;
@@ -1719,7 +1727,7 @@ function finalAccumulatedEntities(
         `Introduction ID in ${chapterId(chapter)}`,
       );
       entities.set(id, {
-        ...structuredClone(introduced),
+        ...projectableIntroduction(introduced),
         id,
         entity_type: entityType(id),
       });
@@ -1828,6 +1836,7 @@ function collectReferences(record: NarrativeRecord): string[] {
     "parent_location_id",
     "origin_location_id",
     "destination_location_id",
+    "initial_destination_location_id",
   ]) {
     if (typeof record[field] === "string") references.push(record[field]);
   }
@@ -2526,20 +2535,40 @@ function trackTravelLocations(
   introductions: readonly unknown[],
   updates: readonly unknown[],
 ): void {
-  for (const candidate of introductions) {
+  for (const [index, candidate] of introductions.entries()) {
     const introduced = asRecord(candidate, `Introduction in ${chapter}`);
     if (
       typeof introduced.id !== "string" ||
       !introduced.id.startsWith("location:")
     )
       continue;
+    const initial = introduced.initial_destination_location_id;
+    // ADR-0039: a departure-chapter turn is the journey's one course change.
+    if (initial !== undefined) {
+      const pointer = `/introducing/${index}/initial_destination_location_id`;
+      if (introduced.kind !== "transit")
+        throw chapterSemanticError(
+          chapter,
+          pointer,
+          `initial_destination_location_id is only allowed on a transit location: ${introduced.id}.`,
+        );
+      if (
+        initial === introduced.destination_location_id ||
+        initial === introduced.origin_location_id
+      )
+        throw chapterSemanticError(
+          chapter,
+          pointer,
+          `a departure-chapter course change must start toward a destination other than the origin and the new destination, not ${String(initial)}.`,
+        );
+    }
     tracks.set(introduced.id, {
       kind: typeof introduced.kind === "string" ? introduced.kind : null,
       destination:
         typeof introduced.destination_location_id === "string"
           ? introduced.destination_location_id
           : null,
-      courseChanged: false,
+      courseChanged: initial !== undefined,
     });
   }
   for (const [updateIndex, candidate] of updates.entries()) {
@@ -2735,6 +2764,26 @@ function openingSummarySentence(summary: string): string {
 }
 
 /**
+ * Introduction keys that are not entity properties. ADR-0039: a transit
+ * introduction's departure-chapter turn (`initial_destination_location_id`
+ * with `course_change`) is journey metadata read by `transitCourseAt`, like
+ * an update's `course_change`, so no projection carries it.
+ */
+const introductionMetadataKeys = [
+  "id",
+  "initial_destination_location_id",
+  "course_change",
+];
+
+/** An introduction as projected: a clone without its metadata keys. */
+function projectableIntroduction(introduced: NarrativeRecord): NarrativeRecord {
+  const clone = structuredClone(introduced);
+  for (const key of introductionMetadataKeys)
+    if (key !== "id") delete clone[key];
+  return clone;
+}
+
+/**
  * Update keys that address or date the write, or mark it for editorial checks
  * (`supersedes`, sentence preservation), rather than set an entity property.
  */
@@ -2807,7 +2856,7 @@ function assertTemporalWrites(chapters: NarrativeRecord[]): void {
       addWrites(
         asRecord(introduced, `Introduction in ${sourceChapter}`),
         moment,
-        ["id"],
+        introductionMetadataKeys,
       );
     }
     for (const candidate of (chapter.updates as unknown[] | undefined) ?? []) {
@@ -4146,7 +4195,7 @@ function projectRevealedEntities(
         introduced,
         { date: factDate, sourceChapter },
         latestMoments,
-        ["id"],
+        introductionMetadataKeys,
         softCeiling,
       );
       accumulateWriteStatusEvents(
@@ -4821,7 +4870,7 @@ export function collectNarrativeActivity(
       );
       const id = asString(introduced.id, `Introduction ID in ${sourceChapter}`);
       const entity: NarrativeEntity = {
-        ...structuredClone(introduced),
+        ...projectableIntroduction(introduced),
         id,
         entity_type: entityType(id),
       };
