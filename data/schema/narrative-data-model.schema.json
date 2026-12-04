@@ -279,7 +279,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "ADR-0037: this update's destination_location_id is a mid-flight course change. Only on updates of transit locations, or (ADR-0039) on a transit introduction beside initial_destination_location_id; at most once per journey."
+      "description": "ADR-0037: this update's destination_location_id is a mid-flight course change. Only on updates of transit locations, or (ADR-0040) on a transit introduction beside initial_destination_location_id; at most once per journey."
     },
     "status_event": {
       "type": "object",
@@ -868,7 +868,7 @@
         "destination_location_id": { "$ref": "#/$defs/location_id" },
         "initial_destination_location_id": {
           "$ref": "#/$defs/location_id",
-          "description": "Transit introductions only (ADR-0039, amending ADR-0037): the destination the journey set out for before turning, in this same departure chapter, toward destination_location_id. Requires course_change."
+          "description": "Transit introductions only (ADR-0040, amending ADR-0037): the destination the journey set out for before turning, in this same departure chapter, toward destination_location_id. Requires course_change."
         },
         "course_change": {
           "$ref": "#/$defs/course_change",

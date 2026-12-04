@@ -12,7 +12,7 @@ import { travelRouteNote } from "../../src/narrative/travel-route-copy";
 import { createNarrativeFixtureCorpus } from "../fixtures/narrative";
 
 /*
- * ADR-0039 (Proposed, amends ADR-0037). Fictional: Alex flies Sol -> Alpha,
+ * ADR-0040 (amends ADR-0037). Fictional: Alex flies Sol -> Alpha,
  * then in chapter 1.3 sets out from Alpha for Beta and turns toward Gamma in
  * that same chapter, arriving at Gamma in 1.4.
  */
@@ -92,6 +92,21 @@ function corpusWith(
   return corpus;
 }
 
+/** Adds a moon to Alpha, Gamma and Beta (planet-level places in each system). */
+function withMoons(corpus: NarrativeCorpus): NarrativeCorpus {
+  (corpus.chapters[0]!.introducing as Writable[]).push(
+    ...["alpha", "beta", "gamma"].map((system) => ({
+      id: `location:${system}-moon`,
+      name: `${system} moon`,
+      kind: "planet",
+      parent_location_id: `location:${system}`,
+      parent_relation: "orbits",
+      orbital_order: 1,
+    })),
+  );
+  return corpus;
+}
+
 function legsAt(corpus: NarrativeCorpus, readThrough: string) {
   const prepared = prepareNarrativeCorpus(corpus);
   const world = generateNarrativeWorld(prepared, readThrough);
@@ -99,7 +114,7 @@ function legsAt(corpus: NarrativeCorpus, readThrough: string) {
   return { stops, legs: characterTravelLegs(stops), world };
 }
 
-describe("ADR-0039 departure-chapter course change", () => {
+describe("ADR-0040 departure-chapter course change", () => {
   it("validates a transit introduced with its turn", () => {
     expect(() => validateNarrativeCorpus(corpusWith(transit()))).not.toThrow();
   });
@@ -164,7 +179,78 @@ describe("ADR-0039 departure-chapter course change", () => {
         validateNarrativeCorpus(
           corpusWith(transit({ initial_destination_location_id: initial })),
         ),
-      ).toThrow(/initial_destination_location_id|course change/);
+      ).toThrow(
+        `a departure-chapter course change must start toward a destination other than the origin and the new destination, not ${initial}.`,
+      );
+  });
+
+  it("rejects an initial destination in the same mapped system as the origin or the new destination", () => {
+    for (const [initial, label, other] of [
+      ["location:alpha-moon", "origin", "location:alpha"],
+      ["location:gamma-moon", "new destination", "location:gamma"],
+    ] as const)
+      expect(() =>
+        validateNarrativeCorpus(
+          withMoons(
+            corpusWith(transit({ initial_destination_location_id: initial })),
+          ),
+        ),
+      ).toThrow(
+        new RegExp(
+          `the abandoned heading ${initial} is in the same mapped system \\(\\w+\\) as the journey's ${label} ${other} at 2202`,
+        ),
+      );
+    expect(() =>
+      validateNarrativeCorpus(
+        withMoons(
+          corpusWith(
+            transit({ initial_destination_location_id: "location:beta-moon" }),
+          ),
+        ),
+      ),
+    ).not.toThrow();
+  });
+
+  it("applies the same-system rule to a course_change update", () => {
+    const corpus = withMoons(corpusWith(transit()));
+    // Chapter 1.2 sets a transit out for Beta; 1.3 turns it toward Gamma while
+    // the abandoned heading is a moon of Gamma.
+    const plain = transit({ destination_location_id: "location:gamma-moon" });
+    delete plain.initial_destination_location_id;
+    delete plain.course_change;
+    corpus.chapters[2]!.introducing = [plain];
+    corpus.chapters[3]!.updates = [
+      {
+        entity_id: JOURNEY,
+        destination_location_id: "location:gamma",
+        course_change: { turn: "late" },
+      },
+    ];
+    expect(() => validateNarrativeCorpus(corpus)).toThrow(
+      /the abandoned heading location:gamma-moon is in the same mapped system .* as the journey's new destination location:gamma/,
+    );
+  });
+
+  it("rejects an initial destination introduced after the transit", () => {
+    const corpus = withMoons(
+      corpusWith(transit({ initial_destination_location_id: "location:late" })),
+    );
+    corpus.chapters[3]!.introducing = [star("late", "Late")];
+    expect(() => validateNarrativeCorpus(corpus)).toThrow(
+      /references unavailable entity location:late/,
+    );
+  });
+
+  it("rejects the turn fields on a non-transit introduction", () => {
+    const corpus = corpusWith(
+      transit({ kind: "star_system", astronomy_object_id: "gamma" }),
+    );
+    expect(() => validateNarrativeCorpus(corpus)).toThrow(
+      /fails JSON Schema validation/,
+    );
+    expect(
+      narrativeSchemaErrors("chapter_source", corpus.chapters[2]),
+    ).not.toEqual([]);
   });
 
   it("schema pairs the two fields and allows them only on a transit", () => {

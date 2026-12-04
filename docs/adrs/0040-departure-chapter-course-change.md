@@ -1,6 +1,6 @@
-# ADR-0039: course change in a transit's departure chapter
+# ADR-0040: course change in a transit's departure chapter
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-04
 
 ## Context
@@ -64,5 +64,5 @@ accepted ADR's decision, so it needs an ADR.
 - `docs/data-model-definition.md` (transit) and
   `docs/design/nonlinear-travel-paths.md` (course change model) gain the
   departure-chapter form.
-- Numbering: `bob-20261204-parent-source` also proposes an ADR-0039. Whichever
-  lands second is renumbered to 0040.
+- Numbering: this ADR was drafted as 0039 alongside the parent-source ADR-0039
+  and renumbered to 0040 when that one landed first.

@@ -6,8 +6,8 @@ Last updated: 2026-12-04
 
 ## Objective and user-visible outcome
 
-Implement Proposed
-[ADR-0039](../adrs/0039-departure-chapter-course-change.md). A transit
+Implement accepted
+[ADR-0040](../adrs/0040-departure-chapter-course-change.md). A transit
 introduction may carry `initial_destination_location_id` plus `course_change`, so
 a journey that departs toward X and turns toward Y in the same chapter (Bob in 4.2)
 is drawn and described exactly like an ADR-0037 course change. Current data has no
@@ -18,12 +18,12 @@ such journey, so the live app does not change.
 Maciej asked for this (BE-25 follow-up 3b, relayed by the Piotr Developer Manager,
 2026-12-04). The manager asked for review branch
 `bob-20261204-transit-initial-destination` from `c09ee66`, with no chapter data, no
-landing and no deploy. The ADR is Proposed and awaits Maciej's acceptance.
+landing and no deploy. Maciej accepted the ADR on 4 December 2026.
 
 ## Binding references
 
-- `../adrs/0037-nonlinear-travel-paths.md` (amended by ADR-0039 decision 1)
-- `../adrs/0039-departure-chapter-course-change.md` (Proposed)
+- `../adrs/0037-nonlinear-travel-paths.md` (amended by ADR-0040 decision 1)
+- `../adrs/0040-departure-chapter-course-change.md` (Accepted)
 - `../design/nonlinear-travel-paths.md`
 - `../design-principles.md` §1 (ceilings)
 
@@ -62,7 +62,7 @@ changes).
 
 ## Risks
 
-- ADR-0039 numbering clashes with the parent-source branch.
+- ADR numbering: drafted as 0039, renumbered 0040 after the parent-source ADR-0039 landed first.
 - `introductionMetadataKeys` / `projectableIntroduction` also exist on the
-  parent-source branch (with `parent_source`). The second to land merges the key
-  lists.
+  parent-source branch (with `parent_source`). Merged into one pair when this branch landed second, with the key
+  list `["id","parent_source","initial_destination_location_id","course_change"]`.

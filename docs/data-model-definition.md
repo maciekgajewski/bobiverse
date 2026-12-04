@@ -300,7 +300,7 @@ the identical listing below documents its shared definitions.
         }
       },
       "additionalProperties": false,
-      "description": "ADR-0037: this update's destination_location_id is a mid-flight course change. Only on updates of transit locations, or (ADR-0039) on a transit introduction beside initial_destination_location_id; at most once per journey."
+      "description": "ADR-0037: this update's destination_location_id is a mid-flight course change. Only on updates of transit locations, or (ADR-0040) on a transit introduction beside initial_destination_location_id; at most once per journey."
     },
     "status_event": {
       "type": "object",
@@ -883,7 +883,7 @@ the identical listing below documents its shared definitions.
         "destination_location_id": { "$ref": "#/$defs/location_id" },
         "initial_destination_location_id": {
           "$ref": "#/$defs/location_id",
-          "description": "Transit introductions only (ADR-0039, amending ADR-0037): the destination the journey set out for before turning, in this same departure chapter, toward destination_location_id. Requires course_change."
+          "description": "Transit introductions only (ADR-0040, amending ADR-0037): the destination the journey set out for before turning, in this same departure chapter, toward destination_location_id. Requires course_change."
         },
         "course_change": {
           "$ref": "#/$defs/course_change",
@@ -1994,7 +1994,7 @@ change with `course_change: { "turn": "early" | "midway" | "late" }` (ADR-0037).
 requires the destination field, must name a destination different from the current
 one, is allowed at most once per journey, and is never allowed on another kind. It
 takes effect at the chapter's date and is update metadata, not a location property.
-A journey that turns in its departure chapter (ADR-0039) records the turn on the
+A journey that turns in its departure chapter (ADR-0040) records the turn on the
 transit introduction itself: `destination_location_id` is the new heading,
 `initial_destination_location_id` the destination it set out for, and
 `course_change` the turn token. Each requires the other, both are allowed only on a

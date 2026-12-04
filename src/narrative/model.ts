@@ -674,7 +674,7 @@ function transitCourseAt(
       course = {
         originId: stringOrNull(candidate.origin_location_id),
         destinationId: stringOrNull(candidate.destination_location_id),
-        // ADR-0039: a turn in the departure chapter itself.
+        // ADR-0040: a turn in the departure chapter itself.
         change:
           initialId && isPlainRecord(candidate.course_change)
             ? {
@@ -2400,11 +2400,86 @@ function chapterSemanticError(
  * systems other than the arrival's, and a route that ends a transit journey
  * arrives in the journey's destination system from a mapped origin.
  */
+/**
+ * ADR-0037 / ADR-0040 second layer for a course change (a departure-chapter
+ * turn on a transit introduction, or a `course_change` update): the heading it
+ * abandons must not lie in the same mapped system as the journey's origin or as
+ * the new destination, or the map draws a straight leg while the copy says the
+ * course changed. Unmapped ends are left to the leg's own fallback.
+ */
+function assertCourseChangeSystems(
+  chapter: NarrativeRecord,
+  read: readonly NarrativeRecord[],
+  projection: HistoricalLocationProjection,
+): void {
+  const id = chapterId(chapter);
+  const date = chapterDate(chapter);
+  const turns: [string, string][] = [];
+  for (const [index, candidate] of (
+    (chapter.introducing as unknown[] | undefined) ?? []
+  ).entries())
+    if (
+      isPlainRecord(candidate) &&
+      typeof candidate.id === "string" &&
+      candidate.initial_destination_location_id !== undefined
+    )
+      turns.push([
+        candidate.id,
+        `/introducing/${index}/initial_destination_location_id`,
+      ]);
+  for (const [index, candidate] of (
+    (chapter.updates as unknown[] | undefined) ?? []
+  ).entries())
+    if (
+      isPlainRecord(candidate) &&
+      typeof candidate.entity_id === "string" &&
+      candidate.course_change !== undefined
+    )
+      turns.push([candidate.entity_id, `/updates/${index}/course_change`]);
+  for (const [transitId, pointer] of turns) {
+    const course = transitCourseAt(read, transitId, date);
+    if (!course?.change?.abandonedId) continue;
+    const abandoned = mappedSystemAt(projection, course.change.abandonedId);
+    if (!abandoned) continue;
+    for (const [label, other] of [
+      ["origin", course.originId],
+      ["new destination", course.destinationId],
+    ] as const) {
+      if (mappedSystemAt(projection, other) === abandoned)
+        throw chapterSemanticError(
+          id,
+          pointer,
+          `the abandoned heading ${course.change.abandonedId} is in the same mapped system (${abandoned}) as the journey's ${label} ${String(other)} at ${date}; a course change must turn between different systems.`,
+        );
+    }
+  }
+}
+
 function assertTravelRoutesMapped(
   zeroStateEntities: readonly NarrativeEntity[],
   chapters: readonly NarrativeRecord[],
 ): void {
   for (const [chapterIndex, chapter] of chapters.entries()) {
+    const hasTurn =
+      ((chapter.introducing as unknown[] | undefined) ?? []).some(
+        (candidate) =>
+          isPlainRecord(candidate) &&
+          candidate.initial_destination_location_id !== undefined,
+      ) ||
+      ((chapter.updates as unknown[] | undefined) ?? []).some(
+        (candidate) =>
+          isPlainRecord(candidate) && candidate.course_change !== undefined,
+      );
+    if (hasTurn)
+      assertCourseChangeSystems(
+        chapter,
+        chapters.slice(0, chapterIndex + 1),
+        projectHistoricalLocations(
+          zeroStateEntities,
+          chapters.slice(0, chapterIndex + 1),
+          chapterDate(chapter),
+        ),
+      );
     const routed = ((chapter.appearances as unknown[] | undefined) ?? [])
       .map((appearance, index) => [appearance, index] as const)
       .filter(
@@ -2543,15 +2618,10 @@ function trackTravelLocations(
     )
       continue;
     const initial = introduced.initial_destination_location_id;
-    // ADR-0039: a departure-chapter turn is the journey's one course change.
+    // ADR-0040: a departure-chapter turn is the journey's one course change.
     if (initial !== undefined) {
       const pointer = `/introducing/${index}/initial_destination_location_id`;
-      if (introduced.kind !== "transit")
-        throw chapterSemanticError(
-          chapter,
-          pointer,
-          `initial_destination_location_id is only allowed on a transit location: ${introduced.id}.`,
-        );
+      // The schema already confines the turn fields to a transit introduction.
       if (
         initial === introduced.destination_location_id ||
         initial === introduced.origin_location_id
@@ -2764,19 +2834,21 @@ function openingSummarySentence(summary: string): string {
 }
 
 /**
- * Introduction keys that are not entity properties. ADR-0039: a transit
+ * Introduction keys that are not entity properties. ADR-0040: a transit
  * introduction's departure-chapter turn (`initial_destination_location_id`
  * with `course_change`) is journey metadata read by `transitCourseAt`, like
  * an update's `course_change`, so no projection carries it.
  */
-const introductionMetadataKeys = [
+export const introductionMetadataKeys = [
   "id",
   "initial_destination_location_id",
   "course_change",
 ];
 
 /** An introduction as projected: a clone without its metadata keys. */
-function projectableIntroduction(introduced: NarrativeRecord): NarrativeRecord {
+export function projectableIntroduction(
+  introduced: NarrativeRecord,
+): NarrativeRecord {
   const clone = structuredClone(introduced);
   for (const key of introductionMetadataKeys)
     if (key !== "id") delete clone[key];
