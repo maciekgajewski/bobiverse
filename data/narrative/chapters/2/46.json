@@ -9,6 +9,7 @@
       "id": "character:rudy",
       "name": "Rudy",
       "parent_id": "character:riker",
+      "parent_source": "genealogy_supplement",
       "replicant_of": "character:robert-johansson",
       "description": "A Bob who travels ahead of [[character:edwin]] to [[location:epsilon-indi]] to survey [[location:klown-kar-planet|KKP]] for the colony bound there, and who is to stay on in the system after Edwin leaves.",
       "current_state": "Arrived at [[location:epsilon-indi]], counting his arrival by Bob custom from his first live session with [[character:riker]], he surveys [[location:klown-kar-planet]] from [[character:linus]]'s notes and his own drones. He judges its ecosystem fiercely competitive and leans towards domes for the colony."
@@ -17,6 +18,7 @@
       "id": "character:edwin",
       "name": "Edwin",
       "parent_id": "character:riker",
+      "parent_source": "genealogy_supplement",
       "replicant_of": "character:robert-johansson",
       "description": "A Bob who carries colonists to [[location:epsilon-indi]], with [[character:rudy]] scouting ahead. His VR is a living area whose huge windows show the real view outside his vessel.",
       "current_state": "Several million miles out and approaching orbital insertion around [[location:epsilon-indi-1|Big Top]], he jokes that the colonists may demand to be taken back once they see [[location:klown-kar-planet|KKP]]. Once he unloads them, he is to return to Earth."

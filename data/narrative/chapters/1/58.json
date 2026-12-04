@@ -9,6 +9,7 @@
       "id": "character:howard",
       "name": "Howard",
       "parent_id": "character:charles",
+      "parent_source": "genealogy_supplement",
       "replicant_of": "character:robert-johansson",
       "current_state": "The newest [[character:bob-replicant]], escorting [[vessel:exodus-1]] and [[vessel:exodus-2]] and privately charged by [[character:riker]] with keeping the colonists in line; his hold carries a few of [[character:bill]]'s recent inventions."
     },

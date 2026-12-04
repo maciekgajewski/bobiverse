@@ -1,0 +1,113 @@
+{
+  "chapter": "4.12",
+  "title": "12 - Expedition Prep",
+  "date": "2333-11",
+  "location_id": "location:eta-leporis",
+  "summary": "[[character:bob-replicant|Bob]] monitors the survey drones while the [[organization:skippies|Skippies]] study the habitat. [[character:bill|Bill]] relays their findings that the inhabitants call themselves [[species:snarks|Quinlans]] and the structure is named [[location:topopolis|Heaven’s River]]. The survey turns up little reliable history. [[character:bridget|Bridget]] joins the expedition and decides against cloning despite the time it will take her away from her family. At a virtual moot, [[organization:starfleet|Starfleet]] argues that intervention could harm the inhabitants, then walks out after a remark Bob takes as a threat. Two unnamed replicants from [[location:82-eridani-2|Asgard]] attend as guests. The Borg supply a blueprint for individualized Quinlan [[technology:manny|mannies]], which Bill expects to take about six more months if testing goes well. With [[character:riker|Will]] as backup, the team agrees to try the [[organization:gamers|Gamers]]’ idea of drilling through the shield to reach the elevators. [[character:garfield|Garfield]] takes charge and proposes tracing whoever may have [[character:bender|Bender]]’s matrix or contacting the people who run the habitat. The team plans to start small while the drones widen their search.",
+  "introducing": [
+    {
+      "id": "organization:starfleet",
+      "name": "Starfleet",
+      "first_mentioned": "4.5",
+      "description": "A faction of Bob replicants led by [[character:jeremy|Morlock]]. It seeks a formal commitment to noninterference and advocates ending contact with humans. Its members use virtual uniforms reminiscent of Star Trek.",
+      "current_state": "Its representatives oppose the Heaven’s River expedition at the moot and leave together after a speaker implies the faction may act on its own."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He monitors the survey drones with hardware he installed and coordinates a four-person expedition. He assigns Garfield to try drilling through the habitat’s shield."
+    },
+    {
+      "entity_id": "organization:skippies",
+      "current_state": "Their surveys identify the inhabitants’ name for themselves and the habitat’s name. Hugh sends daily updates as language and customs research advances."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She joins the Quinlan expedition and is asked to help refine the androids’ reflexes. She decides to go herself without making a copy, accepting the time she will spend away from Howard and their children."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He helps plan the Quinlan androids and estimates another six months if functional testing goes well. He favors starting with one expedition team to limit the risk of detection."
+    },
+    {
+      "entity_id": "species:snarks",
+      "name": "Quinlans",
+      "description": "They are stocky, roughly four feet tall, with chestnut fur, a toothed, beaklike snout, forearm skin flaps and a tail that appears to flatten. The flaps and tail suggest adaptations for swimming. The people call themselves Quinlans, an approximate rendering of their own word, which replaces the provisional label Snarks."
+    },
+    {
+      "entity_id": "location:topopolis",
+      "name": "Heaven’s River",
+      "state": "Surveyed settlements cluster near fresh water. Impellers along the level riverbed help maintain the current. Most of the nine entrances appear inactive."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He serves as backup for the planned expedition and expects the survey drones to work their way along the river in both directions."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He leads preparations to test entry through the outer shield. He proposes looking for whoever may have Bender’s matrix or contacting whoever runs the habitat."
+    },
+    {
+      "entity_id": "organization:gamers",
+      "current_state": "Their scenarios yield no workable airlock approach for four androids past the patrol craft. They propose drilling through the outer shield and reaching the elevators from inside."
+    },
+    {
+      "entity_id": "location:eta-leporis-2",
+      "state": "Bob suspects this was the Quinlans’ homeworld. From surviving radiation and evidence of extensive fires, he estimates that it became uninhabitable roughly a few centuries earlier."
+    },
+    {
+      "entity_id": "technology:manny",
+      "description": "A humanoid android, the latest prototype of [[character:bill]]’s 65-year on-and-off Android Project, built under [[character:dexter]] for remote operation with neural feedback: memory-plastic muscles on a carbon-fiber skeleton, hairless and mannequin-like, with pale skin, gray eyes and spotty facial control. Later generations are metal-free: circuitry, including the SCUT interface, is quantum bionics and metamaterials, internal density approximates a biological body, and a fluid circulatory system serves as lubricant, coolant and nanite transport. They also have digestive systems and extensive self-repair, and can be built in non-human forms such as a Quinlan version."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "technology:planetary-exploration-drone",
+    "character:howard",
+    "organization:bobnet",
+    "species:human",
+    "character:hugh",
+    "technology:vr",
+    "technology:jeeves",
+    "location:klown-kar-planet",
+    "technology:subspace-communications",
+    "character:marcus",
+    "character:bender",
+    "location:delta-eridani-4",
+    "character:robert-johansson",
+    "species:others",
+    "location:82-eridani-2",
+    "character:henry-roberts",
+    "technology:autofactory",
+    "character:dr-sheehy",
+    "vessel:boojums",
+    "technology:replicant-matrix"
+  ]
+}

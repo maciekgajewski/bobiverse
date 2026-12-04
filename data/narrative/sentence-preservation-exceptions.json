@@ -558,6 +558,12 @@
       "entity_id": "location:delta-eridani-4",
       "field": "description",
       "reason": "Condensed rewrite under the description-length guideline (Maciej 2026-11-14 22:54, delegated condensation); batch D3 condensation approved by Piotr 2026-11-24 15:05 and 15:45 CET"
+    },
+    {
+      "chapter": "4.12",
+      "entity_id": "species:snarks",
+      "field": "description",
+      "reason": "The name is no longer provisional after the Quinlan reveal."
     }
   ]
 }

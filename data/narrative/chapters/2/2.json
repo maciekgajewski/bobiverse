@@ -17,6 +17,7 @@
     {
       "entity_id": "character:howard",
       "parent_id": "character:charles",
+      "parent_source": "genealogy_supplement",
       "current_state": "Stationed at the L4 point between [[location:vulcan]] and [[location:romulus]], he supports the colony, is overseeing [[technology:ami]] crews building farm donuts, and has put drones on guard after a raptor attack. He is printing four squads of observation drones from [[character:bill]]'s designs, and wants the colonists offloaded quickly so that [[character:bert]] and [[character:ernie]] can head back to [[location:earth]]."
     },
     {

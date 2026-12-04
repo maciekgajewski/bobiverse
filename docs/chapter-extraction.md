@@ -211,11 +211,16 @@ candidate in `data/source/system-candidates.json`.
 
 For an unmapped `star_system`, check the final accumulated state against the runtime
 catalogue: an exact unique match by name, slug, or supported designation must be
-mapped or recorded in the reasoned unmapped-star allowlist. The aliases path is reserved
-but unused until the location schema allows aliases. Remove an allowlist entry
+mapped or recorded in the reasoned unmapped-star allowlist; a location's `aliases` are
+matched too. Remove an allowlist entry
 when the location is mapped; validation also rejects entries for missing or non-system IDs.
 
 ### Identity, names, and ordering
+
+When the book renames an entity (a pre-reveal name, such as a species or a place
+first met under another name), author the new `name` in the update that reveals it
+and keep the earlier name in that entity's `aliases`. Every entity type accepts
+`aliases`.
 
 Resolve `source_mentions` against known entities and aliases. Entity names preserve
 the source's primary surface form. When the source primarily uses an acronym, that
