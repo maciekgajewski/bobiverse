@@ -1,6 +1,6 @@
 # ADR-0039: parent_source provenance for parent_id
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-04
 
 ## Context

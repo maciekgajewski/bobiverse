@@ -2765,12 +2765,13 @@ export type ParentSource = (typeof parentSources)[number];
  */
 export const introductionMetadataKeys = ["id", "parent_source"];
 
-/** An introduction as projected: a clone without its provenance keys. */
+/** An introduction as projected: a clone without its metadata keys. */
 export function projectableIntroduction(
   introduced: NarrativeRecord,
 ): NarrativeRecord {
   const clone = structuredClone(introduced);
-  delete clone.parent_source;
+  for (const key of introductionMetadataKeys)
+    if (key !== "id") delete clone[key];
   return clone;
 }
 
