@@ -1,0 +1,47 @@
+{
+  "chapter": "4.18",
+  "title": "18 - Not Part of the Plan",
+  "date": "2334-06",
+  "location_id": "location:eta-leporis-2",
+  "summary": "[[character:riker|Will]] and [[character:howard|Howard]] take [[species:snarks|Quinlan]] [[technology:manny|androids]] into a canal city on [[location:eta-leporis-2|Quin]] that shows extensive blast damage. Will says the [[organization:skippies|Skippies]]’ analysis of [[character:bridget|Bridget]]’s tissue sample points to a likely engineered virus. The two practice swimming in a canal. When Howard investigates a stronger current, it pulls his android through a tunnel and ejects it above another canal with little water. Will orders a [[technology:suddar|SUDDAR]] sweep, and [[technology:roamers|ROAMers]] retrieve Howard’s damaged android. When Howard asks Will to keep the accident from Bridget, Will uses the request to press for a red ale named after himself.",
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He practices with a Quinlan android and examines damage in a second city on Quin. He keeps clear of the current that sweeps Howard away and sends the cargo drone to retrieve him."
+    },
+    {
+      "entity_id": "character:howard",
+      "current_state": "His Quinlan android needs repairs after a canal current sweeps it through a tunnel and throws it onto a rocky canal bed. Its communications still work, and he asks Will to keep the mishap from Bridget."
+    },
+    {
+      "entity_id": "location:eta-leporis-2",
+      "state": "Explosive damage and disrupted canals mark a second surveyed city on Quin. Rail lines converge there, suggesting it was a major hub. The Skippies’ analysis suggests the virus in Bridget’s earlier sample was engineered."
+    },
+    {
+      "entity_id": "organization:skippies",
+      "current_state": "Their modelling suggests the virus detected in Bridget’s tissue sample from Quin was likely engineered."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:howard",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    }
+  ],
+  "mentions": [
+    "species:snarks",
+    "technology:manny",
+    "character:bridget",
+    "character:bob-replicant",
+    "character:bill",
+    "location:vulcan",
+    "technology:suddar",
+    "technology:roamers"
+  ]
+}

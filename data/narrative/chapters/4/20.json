@@ -1,0 +1,59 @@
+{
+  "chapter": "4.20",
+  "title": "20 - Just in Case",
+  "date": "2334-07",
+  "location_id": "location:eta-cassiopeiae-3",
+  "summary": "At [[location:new-thark|New Thark]], [[character:marcus|Marcus]] asks [[character:maleb|Maleb]], the son of his late friends [[character:kal|Kal]] and [[character:gina|Gina]], to consider precautions in case [[organization:starfleet|Starfleet]] acts on its threats. His information came from [[character:howard|Howard]], who heard about the moot from [[character:riker|Will]]. Maleb explains that [[technology:autofactory|autofactory]] schedules are tightly regulated, but he can give some projects higher priority in response to a threat. Marcus thinks any confrontation outside [[technology:vr|VR]] could have economic consequences for Poseidon. He asks [[technology:guppi-interface|Guppy]] for an update on the audit of the Bobs’ local industrial operations, which sit outside official economic accounting.",
+  "introducing": [
+    {
+      "id": "character:maleb",
+      "name": "Maleb",
+      "species_id": "species:human",
+      "description": "A Poseidon equipment administrator whose parents were [[character:kal|Kal]] and [[character:gina|Gina]]. He has Kal’s large frame and Gina’s Polynesian complexion.",
+      "current_state": "He is growing older and his hair is mostly gray. He has limited discretion over regulated autofactory schedules and says a real threat would give him room to advance a few projects."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:marcus",
+      "current_state": "He misses Kal and Gina and has made few new friends. After asking Maleb to consider precautions, he seeks a progress report on the audit of the Bobs’ Poseidon operations and expects to get involved soon."
+    },
+    {
+      "entity_id": "character:kal",
+      "current_state": "Marcus recalls him as a close friend from Poseidon’s early days. Kal died well before Marcus’s meeting with Maleb."
+    },
+    {
+      "entity_id": "character:gina",
+      "current_state": "Marcus recalls her as a close friend from Poseidon’s early days. Gina died well before Marcus’s meeting with Maleb."
+    },
+    {
+      "entity_id": "location:new-thark",
+      "state": "Maleb meets Marcus in his office. A windowed common area looks out through the dome, and a grassy ring surrounds the city."
+    },
+    {
+      "entity_id": "location:eta-cassiopeiae-3",
+      "state": "Cities generally own and control the mats, which now serve industry and farming and have few residents. Defenses keep ocean predators away, changing how mat ecosystems develop. The Bobs still operate substantial industry outside official economic accounting."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:marcus",
+      "role": "lead",
+      "location_id": "location:eta-cassiopeiae-3"
+    },
+    {
+      "character_id": "character:maleb",
+      "role": "other",
+      "location_id": "location:new-thark"
+    }
+  ],
+  "mentions": [
+    "character:howard",
+    "character:riker",
+    "organization:starfleet",
+    "technology:autofactory",
+    "technology:vr",
+    "character:bridget",
+    "technology:guppi-interface"
+  ]
+}

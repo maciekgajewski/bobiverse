@@ -1,0 +1,85 @@
+{
+  "chapter": "4.15",
+  "title": "15 - Functional Testing",
+  "date": "2334-05",
+  "location_id": "location:eta-leporis-2",
+  "summary": "[[character:bob-replicant|Bob]] and [[character:bridget|Bridget]] test their [[species:snarks|Quinlan]] [[technology:manny|androids]] in a deserted canal city on [[location:eta-leporis-2|Quin]]. Bridget examines a body in a government office. The anatomy agrees with earlier scans, and she sends evidence of substantial viral residue to the [[organization:skippies|Skippies]] for analysis. On [[character:bill|Bill]]’s suggestion, the two try swimming in a canal before returning to the carrier. At the debrief, [[character:riker|Will]] welcomes the chance to practice on Quin. Bridget doubts that observation alone will teach them much more. The [[organization:gamers|Gamers]] have finished the entry tunnel and enlarged the foyer hatch on [[location:topopolis|Heaven’s River]]. The team plans to start production after [[character:garfield|Garfield]] tests how the androids’ circulatory system holds up in vacuum.",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He tests a Quinlan android on foot and in a canal on Quin, then returns to the carrier to park the trial units with Bridget."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "Her autopsy on Quin agrees with earlier anatomical scans and reveals substantial viral residue, which she documents for the Skippies. She also tests a Quinlan android’s swimming controls."
+    },
+    {
+      "entity_id": "location:eta-leporis-2",
+      "state": "Bob and Bridget test androids in an abandoned canal city with dead greenery and partially submerged boats. The government building they enter shows little deterioration, and Bridget finds a body at a desk."
+    },
+    {
+      "entity_id": "organization:skippies",
+      "current_state": "They are surveying Quin by drone and aim to build a virtual globe of its infrastructure. They offer to analyze Bridget’s findings by simulation if the data are detailed enough. Their observation of Heaven’s River continues as spy drones range farther afield."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He finds software glitches in the trial footage and asks Garfield to check whether the androids’ new circulatory system can withstand vacuum."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He takes on the vacuum trial of the Quinlan androids before production begins."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He welcomes Bridget’s suggestion to practice piloting a Quinlan android on Quin. He expects the group can stay undetected inside Heaven’s River if they leave its equipment undisturbed."
+    },
+    {
+      "entity_id": "organization:gamers",
+      "current_state": "They have finished the entry tunnel and widened the foyer hatch to admit the Quinlan androids."
+    },
+    {
+      "entity_id": "location:topopolis",
+      "state": "The entry tunnel is complete and the foyer hatch now fits the androids. Bill reports no sign that the expedition’s work there has been detected."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    }
+  ],
+  "mentions": [
+    "species:snarks",
+    "technology:manny",
+    "location:delta-eridani-4",
+    "technology:roamers",
+    "character:mario",
+    "species:others",
+    "technology:suddar",
+    "technology:planetary-exploration-drone",
+    "character:hugh",
+    "character:howard",
+    "location:eta-cassiopeiae-3"
+  ]
+}

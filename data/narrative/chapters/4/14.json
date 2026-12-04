@@ -1,0 +1,97 @@
+{
+  "chapter": "4.14",
+  "title": "14 - Council of War",
+  "date": "2334-04",
+  "location_id": "location:eta-leporis",
+  "summary": "[[character:bob-replicant|Bob]] convenes the expedition and its support team in [[technology:vr|VR]]. [[character:locutus|Locutus]] says the completed [[technology:manny|androids]] need field trials. [[character:bridget|Bridget]] proposes calling the devastated Quinlan homeworld [[location:eta-leporis-2|Quin]] and worries that equipment tested there could carry contamination into [[location:topopolis|Heaven’s River]]. The group backs [[character:bill|Bill]]’s plan to leave one or two trial units on Quin, with a [[technology:3d-printers|printer]] for testing fixes locally. [[character:gandalf|Gandalf]] rules out using [[technology:spin-transfer|Spin Transfer]] covertly and proposes bringing in the androids singly in [[technology:mining-drones|mining drones]]. [[character:garfield|Garfield]] worries about the risk to each traveler, while Bill expects little damage to the habitat if a drone crashes. The party will imitate a typical four-person [[species:snarks|Quinlan]] travel group, with a fifth android held in reserve. [[character:hugh|Hugh]] expects their language skills to suffice despite gaps in regional usage. Gandalf calls for tunneling to begin immediately, with miners and [[technology:roamers|ROAMers]].",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He coordinates field tests and preparations for covert entry into Heaven’s River. He asks for a spare android in case the four-person party loses one."
+    },
+    {
+      "entity_id": "character:locutus",
+      "current_state": "His team has the expedition androids ready for field trials. He proposes sending a small printer and service equipment to Quin so the trial units can be modified on site."
+    },
+    {
+      "entity_id": "location:eta-leporis-2",
+      "name": "Quin",
+      "state": "The expedition identifies the devastated planet as the Quinlan homeworld and plans to leave its trial androids there. Bridget cites signs of nuclear attacks and orbital strikes and raises the possibility of contamination."
+    },
+    {
+      "entity_id": "species:snarks",
+      "homeworld_id": "location:eta-leporis-2"
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He recommends leaving one or two field-test units on Quin and fabricating replacements. He expects the habitat to suffer little damage if a transport drone crashes."
+    },
+    {
+      "entity_id": "character:gandalf",
+      "current_state": "He plans to bring the androids in one per mining drone and bypass the cargo bay by tunneling. He says the excavation needs to start immediately."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He suggests testing on Quin and objects that bringing androids in individually increases the risk of losing a member of the expedition."
+    },
+    {
+      "entity_id": "location:topopolis",
+      "state": "Bill estimates that its layered shell material is about 50 percent stronger by weight than their hull material. He expects a crash to leave little more than a crater on the inside of the outer shell."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She flags the risk of bringing contamination from Quin into Heaven’s River. She wants a four-person party to match the local travel custom and accepts a spare android."
+    },
+    {
+      "entity_id": "character:hugh",
+      "current_state": "He expects their grasp of Quinlan speech to avoid raising suspicion. Regional differences and gaps in their knowledge of idioms remain."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:gandalf",
+      "role": "other"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other"
+    },
+    {
+      "character_id": "character:locutus",
+      "role": "other"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "technology:manny",
+    "technology:3d-printers",
+    "technology:spin-transfer",
+    "technology:mining-drones",
+    "technology:roamers"
+  ]
+}

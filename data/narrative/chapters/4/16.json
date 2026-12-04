@@ -1,0 +1,81 @@
+{
+  "chapter": "4.16",
+  "title": "16 - Human Replicant Reserve",
+  "date": "2334-05",
+  "location_id": "location:82-eridani-2-moon-02",
+  "summary": "[[character:riker|Will]] visits [[character:steven-gilligan|Steven Gilligan]] in [[technology:vr|VR]] to get his assessment of scans of [[location:topopolis|Heaven’s River]]. Gilligan identifies what may be a long-distance rail system and suggests the hollow mountains conceal service equipment. He finds four rivers running in opposing pairs and describes how the habitat generates electricity while shedding heat. Will agrees to share the scans for teaching. Gilligan says his use of an [[technology:manny|android]] to lecture draws protests. Will then visits [[character:howard|Howard]] and [[character:bridget|Bridget]] through a generic android while Bridget works on a [[technology:canvas|Canvas]]. Howard explains public android storage and the currency tied to [[technology:autofactory|autofactory]] time. The couple fund research into letting living people operate androids. Howard says it already works in the lab and hopes wider access will ease hostility toward replicants.",
+  "introducing": [
+    {
+      "id": "location:vulcan-post-life-arcology",
+      "name": "Vulcan Post-Life Arcology",
+      "kind": "locale",
+      "first_mentioned": "4.9",
+      "map_status": "unmapped",
+      "description": "A community of human replicants based aboard a station orbiting in [[location:omicron2-eridani|Omicron² Eridani]], just inward of the system’s Oort cloud.",
+      "state": "The arcology has about 200 members, most of them wealthy or prominent."
+    },
+    {
+      "id": "character:steven-gilligan",
+      "name": "Steven Gilligan",
+      "species_id": "species:human",
+      "description": "An artificial habitat specialist who became a replicant after his biological death. He formerly led an academic department at [[location:vulcan|Vulcan]]’s University of Landing, where he now guest lectures through a custom [[technology:manny|android]].",
+      "current_state": "He advises Will on Heaven’s River and asks to use the scans in class. Protests over his teaching continue, and the university says it would consider replacing him if it found a comparably qualified candidate."
+    },
+    {
+      "id": "technology:canvas",
+      "name": "Canvas",
+      "first_mentioned": "3.62",
+      "description": "A computer with a midair holographic display that responds to touch and presents both flat and three-dimensional content."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He asks Gilligan to interpret the habitat scans and promises to keep him informed. Feeling out of touch with human society, he visits Howard and Bridget and learns about their work on human control of androids."
+    },
+    {
+      "entity_id": "location:topopolis",
+      "state": "Gilligan identifies two pairs of rivers flowing in opposite directions and heat exchangers that generate electricity before heat is radiated into space. He sees signs of long-distance rail and suspects equipment is housed in the hollow mountains."
+    },
+    {
+      "entity_id": "character:howard",
+      "current_state": "He and Bridget fund research into android control for living people. He reports success in the lab despite unresolved problems and hopes the work will reduce hostility toward android users."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She and Howard fund research to let living people operate android bodies."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:steven-gilligan",
+      "role": "other",
+      "location_id": "location:vulcan-post-life-arcology"
+    },
+    {
+      "character_id": "character:howard",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    }
+  ],
+  "mentions": [
+    "location:vulcan",
+    "technology:manny",
+    "character:bob-replicant",
+    "location:omicron2-eridani",
+    "technology:vr",
+    "species:snarks",
+    "technology:autofactory",
+    "character:rosie"
+  ]
+}
