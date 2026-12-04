@@ -1,0 +1,91 @@
+{
+  "chapter": "4.8",
+  "title": "8 - Survey Results",
+  "summary": "A scout carrier reaches [[location:eta-leporis-2|Planet Boojum]] and finds irradiated blast sites, impact craters and no visible surviving vegetation. [[character:bob-replicant|Bob]] has [[technology:guppi-interface|GUPPI]] archive the survey and keep the carrier in orbit after recovering its scouts. Overlapping [[technology:suddar|SUDDAR]] scans of the [[location:topopolis|topopolis]] reveal a rotating habitat with a branching river and a people [[character:garfield|Garfield]] provisionally names the [[species:snarks|Snarks]]. The habitat produces the same gravity as the second planet, which Bob takes to be the builders’ old home. The team sees mostly wooden-looking villages and an apparently sealed interior exit. A week of further surveying finds only preindustrial communities in the areas scanned. To pursue [[character:bender|Bender]], Bob and [[character:bill|Bill]] solicit volunteers at a [[technology:vr|virtual]] moot for covert entry, android design, more survey work, and language and culture study. The Skippies agree to analyze the language and think surface vibrations might supply some speech samples. Starfleet stays silent. The [[organization:gamers|Gamers]] volunteer for the entry work. After scouts find regular traffic at the busiest of nine comparable entrances, Garfield proposes riding in unnoticed on a [[vessel:boojums|Boojum]] with a concealed drone.",
+  "date": "2333-07",
+  "location_id": "location:eta-leporis",
+  "introducing": [
+    {
+      "id": "species:snarks",
+      "name": "Snarks",
+      "description": "A provisional name for the people of Eta Leporis’s topopolis. They are stocky, roughly four feet tall, with chestnut fur, a toothed, beaklike snout, forearm skin flaps and a tail that appears to flatten. The flaps and tail suggest adaptations for swimming."
+    },
+    {
+      "id": "organization:gamers",
+      "name": "Gamers",
+      "first_mentioned": "4.1",
+      "description": "Gandalf’s group of Bobs organizes role-playing campaigns in VR, with Ferb designing campaigns. The group is especially interested in Dungeons & Dragons.",
+      "current_state": "They volunteer to work on covert entry to the topopolis. Garfield outlines a plan to send in a concealed drone on a patrol craft if it can attach undetected."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "location:eta-leporis-2",
+      "name": "Planet Boojum",
+      "surface_gravity_g": 0.86,
+      "visual_description": "Dark blast scars and impact craters mark the surface. Broad stretches of burned terrain show no visible regrowth.",
+      "state": "Scouts find radiation consistent with nuclear strikes and craters indicating bombardment from orbit. No nuclear winter or living vegetation is apparent. Bob suspects this was the habitat builders’ homeworld."
+    },
+    {
+      "entity_id": "location:topopolis",
+      "state": "A stationary shield surrounds a rotating habitat at 0.86 g. Mountain rings divide its river landscape into sections about 560 miles long. Scouts see only preindustrial settlements in the areas surveyed. One interior exit appears sealed. Nine comparable entrances are identified."
+    },
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He coordinates surveys and recruits help studying the topopolis and its inhabitants. He weighs covert entry as a way to continue looking for Bender."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He helps interpret the habitat scans and recruits volunteers at the moot. He cautions Bob against assuming Starfleet will let the project proceed unchallenged."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He proposes attaching a concealed drone to a patrol craft during a scheduled traffic cycle, if it can latch on undetected. He plans a safeguard that would destroy the drone if needed."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He helps interpret the habitat survey and argues that relying on spy drones alone would constrain the search for Bender and make it hard to question the locals."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:spike",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    }
+  ],
+  "mentions": [
+    "vessel:boojums",
+    "species:others",
+    "technology:guppi-interface",
+    "technology:suddar",
+    "character:jacques",
+    "species:pav",
+    "character:bender",
+    "species:human",
+    "technology:vr",
+    "character:robert-johansson",
+    "technology:jeeves",
+    "character:hal"
+  ]
+}

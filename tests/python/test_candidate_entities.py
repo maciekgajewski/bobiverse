@@ -89,7 +89,25 @@ class CandidateValidationTest(unittest.TestCase):
         self.assertTrue(cand.catalogued("2.77", books))
         self.assertFalse(cand.catalogued("2.78", books))
         self.assertFalse(cand.catalogued("3.1", books))
-        self.assertFalse(cand.catalogued("2.77", {"2": {"title": "Fixture Two"}}))
+
+    def test_catalogued_treats_missing_chapter_count_as_no_upper_bound(self) -> None:
+        books = {"4": {"title": "Fixture Four"}}
+        self.assertTrue(cand.catalogued("4.1", books))
+        self.assertTrue(cand.catalogued("4.10", books))
+        self.assertTrue(cand.catalogued("4.99", books))
+        self.assertFalse(cand.catalogued("3.1", books))
+        self.assertFalse(cand.catalogued("4.1", {"4": "Fixture Four"}))
+
+    def test_catalogued_treats_explicit_none_chapter_count_as_no_upper_bound(self) -> None:
+        books = {"4": {"title": "Fixture Four", "chapter_count": None}}
+        self.assertTrue(cand.catalogued("4.1", books))
+        self.assertTrue(cand.catalogued("4.10", books))
+        self.assertTrue(cand.catalogued("4.99", books))
+
+    def test_catalogued_treats_zero_chapter_count_as_a_bound(self) -> None:
+        books = {"4": {"title": "Fixture Four", "chapter_count": 0}}
+        self.assertFalse(cand.catalogued("4.1", books))
+        self.assertFalse(cand.catalogued("4.99", books))
 
     def test_rejects_schema_violations(self) -> None:
         self.assertTrue(self.errors(candidate(id="dana")))

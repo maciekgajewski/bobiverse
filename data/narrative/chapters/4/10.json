@@ -1,0 +1,45 @@
+{
+  "chapter": "4.10",
+  "title": "10 - Things are Coming Together",
+  "date": "2333-09",
+  "location_id": "location:hip-84051",
+  "summary": "Between star systems, [[character:herschel|Herschel]] tells [[character:neil|Neil]] that Ever Onward has roughly 15,000 members. He sees the interest as a response to politics on [[location:romulus|Romulus]], where Neil says [[organization:free-american-independent-theocratic-hegemony|FAITH]] still seeks influence. Herschel doubts that everyone who signed up intends to emigrate. Frustrated by what he sees as the Bobs’ inward focus, he proposes using the refined stock from the [[species:pav|Pav]] deal to mass-produce Heaven vessels aboard their freighter. Remotely directed [[technology:ami|AMI]] scouts could survey systems along the way for a world suitable for a [[species:human|human]] colony, adapting a tactic from the [[event:others-attack-on-sol|defense of Sol]]. Neil likens the idea of continuing afterward to [[character:icarus|Icarus]] and [[character:daedalus|Daedalus]]’s outward journey, then suggests contacting the society. Herschel begins drafting a message.",
+  "updates": [
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He wants the colony voyage to double as a scouting expedition. He proposes building AMI-piloted ships from their refined stock and begins writing to the prospective settlers’ society."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He questions how the colony fits into Herschel’s expanded scouting proposal and suggests contacting Ever Onward."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "Its refined stock from the Pav deal could support extended travel. Herschel wants to add manufacturing capacity to build and deploy scout vessels along the way."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:hip-84051"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:hip-84051"
+    }
+  ],
+  "mentions": [
+    "location:romulus",
+    "organization:free-american-independent-theocratic-hegemony",
+    "character:riker",
+    "location:82-eridani-2-moon-02",
+    "character:icarus",
+    "character:daedalus",
+    "species:human",
+    "species:pav",
+    "technology:ami",
+    "event:others-attack-on-sol"
+  ]
+}

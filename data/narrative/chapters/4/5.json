@@ -1,0 +1,68 @@
+{
+  "chapter": "4.5",
+  "title": "5 - Investigation",
+  "date": "2332-11",
+  "location_id": "location:eta-leporis",
+  "summary": "[[character:bob-replicant|Bob]] posts scouts to watch for [[vessel:boojums|Boojums]] and sends [[technology:roamers]] through the wreck of [[character:bender|Bender]]’s ship. An explosion tore it apart from within, possibly after a laser disabled the reactor controls. The armored enclosure looks intact, but someone appears to have carefully extracted the [[technology:replicant-matrix|matrix]] and its interface hardware. Bob fears whoever took the hardware may try to revive Bender for study. He publishes the news while planning a cautious return to his factory. [[character:luke]], [[character:marvin]], and [[character:bill]] join him in [[technology:vr|VR]]. Bob considers tracking the patrol craft to their source and using [[technology:suddar|SUDDAR]] to look for Bender’s matrix. Bob leaves open the possibility of a raid, but Bill urges him to learn more before escalating. He also explains that Morlock’s faction, now nicknamed Starfleet, wants a formal commitment to noninterference and an end to contact with humans. The Skippies, who are trying to build a Matryoshka Brain, also favor cutting off contact because they believe humans impede replicant progress.",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He confirms the wreck is Bender’s ship and reports that its matrix and interface hardware are missing. He plans a cautious return to his factory and considers tracing the patrol craft to their source."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "Still missing. Bob finds his ship broken apart by an internal explosion. The matrix and its interface hardware appear to have been carefully removed from an apparently intact armored enclosure."
+    },
+    {
+      "entity_id": "location:eta-leporis",
+      "state": "Bob operates an orbital factory and relay on the outskirts. He finds Bender’s wreck drifting away from the system. The matrix and its interface hardware are missing."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He urges Bob to investigate further before escalating and explains how Starfleet seeks a noninterference declaration and why the Skippies also oppose contact with humans."
+    },
+    {
+      "entity_id": "character:jeremy",
+      "current_state": "Bill identifies Morlock and his associates as the group nicknamed Starfleet, which seeks a formal noninterference declaration and opposes continued contact with humans."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:luke",
+      "role": "other",
+      "location_id": "location:kappa-ceti"
+    },
+    {
+      "character_id": "character:marvin",
+      "role": "other",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    }
+  ],
+  "mentions": [
+    "technology:roamers",
+    "vessel:boojums",
+    "character:ernesto-medeiros",
+    "location:epsilon-eridani",
+    "technology:replicant-matrix",
+    "vessel:serra-do-mar",
+    "organization:brazilian-empire",
+    "technology:vr",
+    "character:homer",
+    "technology:autofactory",
+    "character:riker",
+    "technology:jeeves",
+    "technology:suddar",
+    "species:human",
+    "character:robert-johansson"
+  ]
+}
