@@ -1,6 +1,6 @@
 # BOB-20261204-6ZZE3V: optional book part labels
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-04
 
@@ -61,3 +61,7 @@ The fast checks (`format:check`, `lint`, `typecheck`, `npm test`, `data:validate
 `narrative:validate`, `data:test`, `build`, `git diff --check`,
 `python3 scripts/tasks.py check`), `tests/e2e/chapter-links.spec.ts` on Chromium,
 then the full e2e and CSP suites.
+
+## Log
+
+- 2026-12-04: implemented on `bob-20261204-chapter-part`. Independent review approved `c77b337` and asked for a chapter-card illustration alt-text test (Part in the alt) and an `assertBookParts` case where only `number` repeats. Those tests are added. Status is Done; landing on master follows this fold-in.

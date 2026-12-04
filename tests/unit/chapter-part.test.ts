@@ -77,6 +77,14 @@ describe("books.json parts", () => {
     ).toThrow(/parts must increase/);
     expect(() =>
       validateNarrativeCorpus(
+        withParts([
+          { number: 1, first_chapter: 1 },
+          { number: 1, first_chapter: 3 },
+        ]),
+      ),
+    ).toThrow(/parts must increase/);
+    expect(() =>
+      validateNarrativeCorpus(
         withParts(
           [
             { number: 1, first_chapter: 1 },

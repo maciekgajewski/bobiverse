@@ -1,4 +1,4 @@
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ObjectInspector } from "../../src/components/ObjectInspector";
 import type {
@@ -68,5 +68,37 @@ describe("chapter card part label", () => {
     expect(
       container.querySelector(".chapter-seq-eyebrow-word"),
     ).toHaveTextContent("Chapter");
+  });
+
+  it("includes the part in the illustration alternative text", () => {
+    render(
+      <ObjectInspector
+        selection={{ kind: "chapter", id: "4.3" }}
+        narrativeItem={null}
+        chapterDetail={{
+          ...detail(2),
+          title: "3",
+          pictureId: "asset:fixture-chapter",
+        }}
+        world={world}
+        systems={[]}
+        assets={{
+          assets: [
+            {
+              id: "asset:fixture-chapter",
+              path: "assets/fixture-chapter.webp",
+              role: "illustration",
+              source: "Test-only chapter illustration.",
+            },
+          ],
+        }}
+        onSelect={() => {}}
+      />,
+    );
+    expect(
+      screen.getByRole("img", {
+        name: "Illustration for Book 4, Part 2, Chapter 3",
+      }),
+    ).toBeInTheDocument();
   });
 });
