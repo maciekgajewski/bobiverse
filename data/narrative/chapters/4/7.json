@@ -1,0 +1,48 @@
+{
+  "chapter": "4.7",
+  "title": "7 - Looking Forward",
+  "summary": "[[character:riker|Will]] finds a specialist who could help him understand the [[location:topopolis|topopolis]], but the expert died, arranged for replication, and is now hard to reach after returning to work. Will sets the search aside and visits [[character:conan|Conan]], the Bobs’ representative in [[location:omicron2-eridani|Omicron² Eridani]], in a [[technology:vr|virtual]] treehouse modeled on the forests of [[location:vulcan|Vulcan]]. Concerned about the growing influence of [[organization:free-american-independent-theocratic-hegemony|FAITH]] on [[location:romulus|Romulus]], Will asks Conan to set up and run a society for people who want to leave the system. He wants to help as many relatives as possible emigrate, while welcoming others. Conan says he has time after cutting back on public appearances and warns that FAITH could gain enough influence to obstruct departure. Will believes constitutional guarantees and agreements signed with him on Earth protect the colonists’ right to leave. He asks what assets the Bobs still control in the system, and Conan brings up a graphic.",
+  "date": "2333-06",
+  "location_id": "location:82-eridani-2-moon-02",
+  "introducing": [
+    {
+      "id": "character:conan",
+      "name": "Conan",
+      "replicant_of": "character:robert-johansson",
+      "description": "A Bob descended from [[character:riker|Will]] who represents the Bobs in Omicron² Eridani. He sees the post as largely diplomatic now that the colonies manage without Bob assistance.",
+      "current_state": "He has cut back on public appearances amid hostility toward Bobs and has time to help with Will’s proposed emigration society. He warns that FAITH could gain enough influence to interfere with departure."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He has located a topopolis specialist whose replicant is hard to reach. Worried about FAITH’s growing influence on Romulus, he asks Conan to organize an emigration society open to his family and others."
+    },
+    {
+      "entity_id": "location:vulcan",
+      "state": "The colony no longer depends on Bob assistance. The Cupid Bugs are extinct, but Will considers the remaining wildlife dangerous to people without protective suits."
+    },
+    {
+      "entity_id": "location:romulus",
+      "state": "The colony no longer depends on Bob assistance. Will says FAITH’s influence has grown over roughly two decades, and Conan reports hostility toward the Bobs."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:conan",
+      "role": "other",
+      "location_id": "location:omicron2-eridani"
+    }
+  ],
+  "mentions": [
+    "location:topopolis",
+    "technology:vr",
+    "organization:free-american-independent-theocratic-hegemony",
+    "character:howard"
+  ]
+}

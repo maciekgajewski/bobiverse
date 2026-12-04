@@ -8,6 +8,7 @@
     {
       "id": "character:dexter",
       "name": "Dexter",
+      "parent_id": "character:charles",
       "replicant_of": "character:robert-johansson",
       "description": "A Bob who escorted the colony ship Exodus-7 to [[location:vulcan]] and stayed on there as resident Bob at [[character:howard]]'s invitation.",
       "current_state": "At [[location:omicron2-eridani]], he takes over from [[character:howard]] as resident Bob for [[location:vulcan]], ready to step in after reading Howard's detailed blog. Visiting Howard in VR, he teases him about joining the Foreign Legion."
