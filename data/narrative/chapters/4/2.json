@@ -19,6 +19,10 @@
       "map_status": "unmapped",
       "origin_location_id": "location:delta-eridani",
       "destination_location_id": "location:eta-leporis",
+      "initial_destination_location_id": "location:gamma-leporis-a",
+      "course_change": {
+        "turn": "early"
+      },
       "description": "[[character:bob-replicant|Bob]]'s search voyage from [[location:delta-eridani]], begun in January 2296 along [[character:bender|Bender]]'s presumed route toward [[location:gamma-leporis-a]] and redirected early to [[location:eta-leporis]].",
       "state": "GUPPI estimates about 35 years to Eta Leporis, including the time needed to turn."
     }
@@ -76,7 +80,6 @@
     "technology:subspace-communications",
     "character:victor",
     "character:robert-johansson",
-    "location:gamma-leporis-a",
     "location:earth",
     "species:human",
     "technology:autofactory",
