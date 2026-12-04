@@ -1,0 +1,103 @@
+{
+  "chapter": "4.17",
+  "title": "17 - First Day in Heaven’s River",
+  "date": "2334-06",
+  "location_id": "location:topopolis",
+  "summary": "Under [[character:gandalf|Gandalf]]’s direction, [[character:bob-replicant|Bob]] and the expedition enter [[location:topopolis|Heaven’s River]] in [[species:snarks|Quinlan]] [[technology:manny|androids]]. Mining drones ferry them across to the rotating shell individually. They bypass the sealed station entrance, and [[character:riker|Will]] conceals the reserve android at the access tunnel while the other four swim downstream to [[location:garacks-spine|Garack’s Spine]]. Bob tells an officer that the group is traveling on sabbat. [[character:bridget|Bridget]] fends off a brawler, and [[character:garfield|Garfield]] negotiates a room for the week. Back in [[technology:vr|VR]], the team discusses starting with local records and contacts. A systematic scan for [[character:bender|Bender]] would take more than 150 years even under favorable assumptions for a large parallel search, while [[character:hugh|Hugh]] estimates that seeking contacts could give them better than even odds of a lead within a decade.",
+  "introducing": [
+    {
+      "id": "location:garacks-spine",
+      "name": "Garack’s Spine",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "located_on",
+      "description": "A Quinlan village on the Arcadia River, generally called Garack by residents. It has docks for swimmers and lodging and eateries for itinerant visitors. Roads connect places within the settlement, which has no canals.",
+      "state": "Bob’s party takes a shared room near the docks. A local officer tells them that longer stays require registration with the magistrate."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He speaks for the expedition while posing as a traveler in Garack. He wants to learn who runs the habitat without exposing the team and keeps the search for Bender as its priority."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She coaches the team in Quinlan speech and behavior. She wants to consult local written records before the party starts questioning residents."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He has secured a room for the four travelers in Garack. He cites the team’s simulation to explain why searching the habitat by scan is impractical."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He wants the Skippies’ help interpreting the artificial sky. He favors investigating local contacts and relays Hugh’s estimate of the odds."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He parks the reserve android to conceal the access tunnel. He monitors the expedition and remains available to relieve another operator."
+    },
+    {
+      "entity_id": "character:gandalf",
+      "current_state": "He directs the covert entry and supervises the individual drone crossings. He monitors the expedition’s feeds after it passes the airlock."
+    },
+    {
+      "entity_id": "organization:gamers",
+      "current_state": "Their concealed route admits five androids to the habitat. Excavation drones substitute for the transfer capsules because using the elevator might trigger alarms."
+    },
+    {
+      "entity_id": "location:topopolis",
+      "state": "The expedition reaches the inhabited interior through the station’s concealed exit. The public door is welded shut. Within sight of the station are weather, roaming wildlife and a branching river landscape beneath an artificial sky."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:gandalf",
+      "role": "other"
+    }
+  ],
+  "mentions": [
+    "technology:manny",
+    "vessel:boojums",
+    "technology:roamers",
+    "species:snarks",
+    "technology:subspace-communications",
+    "technology:spin-transfer",
+    "technology:mining-drones",
+    "technology:planetary-exploration-drone",
+    "organization:skippies",
+    "technology:suddar",
+    "character:howard",
+    "location:eta-leporis-2",
+    "character:hugh",
+    "species:human",
+    "technology:vr",
+    "technology:ami",
+    "technology:jeeves",
+    "character:bender"
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "chapter": "4.11",
+  "title": "11 - Breaking In",
+  "date": "2333-10",
+  "location_id": "location:eta-leporis",
+  "summary": "From a virtual moot, [[character:bob-replicant|Bob]] watches as the [[organization:gamers|Gamers]] hide drones inside returning [[vessel:boojums|Boojums]] and ride into an automated dock on the [[location:topopolis|topopolis]]. [[character:bill|Bill]] suspects the patrol craft follow fixed scripts. Bob detects packetized radio traffic but no SCUT. The drones slip past maintenance equipment and use a service passage to reach [[technology:spin-transfer|Spin Transfer]]. [[character:gandalf|Gandalf]] flies the first drone across the gap, matching the inner shell’s rotation. The others follow, and the team works around the airlock sensors and takes the stairs to the station foyer. To avoid the monitored exit, they tunnel to a spot [[character:garfield|Garfield]] identifies near the station. Gandalf launches camouflaged spy drones to gather audio and supplement the [[organization:skippies|Skippies]]’ scans. Bob wonders how the habitat’s controller enforces technological limits on the [[species:snarks|Snarks]].",
+  "introducing": [
+    {
+      "id": "technology:spin-transfer",
+      "name": "Spin Transfer",
+      "first_mentioned": "4.8",
+      "description": "A magnetic rail system for passing transport capsules between the stationary shield and the rotating habitat of the [[location:topopolis|topopolis]]. The rails are designed to synchronize capsule speed with the habitat for transfer to one of four evenly spaced stations."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He monitors the Gamers’ entry and the launch of spy drones inside the habitat. He wants to learn how the controller restricts local technology and worries the drones could be detected."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He coordinates the drones’ approach to the patrol craft and suspects the habitat relies on automated security reporting."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He identifies a route to the surface near the station that avoids the monitored entrance. He reports that the spy drones have launched."
+    },
+    {
+      "entity_id": "character:gandalf",
+      "current_state": "He pilots the first drone across to the rotating shell, leads the team through the airlock and sends reconnaissance drones into the inhabited interior."
+    },
+    {
+      "entity_id": "organization:gamers",
+      "current_state": "Their drones enter aboard returning patrol craft, reach the rotating shell and tunnel out of the station to deploy reconnaissance drones inside the habitat."
+    },
+    {
+      "entity_id": "location:topopolis",
+      "state": "Scouts find an automated exterior dock in the stationary shield, which is about 100 yards thick. They cross to the rotating habitat and send camouflaged spy drones out from an inner transfer station."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:gandalf",
+      "role": "other"
+    }
+  ],
+  "mentions": [
+    "species:snarks",
+    "organization:bobnet",
+    "vessel:boojums",
+    "technology:ami",
+    "technology:vr",
+    "technology:subspace-communications",
+    "species:others",
+    "organization:brazilian-empire",
+    "technology:suddar",
+    "technology:roamers",
+    "technology:planetary-exploration-drone",
+    "species:delta-eridani-natives",
+    "character:jacques",
+    "species:pav",
+    "organization:skippies"
+  ]
+}

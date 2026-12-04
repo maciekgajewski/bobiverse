@@ -1,0 +1,88 @@
+{
+  "chapter": "4.19",
+  "title": "19 - You Did What?",
+  "date": "2334-06",
+  "location_id": "location:garacks-spine",
+  "summary": "[[character:bob-replicant|Bob]] and [[character:bill|Bill]] watch the artificial sunrise. [[character:riker|Will]] explains that projectors along the axis of [[location:topopolis|Heaven’s River]] veil the central cylinder and deepen the blue of the sky. At breakfast Bob overhears two [[species:snarks|Quinlans]] discussing groups of newcomers, only some of whom are on sabbat, and wondering whether the arrivals were scattered. A cart driver mistakes Bob for a thief, and a constable calls on bystanders for help when Bob evades his baton. Bob dives into the [[location:arcadia-river|river]], and the four explorers regroup downstream. [[character:garfield|Garfield]] reports that some residents seem aware of technology they cannot access. The team switches its English discussions to intercom and stops on the bank after dark. In [[technology:vr|VR]], Will reports that the [[organization:skippies|Skippies]]’ records suggest scattering can happen to individuals or large groups and is regarded as harmful. Its meaning and any connection to [[character:bender|Bender]] remain unclear.",
+  "introducing": [
+    {
+      "id": "location:arcadia-river",
+      "name": "Arcadia River",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "located_on",
+      "first_mentioned": "4.17",
+      "description": "A waterway inside Heaven’s River that passes Garack’s Spine. Swimmers can enter from the village docks, and the river carries both sailing boats and craft driven by animals.",
+      "state": "Bob enters from the docks to escape pursuit. The explorers regroup downstream and float together in a slow current."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He overhears talk of newcomers and scattering, escapes a constable and a crowd by swimming away, and rejoins the party downstream. He directs the team to hold English discussions over intercom."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He suspects the artificial sun’s light is confined to a limited range. He sets a downstream rendezvous and asks Bob to conceal his android’s enhanced abilities during the escape."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He identifies hologram projectors from habitat scans. He searches the Skippies’ database and finds that scattering appears adverse and can affect single people or large groups, although he finds no clear definition."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She reports seeing several fights in Garack and agrees with Bill that the residents seem quick to anger. She backs the immediate switch to intercom for English discussions."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He visits a bookstore before the team leaves Garack. He observes that some residents know about more advanced technology but lack access and seem reluctant to discuss it."
+    },
+    {
+      "entity_id": "location:topopolis",
+      "state": "Its artificial sun provides light and warmth as it travels along the axis on a 21-hour day. Will identifies projectors that use a faint hologram to hide the axis and make the sky appear bluer. Bridget reports large herbivores and predators in the habitat."
+    },
+    {
+      "entity_id": "location:garacks-spine",
+      "state": "A cart driver accuses Bob of theft after he peers into a wagon. A constable calls on bystanders to help seize him. The expedition leaves the village and regroups downstream."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "technology:manny",
+    "species:snarks",
+    "technology:ami",
+    "species:pav",
+    "technology:suddar",
+    "technology:vr",
+    "character:bender",
+    "organization:skippies",
+    "character:fred",
+    "species:delta-eridani-natives"
+  ]
+}
