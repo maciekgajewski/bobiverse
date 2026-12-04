@@ -6,7 +6,7 @@ Last updated: 2026-12-04
 
 ## Objective and user-visible outcome
 
-Implement Proposed [ADR-0039](../adrs/0039-parent-source-provenance.md): an optional
+Implement accepted [ADR-0039](../adrs/0039-parent-source-provenance.md): an optional
 `parent_source` (`chapter` | `genealogy_supplement`) on `character` and
 `character_update`, recording where that record's `parent_id` comes from. There is
 no user-visible change: the field is provenance only.
@@ -18,11 +18,11 @@ Manager, 2026-12-04). On 2026-12-04 at 09:33 (Warsaw) he decided that the geneal
 supplements the extraction and is not Book 4 narrative, so genealogy parents may be
 backdated and need no gating. The manager asked for review branch
 `bob-20261204-parent-source` from `c09ee66`, with no chapter data change, no
-landing and no deploy. The ADR is Proposed and awaits Maciej's acceptance.
+landing and no deploy. Maciej accepted the ADR on 4 December 2026.
 
 ## Binding references
 
-- `../adrs/0039-parent-source-provenance.md` (Proposed)
+- `../adrs/0039-parent-source-provenance.md` (Accepted)
 - `../adrs/0035-replicant-of-field.md` (precedent for a character identity field)
 - `../data-model-definition.md` §Character
 - `../chapter-extraction.md` §Lineage
