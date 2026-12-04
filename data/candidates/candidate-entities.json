@@ -154,15 +154,6 @@
       "promotion": null
     },
     {
-      "id": "candidate:biil",
-      "kind": "character",
-      "name": "Biil",
-      "aliases": [],
-      "mentions": ["4.23"],
-      "note": "4.23: Named player in a VR tabletop-style game; relationship to Bill is unresolved (claim 004)",
-      "promotion": null
-    },
-    {
       "id": "candidate:bishop-rings",
       "kind": "technology",
       "name": "Bishop Rings",
