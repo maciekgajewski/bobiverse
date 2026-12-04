@@ -2013,6 +2013,10 @@ h2 {
   margin: 0.45rem 0 -0.15rem;
   overflow: visible;
 }
+.chapter-title-label .chapter-part-label {
+  margin-right: 0.35em;
+}
+
 .chapter-title-label .chapter-seq-eyebrow-word {
   flex: 0 0 auto;
 }

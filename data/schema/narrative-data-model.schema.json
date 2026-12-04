@@ -1180,7 +1180,21 @@
               "required": ["title"],
               "properties": {
                 "title": { "type": "string", "minLength": 1 },
-                "chapter_count": { "type": "integer", "minimum": 1 }
+                "chapter_count": { "type": "integer", "minimum": 1 },
+                "parts": {
+                  "type": "array",
+                  "minItems": 1,
+                  "description": "BOB-20261204-6ZZE3V: the book's parts, in order. Each part runs from its first_chapter (a local chapter number) to the chapter before the next part's. Labels only: \"Part N\" is shown for a read chapter, never a list of parts.",
+                  "items": {
+                    "type": "object",
+                    "required": ["number", "first_chapter"],
+                    "properties": {
+                      "number": { "type": "integer", "minimum": 1 },
+                      "first_chapter": { "type": "integer", "minimum": 1 }
+                    },
+                    "additionalProperties": false
+                  }
+                }
               },
               "additionalProperties": false
             }
