@@ -1,6 +1,6 @@
 # BOB-20261204-K4TZKT: Snarks species glyph and style assignment
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-04
 
@@ -77,3 +77,8 @@ disposable Playwright config that does not use port 5173.
   `9a43ade`. Gating already follows entity visibility in
   `resolveSpeciesPresentations`, so this branch adds the assignment and a
   canonical before/after test rather than new runtime gating.
+- 2026-12-04: independent review approved `822f6cb` with one should-fix: regenerate
+  `docs/design/artifacts/icon-asset-specimen-chromium.png`, which still showed the
+  old glyph labelled Quinlan. The Chromium icon-asset-specimen e2e always writes
+  that path (no update-mode flag). The new artifact is labelled Snarks and uses
+  the C4 glyph. Status is Done; landing on master follows this fold-in.
