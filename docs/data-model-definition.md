@@ -2252,6 +2252,7 @@ ceiling, and a list from a chapter after Read through is never searched or shown
 Use them for an entity that the book renames, for example a pre-reveal name. The
 renaming update sets the new `name` and keeps the old one in `aliases`, so search
 still finds the entity by the name the reader first met.
+The Chronicle shows no alias entries for technology and event updates: those types still accept `aliases` for search, but their chronicles record only inception and milestones, or the event occurrence.
 
 ### Species
 

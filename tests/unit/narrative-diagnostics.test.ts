@@ -247,4 +247,56 @@ describe("narrative schema diagnostics", () => {
       ]);
     }
   });
+
+  it.each([
+    [
+      "species",
+      { id: "species:fixture", name: "Fixture species", aliasses: ["Old"] },
+    ],
+    [
+      "technology",
+      { id: "technology:fixture", name: "Fixture tech", aliasses: ["Old"] },
+    ],
+    [
+      "vessel",
+      { id: "vessel:fixture", name: "Fixture vessel", aliasses: ["Old"] },
+    ],
+    [
+      "event",
+      {
+        id: "event:fixture",
+        name: "Fixture event",
+        date: "2133",
+        aliasses: ["Old"],
+      },
+    ],
+    [
+      "location",
+      {
+        id: "location:fixture-planet",
+        name: "Fixture planet",
+        kind: "planet",
+        parent_location_id: "location:sol",
+        parent_relation: "orbits",
+        aliasses: ["Old"],
+      },
+    ],
+  ] as const)(
+    "suggests aliases when %s aliases is misspelled",
+    (schema, record) => {
+      const document = parseJsonDocument(JSON.stringify(record));
+      const diagnostics = formatSchemaDiagnostics(
+        narrativeSchemaErrors(schema, document.value),
+        document.value,
+        document.locations,
+      );
+      expect(diagnostics.map(({ message }) => message)).toEqual(
+        expect.arrayContaining([
+          expect.stringMatching(
+            /^\/aliasses: unexpected property "aliasses"; did you mean: aliases(?:,|$)/,
+          ),
+        ]),
+      );
+    },
+  );
 });

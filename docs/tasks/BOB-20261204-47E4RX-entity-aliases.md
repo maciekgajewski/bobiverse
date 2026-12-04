@@ -1,6 +1,6 @@
 # BOB-20261204-47E4RX: aliases on every entity type
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-04
 
@@ -59,3 +59,7 @@ The fast checks (`format:check`, `lint`, `typecheck`, `npm test`, `data:validate
 `narrative:validate`, `data:test`, `build`, `git diff --check`,
 `python3 scripts/tasks.py check`), plus a targeted Chromium e2e run of the search
 specs. No runtime code changes, so the full three-browser e2e is not required.
+
+## Log
+
+- 2026-12-04: independent review approved `00f2386` and asked for diagnostics coverage of `aliases` on species, technology, vessel, event and location; `uniqueItems` tests on each update shape; the Read-through spoiler test extended to all six types; and a docs note that the Chronicle shows no alias entries for technology and event updates (confirmed in `chronicle.ts`, which `continue`s those types before alias entries). Those are added. Status is Done; landing on master follows this fold-in.
