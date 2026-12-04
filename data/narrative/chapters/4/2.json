@@ -9,7 +9,7 @@
       "id": "location:eta-leporis",
       "name": "Eta Leporis",
       "kind": "star_system",
-      "map_status": "unmapped",
+      "astronomy_object_id": "stellar-system-002282",
       "description": "A stellar system whose unusual infrared emissions and recurring dips in starlight make it a target in the search for Bender. A large artificial structure is one proposed explanation for the readings."
     },
     {

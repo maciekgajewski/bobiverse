@@ -127,6 +127,8 @@ export interface NarrativeChapterDetail {
   bookNumber: string;
   bookTitle: string;
   localNumber: string;
+  /** The book part this chapter is in (`books.json` `parts`), if known. */
+  partNumber?: number | null;
   title: string;
   date: string;
   summary: string;
@@ -340,7 +342,7 @@ function projectHistoricalLocations(
         introduced,
         { date, sourceChapter },
         latestMoments,
-        ["id"],
+        introductionMetadataKeys,
       );
       locations.set(id, location);
     }
@@ -670,10 +672,18 @@ function transitCourseAt(
     for (const candidate of (chapter.introducing as unknown[] | undefined) ??
       []) {
       if (!isPlainRecord(candidate) || candidate.id !== transitId) continue;
+      const initialId = stringOrNull(candidate.initial_destination_location_id);
       course = {
         originId: stringOrNull(candidate.origin_location_id),
         destinationId: stringOrNull(candidate.destination_location_id),
-        change: null,
+        // ADR-0040: a turn in the departure chapter itself.
+        change:
+          initialId && isPlainRecord(candidate.course_change)
+            ? {
+                abandonedId: initialId,
+                turn: candidate.course_change.turn as CourseChangeTurn,
+              }
+            : null,
       };
     }
     if (!course) continue;
@@ -1607,7 +1617,7 @@ function assertZeroStateSemantics(
     const entity = asRecord(candidate, "Zero-state entity");
     const id = asString(entity.id, "Zero-state entity ID");
     flattened.push({
-      ...structuredClone(entity),
+      ...projectableIntroduction(entity),
       id,
       entity_type: entityType(id),
     });
@@ -1705,7 +1715,10 @@ function finalAccumulatedEntities(
   chapters: readonly NarrativeRecord[],
 ): Map<string, NarrativeEntity> {
   const entities = new Map(
-    zeroStateEntities.map((entity) => [entity.id, structuredClone(entity)]),
+    zeroStateEntities.map((entity) => [
+      entity.id,
+      { ...projectableIntroduction(entity) } as NarrativeEntity,
+    ]),
   );
   for (const chapter of chapters) {
     for (const candidate of (chapter.introducing as unknown[] | undefined) ??
@@ -1719,7 +1732,7 @@ function finalAccumulatedEntities(
         `Introduction ID in ${chapterId(chapter)}`,
       );
       entities.set(id, {
-        ...structuredClone(introduced),
+        ...projectableIntroduction(introduced),
         id,
         entity_type: entityType(id),
       });
@@ -1828,6 +1841,7 @@ function collectReferences(record: NarrativeRecord): string[] {
     "parent_location_id",
     "origin_location_id",
     "destination_location_id",
+    "initial_destination_location_id",
   ]) {
     if (typeof record[field] === "string") references.push(record[field]);
   }
@@ -2391,11 +2405,86 @@ function chapterSemanticError(
  * systems other than the arrival's, and a route that ends a transit journey
  * arrives in the journey's destination system from a mapped origin.
  */
+/**
+ * ADR-0037 / ADR-0040 second layer for a course change (a departure-chapter
+ * turn on a transit introduction, or a `course_change` update): the heading it
+ * abandons must not lie in the same mapped system as the journey's origin or as
+ * the new destination, or the map draws a straight leg while the copy says the
+ * course changed. Unmapped ends are left to the leg's own fallback.
+ */
+function assertCourseChangeSystems(
+  chapter: NarrativeRecord,
+  read: readonly NarrativeRecord[],
+  projection: HistoricalLocationProjection,
+): void {
+  const id = chapterId(chapter);
+  const date = chapterDate(chapter);
+  const turns: [string, string][] = [];
+  for (const [index, candidate] of (
+    (chapter.introducing as unknown[] | undefined) ?? []
+  ).entries())
+    if (
+      isPlainRecord(candidate) &&
+      typeof candidate.id === "string" &&
+      candidate.initial_destination_location_id !== undefined
+    )
+      turns.push([
+        candidate.id,
+        `/introducing/${index}/initial_destination_location_id`,
+      ]);
+  for (const [index, candidate] of (
+    (chapter.updates as unknown[] | undefined) ?? []
+  ).entries())
+    if (
+      isPlainRecord(candidate) &&
+      typeof candidate.entity_id === "string" &&
+      candidate.course_change !== undefined
+    )
+      turns.push([candidate.entity_id, `/updates/${index}/course_change`]);
+  for (const [transitId, pointer] of turns) {
+    const course = transitCourseAt(read, transitId, date);
+    if (!course?.change?.abandonedId) continue;
+    const abandoned = mappedSystemAt(projection, course.change.abandonedId);
+    if (!abandoned) continue;
+    for (const [label, other] of [
+      ["origin", course.originId],
+      ["new destination", course.destinationId],
+    ] as const) {
+      if (mappedSystemAt(projection, other) === abandoned)
+        throw chapterSemanticError(
+          id,
+          pointer,
+          `the abandoned heading ${course.change.abandonedId} is in the same mapped system (${abandoned}) as the journey's ${label} ${String(other)} at ${date}; a course change must turn between different systems.`,
+        );
+    }
+  }
+}
+
 function assertTravelRoutesMapped(
   zeroStateEntities: readonly NarrativeEntity[],
   chapters: readonly NarrativeRecord[],
 ): void {
   for (const [chapterIndex, chapter] of chapters.entries()) {
+    const hasTurn =
+      ((chapter.introducing as unknown[] | undefined) ?? []).some(
+        (candidate) =>
+          isPlainRecord(candidate) &&
+          candidate.initial_destination_location_id !== undefined,
+      ) ||
+      ((chapter.updates as unknown[] | undefined) ?? []).some(
+        (candidate) =>
+          isPlainRecord(candidate) && candidate.course_change !== undefined,
+      );
+    if (hasTurn)
+      assertCourseChangeSystems(
+        chapter,
+        chapters.slice(0, chapterIndex + 1),
+        projectHistoricalLocations(
+          zeroStateEntities,
+          chapters.slice(0, chapterIndex + 1),
+          chapterDate(chapter),
+        ),
+      );
     const routed = ((chapter.appearances as unknown[] | undefined) ?? [])
       .map((appearance, index) => [appearance, index] as const)
       .filter(
@@ -2526,20 +2615,35 @@ function trackTravelLocations(
   introductions: readonly unknown[],
   updates: readonly unknown[],
 ): void {
-  for (const candidate of introductions) {
+  for (const [index, candidate] of introductions.entries()) {
     const introduced = asRecord(candidate, `Introduction in ${chapter}`);
     if (
       typeof introduced.id !== "string" ||
       !introduced.id.startsWith("location:")
     )
       continue;
+    const initial = introduced.initial_destination_location_id;
+    // ADR-0040: a departure-chapter turn is the journey's one course change.
+    if (initial !== undefined) {
+      const pointer = `/introducing/${index}/initial_destination_location_id`;
+      // The schema already confines the turn fields to a transit introduction.
+      if (
+        initial === introduced.destination_location_id ||
+        initial === introduced.origin_location_id
+      )
+        throw chapterSemanticError(
+          chapter,
+          pointer,
+          `a departure-chapter course change must start toward a destination other than the origin and the new destination, not ${String(initial)}.`,
+        );
+    }
     tracks.set(introduced.id, {
       kind: typeof introduced.kind === "string" ? introduced.kind : null,
       destination:
         typeof introduced.destination_location_id === "string"
           ? introduced.destination_location_id
           : null,
-      courseChanged: false,
+      courseChanged: initial !== undefined,
     });
   }
   for (const [updateIndex, candidate] of updates.entries()) {
@@ -2746,7 +2850,39 @@ const updateMetadataKeys = [
   "milestone",
   // ADR-0037: marks a transit destination write as a mid-flight course change.
   "course_change",
+  // ADR-0039: where the write's parent_id comes from; provenance, not projected.
+  "parent_source",
 ];
+
+/** ADR-0039: the sources a character's `parent_id` may come from. */
+export const parentSources = ["chapter", "genealogy_supplement"] as const;
+
+export type ParentSource = (typeof parentSources)[number];
+
+/**
+ * Introduction keys that are not entity properties. ADR-0039 `parent_source`
+ * records where the introduction's `parent_id` comes from; it is editorial
+ * provenance. ADR-0040: a transit introduction's departure-chapter turn
+ * (`initial_destination_location_id` with `course_change`) is journey metadata
+ * read by `transitCourseAt`, like an update's `course_change`. No projection
+ * carries any of them.
+ */
+export const introductionMetadataKeys = [
+  "id",
+  "parent_source",
+  "initial_destination_location_id",
+  "course_change",
+];
+
+/** An introduction as projected: a clone without its metadata keys. */
+export function projectableIntroduction(
+  introduced: NarrativeRecord,
+): NarrativeRecord {
+  const clone = structuredClone(introduced);
+  for (const key of introductionMetadataKeys)
+    if (key !== "id") delete clone[key];
+  return clone;
+}
 
 /**
  * The story date from which a chapter-authored write takes effect. Reader order
@@ -2807,7 +2943,7 @@ function assertTemporalWrites(chapters: NarrativeRecord[]): void {
       addWrites(
         asRecord(introduced, `Introduction in ${sourceChapter}`),
         moment,
-        ["id"],
+        introductionMetadataKeys,
       );
     }
     for (const candidate of (chapter.updates as unknown[] | undefined) ?? []) {
@@ -3320,6 +3456,7 @@ function validateNarrativeCorpusSemantics(
         courseChanged: false,
       });
   }
+  assertBookParts(books);
   for (const chapter of chapters) {
     const id = chapterId(chapter);
     if (chapterIds.has(id))
@@ -3771,6 +3908,7 @@ interface PreparedChapterDetailSource {
   bookNumber: string;
   bookTitle: string;
   localNumber: string;
+  partNumber: number | null;
   title: string;
   date: string;
   summary: string;
@@ -3802,6 +3940,64 @@ function deepFreeze<T>(value: T): T {
 
 function uniqueStringsInOrder(values: readonly string[]): string[] {
   return [...new Set(values)];
+}
+
+/**
+ * BOB-20261204-6ZZE3V: the part of its book that a chapter belongs to, from
+ * the book's optional `parts` in `books.json`: the last part whose
+ * `first_chapter` is at or before the chapter's local number. Null when the
+ * book records no parts or the chapter precedes the first part. Callers
+ * label only chapters the reader may see, so this never reveals a part.
+ */
+export function chapterPartNumber(
+  books: NarrativeRecord,
+  chapter: string,
+): number | null {
+  const [bookNumber, localNumber] = chapter.split(".");
+  const book = books[bookNumber!];
+  if (!isPlainRecord(book) || !Array.isArray(book.parts)) return null;
+  let part: number | null = null;
+  for (const candidate of book.parts) {
+    if (
+      isPlainRecord(candidate) &&
+      typeof candidate.number === "number" &&
+      typeof candidate.first_chapter === "number" &&
+      candidate.first_chapter <= Number(localNumber)
+    )
+      part = candidate.number;
+  }
+  return part;
+}
+
+/**
+ * `books.json` parts are in order: part numbers and first chapters both
+ * strictly increase, and no part starts past the book's `chapter_count`.
+ */
+function assertBookParts(books: NarrativeRecord): void {
+  for (const [bookNumber, candidate] of Object.entries(books)) {
+    if (!isPlainRecord(candidate) || !Array.isArray(candidate.parts)) continue;
+    let previous: NarrativeRecord | null = null;
+    for (const part of candidate.parts as NarrativeRecord[]) {
+      const number = Number(part.number);
+      const first = Number(part.first_chapter);
+      if (
+        previous &&
+        (number <= Number(previous.number) ||
+          first <= Number(previous.first_chapter))
+      )
+        throw new Error(
+          `Book ${bookNumber} parts must increase in number and first_chapter: part ${number} starts at chapter ${first}.`,
+        );
+      if (
+        typeof candidate.chapter_count === "number" &&
+        first > candidate.chapter_count
+      )
+        throw new Error(
+          `Book ${bookNumber} part ${number} starts at chapter ${first}, past its ${candidate.chapter_count} chapters.`,
+        );
+      previous = part;
+    }
+  }
 }
 
 function prepareChapterDetailSource(
@@ -3836,6 +4032,7 @@ function prepareChapterDetailSource(
     bookNumber: bookNumber!,
     bookTitle: asString(book.title, `Book ${bookNumber} title`),
     localNumber: localNumber!,
+    partNumber: chapterPartNumber(books, reference),
     title: asString(chapter.title, `Chapter ${reference} title`),
     date: chapterDate(chapter),
     summary: asString(chapter.summary, `Chapter ${reference} summary`),
@@ -4146,7 +4343,7 @@ function projectRevealedEntities(
         introduced,
         { date: factDate, sourceChapter },
         latestMoments,
-        ["id"],
+        introductionMetadataKeys,
         softCeiling,
       );
       accumulateWriteStatusEvents(
@@ -4821,7 +5018,7 @@ export function collectNarrativeActivity(
       );
       const id = asString(introduced.id, `Introduction ID in ${sourceChapter}`);
       const entity: NarrativeEntity = {
-        ...structuredClone(introduced),
+        ...projectableIntroduction(introduced),
         id,
         entity_type: entityType(id),
       };
@@ -5227,6 +5424,7 @@ export function projectNarrativeChapterDetail(
     bookNumber: source.bookNumber,
     bookTitle: source.bookTitle,
     localNumber: source.localNumber,
+    partNumber: source.partNumber,
     title: source.title,
     date: source.date,
     summary: source.summary,

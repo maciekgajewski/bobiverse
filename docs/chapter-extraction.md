@@ -267,6 +267,13 @@ behavior, species, backup possession, or operation of cloning machinery. An
 unresolved parent remains a reconciliation question. Later chapters may set,
 replace, or clear the field through an ordinary character update.
 
+Record where each `parent_id` comes from with optional `parent_source`
+(ADR-0039). Use `genealogy_supplement` when the parent comes from a book's genealogy
+front matter (the Book 4 Bob genealogy) rather than from chapter text. Omit it, or
+write `chapter`, when the chapter text establishes the parent; when a chapter later
+confirms a supplement parent, its update restates `parent_id` with
+`parent_source: "chapter"`. It is allowed only beside a non-null `parent_id`.
+
 Author `replicant_of` (ADR-0035) on every character the source establishes as a
 replicant, naming the original whose mind was copied: every Bob carries
 `character:robert-johansson`, whether or not his `parent_id` is known. Author it in
@@ -392,6 +399,14 @@ inference, and with sealed evidence like any other claim:
 "late" }`, choosing the token the source supports (`midway` when it does not
   say). One course change per journey. On the arrival appearance, author
   `route: { "transit_location_id": … }`.
+- A course change in the departure chapter itself (ADR-0040): a chapter cannot
+  update its own introduction, so put the turn on the `transit` introduction.
+  Set `destination_location_id` to the heading after the turn,
+  `initial_destination_location_id` to the destination the journey set out for,
+  and `course_change: { "turn": … }`. Each of the two requires the other. The
+  initial destination must differ from the origin and the new destination, and
+  must not lie in the same mapped system as either. A later turn is a new
+  transit location.
 
 Never author coordinates, distances, angles or unmapped deep-space points for a
 route; when no mapped place fits, leave the leg straight. Route references are

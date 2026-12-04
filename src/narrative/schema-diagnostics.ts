@@ -48,6 +48,7 @@ const entityProperties = {
     "gender",
     "species_id",
     "parent_id",
+    "parent_source",
     "replicant_of",
     "description",
     "current_state",
@@ -108,6 +109,8 @@ const entityProperties = {
     "astronomy_object_id",
     "origin_location_id",
     "destination_location_id",
+    "initial_destination_location_id",
+    "course_change",
     "first_mentioned",
   ]),
 } as const;
