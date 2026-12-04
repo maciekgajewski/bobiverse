@@ -9,7 +9,8 @@
       "id": "character:maleb",
       "name": "Maleb",
       "species_id": "species:human",
-      "description": "A Poseidon equipment administrator whose parents were [[character:kal|Kal]] and [[character:gina|Gina]]. He has Kal’s large frame and Gina’s Polynesian complexion.",
+      "parent_id": "character:kal",
+      "description": "A Poseidon equipment administrator, the grown child of [[character:kal|Kal]] and [[character:gina|Gina]]. His height and build come from Kal and his Polynesian looks from Gina.",
       "current_state": "He is growing older and his hair is mostly gray. He has limited discretion over regulated autofactory schedules and says a real threat would give him room to advance a few projects."
     }
   ],
