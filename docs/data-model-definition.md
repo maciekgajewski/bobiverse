@@ -324,6 +324,7 @@ the identical listing below documents its shared definitions.
     "character": {
       "type": "object",
       "required": ["id", "name"],
+      "dependentRequired": { "parent_source": ["parent_id"] },
       "properties": {
         "id": { "$ref": "#/$defs/character_id" },
         "first_mentioned": {
@@ -362,6 +363,11 @@ the identical listing below documents its shared definitions.
     "character_update": {
       "type": "object",
       "required": ["entity_id"],
+      "if": { "required": ["parent_source"] },
+      "then": {
+        "required": ["parent_id"],
+        "properties": { "parent_id": { "$ref": "#/$defs/character_id" } }
+      },
       "properties": {
         "entity_id": { "$ref": "#/$defs/character_id" },
         "effective_date": { "$ref": "#/$defs/date" },

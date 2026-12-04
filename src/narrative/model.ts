@@ -1607,7 +1607,7 @@ function assertZeroStateSemantics(
     const entity = asRecord(candidate, "Zero-state entity");
     const id = asString(entity.id, "Zero-state entity ID");
     flattened.push({
-      ...structuredClone(entity),
+      ...projectableIntroduction(entity),
       id,
       entity_type: entityType(id),
     });
@@ -1705,7 +1705,10 @@ function finalAccumulatedEntities(
   chapters: readonly NarrativeRecord[],
 ): Map<string, NarrativeEntity> {
   const entities = new Map(
-    zeroStateEntities.map((entity) => [entity.id, structuredClone(entity)]),
+    zeroStateEntities.map((entity) => [
+      entity.id,
+      { ...projectableIntroduction(entity) } as NarrativeEntity,
+    ]),
   );
   for (const chapter of chapters) {
     for (const candidate of (chapter.introducing as unknown[] | undefined) ??
@@ -2760,10 +2763,12 @@ export type ParentSource = (typeof parentSources)[number];
  * records where the introduction's `parent_id` comes from; it is editorial
  * provenance, so no projection carries it.
  */
-const introductionMetadataKeys = ["id", "parent_source"];
+export const introductionMetadataKeys = ["id", "parent_source"];
 
 /** An introduction as projected: a clone without its provenance keys. */
-function projectableIntroduction(introduced: NarrativeRecord): NarrativeRecord {
+export function projectableIntroduction(
+  introduced: NarrativeRecord,
+): NarrativeRecord {
   const clone = structuredClone(introduced);
   delete clone.parent_source;
   return clone;
@@ -2828,7 +2833,7 @@ function assertTemporalWrites(chapters: NarrativeRecord[]): void {
       addWrites(
         asRecord(introduced, `Introduction in ${sourceChapter}`),
         moment,
-        ["id"],
+        introductionMetadataKeys,
       );
     }
     for (const candidate of (chapter.updates as unknown[] | undefined) ?? []) {

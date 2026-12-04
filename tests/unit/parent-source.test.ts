@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { parseJsonDocument } from "../../src/narrative/json-source-map";
+import { formatSchemaDiagnostics } from "../../src/narrative/schema-diagnostics";
 import {
   generateNarrativeWorld,
+  introductionMetadataKeys,
+  projectableIntroduction,
   narrativeSchemaErrors,
   parentSources,
   prepareNarrativeCorpus,
@@ -146,5 +150,85 @@ describe("parent_source (ADR-0039) is provenance only", () => {
       return generateNarrativeWorld(prepareNarrativeCorpus(corpus), "1.2");
     };
     expect(build(true)).toEqual(build(false));
+  });
+});
+
+describe("parent_source (ADR-0039) review follow-ups", () => {
+  it("accepts an omitted source beside a non-null parent_id, on both records", () => {
+    expect(
+      narrativeSchemaErrors(
+        "chapter_source",
+        chapterWith({ id: child, name: "Child", parent_id: parent }),
+      ),
+    ).toEqual([]);
+    expect(
+      narrativeSchemaErrors(
+        "chapter_source",
+        chapterWith({ entity_id: child, parent_id: parent }, "updates"),
+      ),
+    ).toEqual([]);
+  });
+
+  it("rejects an invalid source on an update", () => {
+    expect(
+      narrativeSchemaErrors(
+        "chapter_source",
+        chapterWith(
+          { entity_id: child, parent_id: parent, parent_source: "guess" },
+          "updates",
+        ),
+      ),
+    ).not.toEqual([]);
+  });
+
+  it("keeps parent_source off a projected zero-state character", () => {
+    const corpus = corpusWithParent();
+    (corpus.zeroState.entities as Writable[]).push({
+      id: child,
+      name: "Fixture Zero Child",
+      parent_id: parent,
+      parent_source: "genealogy_supplement",
+    });
+    expect(() => validateNarrativeCorpus(corpus)).not.toThrow();
+    const world = generateNarrativeWorld(prepareNarrativeCorpus(corpus), "1.1");
+    const projected = world.entities.find((entity) => entity.id === child);
+    expect(projected?.parent_id).toBe(parent);
+    expect(projected).not.toHaveProperty("parent_source");
+  });
+
+  it("projectableIntroduction drops only the provenance key, on a copy", () => {
+    const source = {
+      id: child,
+      name: "Fixture Child",
+      parent_id: parent,
+      parent_source: "chapter",
+    };
+    const copy = projectableIntroduction(source);
+    expect(copy).toEqual({
+      id: child,
+      name: "Fixture Child",
+      parent_id: parent,
+    });
+    expect(source).toHaveProperty("parent_source", "chapter");
+    expect(introductionMetadataKeys).toEqual(["id", "parent_source"]);
+  });
+
+  it("schema diagnostics list parent_source among the character properties", () => {
+    const document = parseJsonDocument(`{
+  "chapter": "1.1",
+  "title": "Fixture chapter",
+  "summary": "A fictional fixture.",
+  "date": "2200",
+  "location_id": "location:earth",
+  "introducing": [
+    { "id": "character:fixture-child", "name": "Child", "parent_sourc": "chapter" }
+  ]
+}`);
+    const messages = formatSchemaDiagnostics(
+      narrativeSchemaErrors("chapter_source", document.value),
+      document.value,
+      document.locations,
+    ).map((diagnostic) => diagnostic.message);
+    expect(messages.join("\n")).toContain("parent_source");
   });
 });
