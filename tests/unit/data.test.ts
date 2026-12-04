@@ -20,7 +20,10 @@ describe("reconciled astronomy runtime data", () => {
     // BE-22 maps Gamma Leporis A (1.39) to Gamma Leporis; its 20 ly
     // neighbourhood adds 29 systems (none removed, farthest 19.66 ly from the
     // anchor), so the union is 450.
-    expect(nearbySystems.systems).toHaveLength(450);
+    // BE-26 maps Eta Leporis (4.2) to stellar-system-002282; the anchor and
+    // its 20 ly neighbourhood add 52 systems (none removed or changed,
+    // farthest 19.71 ly from the anchor), so the union is 502.
+    expect(nearbySystems.systems).toHaveLength(502);
     expect(nearbySystems.systems[0]?.id).toBe("sol");
     expect(nearbySystems.metadata.coverage).toEqual([
       {
@@ -59,6 +62,19 @@ describe("reconciled astronomy runtime data", () => {
         radius_ly: mapDisplayConfig.context_radius_ly,
         source_record_count: 87,
         system_count: 79,
+        gcns_boundary_pc: 100,
+      },
+      {
+        // BE-26 maps Eta Leporis (4.2) to Eta Leporis.
+        anchor_id: "stellar-system-002282",
+        anchor_position_pc: {
+          xg: -10.906679,
+          yg: -9.072473,
+          zg: -4.7389393,
+        },
+        radius_ly: mapDisplayConfig.context_radius_ly,
+        source_record_count: 82,
+        system_count: 76,
         gcns_boundary_pc: 100,
       },
       {

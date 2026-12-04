@@ -79,7 +79,10 @@
     {
       "character_id": "character:bob-replicant",
       "role": "lead",
-      "location_id": "location:eta-leporis"
+      "location_id": "location:eta-leporis",
+      "route": {
+        "transit_location_id": "location:bob-transit-to-eta-leporis"
+      }
     },
     {
       "character_id": "character:bill",
