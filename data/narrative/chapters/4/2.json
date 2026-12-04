@@ -1,0 +1,105 @@
+{
+  "chapter": "4.2",
+  "title": "2 - Working the Options",
+  "summary": "Back over [[location:delta-eridani-4|Eden]], [[character:bob-replicant|Bob]] takes up the search for [[character:bender|Bender]] after [[character:victor|Victor]], [[character:marvin|Marvin]] and [[character:luke|Luke]] have found no sign that he reached [[location:gamma-leporis-a]]. Bob commissions interstellar scouts to look for traces along the projected route and sets out himself. About two months into the voyage by his own clock, [[technology:guppi-interface|GUPPI]] interrupts a virtual baseball game to report odd infrared readings and periodic dimming at [[location:eta-leporis|Eta Leporis]]. Luke suggests a megastructure might account for both and could have drawn Bender off course. Bob changes heading to investigate. Over drinks in the virtual pub, Marvin also tells Bob about [[character:howard|Howard]] and [[character:bridget|Bridget]]’s brewing business and a group of Bobs discussing oversight of their dealings with biological life. Bob orders his trailing scouts to examine the area where he turned for signs of Bender’s passage and queues work on two relays to keep in touch during the expedition.",
+  "date": "2296-01",
+  "location_id": "location:delta-eridani-4",
+  "introducing": [
+    {
+      "id": "location:eta-leporis",
+      "name": "Eta Leporis",
+      "kind": "star_system",
+      "map_status": "unmapped",
+      "description": "A stellar system whose unusual infrared emissions and recurring dips in starlight make it a target in the search for Bender. A large artificial structure is one proposed explanation for the readings."
+    },
+    {
+      "id": "location:bob-transit-to-eta-leporis",
+      "name": "Bob’s voyage to Eta Leporis",
+      "kind": "transit",
+      "map_status": "unmapped",
+      "origin_location_id": "location:delta-eridani",
+      "destination_location_id": "location:eta-leporis",
+      "description": "[[character:bob-replicant|Bob]]'s search voyage from [[location:delta-eridani]], begun in January 2296 along [[character:bender|Bender]]'s presumed route toward [[location:gamma-leporis-a]] and redirected early to [[location:eta-leporis]].",
+      "state": "GUPPI estimates about 35 years to Eta Leporis, including the time needed to turn."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He is heading for Eta Leporis to investigate unusual readings. He orders trailing scouts to check for traces of Bender near his own turn and queues work on a temporary drone relay and a larger replacement."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "Missing for over a century. Searches have yielded no evidence that he reached Gamma Leporis A."
+    },
+    {
+      "entity_id": "character:marvin",
+      "current_state": "He backs the diversion to Eta Leporis and offers to make a copy of himself at Delta Eridani to resume the original search if needed."
+    },
+    {
+      "entity_id": "character:howard",
+      "current_state": "He and Bridget run a major brewing operation on Vulcan. Marvin says Howard is setting up trade between systems, with stasis pods available to preserve beer in transit."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She and Howard have bought several small breweries on Vulcan. Their operation ranks among the system’s three largest."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:bob-transit-to-eta-leporis"
+    },
+    {
+      "character_id": "character:spike",
+      "role": "other",
+      "location_id": "location:bob-transit-to-eta-leporis"
+    },
+    {
+      "character_id": "character:luke",
+      "role": "other",
+      "location_id": "location:kappa-ceti"
+    },
+    {
+      "character_id": "character:marvin",
+      "role": "other",
+      "location_id": "location:delta-eridani"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    }
+  ],
+  "mentions": [
+    "technology:subspace-communications",
+    "character:victor",
+    "character:robert-johansson",
+    "location:gamma-leporis-a",
+    "location:earth",
+    "species:human",
+    "technology:autofactory",
+    "technology:vr",
+    "technology:jeeves",
+    "technology:guppi-interface",
+    "location:82-eridani",
+    "technology:surge-drive",
+    "organization:bobnet",
+    "species:delta-eridani-natives",
+    "location:camelot",
+    "character:archimedes",
+    "technology:ami",
+    "location:vulcan",
+    "organization:enniscorthy-distillery-company",
+    "character:dr-sheehy",
+    "character:stephane-brodeur",
+    "character:cranston",
+    "location:omicron2-eridani",
+    "character:thor",
+    "species:others",
+    "technology:relay-station",
+    "technology:roamers",
+    "technology:suddar"
+  ]
+}

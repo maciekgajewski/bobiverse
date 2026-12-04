@@ -1,0 +1,85 @@
+{
+  "chapter": "4.6",
+  "title": "6 - The Search Expands",
+  "date": "2333-05",
+  "location_id": "location:eta-leporis",
+  "summary": "[[character:bob-replicant|Bob]] meets [[character:riker|Will]], [[character:bill|Bill]], and [[character:garfield|Garfield]] in [[technology:vr|VR]]. They discuss the growing differences among Bobs, their reliance on [[species:human|human]] expertise, and why commercial replication appeals to people who prefer managed services. They also discuss the popularity of reversible postmortem stasis. A scout survey of Eta Leporis finds six planets, with an unusually wide gap between the second and third orbits and no detected moons or smaller bodies. [[technology:guppi-interface|GUPPI]] reports no sign of organics on [[location:eta-leporis-2|the second planet]]. Bill identifies the great structure around the star as a [[location:topopolis|topopolis]]. Its size and the danger from the [[vessel:boojums|Boojums]] make a direct search for [[character:bender|Bender]]’s matrix impractical. Will offers to look for a human expert, Bill supplies a surface design adapted from [[organization:united-states-of-eurasia|USE]] technology, and Garfield works out the drone design. The design couples a fractal coating with a heat sink that can hide its emissions for a limited time. Bob builds the modified drones and launches them about a week later to investigate the planet and the structure.",
+  "introducing": [
+    {
+      "id": "location:topopolis",
+      "name": "Topopolis",
+      "kind": "megastructure",
+      "parent_location_id": "location:eta-leporis",
+      "parent_relation": "orbits",
+      "prominent": true,
+      "description": "An orbital megastructure at Eta Leporis. A single continuous cylinder with a radius of 56 miles loops three times around the star in a torus knot. Bill explains that rotation about the minor radius provides artificial gravity.",
+      "state": "Bob launches reconnaissance to examine the structure up close and collect interior scans. Its size and complexity make it impractical to scan directly for Bender’s matrix."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He has launched camouflaged drones toward the second planet and the topopolis. He awaits their reconnaissance to guide the search for Bender’s matrix."
+    },
+    {
+      "entity_id": "character:justin-hendricks",
+      "current_state": "He has died. Will recalls Justin’s religious objection during a discussion of postmortem stasis."
+    },
+    {
+      "entity_id": "location:eta-leporis",
+      "state": "The survey shows three inner rocky planets and three outer gas giants, with a large gap between the second and third orbits. No moons or smaller bodies are detected. A topopolis circles the star."
+    },
+    {
+      "entity_id": "location:eta-leporis-2",
+      "body_class": "rocky",
+      "state": "Called Planet Boojum in the reconnaissance plan. The survey finds weak oxygen lines and substantial metal concentrations, with no detected chlorophyll lines, radio traffic, or organics."
+    },
+    {
+      "entity_id": "location:eta-leporis-3",
+      "body_class": "rocky"
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "character:robert-johansson",
+    "technology:manny",
+    "species:human",
+    "character:bridget",
+    "technology:suddar",
+    "character:howard",
+    "character:julia-hendricks",
+    "character:marvin",
+    "technology:guppi-interface",
+    "species:others",
+    "location:earth",
+    "technology:subspace-communications",
+    "technology:surge-drive",
+    "vessel:boojums",
+    "character:bender",
+    "technology:replicant-matrix",
+    "organization:united-states-of-eurasia",
+    "technology:autofactory"
+  ]
+}

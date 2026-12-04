@@ -1,0 +1,101 @@
+{
+  "chapter": "4.9",
+  "title": "9 - Group Building",
+  "date": "2333-08",
+  "location_id": "location:eta-leporis",
+  "summary": "[[character:bob-replicant|Bob]] gathers the expedition volunteers in his [[technology:vr|virtual]] library. [[character:gandalf|Gandalf]] says the [[organization:gamers|Gamers]] still favor hitching a ride into the [[location:topopolis|topopolis]] to get drones inside before attempting android entry. [[character:hugh|Hugh]] explains why the [[organization:skippies|Skippies]] find human interaction limiting and says the expedition could stress-test their new neural networks. [[character:locutus|Locutus]]’s team needs finer [[technology:suddar|SUDDAR]] scans and footage of the [[species:snarks|Snarks]] in motion to design convincing androids. Hugh reports that trying to recover speech from window vibrations has yielded few usable opportunities, so they expect to rely more on surveillance drones. [[character:riker|Will]] plans to meet a replicant megastructure specialist in Omicron² Eridani who has reportedly resumed university teaching through a [[technology:manny|manny]]. Bob agrees to ask [[character:bridget|Bridget]] for help with anatomy. After the meeting, [[character:bill|Bill]] asks Bob to raise the possibility of Bridget joining the expedition, and Bob agrees despite his reservations about time away from her family.",
+  "introducing": [
+    {
+      "id": "character:gandalf",
+      "name": "Gandalf",
+      "first_mentioned": "4.1",
+      "replicant_of": "character:robert-johansson",
+      "description": "A Bob replicant who represents the Gamers, the virtual role-playing group associated with him. His avatar carries a pointed hat.",
+      "current_state": "He favors hitching a ride into the topopolis as part of the Gamers’ plan to get drones inside covertly before attempting android entry."
+    },
+    {
+      "id": "character:hugh",
+      "name": "Hugh",
+      "replicant_of": "character:robert-johansson",
+      "description": "A Bob replicant who represents the Skippies. He uses the name Hugh when speaking with other Bobs, while his group uses identifiers comparable to network addresses.",
+      "current_state": "He wants to study the topopolis and use the expedition’s processing demands to test the Skippies’ new neural networks. He expects to rely more on surveillance drones for speech samples."
+    },
+    {
+      "id": "organization:skippies",
+      "name": "Skippies",
+      "first_mentioned": "4.5",
+      "description": "A group of Bobs pursuing advanced AI and a Matryoshka Brain. Hugh introduces the group as the Singularity Project. They favor packet-based communication and see interaction with biological beings as a constraint on replicant progress.",
+      "current_state": "They are helping analyze the Snarks’ language. Hugh expects that work on the expedition to provide a test for their new neural networks."
+    },
+    {
+      "id": "character:locutus",
+      "name": "Locutus",
+      "description": "A member of the expedition planning group who works on the team designing androids to imitate the Snarks. His virtual avatar uses armored Borg styling with a steampunk influence.",
+      "current_state": "His team plans to start with autonomous functions and musculature. He requests better scans and footage of the Snarks in motion and asks for help from a biologist with anatomical expertise."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He coordinates the expedition volunteers and agrees to ask Bridget for anatomical advice and to bring up the possibility of joining the expedition."
+    },
+    {
+      "entity_id": "organization:gamers",
+      "current_state": "Gandalf represents them in expedition planning. They will work on covert entry for drones and later androids, with hitching a ride still the favored approach."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He plans to arrange a consultation with a megastructure expert who retired to Vulcan Post-Life Arcology after replication and reportedly returned to teaching."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He asks Bob to find out whether Bridget would consider taking part in the expedition as well as advising on anatomy."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:gandalf",
+      "role": "other"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other"
+    },
+    {
+      "character_id": "character:locutus",
+      "role": "other"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "location:topopolis",
+    "species:human",
+    "technology:suddar",
+    "species:snarks",
+    "character:bridget",
+    "location:omicron2-eridani",
+    "technology:manny",
+    "technology:jeeves",
+    "character:howard"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "chapter": "4.1",
+  "title": "1 - Frenemies",
+  "summary": "[[character:jacques]] operates a [[technology:manny|manny]] via [[technology:subspace-communications|SCUT]] to meet Da Azzma Hizz, the Pav planetary administrator. They confirm payment in elemental ingots for two [[technology:autofactory|autofactories]] and the software the [[species:pav|Pav]] need to build interstellar ships. Jacques expects [[vessel:hulk-1|Bellerophon]] within a year to handle the exchange. Many Pav, in Jacques’s assessment, blame the Bobs for the [[event:devastation-of-delta-pavonis-4|ruin of their old home]] by the [[species:others|Others]]. Azzma says [[character:da-hazjiar-los|Hazjiar]], who has since died, took a more sympathetic view. He acknowledges the deal might help relations and says the Pav will visit [[location:delta-pavonis-4|their ancestral world]] in their own time, even though Jacques reports renewed growth across about a third of it. Back at the comms station, Jacques meets [[character:ferb]] in the [[organization:pav-reclamation-project|Pav Reclamation Project]]’s [[technology:vr|virtual workspace]], hosted on [[character:bill|Bill]]’s system. Ferb says the restoration now runs mostly unattended and he hears from [[character:phineas]] by radio about once a month as Phineas heads toward the Large Magellanic Cloud. Jacques thinks the catastrophe drove the team to seek distance from the work. Ferb designs virtual campaigns for the Gamers and is building a cargo ship for a voyage north of the galactic plane, where he plans to deploy relays. Jacques suggests sending an [[technology:ami|AMI]] in his place, but Ferb sees a difference between sending one and going himself.",
+  "date": "2331-11",
+  "location_id": "location:hip-84051-2",
+  "introducing": [
+    {
+      "id": "character:da-azzma-hizz",
+      "name": "Da Azzma Hizz",
+      "species_id": "species:pav",
+      "description": "A planetary administrator of New Pav and the second to hold the office after Hazjiar. He represents the Pav in negotiations with the Bobs.",
+      "current_state": "He confirms the purchase of two autofactories for ingots and thinks it may ease tensions with the Bobs. He regards New Pav as home to all living Pav and leaves a visit to Aszjan for a time of their choosing."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "location:hip-84051-2",
+      "name": "New Pav",
+      "state": "The Pav population has grown substantially in roughly seventy years since resettlement, with cities established across several continents."
+    },
+    {
+      "entity_id": "character:jacques",
+      "current_state": "He confirms the autofactory deal and promises to reserve Aszjan for the Pav. Their distrust and the memory of the catastrophe still weigh on him."
+    },
+    {
+      "entity_id": "character:da-hazjiar-los",
+      "current_state": "She has died. Azzma has read her diaries and says her sympathetic view of Jacques is now uncommon among the Pav."
+    },
+    {
+      "entity_id": "vessel:hulk-1",
+      "current_state": "Jacques expects Bellerophon to reach New Pav within a year to collect the Pav’s ingots and transfer the two autofactories from orbit."
+    },
+    {
+      "entity_id": "location:delta-pavonis-4",
+      "state": "Jacques reports renewed biological growth across about one third of the planet and promises to reserve it for the Pav. Azzma says they will visit when they choose."
+    },
+    {
+      "entity_id": "character:ferb",
+      "current_state": "He mostly designs virtual campaigns for the Gamers and is building a cargo ship to deploy compact SCUT relays north of the galactic plane. He wants to reach at least 1,000 light-years above it."
+    },
+    {
+      "entity_id": "character:phineas",
+      "current_state": "He is heading toward the Large Magellanic Cloud beyond live SCUT range. He is not building interstellar relays, but Ferb receives a heavily Doppler-shifted radio signal about once a month."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:jacques",
+      "role": "lead",
+      "location_id": "location:hip-84051"
+    },
+    {
+      "character_id": "character:da-azzma-hizz",
+      "role": "other",
+      "location_id": "location:hip-84051-2"
+    },
+    {
+      "character_id": "character:ferb",
+      "role": "other",
+      "location_id": "location:hip-84051"
+    }
+  ],
+  "mentions": [
+    "technology:manny",
+    "technology:subspace-communications",
+    "species:others",
+    "event:devastation-of-delta-pavonis-4",
+    "species:human",
+    "technology:autofactory",
+    "technology:vr",
+    "organization:pav-reclamation-project",
+    "character:bill",
+    "technology:ami"
+  ]
+}
