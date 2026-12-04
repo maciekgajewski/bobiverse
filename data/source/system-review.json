@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0.0",
   "accepted_candidate_sha256": "2c28a56614220efb898f70b0c37b8ea11ed9bbb1477ecdf7a64bfb5bbcbf297d",
-  "reviewer": "PENDING independent agent astronomy snapshot review (ADR-0023, BE-26 Eta Leporis anchor refresh) under Captain-delegated authority; provisionally stamped by the orchestrating developer so the review branch validates, not yet accepted",
+  "reviewer": "Independent agent astronomy snapshot review (ADR-0023, BE-26 Eta Leporis anchor refresh), 2026-12-04 UTC, under Captain-delegated authority; fresh-context read-only agent review, not direct human inspection.",
   "reviewed_at": "2026-12-04",
   "notes": {
-    "kind": "adr-0023-acceptance-pending",
+    "kind": "adr-0023-acceptance",
     "previous_accepted_candidate_sha256": "b313dd046c18db144b94799074856bc7964bd5719216996eab85674d8959d97b",
     "accepted_candidate_sha256": "2c28a56614220efb898f70b0c37b8ea11ed9bbb1477ecdf7a64bfb5bbcbf297d",
-    "reviewers": "Pending: an independent read-only Codex review must recompute both checksums and confirm the permitted change classes before this branch lands; the orchestrator then replaces this provisional attribution.",
-    "source_commit": "e2c9e6d",
+    "reviewers": "Fresh-context independent agent review (read-only), 2026-12-04 UTC. Recomputed value_sha256 of system-candidates.json at da829f5 = b313dd046c18db144b94799074856bc7964bd5719216996eab85674d8959d97b and at fb7de58 = 2c28a56614220efb898f70b0c37b8ea11ed9bbb1477ecdf7a64bfb5bbcbf297d. Permitted classes only: anchor bootstrap and 20-ly sphere for stellar-system-002282; GCNS 672 to 762 rows; 90 components moved to ADR-0011 GCNS median geometry (median 0.0115 pc, max 0.721 pc, explained by Hipparcos-versus-Gaia parallax at the same Gaia source IDs); retrieval metadata; Gaia DR3 enrichment from ESA with identical rows; WDS candidates recomputed from the same pinned bytes. No system or component ID added or removed, and no identity, name, alias, membership, adopted-component, authority, override or accepted-WDS change.",
+    "source_commit": "e2c9e6d73743caba3df6cc27f95a828c4f207cb2",
     "permitted_changes": "ADR-0016 bootstrap and 20-ly context sphere for stellar-system-002282 (Eta Leporis); GCNS growth 672 to 762 rows; 90 components adopted ADR-0011 GCNS median Bayesian Cartesian geometry in place of CNS5/Astropy (median 0.0115 pc, max 0.721 pc at stellar-component-002724); refresh metadata; Gaia DR3 enrichment from the primary ESA endpoint with value-identical rows; WDS membership extraction recomputed from the same pinned WDS catalogue bytes.",
     "prohibited_changes_checked": "No system or component ID added or removed; no name, alias, membership, adopted-component, source-authority, review-override or accepted-WDS change in system-candidates.json; system-review.json is otherwise unchanged.",
     "standing_rule_22_nov_2026": "Maciej, 22 Nov 2026: astronomy is physical data, the more precise data is used, accepted positions and checksums are updated without asking him, and bots do the ADR-0023 review.",

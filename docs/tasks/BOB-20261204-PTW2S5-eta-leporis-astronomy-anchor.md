@@ -1,6 +1,6 @@
 # BOB-20261204-PTW2S5: map Eta Leporis through the GCNS refresh (BE-26)
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline; Book 4 extraction)
 Last updated: 2026-12-04
 
@@ -54,7 +54,7 @@ generation, independent acceptance).
    20 ly coverage entry; no existing runtime system is removed or changed.
 2. `system-candidates.json` gains no system or component and changes no
    identity, name, alias, membership or adopted-component field; only
-   component position derivation changes (GCNS median geometry).
+   `position_pc` and `position_derivation` change (GCNS median geometry).
 3. `narrative:manifest`, `narrative:validate`, `data:validate` and
    `data:test` pass with the BE-26 chapters, and chapters 4.2 and 4.3 are
    byte-identical to the Extractor's commit.
@@ -86,14 +86,25 @@ documented pipeline and never hand-edited.
 
 ## Risks and unresolved decisions
 
-- Pending: independent ADR-0023 review of candidate checksum
-  `2c28a566...` (from `b313dd04...`); landing waits for it.
-- The refresh moves 90 components to GCNS median geometry (max 0.72 pc at
-  `stellar-component-002724`), a permitted deterministic ADR-0011 change.
-  None of them was in the runtime before this refresh.
+- The independent ADR-0023 review of candidate checksum `2c28a566...`
+  (from `b313dd04...`) approved `fb7de58` with no must-fixes. The
+  provisional stamp is replaced by that acceptance in this landing.
+- The refresh moves 90 components to GCNS median geometry (median
+  0.0115 pc, max 0.721 pc at `stellar-component-002724`), a permitted
+  deterministic ADR-0011 change. Of those 90, 37 are in the new runtime
+  and 53 are outside it. None of them was in the runtime before this
+  refresh. The largest shifts come from Hipparcos versus Gaia DR3
+  parallax at the same Gaia source IDs.
+- High-RUWE caveat for the largest shifts, from the GCNS `ruwe` field:
+  `stellar-component-002724` 2.370, `stellar-component-002777` 4.317,
+  `stellar-component-005096` 10.317. These match the review's rounded
+  values 2.37, 4.32, and 10.3.
 
 ## Log
 
 - 2026-12-04: refresh run from `1557d43` (BE-26). ESA Gaia answered, so no
   mirror was needed for Gaia DR3; GSU WDS failed TLS verification and the
   pinned WDS bytes were reused. Runtime 450 to 502 systems.
+- 2026-12-04: independent ADR-0023 review approved `fb7de58` with no
+  must-fixes. Task file and `system-review.json` acceptance updated;
+  status is Done; landing on master follows this fold-in.
