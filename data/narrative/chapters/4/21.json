@@ -1,0 +1,70 @@
+{
+  "chapter": "4.21",
+  "title": "21 - Getting Involved",
+  "date": "2334-07",
+  "location_id": "location:arcadia-river",
+  "summary": "[[character:bob-replicant|Bob]], [[character:bridget|Bridget]], [[character:bill|Bill]], and [[character:garfield|Garfield]] travel downstream in Quinlan [[technology:manny|androids]] to [[location:galen-town|Galen Town]]. Their [[technology:ami|AMIs]] fail to flag signs of an overnight visitor, while the [[organization:skippies|Skippies]] gain no new intelligence from their surveillance. Bob overhears a plot against [[character:skeve|Skeve]], and the party intervenes after learning that local fears of scattering have made him a target. Their exceptional android abilities emerge in the fighting: Bridget’s injury repairs itself, but a renewed assault overpowers Bob and Bridget and shoots Garfield.",
+  "introducing": [
+    {
+      "id": "location:galen-town",
+      "name": "Galen Town",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "located_on",
+      "description": "A Quinlan town inside Heaven’s River, reached along the Arcadia River. A dock-side sign directs visitors toward its market."
+    },
+    {
+      "id": "character:skeve",
+      "name": "Skeve",
+      "species_id": "species:snarks",
+      "description": "A Quinlan in Galen Town whom local residents call a troublemaker and fear may bring collective punishment on the town.",
+      "current_state": "He is wounded while escaping a planned attack, receives first aid from Bob’s party, and asks whether they are connected to the Resistance."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He investigates Galen Town with Bridget, Bill, and Garfield while posing as a Quinlan. He considers reconnecting with [[character:marvin|Marvin]] and other Bobs, intervenes to help Skeve, and is overpowered during a renewed attack."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She investigates Galen Town with the expedition and helps Skeve after he is attacked. A shoulder wound repairs itself through her android’s nanites before assailants overpower her during a renewed attack."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He travels in a Quinlan android with the expedition and helps investigate the planned attack on Skeve in Galen Town."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He helps pursue the plotters and finds them attacking Skeve. During the renewed assault, an unidentified attacker shoots his Quinlan android at close range."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "character:marvin",
+    "technology:ami",
+    "technology:manny",
+    "organization:skippies"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "chapter": "4.30",
+  "title": "30 - Starfleet Attack",
+  "date": "2334-07",
+  "location_id": "location:epsilon-eridani",
+  "summary": "[[character:bill|Bill]] learns that [[organization:starfleet|Starfleet]] deliberately disabled much of [[organization:bobnet|BobNet]] and confronts its representative at a virtual moot. He cuts the faction off, directs a security response, and uses [[location:jovah|JOVAH]] with [[character:hugh|Hugh]] to identify the compromise. The analysis links the outage to a social-engineering attack, shows that retaking stations may trigger their destruction, and reveals Starfleet's demand that the Bobiverse stop intervening with indigenous peoples.",
+  "introducing": [
+    {
+      "id": "location:jovah",
+      "name": "JOVAH",
+      "kind": "megastructure",
+      "map_status": "unmapped",
+      "description": "[[character:hugh|Hugh]]'s Matryoshka Brain has roughly 32,000 satellites in one gray-dwarf layer for heat dissipation. Its name abbreviates a heuristic described as judicious, omnicompetent, volitional, and adaptive; it stores and processes data rapidly but remains an [[technology:ami|AMI]] without self-modeling or counterfactual reasoning."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He removes Starfleet from BobNet and the moot after its admission, then directs password, key, VPN, and audit work. He does not exclude physical conflict from the response."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He tracks the outages and reports that 48 percent of the Bobiverse is online. He identifies Starfleet as 18 percent of the remainder and says its replication and planning suggest preparation."
+    },
+    {
+      "entity_id": "character:hugh",
+      "current_state": "He uses JOVAH to inspect the compromise, finding a monitor in Bill's communications stack and an expected self-destruct response if captured stations are retaken."
+    },
+    {
+      "entity_id": "organization:bobnet",
+      "current_state": "Deliberate outages have cut off much of its network. Replacement SCUT links through drones and local hardware provide only basic communication."
+    },
+    {
+      "entity_id": "organization:starfleet",
+      "current_state": "It claims responsibility for the BobNet disruption and conditions restored function on ending intervention with indigenous species. Other Bobs revoke its access and assess the risk of physical conflict."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "technology:guppi-interface",
+    "technology:subspace-communications",
+    "species:human"
+  ]
+}

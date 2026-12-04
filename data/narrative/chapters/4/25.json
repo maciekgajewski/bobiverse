@@ -1,0 +1,84 @@
+{
+  "chapter": "4.25",
+  "title": "25 - Trouble Follows",
+  "date": "2334-07",
+  "location_id": "location:elbow",
+  "summary": "[[character:bob-replicant|Bob]], [[character:garfield|Garfield]], [[character:bridget|Bridget]], and [[character:bill|Bill]] reach [[location:elbow|Elbow]] seeking records, but evade an armed Quinlan ambush and travel onward through [[location:first-stop|First Stop]] to the [[location:gronk|Gronk]]. Bridget’s research offers only a tentative account of the Administrator and Crew, while the group debates the risks facing the Quinlans as it continues the search for [[character:bender|Bender]].",
+  "introducing": [
+    {
+      "id": "location:elbow",
+      "name": "Elbow",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "located_on",
+      "description": "A Quinlan town at a bend in a river inside Heaven’s River. It hosts an annual festival with performances, and its river-based mail service takes roughly two weeks to carry news there."
+    },
+    {
+      "id": "location:first-stop",
+      "name": "First Stop",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "located_on",
+      "description": "A Quinlan town inside Heaven’s River, reached by boat beyond a narrow stretch of the Arcadia River. Travelers find docks, lodging, pubs, and a library there."
+    },
+    {
+      "id": "location:gronk",
+      "name": "Gronk",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "located_on",
+      "description": "A connecting tributary inside Heaven’s River that leads from First Stop toward the Utopia river system. Riverboats use it as a route toward Three Lagoons."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He leads the expedition through an Elbow ambush and continues its river journey in Quinlan androids. The search for Bender remains his immediate priority, though he questions whether he can leave the broader Quinlan problem alone."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He helps the expedition escape Elbow and suspects its long detour to the library was intended to direct or monitor the group. He continues with the party toward Three Lagoons."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She seeks local libraries while the expedition moves through Elbow and First Stop. Her research gives the group a tentative account of the Administrator, Crew, scattering, and Quinlan origin traditions."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He helps the group reduce the risk of identification at First Stop and interprets its origin stories cautiously. He continues with the party toward Three Lagoons."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    }
+  ],
+  "mentions": [
+    "character:bender",
+    "character:hugh",
+    "location:galen-town",
+    "location:arcadia-river",
+    "location:eta-leporis-2",
+    "species:snarks",
+    "technology:manny",
+    "technology:roamers",
+    "technology:nanites"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "chapter": "4.29",
+  "title": "29 - Panic Time",
+  "date": "2334-07",
+  "location_id": "location:three-lagoons",
+  "summary": "When relay stations begin refusing connections, [[character:bob-replicant|Bob]] protects the expedition’s four [[technology:manny|androids]] and establishes a constrained link through a temporary relay. He uses scarce [[technology:roamers|ROAMers]] to gather intelligence in [[location:three-lagoons|Three Lagoons]] while ordering local [[technology:replicant-matrix|replicant matrices]]. In a later conversation, [[character:bridget|Bridget]] and Bob compare local accounts of Anec’s punishment and the Administrator, then decide to remain concealed.",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "With the expedition cut off, he hides its four androids, makes a stand in Three Lagoons, and sends ROAMers to gather intelligence. He orders three local replicant matrices to reduce dependence on remote support and chooses not to reveal the team."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She reaches Bob through an alternate circuit after normal connections fail. Their discussion of Anec, scattering, and the Administrator leads them to keep the expedition concealed."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He coordinates the response to the relay outage while the group establishes its overall status."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He maps the affected network to identify where the response should concentrate its effort."
+    },
+    {
+      "entity_id": "character:hugh",
+      "current_state": "He had been monitoring the expedition before its connection to him ended abruptly."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    }
+  ],
+  "mentions": [
+    "organization:bobnet",
+    "technology:manny",
+    "technology:ami",
+    "technology:subspace-communications",
+    "technology:roamers",
+    "organization:skippies",
+    "technology:replicant-matrix",
+    "technology:guppi-interface",
+    "technology:vr",
+    "location:delta-eridani",
+    "location:topopolis",
+    "location:eta-leporis-2",
+    "species:snarks",
+    "character:bender"
+  ]
+}

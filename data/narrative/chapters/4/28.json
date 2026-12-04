@@ -1,0 +1,37 @@
+{
+  "chapter": "4.28",
+  "title": "28 - United Federation of Sentients",
+  "summary": "[[character:riker|Will]] joins a council session of [[organization:united-federation-of-sentients|United Federation of Sentients]] delegates remotely from [[location:82-eridani-2-moon-02|Valhalla]]. The representatives argue over the Pav's rejection of membership and movement through other systems: Pangea and Newholme are nearing threats, while the Vulcan proposal would claim available habitable worlds and send colony ships. Will privately sees the Pav as patiently expanding their industrial base and expects the dispute to become a war; meanwhile, he checks the construction of several open-air cities on Valhalla.",
+  "date": "2334-07",
+  "location_id": "location:82-eridani-2-moon-02",
+  "introducing": [
+    {
+      "id": "organization:united-federation-of-sentients",
+      "name": "United Federation of Sentients",
+      "description": "A federation that replaced the United Nations and deliberately chose a non-human-centered name. Its council includes representatives of human colonies and the Bobiverse."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "At Valhalla, he represents the Bobiverse on the UFS council and monitors city-construction projects."
+    },
+    {
+      "entity_id": "location:82-eridani-2-moon-02",
+      "state": "Several cities are being built without domes or separate building pressurization."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:82-eridani-2-moon-02"
+    }
+  ],
+  "mentions": [
+    "organization:united-nations",
+    "species:human",
+    "species:pav",
+    "location:vulcan"
+  ]
+}
