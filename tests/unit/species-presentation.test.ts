@@ -28,7 +28,7 @@ describe("species presentation registry", () => {
       Deltan: "#B69CFF",
       Pav: "#FFB347",
       "The Others": "#FF6274",
-      Quinlan: "#58E0C2",
+      Snarks: "#58E0C2",
       "Other / Unknown": "#98A8B8",
     });
     expect(canonicalPresentation.assignments).toEqual([
@@ -47,6 +47,10 @@ describe("species presentation registry", () => {
       {
         species_id: "species:others",
         style_id: "species-style:others",
+      },
+      {
+        species_id: "species:snarks",
+        style_id: "species-style:snarks",
       },
     ]);
   });
@@ -83,6 +87,34 @@ describe("species presentation registry", () => {
     expect(second.get("species:fixture-later")?.styleId).toBe(
       "species-style:fixture",
     );
+  });
+
+  it("assigns the Snarks style only after species:snarks is visible at Read through", () => {
+    expect(narrativeCorpus).not.toBeNull();
+
+    const before = resolveSpeciesPresentations(
+      narrativeCorpus!,
+      generateNarrativeWorld(narrativeCorpus!, "4.7"),
+    );
+    expect(before.has("species:snarks")).toBe(false);
+    expect(
+      [...before.values()].some(
+        (presentation) =>
+          presentation.styleId === "species-style:snarks" ||
+          presentation.iconPath === "/assets/species-icons/snarks.svg",
+      ),
+    ).toBe(false);
+
+    const after = resolveSpeciesPresentations(
+      narrativeCorpus!,
+      generateNarrativeWorld(narrativeCorpus!, "4.8"),
+    );
+    expect(after.get("species:snarks")).toEqual({
+      styleId: "species-style:snarks",
+      iconPath: "/assets/species-icons/snarks.svg",
+      colour: "#58E0C2",
+      displayName: "Snarks",
+    });
   });
 
   it("resolves the canonical Pav assignment instead of the unknown style", () => {
