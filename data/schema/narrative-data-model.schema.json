@@ -405,6 +405,11 @@
           "description": "Chapter introductions only (ADR-0032): the chapter of this entity's first mention, copied from its promoted candidate's first mention. Its story date is that chapter's header date. It must be earlier than the introducing chapter. Zero-state entities never carry it."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": { "$ref": "#/$defs/description" },
         "picture_id": { "$ref": "#/$defs/asset_id" },
         "homeworld_id": { "$ref": "#/$defs/location_id" }
@@ -418,6 +423,11 @@
         "entity_id": { "$ref": "#/$defs/species_id" },
         "effective_date": { "$ref": "#/$defs/date" },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }]
         },
@@ -430,6 +440,7 @@
       },
       "anyOf": [
         { "required": ["name"] },
+        { "required": ["aliases"] },
         { "required": ["description"] },
         { "required": ["picture_id"] },
         { "required": ["homeworld_id"] }
@@ -446,6 +457,11 @@
           "description": "Chapter introductions only (ADR-0032): the chapter of this entity's first mention, copied from its promoted candidate's first mention. Its story date is that chapter's header date. It must be earlier than the introducing chapter. Zero-state entities never carry it."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": { "$ref": "#/$defs/description" }
       },
       "additionalProperties": false
@@ -464,11 +480,20 @@
           "description": "ADR-0036: marks this update as a major update in the technology's Chronicle, with a short original plain-text label (no inline links). Update metadata: it is never an entity property."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }]
         }
       },
-      "anyOf": [{ "required": ["name"] }, { "required": ["description"] }],
+      "anyOf": [
+        { "required": ["name"] },
+        { "required": ["description"] },
+        { "required": ["aliases"] }
+      ],
       "additionalProperties": false
     },
     "organization": {
@@ -481,6 +506,11 @@
           "description": "Chapter introductions only (ADR-0032): the chapter of this entity's first mention, copied from its promoted candidate's first mention. Its story date is that chapter's header date. It must be earlier than the introducing chapter. Zero-state entities never carry it."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": { "$ref": "#/$defs/description" },
         "current_state": { "$ref": "#/$defs/state" }
       },
@@ -497,6 +527,11 @@
           "description": "Only on a back-dated update (effective_date earlier than the chapter date) whose current_state replaces, rather than keeps, the sentences of an earlier-read state of the same date. Checked by narrative:validate; never affects projection."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }]
         },
@@ -506,6 +541,7 @@
       },
       "anyOf": [
         { "required": ["name"] },
+        { "required": ["aliases"] },
         { "required": ["description"] },
         { "required": ["current_state"] }
       ],
@@ -521,6 +557,11 @@
           "description": "Chapter introductions only (ADR-0032): the chapter of this entity's first mention, copied from its promoted candidate's first mention. Its story date is that chapter's header date. It must be earlier than the introducing chapter. Zero-state entities never carry it."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": { "$ref": "#/$defs/description" },
         "current_state": { "$ref": "#/$defs/state" }
       },
@@ -537,6 +578,11 @@
           "description": "Only on a back-dated update (effective_date earlier than the chapter date) whose current_state replaces, rather than keeps, the sentences of an earlier-read state of the same date. Checked by narrative:validate; never affects projection."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }]
         },
@@ -546,6 +592,7 @@
       },
       "anyOf": [
         { "required": ["name"] },
+        { "required": ["aliases"] },
         { "required": ["description"] },
         { "required": ["current_state"] }
       ],
@@ -561,6 +608,11 @@
           "description": "Chapter introductions only (ADR-0032): the chapter of this entity's first mention, copied from its promoted candidate's first mention. Its story date is that chapter's header date. It must be earlier than the introducing chapter. Zero-state entities never carry it."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "location_id": { "$ref": "#/$defs/location_id" },
         "picture_id": { "$ref": "#/$defs/asset_id" },
         "date": { "$ref": "#/$defs/date" },
@@ -579,6 +631,11 @@
       "properties": {
         "entity_id": { "$ref": "#/$defs/event_id" },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "location_id": {
           "anyOf": [{ "$ref": "#/$defs/location_id" }, { "type": "null" }]
         },
@@ -599,6 +656,7 @@
       },
       "anyOf": [
         { "required": ["name"] },
+        { "required": ["aliases"] },
         { "required": ["location_id"] },
         { "required": ["picture_id"] },
         { "required": ["date"] },
@@ -845,6 +903,11 @@
           "description": "Chapter introductions only (ADR-0032): the chapter of this entity's first mention, copied from its promoted candidate's first mention. Its story date is that chapter's header date. It must be earlier than the introducing chapter. Zero-state entities never carry it."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "kind": { "$ref": "#/$defs/location_kind" },
         "description": { "$ref": "#/$defs/description" },
         "state": { "$ref": "#/$defs/state" },
@@ -979,6 +1042,11 @@
       "properties": {
         "entity_id": { "$ref": "#/$defs/location_id" },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "kind": { "$ref": "#/$defs/location_kind" },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }]
@@ -1036,6 +1104,7 @@
       "dependentRequired": { "course_change": ["destination_location_id"] },
       "anyOf": [
         { "required": ["name"] },
+        { "required": ["aliases"] },
         { "required": ["kind"] },
         { "required": ["description"] },
         { "required": ["state"] },

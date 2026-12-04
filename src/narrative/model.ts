@@ -1793,7 +1793,7 @@ function assertUnmappedCatalogueStars(
     const rawKeys = [
       typeof entity.name === "string" ? entity.name : "",
       entity.id.replace(/^location:/, "").replace(/-/g, " "),
-      // Location schemas do not currently allow aliases; retain this for that future extension.
+      // Location aliases (BOB-20261204-47E4RX) are matched like the name.
       ...(Array.isArray(entity.aliases)
         ? entity.aliases.filter(
             (alias): alias is string => typeof alias === "string",

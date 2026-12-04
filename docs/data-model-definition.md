@@ -426,6 +426,11 @@ the identical listing below documents its shared definitions.
           "description": "Chapter introductions only (ADR-0032): the chapter of this entity's first mention, copied from its promoted candidate's first mention. Its story date is that chapter's header date. It must be earlier than the introducing chapter. Zero-state entities never carry it."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": { "$ref": "#/$defs/description" },
         "picture_id": { "$ref": "#/$defs/asset_id" },
         "homeworld_id": { "$ref": "#/$defs/location_id" }
@@ -439,6 +444,11 @@ the identical listing below documents its shared definitions.
         "entity_id": { "$ref": "#/$defs/species_id" },
         "effective_date": { "$ref": "#/$defs/date" },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }]
         },
@@ -451,6 +461,7 @@ the identical listing below documents its shared definitions.
       },
       "anyOf": [
         { "required": ["name"] },
+        { "required": ["aliases"] },
         { "required": ["description"] },
         { "required": ["picture_id"] },
         { "required": ["homeworld_id"] }
@@ -467,6 +478,11 @@ the identical listing below documents its shared definitions.
           "description": "Chapter introductions only (ADR-0032): the chapter of this entity's first mention, copied from its promoted candidate's first mention. Its story date is that chapter's header date. It must be earlier than the introducing chapter. Zero-state entities never carry it."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": { "$ref": "#/$defs/description" }
       },
       "additionalProperties": false
@@ -485,11 +501,20 @@ the identical listing below documents its shared definitions.
           "description": "ADR-0036: marks this update as a major update in the technology's Chronicle, with a short original plain-text label (no inline links). Update metadata: it is never an entity property."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }]
         }
       },
-      "anyOf": [{ "required": ["name"] }, { "required": ["description"] }],
+      "anyOf": [
+        { "required": ["name"] },
+        { "required": ["description"] },
+        { "required": ["aliases"] }
+      ],
       "additionalProperties": false
     },
     "organization": {
@@ -502,6 +527,11 @@ the identical listing below documents its shared definitions.
           "description": "Chapter introductions only (ADR-0032): the chapter of this entity's first mention, copied from its promoted candidate's first mention. Its story date is that chapter's header date. It must be earlier than the introducing chapter. Zero-state entities never carry it."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": { "$ref": "#/$defs/description" },
         "current_state": { "$ref": "#/$defs/state" }
       },
@@ -518,6 +548,11 @@ the identical listing below documents its shared definitions.
           "description": "Only on a back-dated update (effective_date earlier than the chapter date) whose current_state replaces, rather than keeps, the sentences of an earlier-read state of the same date. Checked by narrative:validate; never affects projection."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }]
         },
@@ -527,6 +562,7 @@ the identical listing below documents its shared definitions.
       },
       "anyOf": [
         { "required": ["name"] },
+        { "required": ["aliases"] },
         { "required": ["description"] },
         { "required": ["current_state"] }
       ],
@@ -542,6 +578,11 @@ the identical listing below documents its shared definitions.
           "description": "Chapter introductions only (ADR-0032): the chapter of this entity's first mention, copied from its promoted candidate's first mention. Its story date is that chapter's header date. It must be earlier than the introducing chapter. Zero-state entities never carry it."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": { "$ref": "#/$defs/description" },
         "current_state": { "$ref": "#/$defs/state" }
       },
@@ -558,6 +599,11 @@ the identical listing below documents its shared definitions.
           "description": "Only on a back-dated update (effective_date earlier than the chapter date) whose current_state replaces, rather than keeps, the sentences of an earlier-read state of the same date. Checked by narrative:validate; never affects projection."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }]
         },
@@ -567,6 +613,7 @@ the identical listing below documents its shared definitions.
       },
       "anyOf": [
         { "required": ["name"] },
+        { "required": ["aliases"] },
         { "required": ["description"] },
         { "required": ["current_state"] }
       ],
@@ -582,6 +629,11 @@ the identical listing below documents its shared definitions.
           "description": "Chapter introductions only (ADR-0032): the chapter of this entity's first mention, copied from its promoted candidate's first mention. Its story date is that chapter's header date. It must be earlier than the introducing chapter. Zero-state entities never carry it."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "location_id": { "$ref": "#/$defs/location_id" },
         "picture_id": { "$ref": "#/$defs/asset_id" },
         "date": { "$ref": "#/$defs/date" },
@@ -600,6 +652,11 @@ the identical listing below documents its shared definitions.
       "properties": {
         "entity_id": { "$ref": "#/$defs/event_id" },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "location_id": {
           "anyOf": [{ "$ref": "#/$defs/location_id" }, { "type": "null" }]
         },
@@ -620,6 +677,7 @@ the identical listing below documents its shared definitions.
       },
       "anyOf": [
         { "required": ["name"] },
+        { "required": ["aliases"] },
         { "required": ["location_id"] },
         { "required": ["picture_id"] },
         { "required": ["date"] },
@@ -863,6 +921,11 @@ the identical listing below documents its shared definitions.
           "description": "Chapter introductions only (ADR-0032): the chapter of this entity's first mention, copied from its promoted candidate's first mention. Its story date is that chapter's header date. It must be earlier than the introducing chapter. Zero-state entities never carry it."
         },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "kind": { "$ref": "#/$defs/location_kind" },
         "description": { "$ref": "#/$defs/description" },
         "state": { "$ref": "#/$defs/state" },
@@ -991,6 +1054,11 @@ the identical listing below documents its shared definitions.
       "properties": {
         "entity_id": { "$ref": "#/$defs/location_id" },
         "name": { "type": "string", "minLength": 1 },
+        "aliases": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
         "kind": { "$ref": "#/$defs/location_kind" },
         "description": {
           "anyOf": [{ "$ref": "#/$defs/description" }, { "type": "null" }]
@@ -1045,6 +1113,7 @@ the identical listing below documents its shared definitions.
       "dependentRequired": { "course_change": ["destination_location_id"] },
       "anyOf": [
         { "required": ["name"] },
+        { "required": ["aliases"] },
         { "required": ["kind"] },
         { "required": ["description"] },
         { "required": ["state"] },
@@ -1919,8 +1988,7 @@ unmapped location must explicitly be `"unmapped"` as well.
 
 At the latest accumulated narrative state, an unmapped `star_system` must not exactly
 and uniquely match a runtime-catalogue system by its name, ID slug, or supported
-catalogue designations. The aliases matching path is reserved but unused until the
-location schema allows aliases. Documented exceptions belong in the reasoned unmapped-star
+catalogue designations, or any of its `aliases` (BOB-20261204-47E4RX). Documented exceptions belong in the reasoned unmapped-star
 allowlist; validation rejects allowlist entries that are mapped, missing, or no longer a
 `star_system`.
 
@@ -2172,6 +2240,18 @@ unequal-precision facts use the shared chapter fallback after any authoritative
 suffix comparison. The generated value records `location_id`,
 `source_chapter`, and `effective_date`; it is labelled as a last-known sighting and
 must not be treated as current presence or used to position the character on the map.
+
+### Aliases on other entity types
+
+Locations, species, technologies, organizations, vessels and events
+(BOB-20261204-47E4RX) accept the same optional `aliases` as a character: an array of
+unique nonempty strings. Their updates accept the same array or `null` to clear it.
+As with characters, a list replaces the complete previous list. Aliases are
+identity, not state: the latest-read list at Read through applies at every soft
+ceiling, and a list from a chapter after Read through is never searched or shown.
+Use them for an entity that the book renames, for example a pre-reveal name. The
+renaming update sets the new `name` and keeps the old one in `aliases`, so search
+still finds the entity by the name the reader first met.
 
 ### Species
 

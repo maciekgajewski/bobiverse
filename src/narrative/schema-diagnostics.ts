@@ -64,14 +64,22 @@ const entityProperties = {
     "description",
     "picture_id",
     "homeworld_id",
+    "aliases",
     "first_mentioned",
   ]),
-  technology: new Set(["id", "name", "description", "first_mentioned"]),
+  technology: new Set([
+    "id",
+    "name",
+    "description",
+    "aliases",
+    "first_mentioned",
+  ]),
   organization: new Set([
     "id",
     "name",
     "description",
     "current_state",
+    "aliases",
     "first_mentioned",
   ]),
   vessel: new Set([
@@ -79,6 +87,7 @@ const entityProperties = {
     "name",
     "description",
     "current_state",
+    "aliases",
     "first_mentioned",
   ]),
   event: new Set([
@@ -89,6 +98,7 @@ const entityProperties = {
     "date",
     "description",
     "participant_ids",
+    "aliases",
     "first_mentioned",
   ]),
   location: new Set([
@@ -108,6 +118,7 @@ const entityProperties = {
     "astronomy_object_id",
     "origin_location_id",
     "destination_location_id",
+    "aliases",
     "first_mentioned",
   ]),
 } as const;
