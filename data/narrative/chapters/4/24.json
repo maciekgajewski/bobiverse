@@ -1,0 +1,45 @@
+{
+  "chapter": "4.24",
+  "title": "24 - Interlude",
+  "date": "2334-07",
+  "location_id": "location:eta-leporis",
+  "summary": "[[character:bob-replicant|Bob]] and [[character:hugh|Hugh]] assess the evidence from Galen Town, including the use of nonlethal weapons and an unrevealing scan, without resolving the Resistance’s access to prohibited technology or the Administrator’s motives. Bob then joins [[character:riker|Will]] remotely at [[location:82-eridani-2-moon-02|Valhalla]], where Will’s garden tracks the compatibility of Terran and local plants as terraforming advances. They consider the growing divergence of the Bobiverse and the risk that a struggle for power could disrupt its post-scarcity, broadly utopian order.",
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "At Valhalla, he tends an experimental garden that tests Terran and local plants before wider farming. He and Bill have become specialists in plant cultivation."
+    },
+    {
+      "entity_id": "location:82-eridani-2-moon-02",
+      "state": "Will’s experimental garden tests Terran and native plants before wider agriculture. Vegetation is advancing up the surrounding mountain slopes, though the higher atmosphere still appears thin."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    }
+  ],
+  "mentions": [
+    "character:bill",
+    "character:howard",
+    "location:eta-leporis-2",
+    "location:topopolis",
+    "location:galen-town",
+    "organization:starfleet",
+    "species:human",
+    "species:snarks",
+    "technology:manny",
+    "technology:roamers"
+  ]
+}

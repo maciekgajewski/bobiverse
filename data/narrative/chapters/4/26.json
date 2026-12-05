@@ -1,0 +1,41 @@
+{
+  "chapter": "4.26",
+  "title": "26 - Tensions Rise",
+  "date": "2334-07",
+  "location_id": "location:ee-2",
+  "summary": "[[character:bill|Bill]] and [[character:garfield|Garfield]] meet in [[technology:vr|VR]] after unidentified parties attempt to use an obsolete shared login against relay stations and autofactories. Bill changes the affected credentials and alerts their presumed owners, but the source of the attempts remains unproven amid anxiety about [[organization:starfleet|Starfleet]] and the widening differences among Bobs. They also discuss the Gamers’ combat-oriented virtual games and the precautionary relocation of the moot venue and the backup station to Ultima Thule.",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He changes legacy access credentials after reviewing attempted logins against relay stations and autofactories, and asks presumed equipment owners to do the same. He remains concerned about the unresolved virtual-security situation."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He discusses the attempted logins with Bill in VR and considers Starfleet a possible culprit without treating it as proven. He favors moving the moot venue and the backup station so that they make less tempting targets."
+    },
+    {
+      "entity_id": "organization:gamers",
+      "description": "Gandalf’s group of Bobs organizes role-playing campaigns in VR, with Ferb designing campaigns. The group is especially interested in Dungeons & Dragons. Its LARPs use full VR, armed and armored avatars, and battle-like conditions with pain reception constrained."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "technology:ami",
+    "technology:subspace-communications",
+    "technology:autofactory",
+    "organization:starfleet",
+    "species:others",
+    "technology:vr"
+  ]
+}

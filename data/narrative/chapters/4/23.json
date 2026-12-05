@@ -1,0 +1,20 @@
+{
+  "chapter": "4.23",
+  "title": "23 - Dancing with Dragons",
+  "date": "2334-07",
+  "location_id": "location:ee-2",
+  "summary": "Bill joins Tim, Verne, and Kevin for a virtual tabletop game session.",
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:verne",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    }
+  ],
+  "mentions": ["technology:vr"]
+}

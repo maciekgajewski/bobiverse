@@ -1,0 +1,65 @@
+{
+  "chapter": "4.22",
+  "title": "22 - Living in Interesting Times",
+  "date": "2334-07",
+  "location_id": "location:galen-town",
+  "summary": "[[character:bob-replicant|Bob]], [[character:bridget|Bridget]], [[character:bill|Bill]], and [[character:garfield|Garfield]] investigate [[character:skeve|Skeve]]’s disappearance in Galen Town, learning that he was treated after being stabbed but finding no clear explanation for his departure. Their surveillance detects hostile interest and an attack on their room; after escaping a knife ambush without trying to cause lasting injury, they flee via the [[location:arcadia-river|Arcadia River]] and decide to observe the uncertain Resistance in another town rather than approach it.",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He investigates Skeve’s disappearance and helps the group respond to surveillance and armed attackers. After the party leaves Galen Town through the Arcadia River, he plans to investigate the possible Resistance connection covertly."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She learns that Skeve was treated for multiple stab wounds but departed before she arrived. She helps the group escape the knife attackers and leave Galen Town."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He investigates Skeve’s disappearance and considers a possible Resistance connection. After the group leaves Galen Town, he supports observing the group rather than approaching it."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "His android has no bullet injury, and its nanites examine the chest impact from the earlier attack. He notices apparent surveillance, helps repel knife attackers, and leaves Galen Town with the group."
+    },
+    {
+      "entity_id": "character:skeve",
+      "current_state": "He disappears after leaving a blood trail that ends at the door of Barney’s Place without signs of a struggle. A doctor treated his multiple stab wounds, but he had left before Bridget arrived."
+    },
+    {
+      "entity_id": "location:arcadia-river",
+      "description": "A waterway inside Heaven’s River that passes Garack’s Spine. Swimmers can enter from the village docks, and the river carries both sailing boats and craft driven by animals. Near Galen Town it is broad and slow-moving."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "species:snarks",
+    "character:hugh",
+    "organization:skippies",
+    "technology:roamers",
+    "technology:nanites",
+    "technology:ami",
+    "technology:vr",
+    "technology:manny"
+  ]
+}

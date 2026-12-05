@@ -1,0 +1,68 @@
+{
+  "chapter": "4.27",
+  "title": "27 - Just Passing Through",
+  "date": "2334-07",
+  "location_id": "location:utopia-river",
+  "summary": "[[character:bob-replicant|Bob]] and his party leave a Quinlan riverboat and enter [[location:three-lagoons|Three Lagoons]] separately to avoid notice. [[character:bridget|Bridget]] heads to the library while the others seek information at pubs, but Bob’s attempt to contact her later gets no response.",
+  "introducing": [
+    {
+      "id": "location:utopia-river",
+      "name": "Utopia River",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "located_on",
+      "first_mentioned": "4.17",
+      "description": "A river in Heaven’s River’s internal waterway network. It meets the Gronk tributary near Three Lagoons and flows in the opposite direction from the Arcadia River."
+    },
+    {
+      "id": "location:three-lagoons",
+      "name": "Three Lagoons",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "located_on",
+      "first_mentioned": "4.25",
+      "description": "A Quinlan town at the Gronk tributary’s mouth on the Utopia River. It is a larger nearby settlement with docks, temporary lodging, a library, and riverside pubs used by travelers."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He enters Three Lagoons with the expedition and separates from the others to avoid attention while seeking information. When Bridget stops responding to him, he concludes that something may be wrong without knowing the cause."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She enters Three Lagoons with the expedition and goes to its library to investigate local information. Later, she does not respond when Bob tries to contact her."
+    },
+    {
+      "entity_id": "character:garfield",
+      "current_state": "He secures temporary lodging in Three Lagoons, then listens for useful information with Bob and Bill in a pub before checking other pubs."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He finds nothing suspicious at the dock, then listens for useful information with Bob and Garfield in a pub before checking other pubs."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    }
+  ],
+  "mentions": ["location:arcadia-river", "location:gronk", "species:snarks"]
+}
