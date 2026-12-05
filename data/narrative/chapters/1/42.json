@@ -27,6 +27,7 @@
     {
       "entity_id": "location:ee-2",
       "name": "Ragnarök",
+      "aliases": ["EE-2"],
       "description": "[[location:epsilon-eridani]] 2, also called Ragnarök, is a planet at 0.85 AU, about 90 percent of [[location:earth]]'s size, with comparatively little water: isolated seas cover about 30 percent of its surface. Its atmosphere holds about 3 percent oxygen, and snow, ice and frost reach the equator; barely livable, it would need domes but compares favorably with [[location:mars]]. Terraforming plans would bring in roughly 500–600 cubic kilometers of Kuiper ice to join its seas into oceans, and Svalbard plants and moss, if established, could speed oxygenation by millennia.",
       "state": "Terraforming plans use two reusable drives to capture incoming ice in orbit and fragment it into extra rainfall over several weeks; simulations suggest the required ice could be delivered within twenty-five years. [[character:riker]] has promised seed transport."
     },

@@ -41,11 +41,13 @@
     {
       "entity_id": "species:delta-eridani-natives",
       "name": "Deltans",
+      "aliases": ["natives"],
       "description": "An intelligent, fire-using native people of [[location:delta-eridani-4|Delta Eridani 4]], named Deltans by [[character:bob-replicant]]. They have bat- and pig-like faces, long spiderish limbs, brownish-gray to orangey-tan fur, patterned heads and mobile, expressive ears. They live in friendly tribes with two genders and loose pairings, and use clubs, rocks and pointed sticks as weapons."
     },
     {
       "entity_id": "location:delta-eridani-4",
       "name": "Eden",
+      "aliases": ["Delta Eridani 4"],
       "description": "The fourth inner rocky planet in the [[location:delta-eridani]] system, also called Delta Eridani 4 and DE-4, and named Eden by [[character:bob-replicant]]'s group as the [[species:delta-eridani-natives|Deltans]]' birthplace. It is slightly larger than [[location:earth]], with lower gravity and a somewhat denser atmosphere. Its temperate-to-subtropical landscape mixes meadows, rocky bluffs and forests of huge brownish trees, and its varied wildlife includes six-legged insect and mammal analogues, bird analogues and a colour-changing winged creature Bob calls a hippogriff."
     },
     {

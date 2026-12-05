@@ -42,7 +42,7 @@ interface Expectation {
   kind: Kind;
   subject: string;
   field?: string;
-  expected?: string | StatusEventExpected;
+  expected?: string | StatusEventExpected | string[];
   basis: string;
 }
 
@@ -64,6 +64,17 @@ const HASHED = /^sha256:[0-9a-f]{16}$/;
 
 function shortHash(text: string): string {
   return `sha256:${createHash("sha256").update(text, "utf8").digest("hex").slice(0, 16)}`;
+}
+
+/** A non-empty list of short alias names (3e, BOB-20261204-47E4RX). */
+const ALIAS = /^[A-Za-z0-9][A-Za-z0-9 .-]{0,71}$/;
+
+function isAliasListExpected(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every((item) => typeof item === "string" && ALIAS.test(item))
+  );
 }
 
 function isStatusEventExpected(value: unknown): value is StatusEventExpected {
@@ -136,6 +147,12 @@ function entryProblems(raw: unknown): string[] {
       isStatusEventExpected(record.expected)
     ) {
       // Object pin for projected status_event (ADR-0033).
+    } else if (
+      kind === "field" &&
+      record.field === "aliases" &&
+      isAliasListExpected(record.expected)
+    ) {
+      // Alias-list pin (3e, BOB-20261204-47E4RX).
     } else if (
       typeof record.expected !== "string" ||
       !VALUE.test(record.expected)

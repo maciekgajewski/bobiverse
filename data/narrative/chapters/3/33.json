@@ -16,6 +16,7 @@
     {
       "entity_id": "vessel:hulk-1",
       "name": "Bellerophon",
+      "aliases": ["Hulk-1"],
       "current_state": "Repairs use metal from Hulk-2, with surplus aboard for stasis pods. The team plans to reach Earth under mover-plate propulsion. Bill estimates 24 plates will suffice."
     },
     {

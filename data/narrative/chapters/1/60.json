@@ -9,6 +9,7 @@
       "id": "character:khan",
       "name": "Khan",
       "parent_id": "character:bill",
+      "parent_source": "genealogy_supplement",
       "replicant_of": "character:robert-johansson",
       "current_state": "The only one of the eight Bobs sent to [[location:82-eridani]] to survive the battle there. After repairs he is on a thirteen-year trip back, and he has asked [[character:bill]] to load his backup into one of the new ships so that he can join the next wave against [[character:ernesto-medeiros|Medeiros]]."
     },
@@ -16,6 +17,7 @@
       "id": "character:hannibal",
       "name": "Hannibal",
       "parent_id": "character:bill",
+      "parent_source": "genealogy_supplement",
       "replicant_of": "character:robert-johansson",
       "current_state": "Destroyed at [[location:82-eridani]] by a cloaked nuclear bomb, leaving only a radioactive cloud.",
       "status_events": [
@@ -29,6 +31,7 @@
       "id": "character:tom",
       "name": "Tom",
       "parent_id": "character:bill",
+      "parent_source": "genealogy_supplement",
       "replicant_of": "character:robert-johansson",
       "current_state": "Lost at [[location:82-eridani]] when his signal cut off without warning, probably caught by a nuclear bomb.",
       "status_events": [
@@ -42,6 +45,7 @@
       "id": "character:barney",
       "name": "Barney",
       "parent_id": "character:bill",
+      "parent_source": "genealogy_supplement",
       "replicant_of": "character:robert-johansson",
       "current_state": "Lost at [[location:82-eridani]]; he dropped out during the final fighting, and how is not stated.",
       "status_events": [
@@ -55,6 +59,7 @@
       "id": "character:fred",
       "name": "Fred",
       "parent_id": "character:bill",
+      "parent_source": "genealogy_supplement",
       "replicant_of": "character:robert-johansson",
       "current_state": "Lost at [[location:82-eridani]] when a nearby detonation crippled his ship and its [[technology:dead-man-switch]] overloaded the reactor.",
       "status_events": [
@@ -68,18 +73,21 @@
       "id": "character:kyle",
       "name": "Kyle",
       "parent_id": "character:bill",
+      "parent_source": "genealogy_supplement",
       "replicant_of": "character:robert-johansson"
     },
     {
       "id": "character:ned",
       "name": "Ned",
       "parent_id": "character:bill",
+      "parent_source": "genealogy_supplement",
       "replicant_of": "character:robert-johansson"
     },
     {
       "id": "character:elmer",
       "name": "Elmer",
       "parent_id": "character:bill",
+      "parent_source": "genealogy_supplement",
       "replicant_of": "character:robert-johansson",
       "current_state": "Destroyed at [[location:82-eridani]] after his drive failed, having stayed behind to keep jamming [[technology:suddar]] so that [[character:khan]] could escape. His last differential backup reached [[character:bill]] intact.",
       "status_events": [
