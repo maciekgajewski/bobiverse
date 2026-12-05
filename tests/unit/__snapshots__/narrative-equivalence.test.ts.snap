@@ -1743,6 +1743,9 @@ exports[`canonical narrative equivalence > keeps the public zero-state, chapter,
             "name": "Applied Synergetics Inc.",
           },
           {
+            "aliases": [
+              "GUPPI interface",
+            ],
             "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface, and its logs retain monitoring-interface and script activity.",
             "entity_type": "technology",
             "id": "technology:guppi-interface",
@@ -3140,6 +3143,9 @@ exports[`canonical narrative equivalence > keeps the public zero-state, chapter,
             "name": "Applied Synergetics Inc.",
           },
           {
+            "aliases": [
+              "GUPPI interface",
+            ],
             "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface, and its logs retain monitoring-interface and script activity.",
             "entity_type": "technology",
             "id": "technology:guppi-interface",
@@ -4441,6 +4447,9 @@ exports[`canonical narrative equivalence > keeps the public zero-state, chapter,
             "name": "Applied Synergetics Inc.",
           },
           {
+            "aliases": [
+              "GUPPI interface",
+            ],
             "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface, and its logs retain monitoring-interface and script activity.",
             "entity_type": "technology",
             "id": "technology:guppi-interface",
@@ -5135,6 +5144,9 @@ exports[`canonical narrative equivalence > keeps the public zero-state, chapter,
             "name": "Applied Synergetics Inc.",
           },
           {
+            "aliases": [
+              "GUPPI interface",
+            ],
             "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface, and its logs retain monitoring-interface and script activity.",
             "entity_type": "technology",
             "id": "technology:guppi-interface",
@@ -5882,6 +5894,9 @@ exports[`canonical narrative equivalence > keeps the public zero-state, chapter,
             "name": "Applied Synergetics Inc.",
           },
           {
+            "aliases": [
+              "GUPPI interface",
+            ],
             "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface, and its logs retain monitoring-interface and script activity.",
             "entity_type": "technology",
             "id": "technology:guppi-interface",
@@ -6703,6 +6718,9 @@ exports[`canonical narrative equivalence > keeps the public zero-state, chapter,
             "name": "Applied Synergetics Inc.",
           },
           {
+            "aliases": [
+              "GUPPI interface",
+            ],
             "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface, and its logs retain monitoring-interface and script activity.",
             "entity_type": "technology",
             "id": "technology:guppi-interface",
@@ -7632,6 +7650,9 @@ exports[`canonical narrative equivalence > keeps the public zero-state, chapter,
             "name": "Applied Synergetics Inc.",
           },
           {
+            "aliases": [
+              "GUPPI interface",
+            ],
             "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface, and its logs retain monitoring-interface and script activity.",
             "entity_type": "technology",
             "id": "technology:guppi-interface",
@@ -8687,6 +8708,9 @@ exports[`canonical narrative equivalence > keeps the public zero-state, chapter,
             "name": "Applied Synergetics Inc.",
           },
           {
+            "aliases": [
+              "GUPPI interface",
+            ],
             "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface, and its logs retain monitoring-interface and script activity.",
             "entity_type": "technology",
             "id": "technology:guppi-interface",
@@ -9851,6 +9875,9 @@ exports[`canonical narrative equivalence > keeps the public zero-state, chapter,
             "name": "Applied Synergetics Inc.",
           },
           {
+            "aliases": [
+              "GUPPI interface",
+            ],
             "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface, and its logs retain monitoring-interface and script activity.",
             "entity_type": "technology",
             "id": "technology:guppi-interface",
@@ -11101,6 +11128,9 @@ exports[`canonical narrative equivalence > keeps the public zero-state, chapter,
             "name": "Applied Synergetics Inc.",
           },
           {
+            "aliases": [
+              "GUPPI interface",
+            ],
             "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface, and its logs retain monitoring-interface and script activity.",
             "entity_type": "technology",
             "id": "technology:guppi-interface",
@@ -12413,6 +12443,9 @@ exports[`canonical narrative equivalence > keeps the public zero-state, chapter,
             "name": "Applied Synergetics Inc.",
           },
           {
+            "aliases": [
+              "GUPPI interface",
+            ],
             "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface, and its logs retain monitoring-interface and script activity.",
             "entity_type": "technology",
             "id": "technology:guppi-interface",
@@ -13810,6 +13843,9 @@ exports[`canonical narrative equivalence > keeps the public zero-state, chapter,
             "name": "Applied Synergetics Inc.",
           },
           {
+            "aliases": [
+              "GUPPI interface",
+            ],
             "description": "An interface that offloads tasks for replicants while retaining their human limits on multitasking. Its name expands to General Unit Primary Peripheral Interface, and its logs retain monitoring-interface and script activity.",
             "entity_type": "technology",
             "id": "technology:guppi-interface",

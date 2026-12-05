@@ -207,10 +207,11 @@
   },
   {
     "chapter": "1.45",
-    "kind": "unset",
+    "kind": "field",
     "subject": "technology:guppi-interface",
     "field": "aliases",
-    "basis": "Captain approval 2026-11-13 (1.45)"
+    "expected": ["GUPPI interface"],
+    "basis": "3e alias rule (f983c63 2026-12-04) supersedes"
   },
   {
     "chapter": "1.45",

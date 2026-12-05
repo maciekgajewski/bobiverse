@@ -19,7 +19,8 @@
     },
     {
       "entity_id": "location:eta-cassiopeiae-3",
-      "name": "Poseidon"
+      "name": "Poseidon",
+      "aliases": ["Eta Cassiopeiae 3"]
     }
   ],
   "appearances": [
