@@ -1,0 +1,46 @@
+{
+  "chapter": "4.33",
+  "title": "33 - Ultimatums",
+  "date": "2334-07",
+  "location_id": "location:ee-2",
+  "summary": "[[character:bill|Bill]] meets [[character:lenny|Lenny]] and Starfleet in the virtual moot after the faction takes control of compromised autofactories. Lenny frames its demand as an end to Bob intervention with biological societies, while Bill treats the seizure and threat as warfare. Back at the moot, Bill coordinates recovery, defense, and a guarded relay-station workaround after sabotage destroys six stations.",
+  "introducing": [
+    {
+      "id": "character:lenny",
+      "name": "Lenny",
+      "first_mentioned": "4.30",
+      "replicant_of": "character:robert-johansson",
+      "description": "A Bob replicant who speaks for [[organization:starfleet|Starfleet]] in virtual meetings.",
+      "current_state": "He meets Bill with six Starfleet members in a virtual meeting after the faction takes control of compromised autofactories. He demands that the Bobiverse cease intervening with biological societies."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "organization:starfleet",
+      "current_state": "It controls compromised autofactories and has removed public information about its genealogy and locations. Its relay-station sabotage has destroyed six stations."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:thor",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "character:garfield",
+    "character:bob-replicant",
+    "technology:vr",
+    "technology:autofactory",
+    "technology:ship-busters",
+    "technology:replicant-matrix",
+    "technology:relay-station",
+    "organization:skippies",
+    "character:marcus"
+  ]
+}

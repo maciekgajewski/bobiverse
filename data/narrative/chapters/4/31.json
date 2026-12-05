@@ -1,0 +1,58 @@
+{
+  "chapter": "4.31",
+  "title": "31 - Strategies",
+  "date": "2334-07",
+  "location_id": "location:eta-leporis",
+  "summary": "[[character:bob-replicant|Bob]] calls a remote discussion with four teammates, [[character:bridget|Bridget]], [[character:hugh|Hugh]], [[character:garfield|Garfield]] and [[character:bill|Bill]], about the stalled search for [[character:bender|Bender]]. Hugh’s observation of [[location:three-lagoons|Three Lagoons]] suggests hidden groups, and the team debates exposing them. Bob agrees to risk that approach while postponing a cloning decision.",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "He is physically alone at Eta Leporis and expects to decide on cloning after new matrices are ready. The group votes for an attempt to draw out suspected groups in Three Lagoons."
+    },
+    {
+      "entity_id": "character:hugh",
+      "current_state": "He analyzes ROAMer recordings from Three Lagoons, where he sees recurring evasive speech and evidence consistent with more than one concealed organization. He tags speakers for facial-recognition alerts."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He expects communications work to occupy him. Will will cover the group's sessions and keep him informed."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:ee-2"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    }
+  ],
+  "mentions": [
+    "technology:vr",
+    "technology:relay-station",
+    "technology:backup",
+    "technology:roamers",
+    "character:riker",
+    "location:three-lagoons",
+    "character:bender",
+    "location:topopolis"
+  ]
+}

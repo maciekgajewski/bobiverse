@@ -1,0 +1,53 @@
+{
+  "chapter": "4.34",
+  "title": "34 - Higher-Ups",
+  "date": "2334-07",
+  "location_id": "location:three-lagoons",
+  "summary": "Bob's captive android is moved from the docks to an affluent home in Three Lagoons, where Natasha demands information. With Philip preparing coercion, Bob claims a destructive contingency and finds his restraints loose. A radio speaker called Motorola uses English, leading Bob to wonder whether Bender is involved.",
+  "introducing": [
+    {
+      "id": "character:natasha",
+      "name": "Natasha",
+      "aliases": ["Madame ko Hoina"],
+      "species_id": "species:snarks",
+      "description": "A Quinlan empress who owns an affluent home in [[location:three-lagoons|Three Lagoons]] and directs questioning of Bob's party.",
+      "current_state": "She questions captive Bob about his loyalties, aims, and resources, then calls Philip to coerce answers."
+    },
+    {
+      "id": "character:philip-three-lagoons",
+      "name": "Philip",
+      "description": "A practitioner of bladed implements whom [[character:natasha]] summons to help coerce [[character:bob-replicant|Bob]].",
+      "current_state": "He arrives with a collection of cutting tools to question Bob."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "His captive android is moved to an affluent Three Lagoons home for questioning. He uses a warning of a destructive contingency to discourage Philip while quietly finding the manacles loose."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:natasha",
+      "role": "other",
+      "location_id": "location:three-lagoons"
+    },
+    {
+      "character_id": "character:philip-three-lagoons",
+      "role": "other",
+      "location_id": "location:three-lagoons"
+    }
+  ],
+  "mentions": [
+    "organization:resistance",
+    "technology:ami",
+    "technology:manny",
+    "location:topopolis",
+    "character:bender"
+  ]
+}
