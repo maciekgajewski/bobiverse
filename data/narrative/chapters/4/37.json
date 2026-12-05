@@ -1,0 +1,61 @@
+{
+  "chapter": "4.37",
+  "title": "37 - Up the Creek",
+  "date": "2334-07",
+  "location_id": "location:three-lagoons",
+  "summary": "Bob's remote manny slips a Resistance net outside Three Lagoons after Popeye wounds its leg. A spider roamer cuts him free, and Bob eludes another trap before taking spare roamers from submerged mannies. He then heads east through Heaven’s River while continuing to seek Halep’s Ending and considering the habitat’s segmented interior.",
+  "introducing": [
+    {
+      "id": "character:frieda",
+      "name": "Frieda",
+      "first_mentioned": "4.32",
+      "description": "A Resistance member identified through a translated name. She helped question captive Bob and directs Popeye during their later confrontation.",
+      "current_state": "She orders Popeye to withdraw after he wounds Bob, but Bob knocks her down before escaping."
+    },
+    {
+      "id": "character:popeye",
+      "name": "Popeye",
+      "first_mentioned": "4.32",
+      "description": "A Resistance member whom Bob calls Popeye. He was among Bob’s captors and fights with a sword during a later ambush.",
+      "current_state": "He wounds Bob during the ambush, but Bob disarms him and escapes."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "His manny escapes a Resistance ambush outside Three Lagoons after a stab wound disables its leg. He travels east underwater after resupplying from other mannies, still seeking Halep’s Ending."
+    },
+    {
+      "entity_id": "location:topopolis",
+      "state": "Mountain ranges encircle its interior at roughly 560-mile intervals, defining artificial-sun day lengths. Baffles and ranges block views between adjacent segments. Thin spokes link ranges to the central shaft; Bob speculates they may carry utilities or access systems."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:frieda",
+      "role": "other",
+      "location_id": "location:three-lagoons"
+    },
+    {
+      "character_id": "character:popeye",
+      "role": "other",
+      "location_id": "location:three-lagoons"
+    }
+  ],
+  "mentions": [
+    "character:bender",
+    "character:garfield",
+    "character:hugh",
+    "character:riker",
+    "organization:gamers",
+    "organization:resistance",
+    "organization:skippies",
+    "species:snarks",
+    "technology:manny"
+  ]
+}

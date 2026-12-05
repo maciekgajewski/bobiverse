@@ -1,0 +1,50 @@
+{
+  "chapter": "4.39",
+  "title": "39 - Hugh Joins Up",
+  "date": "2334-07",
+  "location_id": "location:topopolis",
+  "summary": "Bob conceals his remote manny near a riverside town in Heaven’s River before activating Hugh’s backup. In VR, Hugh reports Skippie experiments suggesting that a no-duplicate transfer does not produce divergence beyond ordinary replicative drift, while competing explanations remain unsettled. They discuss the Bobs’ proposed true AI and agree that Hugh will travel toward Bob with a spare manny, revisiting their plan if either learns where Bender is.",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "His concealed manny remains on standby while he meets Hugh in VR. They agree Hugh will travel toward him and reconsider their plan if either finds a lead on Bender."
+    },
+    {
+      "entity_id": "character:hugh",
+      "description": "A Bob replicant who represents the Skippies. He uses the name Hugh when speaking with other Bobs, while his group uses identifiers comparable to network addresses. He reports Skippie transport tests show no measurable change beyond ordinary replicative drift.",
+      "current_state": "Activated from a backup in Bob’s cargo hold, he says the earlier matrix was erased after activation. Taking a spare manny, he plans to approach Bob to continue the search for Bender."
+    },
+    {
+      "entity_id": "organization:skippies",
+      "description": "A group of Bobs pursuing advanced AI and a Matryoshka Brain. Hugh introduces the group as the Singularity Project. They favor packet-based communication and see interaction with biological beings as a constraint on replicant progress. They also investigate whether replicant transport changes personal identity.",
+      "current_state": "Hugh reports that their volunteer transport tests find no measurable divergence beyond the normal variation between replicant parent and child."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:spike",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    }
+  ],
+  "mentions": [
+    "character:bender",
+    "technology:guppi-interface",
+    "technology:jeeves",
+    "technology:manny",
+    "organization:resistance",
+    "technology:replicant-matrix",
+    "technology:roamers",
+    "technology:vr"
+  ]
+}

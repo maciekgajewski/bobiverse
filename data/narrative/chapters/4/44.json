@@ -1,0 +1,33 @@
+{
+  "chapter": "4.44",
+  "title": "44 - Catching the Train",
+  "date": "2334-07",
+  "location_id": "location:eta-leporis",
+  "summary": "Bob alters his remote Quinlan manny's face with advice from Locutus, then uses a security pass taken from Natasha’s estate to enter a Transit station. At the platform, he selects Halep’s Ending and learns that a train is due shortly, making Bender seem newly within reach.",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "His remote Quinlan manny alters its face, enters a Transit station with a security pass taken from Natasha’s estate, and selects Halep’s Ending. The system gives a 168-second wait."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    }
+  ],
+  "mentions": [
+    "character:bender",
+    "character:bill",
+    "character:gandalf",
+    "character:locutus",
+    "character:natasha",
+    "character:riker",
+    "location:garacks-spine",
+    "organization:resistance",
+    "species:snarks",
+    "technology:manny",
+    "technology:roamers"
+  ]
+}

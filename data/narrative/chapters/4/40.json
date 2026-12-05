@@ -1,0 +1,26 @@
+{
+  "chapter": "4.40",
+  "title": "40 - The War Heats Up",
+  "date": "2334-07",
+  "location_id": "location:epsilon-eridani",
+  "summary": "Bill and Garfield assess a severe human backlash against [[organization:starfleet|Starfleet]], whose stated goal is severing ties with biological society. Its members are losing access to assets, agreements, and infrastructure, while provisional communications isolate them further. Shrinking routes point the pair toward Perseus Transit as the direction of its likely operating center. They expect any effort to rebuild network access to require exposed physical deployments and fear a durable guerrilla conflict.",
+  "updates": [
+    {
+      "entity_id": "organization:starfleet",
+      "current_state": "It is being shut out of human infrastructure: members’ assets are frozen, agreements are canceled, and access is removed. Temporary stations offer less capacity but none to Starfleet."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": ["species:human", "technology:vr"]
+}
