@@ -1,0 +1,55 @@
+{
+  "chapter": "4.32",
+  "title": "32 - Losing on Purpose",
+  "date": "2334-07",
+  "location_id": "location:three-lagoons",
+  "summary": "[[character:bob-replicant|Bob]] uses an apparent separation to draw out competing Quinlan groups near Three Lagoons. Members of the [[organization:resistance|Resistance]] capture his [[technology:manny|android]] and identify themselves while questioning him. Still held, Bob has the team recall [[technology:roamers|ROAMers]] and orders security checks at Eta Leporis after [[character:bill|Bill]] warns of Starfleet’s escalating disruption.",
+  "introducing": [
+    {
+      "id": "organization:resistance",
+      "name": "Resistance",
+      "first_mentioned": "4.21",
+      "description": "A clandestine Quinlan group in [[location:topopolis|Heaven’s River]] concerned about unknown outsiders. Its members use technology forbidden by local rules and have leaders who decide how to handle unusual discoveries.",
+      "current_state": "Its local members hold Bob’s android and have chosen to refer the encounter to higher-ranking members."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "Held by the Resistance in Three Lagoons, he remains in contact with the team through an android and has ordered a security audit of his Eta Leporis factories after Bill’s warning."
+    },
+    {
+      "entity_id": "character:bill",
+      "current_state": "He warns Bob that conflict with Starfleet is escalating and reports that much of the Bobiverse is inaccessible."
+    },
+    {
+      "entity_id": "organization:starfleet",
+      "current_state": "Its conflict with other Bobs is escalating, and much of the Bobiverse is inaccessible."
+    },
+    {
+      "entity_id": "technology:ami",
+      "description": "Artificial Machine Intelligence (AMI) is an artificial intelligence created directly as a machine mind rather than copied from a biological mind. It can pilot a vessel, and manufacturing AMIs can carry out construction from standard plans, referring problems beyond their programming to their operator and avoiding labor issues. AMI pilots tend to be somewhat predictable in combat, and AMI-controlled units keep fighting after their controller is gone. They can execute simple instructions but do not converse or show exceptional intelligence."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    }
+  ],
+  "mentions": [
+    "character:garfield",
+    "character:bridget",
+    "character:riker",
+    "character:skeve",
+    "character:bender",
+    "species:snarks",
+    "technology:manny",
+    "technology:roamers",
+    "technology:guppi-interface",
+    "technology:autofactory",
+    "location:topopolis",
+    "character:hugh"
+  ]
+}

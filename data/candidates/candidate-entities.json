@@ -14,7 +14,17 @@
       "kind": "technology",
       "name": "Administrator",
       "aliases": [],
-      "mentions": ["4.21", "4.22", "4.24", "4.25", "4.27", "4.29"],
+      "mentions": [
+        "4.21",
+        "4.22",
+        "4.24",
+        "4.25",
+        "4.27",
+        "4.29",
+        "4.31",
+        "4.32",
+        "4.34"
+      ],
       "note": "4.21: Authority said to punish breaches of the Limits; its nature is not established (claim 021)",
       "promotion": null
     },
@@ -222,7 +232,7 @@
       "kind": "location",
       "name": "Bobiverse",
       "aliases": [],
-      "mentions": ["4.26", "4.28", "4.30"],
+      "mentions": ["4.26", "4.28", "4.30", "4.32", "4.33"],
       "note": "4.26: Bill changes legacy access credentials throughout the named Bobiverse after reviewing attempted logins. (claim 013)",
       "promotion": null
     },
@@ -342,7 +352,7 @@
       "kind": "organization",
       "name": "Crew",
       "aliases": [],
-      "mentions": ["4.25"],
+      "mentions": ["4.25", "4.34"],
       "note": "4.25: Administration staff are generally called Crew; their status and residence are unclear. (claim 029)",
       "promotion": null
     },
@@ -578,6 +588,15 @@
       "aliases": [],
       "mentions": ["3.19"],
       "note": "3.19: planning technician on Amhor who asks Marcus what the group will do.",
+      "promotion": null
+    },
+    {
+      "id": "candidate:frieda",
+      "kind": "character",
+      "name": "Frieda",
+      "aliases": [],
+      "mentions": ["4.32", "4.34"],
+      "note": "4.32: Resistance member who questions captive Bob in a friendlier manner and offers a name the translator renders as Frieda (independent verification F002)",
       "promotion": null
     },
     {
@@ -848,7 +867,10 @@
       "aliases": [],
       "mentions": ["4.30"],
       "note": "4.30: Starfleet spokesperson encountered only in VR; physical location and parent remain unstated (claim 009)",
-      "promotion": null
+      "promotion": {
+        "chapter": "4.33",
+        "entity_id": "character:lenny"
+      }
     },
     {
       "id": "candidate:maldives",
@@ -932,12 +954,30 @@
       "promotion": null
     },
     {
+      "id": "candidate:motorola",
+      "kind": "character",
+      "name": "Motorola",
+      "aliases": [],
+      "mentions": ["4.34"],
+      "note": "4.34: Radio voice who joins Bob’s questioning and uses untranslated English; actual identity unresolved (claim 022)",
+      "promotion": null
+    },
+    {
       "id": "candidate:mr-kistler",
       "kind": "character",
       "name": "Mr. Kistler",
       "aliases": [],
       "mentions": ["3.29", "3.37"],
       "note": "3.29: Counsel for Bridget’s children who questions Howard in their suit (claim 013).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:natashas-manservant",
+      "kind": "character",
+      "name": "Natasha’s manservant",
+      "aliases": [],
+      "mentions": ["4.34"],
+      "note": "4.34: Servant in Natasha’s household who fetches Philip; Bob gives him a butler nickname, but he is unrelated to technology:jeeves (extractor review)",
       "promotion": null
     },
     {
@@ -1187,6 +1227,15 @@
       "promotion": null
     },
     {
+      "id": "candidate:popeye",
+      "kind": "character",
+      "name": "Popeye",
+      "aliases": [],
+      "mentions": ["4.32", "4.34"],
+      "note": "4.32: Older Resistance captor whom Bob nicknames Popeye; he hits Bob and threatens him with a sword during detention (independent verification F003)",
+      "promotion": null
+    },
+    {
       "id": "candidate:poseidon-administrative-council",
       "kind": "organization",
       "name": "Poseidon Administrative Council",
@@ -1239,9 +1288,12 @@
       "kind": "organization",
       "name": "Resistance",
       "aliases": [],
-      "mentions": ["4.21", "4.22", "4.24", "4.25"],
+      "mentions": ["4.21", "4.22", "4.24", "4.25", "4.31"],
       "note": "4.21: Named group Skeve asks whether Bob’s party supports; connection is unestablished (claim 034)",
-      "promotion": null
+      "promotion": {
+        "chapter": "4.32",
+        "entity_id": "organization:resistance"
+      }
     },
     {
       "id": "candidate:revolutionary-council",
