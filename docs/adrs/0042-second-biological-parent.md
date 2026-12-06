@@ -1,7 +1,18 @@
 # ADR-0042: a second biological parent
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-06
+
+Accepted 2026-12-06 by Maciej ("Accept both as recommended"),
+relayed by the Piotr Developer Manager at 12:32 (Europe/Warsaw), as proposed at
+`49c62e9` with these decisions:
+
+1. The field is `other_parent_id`.
+2. The card shows one "Other parent" row, with no UI Designer spec.
+3. A replicant can never have a second parent.
+4. `parent_id` is the parent the source names first.
+5. The ADR-0035 inheritance gap (a biological child of a replicant would be
+   forced to carry `replicant_of`) goes to a separate ADR.
 
 ## Context
 
@@ -60,12 +71,12 @@ the same shape for provenance).
 
 ## Decision
 
-Option B.
+Option B, with the acceptance decisions above.
 
 1. **Field.** `character` and `character_update` gain optional
    `other_parent_id: character_id`. On an update it is nullable (a clear), like
    `parent_id`. It is the second direct biological parent when the source names two.
-   `parent_id` is the one named first in the source. Neither order nor wording implies
+   `parent_id` is the one the source names first. Neither order nor wording implies
    mother, father or primary.
 2. **Rules.** The schema adds `dependentRequired: other_parent_id → parent_id` on a
    character. The reading-order semantic check, with the ADR-0035 identity check,
@@ -76,8 +87,8 @@ Option B.
    - equal to `parent_id`, or equal to the character's own ID;
    - a target that does not resolve like `parent_id` (zero state, earlier chapters
      or earlier introductions in the same chapter);
-   - a character that carries `replicant_of`: a copy has one source state, so a
-     second parent is biological only.
+   - a character that carries `replicant_of`: a replicant can never have a second
+     parent.
 3. **Not inherited.** The ADR-0035 inheritance rule stays keyed to `parent_id`, so
    `other_parent_id` never forces `replicant_of` on a child.
 4. **Provenance.** `parent_source` keeps describing `parent_id`. `other_parent_id` is
@@ -95,7 +106,7 @@ Option B.
    A parent known only later is set by an ordinary update, as `parent_id` is today.
    A parent that does not exist yet at the soft ceiling still opens, with "no known
    state" (rule (g)), unchanged.
-7. **UI** (decision for design review, since it changes a visible card):
+7. **UI.** No UI Designer spec.
    - Lineage keeps the existing linear chain upward through `parent_id`.
    - The card also shows one row for the other parent, a link with the label
      "Other parent", and does not walk that parent's ancestors. The section appears
@@ -107,33 +118,32 @@ Option B.
      `birth_date` or the writing chapter's date, as for `parent_id`.
    - The map, travel and search are untouched.
 8. **Migration.** No existing record changes validity. One data edit: add
-   `other_parent_id: "character:gina"` to Maleb's 4.20 introduction. Gina is already
-   an update target in 4.20, so no mention is affected. The four Deltan children
-   state no second parent in their records, and the Extractor adds nothing unless
-   the sealed source names one. The data edit belongs to the Extractor, after
-   acceptance.
+   `other_parent_id: "character:gina"` to Maleb's 4.20 introduction (`parent_id`
+   stays Kal, the parent named first). Gina is already an update target in 4.20, so
+   no mention is affected. The four Deltan children state no second parent in their
+   records, and the Extractor adds nothing unless the sealed source names one. The
+   data edit belongs to the Extractor, after the schema change has landed.
 9. **Extractor.** Add to `docs/chapter-extraction.md` §Lineage: when the source
    explicitly names two biological parents of a character, set `parent_id` to the
    one named first and `other_parent_id` to the other, each with sealed evidence.
    Never infer the second from a partnership, a shared surname or a household. Never
-   use it on a replicant copy. A single stated parent stays as it is, and an unnamed other
+   use it on a replicant. A single stated parent stays as it is, and an unnamed other
    parent needs no record.
 
 ## Consequences
 
 - Maleb's card and both parents' Chronicles become correct, with a small additive
   change to the schema, the semantic check, two helpers and one card row.
-- The documented non-goal "no multiple-parent form" changes. If this ADR is accepted,
+- The documented non-goal "no multiple-parent form" is amended:
   `docs/data-model-definition.md` §Character lineage and `docs/technical-design.md`
-  are amended to say that a second biological parent is allowed and anything beyond
-  two is still not. These are text amendments to descriptive documents, not to an
+  now say that a second biological parent is allowed and anything beyond two is
+  still not. These are text amendments to descriptive documents, not to an earlier
   accepted ADR.
 - The ancestor display is deliberately lopsided (a full chain on one side, one row on
-  the other). A two-branch tree needs a separate design.
-- Observation, not decided here: the ADR-0035 inheritance rule treats every
-  `parent_id` as a copy source, so a biological child of a replicant would be forced
-  to carry `replicant_of`. Maleb's parents are not replicants. The gap is
-  pre-existing; this ADR leaves it alone.
+  the other). A two-branch tree would need a separate design and is not in scope.
+- The ADR-0035 inheritance rule still treats every `parent_id` as a copy source, so
+  a biological child of a replicant would be forced to carry `replicant_of`. Maleb's
+  parents are not replicants. That gap is pre-existing and goes to a separate ADR.
 
 ## Alternatives considered
 
@@ -142,15 +152,7 @@ number.
 
 ## Follow-up
 
-- Open questions for Maciej:
-  1. Name: `other_parent_id` as proposed, or `second_parent_id`? The first avoids
-     implying rank.
-  2. Is the one-row "Other parent" card design acceptable, or should it be a
-     two-branch Lineage? That needs a UI Designer spec.
-  3. Should a replicant ever carry a second parent (for example, a mind copied from
-     two states)? Proposed: no, until the books show it.
-  4. Should the ADR-0035 biological-child gap above be fixed in a separate ADR?
-  5. Is it correct that Kal, not Gina, is `parent_id`? The ADR proposes only "first
-     named in the source"; the Extractor confirms the order.
-- If accepted: a task for schema, semantic check, schema diagnostics, helper, Lineage
-  row, Chronicle entries, docs and tests; a data PR for Maleb.
+- A task for schema, semantic check, schema diagnostics, helper, Lineage row,
+  Chronicle entries, remaining docs and tests; a data PR for Maleb after that
+  lands.
+- A separate ADR for the ADR-0035 biological-child inheritance gap.

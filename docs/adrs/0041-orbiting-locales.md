@@ -1,7 +1,18 @@
 # ADR-0041: locales that orbit within a star system
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-06
+
+Accepted 2026-12-06 by Maciej ("Accept both as recommended"),
+relayed by the Piotr Developer Manager at 12:32 (Europe/Warsaw), as proposed at
+`49c62e9` with these decisions:
+
+1. Allowed parents of a `locale` with `parent_relation: "orbits"` are
+   `star_system`, `star`, `planet`, `dwarf_planet` or `moon`. Belts and Oort
+   clouds are never parents of a locale.
+2. The validator enforces the whole documented parent table, closing the
+   docs/code gap.
+3. Orbiting locales get no `orbital_order`.
 
 ## Context
 
@@ -71,50 +82,50 @@ that `locale` already covers ("Use `locale` for an ordinary station or base").
 
 ## Decision
 
-Option B, kept as small as possible.
+Option B, with the acceptance decisions above.
 
 1. **Table.** `locale` may be a child of `star_system`, `star`, `planet`,
    `dwarf_planet` or `moon` with `parent_relation: "orbits"`. For a `planet`,
    `dwarf_planet` or `moon`, `located_on` (surface) stays valid, so one parent kind
    now has two relations that mean different things. A `star_system` or `star`
-   parent allows only `orbits`. Belts and Oort clouds are not parents here (see
-   open question 2).
-2. **No new fields.** `orbital_order` follows the existing `orbits` rules: omit it
-   to append after the effective maximum, or give a key to place the locale among
-   its siblings. The key is schematic and not a distance (ADR-0020).
-3. **Validator.** One narrow semantic check in `narrative:validate`: a `locale`'s
-   effective `(parent kind, parent_relation)` must be one of the locale rows
-   (`located_on` or `orbits` under planet, dwarf planet or moon; `orbits` under
-   star or system; `contained_in` under megastructure or locale). Existing data
-   already satisfies it. The rest of the table stays unenforced, as today. Whether
-   to enforce all of it is a separate decision (open question 3). The schema does
-   not change.
+   parent allows only `orbits`. Belts and Oort clouds are never parents of a locale.
+2. **No `orbital_order`.** An orbiting locale must not carry `orbital_order` and does
+   not take part in the inner-to-outer sibling sequence of planets, moons and belts
+   (ADR-0020). Its place in `child_ids` follows the same non-orbital rule as a
+   `located_on` or `contained_in` child. Qualitative position stays in
+   `description`.
+3. **Validator.** `narrative:validate` enforces the whole documented parent table,
+   not only the locale rows, closing the docs/code gap. A projected location's
+   `(parent kind, parent_relation)` must be a table row; existing data already
+   satisfies the current rows, and the new locale-orbits rows are used by the 4.16
+   migration. The JSON Schema does not encode the pairs; the check is semantic.
 4. **UI.** No component changes. The inspector breadcrumb and the parent's child
-   list show it automatically, and `child_ids` includes it in order. The guided
-   view and map draw nothing for it, as for any `locale`. Selecting it keeps its
-   own inspection and focuses its nearest recognised ancestor. Its appearances now
-   resolve to the system's mapped ancestry, with no coordinate invented.
-5. **Ceilings.** `parent_location_id`, `parent_relation` and `orbital_order` are
-   structural, so the hard ceiling alone governs them (comment on
-   `softCeilingProperties`, `src/narrative/model.ts`). The arcology exists for the
-   map from its earliest known story date and appears under the system only once
-   its introduction is within Read through. Nothing here is read earlier than today:
+   list show it automatically. The guided view and map draw nothing for it, as for
+   any `locale`. Selecting it keeps its own inspection and focuses its nearest
+   recognised ancestor. Its appearances now resolve to the system's mapped ancestry,
+   with no coordinate invented.
+5. **Ceilings.** `parent_location_id` and `parent_relation` are structural, so the
+   hard ceiling alone governs them (comment on `softCeilingProperties`,
+   `src/narrative/model.ts`). The arcology exists for the map from its earliest
+   known story date and appears under the system only once its introduction is
+   within Read through. Nothing here is read earlier than today:
    `mapped_system_ancestry` activity for the system begins at the same chapter and
    date as the arcology's own. At a lower Read through, the system card is
    unchanged.
 6. **Migration.** Only chapter 4.16 changes: replace `map_status: "unmapped"` with
    `parent_location_id: "location:omicron2-eridani"` and `parent_relation:
-   "orbits"`, and remove the now-redundant `location:omicron2-eridani` mention.
-   With exactly those two edits, the scratch run validated the corpus (zero state
-   and 258 chapter files). The edit is chapter data, so the Extractor makes it in a
-   data PR once this ADR is accepted. No other record changes.
+   "orbits"`, and remove the now-redundant `location:omicron2-eridani` mention. Do
+   not author `orbital_order`. With exactly those two edits, a scratch run
+   validated the corpus (zero state and 258 chapter files). The edit is chapter
+   data, so the Extractor makes it in a data PR once the validator change has
+   landed. No other record changes.
 7. **Extractor.** Add to `docs/chapter-extraction.md` §Locations: a station or base
    that orbits is a `locale` with `parent_relation: "orbits"`, parented to the most
-   specific body the source names (a planet or moon, else a star, else the system),
-   and `unmapped` only when the source names no system or body. Never use
-   `megastructure` for scale reasons it does not meet. Omit `orbital_order` unless
-   the source places it inward or outward of a modelled sibling; qualitative
-   position ("just inward of the Oort cloud") stays in `description`.
+   specific body the source names (a planet or moon, else a star, else the system).
+   Belts and Oort clouds are not parents. Author `unmapped` only when the source
+   names no system or body. Never use `megastructure` for scale reasons it does not
+   meet. Never author `orbital_order` on a locale; qualitative position stays in
+   `description`.
 
 ## Consequences
 
@@ -122,12 +133,14 @@ Option B, kept as small as possible.
 - `unmapped` regains its meaning: no known system.
 - A location's list of children can include a non-drawn locale among planets, so the
   inspector's child list and the guided view's recognised list differ. The view
-  already filters by kind, so nothing needs to change.
+  already filters by kind, and the locale has no `orbital_order`, so the recognised
+  sibling sequence is unchanged.
 - Documents change: the parent table and `locale` prose in
   `docs/data-model-definition.md` (two places), `docs/technical-design.md` (the
-  locale and megastructure sentence), and `docs/chapter-extraction.md`.
-- The docs say the semantic layer "checks all table pairs", but the code does not.
-  This ADR keeps that gap for non-locale kinds rather than widening the task.
+  locale and megastructure sentence, and the `orbital_order` rule), and
+  `docs/chapter-extraction.md`.
+- The docs already say the semantic layer "checks all table pairs"; the follow-up
+  task must make the code do that.
 
 ## Alternatives considered
 
@@ -137,17 +150,7 @@ tree and was not considered credible.
 
 ## Follow-up
 
-- Open questions for Maciej:
-  1. Should the parents be only `star_system` and `star` (the 4.16 case), or also
-     `planet`, `dwarf_planet` and `moon` as proposed here? The wider set makes a
-     station around a planet the same rule, at the cost of two relations for
-     those parents.
-  2. Should a belt or Oort cloud be a parent (a station "in" a belt)? Proposed: no,
-     until a chapter needs it. The 4.16 station is better parented to the system.
-  3. Should the whole parent table be enforced by the validator, or only the locale
-     rows, as proposed? Enforcing all rows is a wider task and may flag existing
-     data.
-  4. Should an orbiting locale share the `orbital_order` sequence with planets, as
-     the schema now requires for every `orbits` child, or be exempt?
-- If accepted: a task for the locale check, docs and tests; a data PR from the
-  Extractor for chapter 4.16.
+- A task for the whole-table parent-pair check in `narrative:validate`, the
+  locale `orbital_order` prohibition, docs already amended here, and tests.
+- A data PR from the Extractor for chapter 4.16, after that validator change
+  has landed.
