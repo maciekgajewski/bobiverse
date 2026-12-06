@@ -1,6 +1,6 @@
 # BOB-20261206-C74S5X: part-local chapter numbers
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-06
 
@@ -144,6 +144,9 @@ Use a build of this branch. Set **Read through** to Book 4, chapter 4.36
    chapter past Read through.
 
 ## Implementation notes
+
+The reviewer approved `09d5f53` with should-fixes to comments; this task is
+marked Done for landing.
 
 The app provides `narrativeChapterNumbering` (from `books.json`) through
 `ChapterNumberingProvider`. Isolated tests that do not wrap the provider keep

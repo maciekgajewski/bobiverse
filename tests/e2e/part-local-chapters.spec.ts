@@ -3,7 +3,8 @@ import { NEWEST_RELEASE_NOTES_VERSION } from "../../src/release-notes";
 
 // Part-local chapter numbers (BOB-20261206-C74S5X): in a book with parts,
 // a read chapter 4.35 is shown as "Part 2 · Chapter 1". IDs stay 4.35.
-// Unread picker cells and locked timeline entries keep the plain ID.
+// Unread picker cells use part-local numbers and hide their titles.
+// Locked timeline entries keep the plain ID.
 
 const PROGRESS_KEY = "bobiverse.app-state.v2";
 

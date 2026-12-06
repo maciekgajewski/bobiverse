@@ -447,8 +447,9 @@ export function TimelineDock({
                   progress.furthestChapterRead,
                 ) > 0;
               const selected = chapter.chapter === progress.viewChapter;
-              // A locked chapter keeps its plain ID: its part is not revealed before
-              // it is read (design principles §1).
+              // A locked chapter keeps its plain ID: its part is not revealed
+              // before it is read (docs/data-model-definition.md, parts
+              // paragraph).
               const label = chapterTimelineLabel(chapter, numbering);
               // A titled entry ellipsizes; its full label is the tooltip.
               // Locked entries never show a title (spoiler gate).

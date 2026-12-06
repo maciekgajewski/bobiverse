@@ -258,7 +258,8 @@ export function ChapterLink({
     !readThroughChapter ||
     compareNarrativeChapters(chapter, readThroughChapter) > 0
   )
-    // Not yet read: the plain ID, never its part (design principles §1).
+    // Not yet read: the plain ID, never its part
+    // (docs/data-model-definition.md, parts paragraph).
     return <>{`Chapter ${chapter}`}</>;
   const label = chapterLabel(numbering, chapter);
   // A title only ever appears on a linkable (read) chapter; it ellipsizes on
