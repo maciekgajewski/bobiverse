@@ -143,6 +143,14 @@ function memoizedReferencePrecedes(): Precedes {
   const capacity = 4096;
   const indexes = new Map<string, number>();
   const recordIndexes = new WeakMap<NarrativeActivity, number>();
+  const dates: (ReferenceDate | null)[] = Array.from(
+    { length: capacity },
+    () => null,
+  );
+  const starts = new Float64Array(capacity);
+  const ends = new Float64Array(capacity);
+  const books = new Int32Array(capacity);
+  const chapterNumbers = new Int32Array(capacity);
   // 0: not computed, 1: false, 2: true.
   const results = new Uint8Array(capacity * capacity);
   const indexOf = (record: NarrativeActivity) => {
@@ -154,15 +162,58 @@ function memoizedReferencePrecedes(): Precedes {
         index = indexes.size;
         if (index >= capacity) throw new Error("Reference memo is full.");
         indexes.set(key, index);
+        if (record.effective_date) {
+          const parsed = referenceParseDate(record.effective_date);
+          dates[index] = parsed;
+          const range = referenceRange(parsed);
+          starts[index] = range[0];
+          ends[index] = range[1];
+        }
+        const [book, chapterNumber] = record.source_chapter
+          .split(".")
+          .map(Number);
+        books[index] = book!;
+        chapterNumbers[index] = chapterNumber!;
       }
       recordIndexes.set(record, index);
     }
     return index;
   };
   return (left, right) => {
-    const pair = indexOf(left) * capacity + indexOf(right);
-    if (results[pair] === 0)
-      results[pair] = referencePrecedes(left, right) ? 2 : 1;
+    const leftIndex = indexOf(left);
+    const rightIndex = indexOf(right);
+    const pair = leftIndex * capacity + rightIndex;
+    if (results[pair] === 0) {
+      const leftDate = dates[leftIndex];
+      const rightDate = dates[rightIndex];
+      if (!leftDate || !rightDate) {
+        results[pair] = 1;
+      } else {
+        const leftStart = starts[leftIndex]!;
+        const leftEnd = ends[leftIndex]!;
+        const rightStart = starts[rightIndex]!;
+        const rightEnd = ends[rightIndex]!;
+        const dateOrdering =
+          leftEnd < rightStart
+            ? -1
+            : rightEnd < leftStart
+              ? 1
+              : leftDate.precision !== rightDate.precision ||
+                  leftStart !== rightStart
+                ? null
+                : leftDate.suffix < rightDate.suffix
+                  ? -1
+                  : leftDate.suffix > rightDate.suffix
+                    ? 1
+                    : 0;
+        const ordering =
+          dateOrdering !== null && dateOrdering !== 0
+            ? dateOrdering
+            : books[leftIndex]! - books[rightIndex]! ||
+              chapterNumbers[leftIndex]! - chapterNumbers[rightIndex]!;
+        results[pair] = ordering < 0 ? 2 : 1;
+      }
+    }
     return results[pair] === 2;
   };
 }
@@ -245,6 +296,121 @@ function referenceOrder(
   return ordered;
 }
 
+// Dated records are pairwise comparable: compareMoments always returns a
+// number once both sides have a date, so the dated subset is a tournament.
+// When that tournament is acyclic (otherwise both this reference and the
+// production sort throw), it is a total preorder and the ready set of the
+// repeated scan is exactly the remaining undated records together with the
+// current moment-minimum dated bucket. Building an O(n²) edge list is
+// unnecessary; each prefix can be ordered in a sort plus a frontier walk.
+// This is still the independent reference, not a copy of the production
+// heap, and it is not the full-corpus order restricted to the prefix.
+function referenceMomentOrdering(
+  left: NarrativeActivity,
+  right: NarrativeActivity,
+): number {
+  return referenceCompareMoments(
+    { date: left.effective_date!, sourceChapter: left.source_chapter },
+    { date: right.effective_date!, sourceChapter: right.source_chapter },
+  )!;
+}
+
+function referenceOrderFromFrontierParts(
+  records: readonly NarrativeActivity[],
+  undated: readonly number[],
+  dated: readonly number[],
+): NarrativeActivity[] {
+  const count = undated.length + dated.length;
+  if (count === 0) return [];
+  const ready: number[] = undated.slice();
+  let nextDated = 0;
+  const takeBucket = () => {
+    if (nextDated >= dated.length) return;
+    const first = dated[nextDated]!;
+    ready.push(first);
+    nextDated += 1;
+    while (nextDated < dated.length) {
+      const candidate = dated[nextDated]!;
+      if (referenceMomentOrdering(records[first]!, records[candidate]!) !== 0)
+        break;
+      ready.push(candidate);
+      nextDated += 1;
+    }
+  };
+  takeBucket();
+  const ordered: NarrativeActivity[] = [];
+  let datedInReady = ready.length - undated.length;
+  while (ordered.length < count) {
+    if (ready.length === 0) {
+      throw new Error("Narrative activity ordering contains a cycle.");
+    }
+    let best = 0;
+    for (let i = 1; i < ready.length; i += 1) {
+      const ordering = referenceTieOrder(
+        records[ready[i]!]!,
+        records[ready[best]!]!,
+      );
+      if (ordering < 0 || (ordering === 0 && ready[i]! < ready[best]!))
+        best = i;
+    }
+    const next = ready.splice(best, 1)[0]!;
+    ordered.push(records[next]!);
+    if (records[next]!.effective_date) {
+      datedInReady -= 1;
+      if (datedInReady === 0) {
+        const before = ready.length;
+        takeBucket();
+        datedInReady = ready.length - before;
+      }
+    }
+  }
+  return ordered;
+}
+
+function referenceDatedMomentOrder(
+  records: readonly NarrativeActivity[],
+): number[] {
+  const dated: number[] = [];
+  for (let i = 0; i < records.length; i += 1) {
+    if (records[i]!.effective_date) dated.push(i);
+  }
+  dated.sort((left, right) => {
+    const ordering = referenceMomentOrdering(records[left]!, records[right]!);
+    return ordering !== 0 ? ordering : left - right;
+  });
+  return dated;
+}
+
+function referenceOrderFrontier(
+  records: readonly NarrativeActivity[],
+): NarrativeActivity[] {
+  const undated: number[] = [];
+  for (let i = 0; i < records.length; i += 1) {
+    if (!records[i]!.effective_date) undated.push(i);
+  }
+  return referenceOrderFromFrontierParts(
+    records,
+    undated,
+    referenceDatedMomentOrder(records),
+  );
+}
+
+function referenceOrderFrontierPrefix(
+  records: readonly NarrativeActivity[],
+  datedInMomentOrder: readonly number[],
+  prefixCount: number,
+): NarrativeActivity[] {
+  const undated: number[] = [];
+  for (let i = 0; i < prefixCount; i += 1) {
+    if (!records[i]!.effective_date) undated.push(i);
+  }
+  const dated: number[] = [];
+  for (const index of datedInMomentOrder) {
+    if (index < prefixCount) dated.push(index);
+  }
+  return referenceOrderFromFrontierParts(records, undated, dated);
+}
+
 const activityKey = (activity: NarrativeActivity) =>
   `${activity.entity_id}|${activity.source_chapter}|${activity.effective_date ?? ""}`;
 
@@ -312,6 +478,9 @@ describe("narrative activity ordering", () => {
     const midIds = new Set(
       midVisible.map((chapter) => String(chapter.chapter)),
     );
+    const midCollected = allCollected.filter((record) =>
+      midIds.has(record.source_chapter),
+    );
     expect(
       collectNarrativeActivity(
         corpus.zeroState,
@@ -319,17 +488,51 @@ describe("narrative activity ordering", () => {
         corpus.knownAstronomyObjectIds,
       ),
       `filter-prefix-${String(midVisible.at(-1)!.chapter)}`,
-    ).toEqual(
-      allCollected.filter((record) => midIds.has(record.source_chapter)),
+    ).toEqual(midCollected);
+    expectSameActivityRecords(
+      referenceOrderFrontier(midCollected),
+      referenceOrder(midCollected, precedes),
+      `frontier-prefix-${String(midVisible.at(-1)!.chapter)}`,
     );
+    const chapterIndex = new Map(
+      chapters.map((chapter, index) => [String(chapter.chapter), index]),
+    );
+    let previousChapterIndex = 0;
+    for (const record of allCollected) {
+      const sourceIndex = chapterIndex.get(record.source_chapter);
+      if (sourceIndex === undefined || sourceIndex < previousChapterIndex) {
+        throw new Error(
+          `Full collect is not grouped in chapter order at ${record.source_chapter}.`,
+        );
+      }
+      previousChapterIndex = sourceIndex;
+    }
+    const prefixLength: number[] = Array.from(
+      { length: chapters.length },
+      () => 0,
+    );
+    for (const record of allCollected) {
+      prefixLength[chapterIndex.get(record.source_chapter)!] += 1;
+    }
+    for (let index = 1; index < prefixLength.length; index += 1) {
+      prefixLength[index] += prefixLength[index - 1]!;
+    }
+    const datedInMomentOrder = referenceDatedMomentOrder(allCollected);
     for (let index = 0; index < chapters.length; index += 1) {
-      const visible = chapters.slice(0, index + 1);
-      const chapter = String(visible.at(-1)!.chapter);
-      const visibleIds = new Set(visible.map((entry) => String(entry.chapter)));
-      const collected = allCollected.filter((record) =>
-        visibleIds.has(record.source_chapter),
+      const chapter = String(chapters[index]!.chapter);
+      const collected = allCollected.slice(0, prefixLength[index]);
+      const reference = referenceOrderFrontierPrefix(
+        allCollected,
+        datedInMomentOrder,
+        collected.length,
       );
-      const reference = referenceOrder(collected, precedes);
+      if (index === chapters.length - 1) {
+        expectSameActivityRecords(
+          reference,
+          referenceOrder(collected, precedes),
+          `frontier-prefix-full-${chapter}`,
+        );
+      }
       expectSameActivityRecords(
         orderNarrativeActivity(collected),
         reference,
@@ -357,15 +560,20 @@ describe("narrative activity ordering", () => {
       compared += 1;
     }
     expect(compared).toBe(chapters.length);
-    // Local observation (piotr, isolated, Book 3 through 3.70, 208
-    // chapters): 58s with one collect+world per chapter before the
-    // shared collect and incremental ready-set; 31.9s with those plus
-    // book-boundary-only world checks. Every-chapter world assertions
-    // are restored (review B1). A measured time is recorded in the
-    // task file after the run. 240s is kept after later Book 4
-    // chapters exceeded the former 90s budget in a full-suite run
-    // under load.
-  }, 240_000);
+    // Isolated profile on origin/master (04b9db8, Book 4 through 4.44,
+    // 258 chapters): the every-chapter case took 77.1s, almost all in
+    // the per-chapter loop (reference 34.9s, generateNarrativeWorld
+    // 22.1s, orderNarrativeActivity 16.6s, comparisons 3.4s).
+    // Rebuilding an O(n²) reference graph for every prefix was the
+    // largest bucket. The reference now uses an equivalent
+    // moment-frontier walk, still checked against the incremental Kahn
+    // form at a mid-corpus prefix and at the last chapter. Production
+    // ordering and world generation stay as behaviour-under-test (one
+    // world at the end of Book 4 is a few hundred ms, not an app-level
+    // bottleneck). After the change the same case finished in 45.5s
+    // isolated and the file in 63.5s in a full `npm test` run; 190s is
+    // about 3× that full-suite time.
+  }, 190_000);
 
   it("ignores input order apart from exact ties", () => {
     const visible = chapters.slice(0, 20);
@@ -391,6 +599,10 @@ describe("narrative activity ordering", () => {
       referenceOrder(collected, precedes),
       referenceOrderRepeatedScan(collected, precedes),
     );
+    expectSameActivityRecords(
+      referenceOrderFrontier(collected),
+      referenceOrder(collected, precedes),
+    );
   });
 
   it("matches the reference with undated records mixed in", () => {
@@ -406,6 +618,9 @@ describe("narrative activity ordering", () => {
     );
     expect(referenceOrder(records).map(activityKey)).toEqual(
       referenceOrderRepeatedScan(records).map(activityKey),
+    );
+    expect(referenceOrderFrontier(records).map(activityKey)).toEqual(
+      referenceOrder(records).map(activityKey),
     );
   });
 
