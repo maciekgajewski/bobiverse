@@ -1,3 +1,10 @@
+import {
+  NO_PARTS,
+  bookChapterNumberText,
+  chapterLabel,
+  chapterPartPosition,
+  type ChapterNumbering,
+} from "./chapter-numbering";
 import { compareNarrativeChapters } from "./model";
 import {
   defaultBrowserGroupState,
@@ -28,19 +35,33 @@ export function chapterNumber(chapter: string): string {
 
 /**
  * Full Read through label, e.g. "Book 1 · Chapter 43", or the pre-book zero
- * state for "".
+ * state for "". A chapter in a part reads "Book 4 · Part 2 · Chapter 1"
+ * (BOB-20261206-C74S5X).
  */
-export function readThroughLabel(chapter: string): string {
-  return chapter
-    ? `Book ${chapterBook(chapter)} · Chapter ${chapterNumber(chapter)}`
-    : PRE_BOOK_LABEL;
+export function readThroughLabel(
+  chapter: string,
+  numbering: ChapterNumbering = NO_PARTS,
+): string {
+  if (!chapter) return PRE_BOOK_LABEL;
+  const position = chapterPartPosition(numbering, chapter);
+  return position
+    ? `Book ${chapterBook(chapter)} · Part ${position.part} · Chapter ${position.chapter}`
+    : `Book ${chapterBook(chapter)} · Chapter ${chapterNumber(chapter)}`;
 }
 
-/** Compact chip label, e.g. "1 · Ch 43", or "Pre-book" for "". */
-export function compactReadThroughLabel(chapter: string): string {
-  return chapter
-    ? `${chapterBook(chapter)} · Ch ${chapterNumber(chapter)}`
-    : "Pre-book";
+/**
+ * Compact chip label, e.g. "1 · Ch 43" ("4 · P2 · Ch 1" for a chapter in a
+ * part), or "Pre-book" for "".
+ */
+export function compactReadThroughLabel(
+  chapter: string,
+  numbering: ChapterNumbering = NO_PARTS,
+): string {
+  if (!chapter) return "Pre-book";
+  const position = chapterPartPosition(numbering, chapter);
+  return position
+    ? `${chapterBook(chapter)} · P${position.part} · Ch ${position.chapter}`
+    : `${chapterBook(chapter)} · Ch ${chapterNumber(chapter)}`;
 }
 
 /** Separator between a chapter reference and its title, e.g. "Chapter 2.3 · Title". */
@@ -71,6 +92,22 @@ function numberPrefixedTitle(localNumber: string): RegExp {
 }
 
 /**
+ * The heading of a chapter's card: its display title, or for an untitled
+ * chapter its stored bare number. A chapter in a part shows its part-local
+ * number instead of the continuous one (BOB-20261206-C74S5X).
+ */
+export function chapterHeading(
+  chapter: Pick<NarrativeChapterSummary, "chapter" | "title">,
+  numbering: ChapterNumbering = NO_PARTS,
+): string {
+  const displayTitle = chapterDisplayTitle(chapter);
+  if (displayTitle) return displayTitle;
+  return chapterPartPosition(numbering, chapter.chapter)
+    ? bookChapterNumberText(numbering, chapter.chapter)
+    : chapter.title;
+}
+
+/**
  * Spoiler-gated chapter title: a title is chapter content, so it is returned
  * only for a chapter at or before Read through. Later chapters, and every
  * chapter in the pre-book zero state, stay number-only.
@@ -89,14 +126,17 @@ export function visibleChapterTitle(
   return summary ? chapterDisplayTitle(summary) : null;
 }
 
-/** "Chapter 2.3 · Title", or the plain "Chapter 2.3" when untitled. */
+/**
+ * "Chapter 2.3 · Title", or the plain "Chapter 2.3" when untitled. A chapter
+ * in a part reads "Part 2 · Chapter 1 · Title".
+ */
 export function chapterReferenceLabel(
   chapter: string,
   title: string | null,
+  numbering: ChapterNumbering = NO_PARTS,
 ): string {
-  return title
-    ? `Chapter ${chapter}${CHAPTER_TITLE_SEPARATOR}${title}`
-    : `Chapter ${chapter}`;
+  const label = chapterLabel(numbering, chapter);
+  return title ? `${label}${CHAPTER_TITLE_SEPARATOR}${title}` : label;
 }
 
 /**
@@ -115,11 +155,20 @@ export function truncateChapterTitle(title: string, maxLength = 40): string {
 
 export function chapterTimelineLabel(
   chapter: Pick<NarrativeChapterSummary, "chapter" | "title">,
+  numbering: ChapterNumbering = NO_PARTS,
 ): string {
   // Book 1 keeps its per-book number ("1 — Bob Version 1.0", or "3"). Later
   // books carry the full reference ("2.1 — Title", or "2.5") so a track entry
   // stays unambiguous once the "Book N" divider has scrolled out of view.
-  // Both strip the stored "N - " prefix (BOB-20261116-35B47D).
+  // Both strip the stored "N - " prefix (BOB-20261116-35B47D). A chapter in a
+  // part carries its part and part-local number ("Part 2 · Ch 1 — Title")
+  // instead (BOB-20261206-C74S5X).
+  const position = chapterPartPosition(numbering, chapter.chapter);
+  if (position) {
+    const title = chapterDisplayTitle(chapter);
+    const reference = `Part ${position.part} · Ch ${position.chapter}`;
+    return title ? `${reference} — ${title}` : reference;
+  }
   if (chapterBook(chapter.chapter) !== "1") {
     const title = chapterDisplayTitle(chapter);
     return title ? `${chapter.chapter} — ${title}` : chapter.chapter;

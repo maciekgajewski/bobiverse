@@ -15,6 +15,8 @@ import {
   chapterDisplayTitle,
   chapterTimelineLabel,
 } from "../narrative/progress";
+import { chaptersLabel } from "../narrative/chapter-numbering";
+import { useChapterNumbering } from "./ChapterNumberingContext";
 import {
   compareNarrativeChapters,
   formatNarrativeDate,
@@ -147,6 +149,7 @@ function DateAxis({
   | "onZoom"
   | "onPan"
 > & { idPrefix: string }) {
+  const numbering = useChapterNumbering();
   const drag = useRef<{ pointerId: number; clientX: number } | null>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -318,11 +321,9 @@ function DateAxis({
                 {dates.map((date, index) => {
                   const sourceChapters = meaningfulDateSources.get(date) ?? [];
                   const sourceContext =
-                    sourceChapters.length === 1
-                      ? `revealed in Chapter ${sourceChapters[0]}`
-                      : sourceChapters.length > 1
-                        ? `revealed in Chapters ${sourceChapters.join(", ")}`
-                        : "reader-visible source";
+                    sourceChapters.length > 0
+                      ? `revealed in ${chaptersLabel(numbering, sourceChapters)}`
+                      : "reader-visible source";
                   return (
                     <button
                       className={`date-event-dot ${date === progress.displayDate ? "selected" : ""}`}
@@ -365,6 +366,7 @@ export function TimelineDock({
   onZoom,
   onPan,
 }: TimelineDockProps) {
+  const numbering = useChapterNumbering();
   const readThroughId = `${idPrefix}-read-through`;
   const knowledgeThroughId = `${idPrefix}-knowledge-through`;
   const confirmationHeadingId = `${idPrefix}-read-through-confirmation`;
@@ -445,7 +447,10 @@ export function TimelineDock({
                   progress.furthestChapterRead,
                 ) > 0;
               const selected = chapter.chapter === progress.viewChapter;
-              const label = chapterTimelineLabel(chapter);
+              // A locked chapter keeps its plain ID: its part is not revealed
+              // before it is read (docs/data-model-definition.md, parts
+              // paragraph).
+              const label = chapterTimelineLabel(chapter, numbering);
               // A titled entry ellipsizes; its full label is the tooltip.
               // Locked entries never show a title (spoiler gate).
               const titled = !locked && chapterDisplayTitle(chapter) !== null;

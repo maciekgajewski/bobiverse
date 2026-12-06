@@ -104,10 +104,13 @@ import {
   type ReaderProgress,
 } from "./narrative/progress";
 import {
+  narrativeChapterNumbering,
   narrativeChapters,
   narrativeCorpus,
   narrativePreparationError,
 } from "./narrative/runtime";
+import { chapterLabel } from "./narrative/chapter-numbering";
+import { ChapterNumberingProvider } from "./components/ChapterNumberingContext";
 import { resolveSpeciesPresentations } from "./narrative/species-presentation";
 import { ENABLE_ENTER_SYSTEM } from "./features";
 import "./styles.css";
@@ -460,6 +463,14 @@ function useCompactLayout(): boolean {
 }
 
 export default function App() {
+  return (
+    <ChapterNumberingProvider numbering={narrativeChapterNumbering}>
+      <AppShell />
+    </ChapterNumberingProvider>
+  );
+}
+
+function AppShell() {
   const systems = nearbySystems?.systems ?? EMPTY_SYSTEMS;
   const [boot] = useState(() => bootHistory(loadInitialProjection(systems)));
   const [selection, setSelection] = useState<SelectionIdentity | null>(
@@ -622,7 +633,7 @@ export default function App() {
   const viewStatus =
     progress.viewChapter && progress.displayDate
       ? progress.mode === "chapter"
-        ? `As of Chapter ${progress.viewChapter}`
+        ? `As of ${chapterLabel(narrativeChapterNumbering, progress.viewChapter)}`
         : `As of ${formatNarrativeDate(progress.displayDate)}`
       : "Pre-book zero state";
   const selectedNarrativeItem =
@@ -704,7 +715,13 @@ export default function App() {
   const describeTravel = (id: string, layer: "route" | "exploration") => {
     const journey = journeys.resolve(id);
     return journey
-      ? journeyTooltip(journey, narrativeEntitiesById, journeySystemName, layer)
+      ? journeyTooltip(
+          journey,
+          narrativeEntitiesById,
+          journeySystemName,
+          layer,
+          narrativeChapterNumbering,
+        )
       : null;
   };
   // PDM-33 "Bob travels": the Bob exploration tree, from the same projection
@@ -1033,7 +1050,7 @@ export default function App() {
                 )?.name ??
                 narrativeItemBeforeExistence(narrativeWorld, nextSelection.id)
                   ?.name)
-              : `Chapter ${nextSelection.id}`;
+              : chapterLabel(narrativeChapterNumbering, nextSelection.id);
     return String(name ?? "Object");
   };
   const enterSystemMode = (entry: SystemViewEntry) => {
@@ -1452,7 +1469,9 @@ export default function App() {
     } else {
       updateProgress(next, chapterSelection);
     }
-    setSelectionStatus(`Chapter ${chapter} selected.`);
+    setSelectionStatus(
+      `${chapterLabel(narrativeChapterNumbering, chapter)} selected.`,
+    );
     if (
       typeof window.matchMedia === "function" &&
       window.matchMedia("(max-width: 1199px)").matches
@@ -1487,7 +1506,9 @@ export default function App() {
         openInspectorSheet("half");
       }
     }
-    setSelectionStatus(`Chapter ${chapter} selected.`);
+    setSelectionStatus(
+      `${chapterLabel(narrativeChapterNumbering, chapter)} selected.`,
+    );
   };
   const selectDate = (date: string, showContext = false) => {
     setDateContext(showContext ? date : null);
@@ -2071,6 +2092,7 @@ export default function App() {
                       selection,
                       narrativeWorld,
                       mapProjection.contextSystems,
+                      narrativeChapterNumbering,
                     )}
                     onSelect={selectInspectorRelationship}
                   />

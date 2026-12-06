@@ -22,9 +22,14 @@ import {
   revealedInLabel,
 } from "../narrative/as-of-view";
 import {
+  bookChapterLabel,
+  chapterLabel,
+  chapterShortLabel,
+} from "../narrative/chapter-numbering";
+import { useChapterNumbering } from "./ChapterNumberingContext";
+import {
   PRE_BOOK_LABEL,
   chapterBook,
-  chapterNumber,
   visibleChapterTitle,
   type NarrativeChapterSummary,
   type ReaderProgress,
@@ -80,7 +85,8 @@ export function AsOfPill({
   pillRef,
   onOpen,
 }: AsOfPillProps) {
-  const value = asOfPillValue(progress);
+  const numbering = useChapterNumbering();
+  const value = asOfPillValue(progress, numbering);
   const text = (
     <span className="as-of-pill-text">
       <span className="as-of-pill-caption">As of</span>{" "}
@@ -146,6 +152,7 @@ export function AsOfPicker({
   onChangeReadThrough,
   onClose,
 }: AsOfPickerProps) {
+  const numbering = useChapterNumbering();
   const dialog = useRef<HTMLDivElement>(null);
   const idBase = useId();
   const readThrough = progress.furthestChapterRead;
@@ -381,7 +388,7 @@ export function AsOfPicker({
           <EyeIcon />
           <div className="as-of-title">
             <h2 id={titleId}>As of</h2>
-            <p>{asOfPickerSubtitle(progress)}</p>
+            <p>{asOfPickerSubtitle(progress, numbering)}</p>
           </div>
           {view.kind !== "zero" && (
             <button
@@ -389,7 +396,7 @@ export function AsOfPicker({
               className="as-of-inspect"
               aria-label={
                 view.kind === "chapter"
-                  ? `Inspect Chapter ${view.chapter}`
+                  ? `Inspect ${chapterLabel(numbering, view.chapter)}`
                   : `Inspect ${formatNarrativeDate(view.date)}`
               }
               onClick={onInspect}
@@ -439,13 +446,13 @@ export function AsOfPicker({
               <button
                 type="button"
                 className="as-of-jump"
-                aria-label={`Latest read, Chapter ${readThrough}`}
+                aria-label={`Latest read, ${chapterLabel(numbering, readThrough)}`}
                 aria-pressed={latestPressed}
                 onClick={() => onChapter(readThrough)}
               >
                 <JumpToEndIcon />
                 Latest read
-                <small>· Ch {chapterNumber(readThrough)}</small>
+                <small>· {chapterShortLabel(numbering, readThrough)}</small>
               </button>
             )}
             <button
@@ -488,7 +495,10 @@ export function AsOfPicker({
                             <span className="as-of-row-main">
                               <span className="as-of-row-name">{label}</span>
                               <span className="as-of-row-title" id={sourceId}>
-                                {revealedInLabel(visibleSources(date))}
+                                {revealedInLabel(
+                                  visibleSources(date),
+                                  numbering,
+                                )}
                               </span>
                             </span>
                             <span className="as-of-row-mark">
@@ -514,7 +524,7 @@ export function AsOfPicker({
                       <button
                         key={chapter}
                         className="as-of-row as-of-chapter-row"
-                        aria-label={`Book ${chapterBook(chapter)}, Chapter ${chapterNumber(chapter)}`}
+                        aria-label={`Book ${chapterBook(chapter)}, ${bookChapterLabel(numbering, chapter)}`}
                         aria-describedby={
                           [
                             date ? `${detailId}-date` : null,
@@ -528,7 +538,7 @@ export function AsOfPicker({
                       >
                         <span className="as-of-row-main">
                           <span className="as-of-row-name">
-                            Chapter {chapter}
+                            {chapterLabel(numbering, chapter)}
                           </span>
                           {title && (
                             <span
@@ -568,7 +578,7 @@ export function AsOfPicker({
             <strong>
               Read through ·{" "}
               {readThrough
-                ? `Book ${chapterBook(readThrough)} · Ch ${chapterNumber(readThrough)}`
+                ? `Book ${chapterBook(readThrough)} · ${chapterShortLabel(numbering, readThrough)}`
                 : "Pre-book"}
             </strong>
             Spoiler-free limit. Nothing here changes it.

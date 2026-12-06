@@ -4,6 +4,13 @@ import narrativeSchema from "../../data/schema/narrative-data-model.schema.json"
 import speciesPresentationSchema from "../../data/schema/species-presentation.schema.json";
 import { resolveAssetForRole, type AssetRole } from "./assets";
 import {
+  NO_PARTS,
+  chapterLabel,
+  chapterNumberingFromBooks,
+  chapterPartPosition,
+  type ChapterNumbering,
+} from "./chapter-numbering";
+import {
   chapterLatestDate,
   entityEarliestDates,
   isKnownAtCeiling,
@@ -488,11 +495,12 @@ export function narrativeStateAsOf(
  */
 export function narrativeSoftCeilingLabel(
   world: NarrativeWorld,
+  numbering: ChapterNumbering = NO_PARTS,
 ): string | null {
   const projection = narrativeWorldProjections.get(world);
   if (!projection?.softCeiling) return null;
   return projection.chapterView && world.view.chapter
-    ? `Chapter ${world.view.chapter}`
+    ? chapterLabel(numbering, world.view.chapter)
     : formatNarrativeDate(projection.softCeiling);
 }
 
@@ -3953,20 +3961,9 @@ export function chapterPartNumber(
   books: NarrativeRecord,
   chapter: string,
 ): number | null {
-  const [bookNumber, localNumber] = chapter.split(".");
-  const book = books[bookNumber!];
-  if (!isPlainRecord(book) || !Array.isArray(book.parts)) return null;
-  let part: number | null = null;
-  for (const candidate of book.parts) {
-    if (
-      isPlainRecord(candidate) &&
-      typeof candidate.number === "number" &&
-      typeof candidate.first_chapter === "number" &&
-      candidate.first_chapter <= Number(localNumber)
-    )
-      part = candidate.number;
-  }
-  return part;
+  return (
+    chapterPartPosition(chapterNumberingFromBooks(books), chapter)?.part ?? null
+  );
 }
 
 /**

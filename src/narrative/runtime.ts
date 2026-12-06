@@ -5,6 +5,7 @@ import books from "../../data/narrative/books.json";
 import unmappedStarAllowlist from "../../data/config/unmapped-star-allowlist.json";
 import manifest from "../../generated/narrative/chapter-manifest.json";
 import { nearbySystems } from "../domain/data";
+import { chapterNumberingFromBooks } from "./chapter-numbering";
 import {
   narrativeCorpusPreparationCount,
   prepareNarrativeCorpus,
@@ -85,6 +86,14 @@ export const narrativePreparationError = preparationError;
 export function narrativeRuntimePreparationCount(): number {
   return narrativeCorpusPreparationCount(rawNarrativeCorpus);
 }
+
+/**
+ * Book parts from `books.json`, for part-local chapter labels
+ * (BOB-20261206-C74S5X).
+ */
+export const narrativeChapterNumbering = chapterNumberingFromBooks(
+  rawNarrativeCorpus.books.books,
+);
 
 export const narrativeChapters: NarrativeChapterSummary[] =
   rawNarrativeCorpus.chapters

@@ -9,6 +9,8 @@ import { disambiguatedEntityLabel } from "../narrative/entity-label";
 import type { NarrativeChapterSummary } from "../narrative/progress";
 import { formatNarrativeDate, type NarrativeEntity } from "../narrative/model";
 import { ChapterLink } from "./ObjectInspector";
+import { chapterLabel } from "../narrative/chapter-numbering";
+import { useChapterNumbering } from "./ChapterNumberingContext";
 
 /**
  * The Chronicle disclosure (docs/design/chronicle.md): oldest first; entries
@@ -42,6 +44,7 @@ export function ChronicleSection({
   /** ADR-0038: arrival and departure entries link to a visible journey. */
   isJourneyAvailable?: (id: string) => boolean;
 }) {
+  const numbering = useChapterNumbering();
   if (chronicle.earlier.length === 0 && chronicle.later.length === 0)
     return null;
   const segment = (part: ChronicleSegment, index: number) => {
@@ -73,7 +76,7 @@ export function ChronicleSection({
             <button
               type="button"
               className="link-button journey-link"
-              aria-label={`Journey ${item.kind === "arrival" ? "arriving" : "leaving"} in Chapter ${item.sourceChapter}`}
+              aria-label={`Journey ${item.kind === "arrival" ? "arriving" : "leaving"} in ${item.sourceChapter ? chapterLabel(numbering, item.sourceChapter) : "Chapter"}`}
               onClick={() => onSelect({ kind: "travel", id: item.journeyId! })}
             >
               Journey

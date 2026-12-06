@@ -1723,10 +1723,17 @@ A book split into parts while its chapter IDs run continuously (Book 4: `4.1`, `
 `{ "number": N, "first_chapter": M }`, where `M` is a local chapter number. A part
 runs from its `first_chapter` to the chapter before the next part's. Validation
 requires part numbers and first chapters to increase strictly, and no part may start
-past `chapter_count`. Parts are labels only. The chapter card reads
-"Part N · Chapter" above a read chapter's number, and a chapter without a known part
-keeps its usual label. The app never lists parts, so a later part's existence or
-first chapter is never shown before it is read.
+past `chapter_count`. Parts are labels only. Reader-facing chapter numbers in a book with parts are
+part-local (BOB-20261206-C74S5X): a read chapter `4.35` is shown as
+"Part 2 · Chapter 1", with the heading taken from the stored title after its
+continuous-number prefix is stripped. Internal chapter IDs stay continuous
+(`4.35`). A chapter without a known part, and a book without parts, keep the usual
+"Chapter 4.35" form. The Read-through chapter list may show parts and
+part-local numbers for chapters the reader has not yet reached — as Maciej
+put it, "the list of chapters is barely a spoiler" — but unread chapter
+titles stay hidden. Everywhere else a later part is never shown before it is
+read: locked timeline entries and unread chapter links keep the plain
+chapter ID.
 
 ```json
 {

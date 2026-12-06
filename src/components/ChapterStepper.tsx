@@ -2,9 +2,16 @@ import { useEffect } from "react";
 import {
   CHAPTER_TITLE_SEPARATOR,
   adjacentKnowledgeChapters,
+  chapterReferenceLabel,
   visibleChapterTitle,
   type NarrativeChapterSummary,
 } from "../narrative/progress";
+import {
+  chapterLabel,
+  chapterNumberText,
+  chapterPartPosition,
+} from "../narrative/chapter-numbering";
+import { useChapterNumbering } from "./ChapterNumberingContext";
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -49,6 +56,7 @@ export function ChapterStepper({
   readThroughChapter: string | null;
   onChapterSelect: (chapter: string) => void;
 }) {
+  const numbering = useChapterNumbering();
   const { prev, next, atReadThrough, atLastChapter } =
     adjacentKnowledgeChapters(chapter, readThroughChapter, chapters);
 
@@ -77,13 +85,23 @@ export function ChapterStepper({
   // untitled chapter keeps the number-only label.
   const titled = (target: string) => {
     const title = visibleChapterTitle(chapters, target, readThroughChapter);
-    return title ? `${target}${CHAPTER_TITLE_SEPARATOR}${title}` : target;
+    // A chapter in a book part is named "Part 2 · Chapter 1", not by its ID.
+    const reference = chapterPartPosition(numbering, target)
+      ? chapterLabel(numbering, target)
+      : target;
+    return title ? `${reference}${CHAPTER_TITLE_SEPARATOR}${title}` : reference;
   };
+  const labelled = (target: string) =>
+    chapterReferenceLabel(
+      target,
+      visibleChapterTitle(chapters, target, readThroughChapter),
+      numbering,
+    );
   const prevLabel = prev
-    ? `Previous chapter, Chapter ${titled(prev)}`
+    ? `Previous chapter, ${labelled(prev)}`
     : "Previous chapter, unavailable, first chapter";
   const nextLabel = next
-    ? `Next chapter, Chapter ${titled(next)}`
+    ? `Next chapter, ${labelled(next)}`
     : atLastChapter
       ? "Next chapter, unavailable, last chapter"
       : atReadThrough
@@ -113,7 +131,9 @@ export function ChapterStepper({
       >
         <SeqChevron dir="prev" />
       </button>
-      <span className="chapter-seq-current">{chapter}</span>
+      <span className="chapter-seq-current">
+        {chapterNumberText(numbering, chapter)}
+      </span>
       <button
         type="button"
         className="chapter-seq-hit next"

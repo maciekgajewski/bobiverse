@@ -1,5 +1,10 @@
 import type { SelectionIdentity } from "../domain/selection";
 import type { StellarSystem } from "../domain/types";
+import {
+  NO_PARTS,
+  chapterLabel,
+  type ChapterNumbering,
+} from "./chapter-numbering";
 import { disambiguatedAdjacentLabels } from "./entity-label";
 import type { NarrativeEntity, NarrativeWorld } from "./model";
 
@@ -28,13 +33,14 @@ export function inspectorBreadcrumbTrail(
   selection: SelectionIdentity | null,
   world: NarrativeWorld,
   systems: readonly StellarSystem[],
+  numbering: ChapterNumbering = NO_PARTS,
 ): InspectorCrumb[] {
   if (!selection) return [];
   if (selection.kind === "chapter")
     return [
       {
         key: `chapter:${selection.id}`,
-        label: `Chapter ${selection.id}`,
+        label: chapterLabel(numbering, selection.id),
         target: null,
       },
     ];

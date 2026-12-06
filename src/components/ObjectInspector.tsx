@@ -34,6 +34,7 @@ import type {
 import {
   CHAPTER_TITLE_SEPARATOR,
   chapterDisplayTitle,
+  chapterHeading,
   chapterReferenceLabel,
   defaultCharacterInspectorSectionState,
   visibleChapterTitle,
@@ -49,6 +50,11 @@ import type { ChronicleView } from "../narrative/chronicle";
 import type { SystemViewEntry } from "../system-view";
 import { ENABLE_ENTER_SYSTEM } from "../features";
 import { ChapterStepper } from "./ChapterStepper";
+import { useChapterNumbering } from "./ChapterNumberingContext";
+import {
+  chapterLabel,
+  chapterPartPosition,
+} from "../narrative/chapter-numbering";
 
 const typeLabels: Record<NarrativeEntity["entity_type"], string> = {
   character: "Character",
@@ -136,6 +142,7 @@ function DateContextDetails({
   world: NarrativeWorld;
   headingId: string;
 }) {
+  const numbering = useChapterNumbering();
   const entities = new Map(world.entities.map((entity) => [entity.id, entity]));
   return (
     <article
@@ -150,7 +157,9 @@ function DateContextDetails({
           {sourceChapters.length === 1 ? "Source chapter" : "Source chapters"}
         </h3>
         <p>
-          {sourceChapters.map((chapter) => `Chapter ${chapter}`).join(" · ")}
+          {sourceChapters
+            .map((chapter) => chapterLabel(numbering, chapter))
+            .join(" · ")}
         </p>
       </section>
       <section className="inspector-section">
@@ -244,12 +253,15 @@ export function ChapterLink({
   /** Chapter summaries for the title; without them the link is number-only. */
   chapters?: readonly NarrativeChapterSummary[];
 }) {
-  const label = `Chapter ${chapter}`;
+  const numbering = useChapterNumbering();
   if (
     !readThroughChapter ||
     compareNarrativeChapters(chapter, readThroughChapter) > 0
   )
-    return <>{label}</>;
+    // Not yet read: the plain ID, never its part
+    // (docs/data-model-definition.md, parts paragraph).
+    return <>{`Chapter ${chapter}`}</>;
+  const label = chapterLabel(numbering, chapter);
   // A title only ever appears on a linkable (read) chapter; it ellipsizes on
   // one line and the full reference is the tooltip (BOB-20261116-35B47D).
   const title = visibleChapterTitle(chapters, chapter, readThroughChapter);
@@ -257,8 +269,12 @@ export function ChapterLink({
     <button
       type="button"
       className={`link-button inline-entity-link chapter-link${title ? " titled" : ""}`}
-      aria-label={title ? chapterReferenceLabel(chapter, title) : undefined}
-      title={title ? chapterReferenceLabel(chapter, title) : undefined}
+      aria-label={
+        title ? chapterReferenceLabel(chapter, title, numbering) : undefined
+      }
+      title={
+        title ? chapterReferenceLabel(chapter, title, numbering) : undefined
+      }
       onClick={() => onChapterSelect(chapter)}
     >
       {title ? (
@@ -385,10 +401,11 @@ function NarrativeDetails({
   chronicle: ChronicleView | null;
   isJourneyAvailable: (id: string) => boolean;
 }) {
+  const numbering = useChapterNumbering();
   const { entity } = item;
   const name = String(entity.name);
   const entities = cardLinkEntities(world);
-  const asOf = narrativeSoftCeilingLabel(world);
+  const asOf = narrativeSoftCeilingLabel(world, numbering);
   const aliases = stringList(entity.aliases);
   const prose = (value: unknown) => (
     <NarrativeText
@@ -549,8 +566,11 @@ function NarrativeDetails({
                 <Detail label="Last seen">
                   {relationship(entity.last_known_location.location_id)}
                   <span className="relationship-context">
-                    Chapter {entity.last_known_location.source_chapter} ·{" "}
-                    {displayDate(entity.last_known_location.effective_date)}
+                    {chapterLabel(
+                      numbering,
+                      entity.last_known_location.source_chapter,
+                    )}{" "}
+                    · {displayDate(entity.last_known_location.effective_date)}
                   </span>
                 </Detail>
               )}
@@ -704,10 +724,10 @@ function NarrativeDetails({
                             <button
                               type="button"
                               className="link-button ancestor-chapter"
-                              aria-label={`Birth or cloning chapter for ${String(ancestor.name)}: Chapter ${birthChapter}`}
+                              aria-label={`Birth or cloning chapter for ${String(ancestor.name)}: ${chapterLabel(numbering, birthChapter)}`}
                               onClick={() => onChapterSelect(birthChapter)}
                             >
-                              Chapter {birthChapter}
+                              {chapterLabel(numbering, birthChapter)}
                             </button>
                           )}
                           {birthChapter && birthDate && " · "}
@@ -753,10 +773,10 @@ function NarrativeDetails({
                     <button
                       type="button"
                       className="link-button"
-                      aria-label={`Travel appearance chapter: Chapter ${stop.source_chapter}`}
+                      aria-label={`Travel appearance chapter: ${chapterLabel(numbering, stop.source_chapter)}`}
                       onClick={() => onChapterSelect(stop.source_chapter)}
                     >
-                      Chapter {stop.source_chapter}
+                      {chapterLabel(numbering, stop.source_chapter)}
                     </button>
                     {" · "}
                     {displayDate(stop.effective_date)}
@@ -766,7 +786,7 @@ function NarrativeDetails({
                         <button
                           type="button"
                           className="link-button journey-link"
-                          aria-label={`Journey arriving in Chapter ${stop.source_chapter}`}
+                          aria-label={`Journey arriving in ${chapterLabel(numbering, stop.source_chapter)}`}
                           onClick={() =>
                             onSelect({ kind: "travel", id: journeyId })
                           }
@@ -1006,13 +1026,19 @@ function ChapterDetails({
   // "2 - Bob Version 2.0") in its heading and illustration text; an untitled
   // chapter keeps its stored bare number as the heading. The card only opens
   // for a read chapter (BOB-20261116-35B47D).
+  // A chapter in a book part shows the part and its part-local number, the
+  // way the book numbers it (4.35 is "Part 2 · Chapter 1"); the chapter ID
+  // stays continuous (BOB-20261206-C74S5X).
+  const numbering = useChapterNumbering();
   const displayTitle = chapterDisplayTitle(detail);
-  const heading = displayTitle ?? detail.title;
-  const partLabel =
-    typeof detail.partNumber === "number" ? `Part ${detail.partNumber}` : null;
-  const pictureAlt = `Illustration for Book ${detail.bookNumber}, ${partLabel ? `${partLabel}, ` : ""}Chapter ${detail.localNumber}${
-    displayTitle ? `, ${displayTitle}` : ""
-  }`;
+  const heading = chapterHeading(detail, numbering);
+  const position = chapterPartPosition(numbering, detail.chapter);
+  const partLabel = position ? `Part ${position.part}` : null;
+  const pictureAlt = `Illustration for Book ${detail.bookNumber}, ${
+    position
+      ? `${partLabel}, Chapter ${position.chapter}`
+      : `Chapter ${detail.localNumber}`
+  }${displayTitle ? `, ${displayTitle}` : ""}`;
   return (
     <article
       className="details chapter-inspector-details"
