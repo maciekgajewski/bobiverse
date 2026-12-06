@@ -250,7 +250,7 @@ location and the target is absent from every other typed direct narrative refere
 in the chapter, and the reference is not only in passing or in a bare list.
 Structural references include introduction/update targets,
 appearances, chapter locations, event participants and locations, character
-`species_id`, `event_id` on a `died` status event, and `parent_id`, species `homeworld_id`, and location
+`species_id`, `event_id` on a `died` status event, and `parent_id`, `other_parent_id`, species `homeworld_id`, and location
 `parent_location_id`, `origin_location_id`, and `destination_location_id`. Asset and
 astronomy IDs are not mention targets, and ID-shaped prose is not structural. Do not
 apply an importance or curation threshold. A reference only in passing, or in a
@@ -271,6 +271,13 @@ the operator who ran the creation process. Never infer ancestry from similar nam
 behavior, species, backup possession, or operation of cloning machinery. An
 unresolved parent remains a reconciliation question. Later chapters may set,
 replace, or clear the field through an ordinary character update.
+
+When the source explicitly names two biological parents, set `parent_id` to the
+one named first and `other_parent_id` to the other (ADR-0042), each with sealed
+evidence. Never infer the second from a partnership, a shared surname or a
+household. Never use `other_parent_id` on a character that carries `replicant_of`.
+A single stated parent stays as `parent_id` only, and an unnamed other parent
+needs no record.
 
 Record where each `parent_id` comes from with optional `parent_source`
 (ADR-0039). Use `genealogy_supplement` when the parent comes from a book's genealogy
@@ -354,7 +361,14 @@ it is not a new location kind. Never apply these fields to transit locations.
 
 Settlement scale is the minimum ordinary granularity for narrative locations. A
 source-supported city, town, settlement, or durable, independently useful base or
-station may be a location. Use `locale` for an ordinary station or base. Reserve
+station may be a location. Use `locale` for an ordinary station or base. A station or base that
+orbits is a `locale` with `parent_relation: "orbits"`, parented to the most
+specific body the source names (a planet or moon, else a star, else the system).
+Belts and Oort clouds are not parents of a locale (ADR-0041). Author `unmapped`
+only when the source names no system or body. A locale on the inner surface of a
+megastructure uses `located_on`; a locale contained inside one uses
+`contained_in`. Never author `orbital_order` on a locale; qualitative position
+stays in `description`. Reserve
 `megastructure` for an engineered structure exceptional in physical scale; size is
 part of the classification, not a synonym for every space-based installation.
 Eligible scale is not sufficient by itself: require durable narrative identity. Do

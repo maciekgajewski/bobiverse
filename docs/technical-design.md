@@ -550,16 +550,19 @@ direct `member_of_system` children. Each star owns only its existing `orbits`
 descendants. In a single-star system there is no separate star entity, so those
 `orbits` descendants hang directly off the `star_system`; the renderer neither
 invents shared bodies nor maintains a parallel planet list. Every `orbits`
-sibling sequence is inner-to-outer. Nested
+sibling sequence of bodies that carry `orbital_order` is inner-to-outer. Nested
 zero-state array order supplies implicit safe-integer keys `1024`, `2048`, and so on.
 Later introductions and updates may carry a positive safe-integer non-metric
-`orbital_order`. Omission on introduction or reparenting appends after the effective
-maximum in `1024` increments. The maximum of an empty set is `0`, so its first
-omitted child receives `1024`; stable location ID orders simultaneous omissions at
-successive increments. Ordinary update omission retains the key. Explicit and
-implicit sibling keys must be unique. A nullable update clears the key only while the
-same effective write leaves `orbits`; null is invalid while the effective relation
-remains `orbits`. Projection derives `child_ids` by ascending key; the renderer
+`orbital_order`, except a `locale` ([ADR-0041](adrs/0041-orbiting-locales.md)): an
+orbiting locale must not carry the field and does not take part in that sequence.
+Omission on introduction or reparenting of a non-locale orbital child appends after
+the effective maximum in `1024` increments. The maximum of an empty set is `0`, so
+its first omitted child receives `1024`; stable location ID orders simultaneous
+omissions at successive increments. Ordinary update omission retains the key.
+Explicit and implicit sibling keys must be unique. A nullable update clears the key
+only while the same effective write leaves `orbits`; null is invalid while the
+effective relation remains `orbits` and the location is not a locale. Projection
+derives `child_ids` by ascending key for keyed orbital siblings; the renderer
 assigns decorative radii in that order without sorting or implying measured distance,
 inclination, phase, period, or size.
 
@@ -981,9 +984,14 @@ operator who initiated creation. Zero-state parent references resolve across the
 whole atomic snapshot regardless of entity-array order. Chapter-authored parent
 references obey existing visibility and introduction ordering, and later character
 updates may set, replace, or clear the relationship under the ordinary reader/story
-projection rules. The canonical model stores only the forward reference. It does not
-enforce acyclicity, restrict character types, represent multiple parents or creators,
-or author reverse child lists.
+projection rules. The canonical model stores only the forward references. A second
+biological parent may be recorded as `other_parent_id`
+([ADR-0042](adrs/0042-second-biological-parent.md)) when the source names two;
+anything beyond two is still not modelled. `parent_id` is the parent the source
+names first. `other_parent_id` requires `parent_id`, must differ from it and from
+the character, resolves like `parent_id`, and is never allowed on a character that
+carries `replicant_of`. The model still does not enforce acyclicity, restrict
+character types, represent creators, or author reverse child lists.
 
 Chapter-authored characters may additionally carry optional `birth_chapter`. It
 references the current or an earlier canonical chapter only when the already-reviewed
@@ -1009,7 +1017,10 @@ for any other target (`replicantLineLabel`).
 For a selected character with a projected parent, the shared wide and compact
 inspector derives a linear direct-parent-first ancestor list from the current
 `NarrativeWorld`. It stops at missing or repeated IDs and never reads raw chapter
-source or applies a second visibility filter. Each name traverses the existing
+source or applies a second visibility filter. When the character has
+`other_parent_id`, the Lineage section also shows one "Other parent" row for that
+character and does not walk that parent's ancestors
+([ADR-0042](adrs/0042-second-biological-parent.md)); there is no UI Designer spec. Each name traverses the existing
 inspector selection history. An available birth-chapter link uses the centralized
 chapter transition: it switches to Chapter mode, moves `viewChapter` within the
 existing spoiler ceiling, opens that chapter inspector, and never changes
@@ -1153,13 +1164,18 @@ otherwise selects the four satellites with the greatest reviewed numeric JPL mea
 radius; satellites without a numeric value are outside that comparison. The selected
 children remain authored in inner-to-outer orbital order, and their measured selection
 evidence never enters narrative JSON. Chapter locations author the same relation
-directly, with additional containment support for locales and megastructures. Transit
+directly, with additional containment support for locales and megastructures.
+A `locale` may also `orbits` a `star_system`, `star`, `planet`, `dwarf_planet` or
+`moon` ([ADR-0041](adrs/0041-orbiting-locales.md)); belts and Oort clouds are
+never parents of a locale. Transit
 locations are explicitly unmapped roots with origin and destination references.
 Unknown or ambiguous book locations remain valid only when explicitly unmapped; they
 may appear in timelines and lists but not at invented map coordinates.
 
 Later flat locations with `parent_relation: "orbits"` may carry a positive
-safe-integer non-metric `orbital_order`. Zero-state children receive implicit keys in
+safe-integer non-metric `orbital_order`, except a `locale`
+([ADR-0041](adrs/0041-orbiting-locales.md)): an orbiting locale must not carry
+the field and does not take part in the inner-to-outer sibling sequence. Zero-state children receive implicit keys in
 array order at `1024` intervals. Effective sibling keys must be unique. Introduction
 or reparenting omission appends after the maximum in `1024` increments; an empty set
 has maximum `0`, and stable location ID orders simultaneous omissions at successive

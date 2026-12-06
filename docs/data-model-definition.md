@@ -2019,9 +2019,13 @@ an `id`, `name`, and `kind`; optional `description` and `state` use the shared p
 text types.
 
 `megastructure` is reserved for engineered structures exceptional in physical scale.
-An ordinary durable station or base uses `locale`. An incidental, unnamed, or
-short-lived place is omitted rather than promoted solely to supply a chapter or
-appearance location. Authors use the most specific supported reader-visible location;
+An ordinary durable station or base uses `locale`. A station or base that orbits is
+still a `locale`, with `parent_relation: "orbits"` under a `star_system`, `star`,
+`planet`, `dwarf_planet` or `moon` (ADR-0041); it must not carry `orbital_order`.
+A locale on the inner surface of a `megastructure` uses `located_on`; one contained
+inside it uses `contained_in`.
+An incidental, unnamed, or short-lived place is omitted rather than promoted solely
+to supply a chapter or appearance location. Authors use the most specific supported reader-visible location;
 when a finer locale is unavailable or intentionally omitted, they climb the
 established hierarchy to its nearest supported reader-visible parent. They never
 invent a placeholder or containment relationship.
@@ -2048,12 +2052,15 @@ semantic parent table is:
 | `star_system`                                                                  | `star`                                                                 | `member_of_system`         |
 | `star_system`                                                                  | `planet`, `dwarf_planet`, `asteroid_belt`, `kuiper_belt`, `oort_cloud` | `orbits`                   |
 | `star_system`                                                                  | `megastructure`                                                        | `orbits` or `located_on`   |
+| `star_system`                                                                  | `locale`                                                               | `orbits`                   |
 | `star`                                                                         | `planet`, `dwarf_planet`, `asteroid_belt`, `kuiper_belt`, `oort_cloud` | `orbits`                   |
 | `star`                                                                         | `megastructure`                                                        | `orbits` or `located_on`   |
+| `star`                                                                         | `locale`                                                               | `orbits`                   |
 | `planet`, `dwarf_planet`                                                       | `moon`                                                                 | `orbits`                   |
 | `planet`, `dwarf_planet`, `moon`, `asteroid_belt`, `kuiper_belt`, `oort_cloud` | `megastructure`                                                        | `orbits` or `located_on`   |
-| `planet`, `dwarf_planet`, `moon`                                               | `locale`                                                               | `located_on`               |
-| `megastructure`                                                                | `locale`, `megastructure`                                              | `contained_in`             |
+| `planet`, `dwarf_planet`, `moon`                                               | `locale`                                                               | `located_on` or `orbits`   |
+| `megastructure`                                                                | `locale`                                                               | `contained_in` or `located_on` |
+| `megastructure`                                                                | `megastructure`                                                        | `contained_in`             |
 | `locale`                                                                       | `locale`                                                               | `contained_in`             |
 
 A single-star system is one location entity: the `star_system`. It has no
@@ -2064,10 +2071,14 @@ system. Sol is a permanent, valid exception: the Sun stays a separate star
 entity (`location:sol`) in the Solar System, which the schema and validator
 require.
 
-Every effective location with `parent_relation: "orbits"` has an integer ordering key
-from `1` through `9007199254740991`. Nested zero-state child arrays assign implicit
-keys `1024`, `2048`, and so on. A flat introduction or update may carry the optional
-`orbital_order` field.
+Every effective location with `parent_relation: "orbits"`, except a `locale`
+(ADR-0041), has an integer ordering key from `1` through `9007199254740991`.
+An orbiting locale must not carry `orbital_order` and does not take part in the
+inner-to-outer sibling sequence; its place in `child_ids` follows the same
+non-orbital rule as a `located_on` or `contained_in` child (introduction or
+authored order, with no orbital-order meaning). Nested zero-state child arrays
+assign implicit keys `1024`, `2048`, and so on. A flat introduction or update of
+a non-locale orbital child may carry the optional `orbital_order` field.
 Explicit and implicit effective sibling values share one numeric order and must be
 unique. Introduction or reparenting omission appends after the effective maximum in
 `1024` increments. The maximum of an empty effective sibling set is `0`, so the first
@@ -2100,8 +2111,12 @@ transit introduction itself: `destination_location_id` is the new heading,
 transit, and the initial destination must differ from the origin and the new
 destination. This is the journey's one course change. Both fields are journey
 metadata, not location properties, and they take effect with the introduction. The second validation layer
-checks all table pairs, parent-tree acyclicity, mapped-system ancestry, unmapped
-propagation, and the final projected location after a location update. A
+checks all table pairs (ADR-0041: the validator enforces the whole documented
+parent table), parent-tree acyclicity, mapped-system ancestry, unmapped
+propagation, and the final projected location after a location update.
+Until the Extractor re-parents them, `location:bill-skunkworks` and
+`location:newholme` are the only temporary exceptions to the parent-table check
+(ADR-0041); the allowlist is removed when those rows are migrated. A
 `location_update` permits every location property except `id`; after applying it, the
 result must still satisfy these rules.
 
@@ -2207,8 +2222,9 @@ are a canonical `character:` ID and a nonempty reader-visible `name`.
 | `name`          | nonempty string                              | Reader-visible display name.                                                                                                                                                             |
 | `gender`        | optional nonempty string                     | Reader-visible free text; no global gender vocabulary is imposed.                                                                                                                        |
 | `species_id`    | optional `species_id`                        | Reference to an introduced species entity.                                                                                                                                               |
-| `parent_id`     | optional `character_id`                      | One source-supported direct parent character.                                                                                                                                            |
-| `parent_source` | optional `chapter` or `genealogy_supplement` | ADR-0039: where this record's `parent_id` comes from; only with `parent_id`; provenance, never projected.                                                                                |
+| `parent_id`       | optional `character_id`                      | One source-supported direct parent; when the source names two, the one named first.                                                                                                      |
+| `parent_source`   | optional `chapter` or `genealogy_supplement` | ADR-0039: where this record's `parent_id` comes from; only with `parent_id`; provenance, never projected.                                                                                |
+| `other_parent_id` | optional `character_id`                      | ADR-0042: second biological parent when the source names two; only with `parent_id`; never on a replicant.                                                                               |
 | `replicant_of`  | optional `character_id`                      | ADR-0035: the original this character is a replicant of; every Bob: `character:robert-johansson`.                                                                                        |
 | `description`   | optional nonempty string                     | Who the character is: a stable identity blurb (about 300 characters as a guideline, not a hard limit). Optional inline `[[kind:slug]]` links are allowed. Distinct from `current_state`. |
 | `current_state` | optional nonempty string                     | One or two concise sentences describing only the character's condition as of its date.                                                                                                   |
@@ -2262,9 +2278,13 @@ ordinary character updates, and is projected under the existing reader-order and
 story-time rules. Zero-state characters use whole-snapshot reference resolution, so
 their relative authoring-array order is irrelevant. Chapter introductions still
 resolve only against zero state, earlier chapters, or earlier introductions in the
-same chapter. The model intentionally imposes no cycle check, character-type
-restriction, multiple-parent form, creator field, or authored reverse child list.
-Consumers may derive reverse genealogy from the effective forward references.
+same chapter. A second biological parent may be recorded as `other_parent_id` (ADR-0042) when
+the source names two; anything beyond two is still not modelled. `parent_id` is
+the parent the source names first. `other_parent_id` requires `parent_id`, must
+differ from it and from the character, resolves like `parent_id`, and is never
+allowed on a character that carries `replicant_of`. The model still imposes no
+cycle check, character-type restriction, creator field, or authored reverse child
+list. Consumers may derive reverse genealogy from the effective forward references.
 
 `parent_source` (ADR-0039) records where a record's `parent_id` comes from:
 `chapter` (the chapter text) or `genealogy_supplement` (a book's genealogy front
@@ -2292,7 +2312,9 @@ valid. The inspector type label reads "Character · a Bob" for
 
 Inspector consumers may derive a selected character's direct-parent-first ancestor
 chain from the effective projected `parent_id` values. Traversal stops at a missing
-parent or repeated ID. `birth_chapter` and `birth_date` remain independent optional
+parent or repeated ID. When the character has `other_parent_id`, the Lineage
+section also shows one "Other parent" row for that character and does not walk
+that parent's ancestors (ADR-0042). `birth_chapter` and `birth_date` remain independent optional
 metadata; neither is inferred from the other.
 
 `current_state` does not establish a character location. A character location is only
