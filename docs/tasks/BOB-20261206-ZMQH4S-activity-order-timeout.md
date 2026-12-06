@@ -1,6 +1,6 @@
 # BOB-20261206-ZMQH4S: raise the activity-order unit test timeout to 240s
 
-Status: In progress
+Status: Done
 Phase: 2 (tooling)
 Last updated: 2026-12-06
 
@@ -51,10 +51,12 @@ None beyond this task file.
 
 ## Risks and unresolved decisions
 
-None. A slower machine still fails if the case exceeds 240s.
+A follow-up will profile the per-chapter loop in the activity-order test, fix
+the measured bottleneck, and keep every assertion. It is tracked as the next
+task.
 
 ## Implementation notes
 
-Timeout changed in place on that `it(...)` only. In the full `npm test`
+Timeout changed in place on that `it(...)` only. The manager approved `bda3784` with this should-fix; the task is marked Done for landing. In the full `npm test`
 run on this branch (base `b2416a0`), the every-chapter case took 86.0s
 (85999ms); the file finished in 86.2s. 1121 tests passed.
