@@ -303,7 +303,14 @@
     "character": {
       "type": "object",
       "required": ["id", "name"],
-      "dependentRequired": { "parent_source": ["parent_id"] },
+      "dependentRequired": {
+        "parent_source": ["parent_id"],
+        "other_parent_id": ["parent_id"]
+      },
+      "not": {
+        "required": ["parent_source", "other_parent_id"],
+        "properties": { "parent_source": { "const": "genealogy_supplement" } }
+      },
       "properties": {
         "id": { "$ref": "#/$defs/character_id" },
         "first_mentioned": {
@@ -314,6 +321,10 @@
         "gender": { "type": "string", "minLength": 1 },
         "species_id": { "$ref": "#/$defs/species_id" },
         "parent_id": { "$ref": "#/$defs/character_id" },
+        "other_parent_id": {
+          "$ref": "#/$defs/character_id",
+          "description": "ADR-0042: the second direct biological parent when the source names two; parent_id is the one named first. Needs parent_id, differs from it, never on a replicant (replicant_of), always chapter-sourced (not with parent_source genealogy_supplement), and not inherited under ADR-0035."
+        },
         "parent_source": {
           "enum": ["chapter", "genealogy_supplement"],
           "description": "ADR-0039: provenance of this record's parent_id: chapter (the chapter text; the reading when absent) or genealogy_supplement (a book's genealogy front matter, such as Book 4's). Only alongside parent_id. Editorial provenance: never projected and never shown."
@@ -347,6 +358,13 @@
         "required": ["parent_id"],
         "properties": { "parent_id": { "$ref": "#/$defs/character_id" } }
       },
+      "not": {
+        "required": ["parent_source", "other_parent_id"],
+        "properties": {
+          "parent_source": { "const": "genealogy_supplement" },
+          "other_parent_id": { "$ref": "#/$defs/character_id" }
+        }
+      },
       "properties": {
         "entity_id": { "$ref": "#/$defs/character_id" },
         "effective_date": { "$ref": "#/$defs/date" },
@@ -361,6 +379,10 @@
         },
         "parent_id": {
           "anyOf": [{ "$ref": "#/$defs/character_id" }, { "type": "null" }]
+        },
+        "other_parent_id": {
+          "anyOf": [{ "$ref": "#/$defs/character_id" }, { "type": "null" }],
+          "description": "ADR-0042: the second direct biological parent. Null clears it. The effective value needs an effective parent_id, so clearing parent_id while keeping this needs both cleared in the same update."
         },
         "parent_source": {
           "enum": ["chapter", "genealogy_supplement"],
@@ -398,6 +420,7 @@
         { "required": ["gender"] },
         { "required": ["species_id"] },
         { "required": ["parent_id"] },
+        { "required": ["other_parent_id"] },
         { "required": ["replicant_of"] },
         { "required": ["description"] },
         { "required": ["current_state"] },

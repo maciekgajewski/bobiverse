@@ -48,6 +48,7 @@ const entityProperties = {
     "gender",
     "species_id",
     "parent_id",
+    "other_parent_id",
     "parent_source",
     "replicant_of",
     "description",

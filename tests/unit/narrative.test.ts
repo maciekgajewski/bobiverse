@@ -1295,37 +1295,37 @@ describe("narrative corpus validation and projection", () => {
   it("uses effective location kind for survey fields and caps direct moon children at four", () => {
     const eligibleUpdate = createNarrativeFixtureCorpus();
     eligibleUpdate.chapters[1]!.updates = [
-      { entity_id: "location:mars", color: "rust red" },
+      { entity_id: "location:venus", color: "rust red" },
     ];
     expect(() => validateNarrativeCorpus(eligibleUpdate)).not.toThrow();
 
     const ineligibleUpdate = createNarrativeFixtureCorpus();
     ineligibleUpdate.chapters[1]!.updates = [
       {
-        entity_id: "location:mars",
+        entity_id: "location:venus",
         kind: "locale",
         color: "rust red",
       },
     ];
     expect(() => validateNarrativeCorpus(ineligibleUpdate)).toThrow(
-      "projection at 2200.2 leaves survey properties color on effective location kind locale for location:mars",
+      "projection at 2200.2 leaves survey properties color on effective location kind locale for location:venus",
     );
 
     const retainedAfterKindChange = createNarrativeFixtureCorpus();
     retainedAfterKindChange.chapters[0]!.updates = [
-      { entity_id: "location:mars", color: "rust red" },
+      { entity_id: "location:venus", color: "rust red" },
     ];
     retainedAfterKindChange.chapters[1]!.updates = [
-      { entity_id: "location:mars", kind: "locale" },
+      { entity_id: "location:venus", kind: "locale" },
     ];
     expect(() => validateNarrativeCorpus(retainedAfterKindChange)).toThrow(
-      "projection at 2200.2 leaves survey properties color on effective location kind locale for location:mars",
+      "projection at 2200.2 leaves survey properties color on effective location kind locale for location:venus",
     );
 
     const clearedDuringKindChange = structuredClone(retainedAfterKindChange);
     clearedDuringKindChange.chapters[1]!.updates = [
       {
-        entity_id: "location:mars",
+        entity_id: "location:venus",
         kind: "locale",
         color: null,
       },
@@ -1337,7 +1337,7 @@ describe("narrative corpus validation and projection", () => {
       generateNarrativeWorld(
         prepareNarrativeCorpus(clearedDuringKindChange),
         "1.2",
-      ).entities.find((entity) => entity.id === "location:mars"),
+      ).entities.find((entity) => entity.id === "location:venus"),
     ).toMatchObject({ kind: "locale", color: null });
 
     const fourMoons = createNarrativeFixtureCorpus();
@@ -1413,21 +1413,21 @@ describe("narrative corpus validation and projection", () => {
     const nonChronologicalKindChange = createNarrativeFixtureCorpus();
     nonChronologicalKindChange.chapters[1]!.updates = [
       {
-        entity_id: "location:mars",
+        entity_id: "location:venus",
         kind: "locale",
         color: null,
       },
     ];
     nonChronologicalKindChange.chapters[2]!.updates = [
-      { entity_id: "location:mars", color: "rust red" },
+      { entity_id: "location:venus", color: "rust red" },
     ];
     // Chapter view applies 1.3, read last, over 1.2's later-dated kind change,
     // leaving a survey colour on a locale (ADR-0028, decision (c)).
     expect(() => validateNarrativeCorpus(nonChronologicalKindChange)).toThrow(
-      "leaves survey properties color on effective location kind locale for location:mars",
+      "leaves survey properties color on effective location kind locale for location:venus",
     );
     nonChronologicalKindChange.chapters[2]!.updates = [
-      { entity_id: "location:mars", kind: "planet", color: "rust red" },
+      { entity_id: "location:venus", kind: "planet", color: "rust red" },
     ];
     expect(() =>
       validateNarrativeCorpus(nonChronologicalKindChange),
@@ -1435,19 +1435,19 @@ describe("narrative corpus validation and projection", () => {
     const nonChronological = prepareNarrativeCorpus(nonChronologicalKindChange);
     expect(
       generateNarrativeWorld(nonChronological, "1.3").entities.find(
-        (entity) => entity.id === "location:mars",
+        (entity) => entity.id === "location:venus",
       ),
     ).toMatchObject({ kind: "planet", color: "rust red" });
     expect(
       generateNarrativeWorld(nonChronological, "1.3", "2200.1").entities.find(
-        (entity) => entity.id === "location:mars",
+        (entity) => entity.id === "location:venus",
       ),
     ).toMatchObject({ kind: "planet", color: "rust red" });
     // Structural fields such as kind follow Read through, not the soft
     // ceiling, so the latest-read kind holds at every soft ceiling.
     expect(
       generateNarrativeWorld(nonChronological, "1.3", "2200.2").entities.find(
-        (entity) => entity.id === "location:mars",
+        (entity) => entity.id === "location:venus",
       ),
     ).toMatchObject({ kind: "planet", color: "rust red" });
 
@@ -1477,20 +1477,20 @@ describe("narrative corpus validation and projection", () => {
     const ineligibleUpdate = createNarrativeFixtureCorpus();
     ineligibleUpdate.chapters[1]!.updates = [
       {
-        entity_id: "location:mars",
+        entity_id: "location:venus",
         kind: "locale",
         color: "rust red",
       },
     ];
     expect(() => prepareNarrativeCorpus(ineligibleUpdate)).toThrow(
-      "projection at 2200.2 leaves survey properties color on effective location kind locale for location:mars",
+      "projection at 2200.2 leaves survey properties color on effective location kind locale for location:venus",
     );
   });
 
   it("reports the earliest Read through's projected-location violation first", () => {
     const corpus = createNarrativeFixtureCorpus();
     corpus.chapters[1]!.updates = [
-      { entity_id: "location:mars", kind: "locale", color: "rust red" },
+      { entity_id: "location:venus", kind: "locale", color: "rust red" },
     ];
     corpus.chapters[2]!.updates = [
       {
@@ -1500,7 +1500,7 @@ describe("narrative corpus validation and projection", () => {
       },
     ];
     expect(() => validateNarrativeCorpus(corpus)).toThrow(
-      "Chapter 1.2 /locations: projection at 2200.2 leaves survey properties color on effective location kind locale for location:mars",
+      "Chapter 1.2 /locations: projection at 2200.2 leaves survey properties color on effective location kind locale for location:venus",
     );
     delete corpus.chapters[1]!.updates;
     expect(() => validateNarrativeCorpus(corpus)).toThrow(

@@ -371,14 +371,12 @@ function buildIndex(
       );
       if (type === "character") {
         noteReplicant(introduced, id);
+        const birthDate = stringOf(introduced.birth_date) ?? date;
         const parent = stringOf(introduced.parent_id);
-        if (parent)
-          lineage(
-            id,
-            parent,
-            stringOf(introduced.birth_date) ?? date,
-            sourceChapter,
-          );
+        if (parent) lineage(id, parent, birthDate, sourceChapter);
+        // ADR-0042: the second biological parent gets the same entries.
+        const otherParent = stringOf(introduced.other_parent_id);
+        if (otherParent) lineage(id, otherParent, birthDate, sourceChapter);
         lifeStatus(id, introduced.status_events, sourceChapter);
       }
       if (type === "location") settlement(id, introduced, date, sourceChapter);
@@ -467,6 +465,8 @@ function buildIndex(
         noteReplicant(update, id);
         const parent = stringOf(update.parent_id);
         if (parent) lineage(id, parent, updateDate, sourceChapter);
+        const otherParent = stringOf(update.other_parent_id);
+        if (otherParent) lineage(id, otherParent, updateDate, sourceChapter);
         lifeStatus(id, update.status_events, sourceChapter);
       }
       if (type === "location")
