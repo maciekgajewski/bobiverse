@@ -16,6 +16,10 @@ import {
   isKnownAtCeiling,
 } from "./ceiling";
 import {
+  carriesOrbitalOrder,
+  locationParentViolation,
+} from "./location-parents";
+import {
   containsInlineLinkMarkup,
   inlineLinkEntityFields,
   inlineLinks,
@@ -95,6 +99,12 @@ export interface NarrativeEntity extends NarrativeRecord {
    * latest write read, never cut by the soft ceiling. Null once cleared.
    */
   replicant_of?: string | null;
+  /**
+   * ADR-0042: the second direct biological parent (`parent_id` is the one the
+   * source names first). Identity: the latest write read, never cut by the
+   * soft ceiling. Null once cleared.
+   */
+  other_parent_id?: string | null;
 }
 
 export const narrativeActivityReasons = [
@@ -266,6 +276,31 @@ export function characterAncestors(
     current = parent;
   }
   return ancestors;
+}
+
+/**
+ * ADR-0042: the character's other biological parent, or undefined. The Lineage
+ * card shows it as one row and does not walk its ancestors; it never joins the
+ * `parent_id` chain of `characterAncestors`. Absent unless it resolves to a
+ * character in this world (so nothing unread reaches the card).
+ */
+export function characterOtherParent(
+  world: NarrativeWorld,
+  characterId: string,
+): NarrativeEntity | undefined {
+  const byId = new Map(world.entities.map((entity) => [entity.id, entity]));
+  const child = byId.get(characterId);
+  if (
+    !child ||
+    child.entity_type !== "character" ||
+    typeof child.parent_id !== "string" ||
+    typeof child.other_parent_id !== "string" ||
+    child.other_parent_id === child.parent_id ||
+    child.other_parent_id === characterId
+  )
+    return undefined;
+  const other = byId.get(child.other_parent_id);
+  return other?.entity_type === "character" ? other : undefined;
 }
 
 export function travelPresentationOrdering(
@@ -1503,15 +1538,15 @@ function normalizeOrbitalOrdersForMoment(
     const previous = before.get(id);
     const explicit =
       Object.hasOwn(record, "orbital_order") && orbitalOrderEffective !== false;
-    const isOrbital =
-      current.parent_relation === "orbits" &&
-      typeof current.parent_location_id === "string";
+    const isOrbital = carriesOrbitalOrder(current);
     if (!isOrbital) {
       if (explicit && record.orbital_order !== null) {
         throw chapterSemanticError(
           chapter,
           `${pointer}/orbital_order`,
-          `orbital_order is allowed only when the effective parent_relation is orbits at ${displayDate}.`,
+          current.parent_relation === "orbits"
+            ? `orbital_order is not allowed on orbiting locale ${id} at ${displayDate}; an orbiting locale has no orbital order (ADR-0041).`
+            : `orbital_order is allowed only when the effective parent_relation is orbits at ${displayDate}.`,
         );
       }
       delete current.orbital_order;
@@ -1545,7 +1580,7 @@ function normalizeOrbitalOrdersForMoment(
       .filter(
         (location) =>
           location.parent_location_id === parentId &&
-          location.parent_relation === "orbits" &&
+          carriesOrbitalOrder(location) &&
           Number.isSafeInteger(location.orbital_order) &&
           (location.orbital_order as number) > 0,
       )
@@ -1568,10 +1603,7 @@ function normalizeOrbitalOrdersForMoment(
 
   const owners = new Map<string, Map<number, string>>();
   for (const location of locations.values()) {
-    if (
-      location.parent_relation !== "orbits" ||
-      typeof location.parent_location_id !== "string"
-    ) {
+    if (!carriesOrbitalOrder(location)) {
       if (Object.hasOwn(location, "orbital_order"))
         delete location.orbital_order;
       continue;
@@ -1589,7 +1621,8 @@ function normalizeOrbitalOrdersForMoment(
       );
     }
     const siblings =
-      owners.get(location.parent_location_id) ?? new Map<number, string>();
+      owners.get(location.parent_location_id as string) ??
+      new Map<number, string>();
     const order = location.orbital_order as number;
     const owner = siblings.get(order);
     if (owner) {
@@ -1604,7 +1637,7 @@ function normalizeOrbitalOrdersForMoment(
       );
     }
     siblings.set(order, location.id);
-    owners.set(location.parent_location_id, siblings);
+    owners.set(location.parent_location_id as string, siblings);
   }
 }
 
@@ -1842,6 +1875,7 @@ function collectReferences(record: NarrativeRecord): string[] {
     "character_id",
     "species_id",
     "parent_id",
+    "other_parent_id",
     "picture_id",
     "homeworld_id",
     "colony_of",
@@ -1897,6 +1931,8 @@ function assertReplicantTargetResolves(
 interface ReplicantIdentity {
   readonly parents: Map<string, string>;
   readonly lines: Map<string, string>;
+  /** ADR-0042: reading-order `other_parent_id` of every character. */
+  readonly otherParents: Map<string, string>;
 }
 
 function applyReplicantIdentityWrites(
@@ -1912,6 +1948,7 @@ function applyReplicantIdentityWrites(
     for (const [field, values] of [
       ["parent_id", identity.parents],
       ["replicant_of", identity.lines],
+      ["other_parent_id", identity.otherParents],
     ] as const) {
       if (!Object.hasOwn(record, field)) continue;
       const value = record[field];
@@ -1941,6 +1978,21 @@ function assertReplicantIdentity(
     if (targetLine !== undefined)
       throw new Error(
         `${label}: ${id} is replicant_of ${line}, which is itself replicant_of ${targetLine}; the target must be an original (ADR-0035).`,
+      );
+  }
+  for (const [child, other] of identity.otherParents) {
+    const parent = identity.parents.get(child);
+    if (parent === undefined)
+      throw new Error(
+        `${label}: ${child} has other_parent_id ${other} but no parent_id; clearing parent_id needs other_parent_id cleared in the same update (ADR-0042).`,
+      );
+    if (other === child || other === parent)
+      throw new Error(
+        `${label}: ${child} other_parent_id ${other} must differ from the character and from its parent_id (ADR-0042).`,
+      );
+    if (identity.lines.has(child))
+      throw new Error(
+        `${label}: ${child} is replicant_of ${identity.lines.get(child)} and cannot have other_parent_id; a copy has one source state (ADR-0042).`,
       );
   }
   for (const [child, parent] of identity.parents) {
@@ -3428,6 +3480,7 @@ function validateNarrativeCorpusSemantics(
   const replicantIdentity: ReplicantIdentity = {
     parents: new Map(),
     lines: new Map(),
+    otherParents: new Map(),
   };
   applyReplicantIdentityWrites(replicantIdentity, zeroStateEntities, "id");
   assertReplicantIdentity(replicantIdentity, "Zero state");
@@ -3651,6 +3704,7 @@ function validateNarrativeCorpusSemantics(
       }
       const {
         parent_id: parentId,
+        other_parent_id: otherParentId,
         replicant_of: replicantOf,
         ...updateWithoutParent
       } = update;
@@ -3666,6 +3720,14 @@ function validateNarrativeCorpusSemantics(
       ) {
         throw new Error(
           `Update ${targetId} references unavailable entity ${parentId}.`,
+        );
+      }
+      if (
+        typeof otherParentId === "string" &&
+        !availableAfterIntroductions.has(otherParentId)
+      ) {
+        throw new Error(
+          `Update ${targetId} references unavailable entity ${otherParentId}.`,
         );
       }
       if (
@@ -4525,6 +4587,20 @@ function assertProjectedLocationsAt(
         `projection at ${displayDate} combines nonempty colony_of with possible_colony_target on ${location.id}.`,
       );
     }
+    const parentLocation =
+      typeof location.parent_location_id === "string"
+        ? locations.get(location.parent_location_id)
+        : undefined;
+    if (parentLocation) {
+      const violation = locationParentViolation(location, parentLocation);
+      if (violation) {
+        throw chapterSemanticError(
+          knowledgeChapter,
+          "/locations",
+          `projection at ${displayDate}: ${violation}`,
+        );
+      }
+    }
     const effectiveProperties = surveyObservationProperties.filter(
       (property) =>
         Object.hasOwn(location, property) && location[property] !== null,
@@ -4686,7 +4762,7 @@ function deriveLocationChildren(entities: NarrativeEntity[]): void {
       .map((id) => locations.get(id))
       .filter(
         (child): child is NarrativeEntity =>
-          child?.parent_relation === "orbits",
+          child !== undefined && carriesOrbitalOrder(child),
       )
       .sort(
         (left, right) =>
@@ -4695,7 +4771,7 @@ function deriveLocationChildren(entities: NarrativeEntity[]): void {
       .map((child) => child.id);
     let orbitalIndex = 0;
     parent.child_ids = childIds.map((id) =>
-      locations.get(id)?.parent_relation === "orbits"
+      carriesOrbitalOrder(locations.get(id) ?? {})
         ? orderedOrbitalIds[orbitalIndex++]!
         : id,
     );

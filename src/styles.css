@@ -1939,6 +1939,15 @@ h2 {
 .ancestor-lineage li + li {
   margin-top: 0.65rem;
 }
+/* ADR-0042: the second biological parent is one labelled row with no arrow:
+   it is a sibling branch, not the next ancestor up the chain. */
+.ancestor-lineage li.other-parent .other-parent-label {
+  color: var(--accent-cyan);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .ancestor-arrow {
   position: absolute;
   top: -0.68rem;

@@ -14,6 +14,7 @@ import type {
 import { travelRouteNote } from "../narrative/travel-route-copy";
 import {
   characterAncestors,
+  characterOtherParent,
   compareNarrativeChapters,
   formatNarrativeDate,
   narrativeEntitiesBeforeExistence,
@@ -448,6 +449,12 @@ function NarrativeDetails({
     entity.entity_type === "character"
       ? characterAncestors(world, entity.id)
       : [];
+  // ADR-0042: one extra row for the second biological parent; its own
+  // ancestors are not walked.
+  const otherParent =
+    entity.entity_type === "character"
+      ? characterOtherParent(world, entity.id)
+      : undefined;
   const illustration = resolveHeaderIllustration(
     entity.id,
     world,
@@ -688,7 +695,7 @@ function NarrativeDetails({
         </dl>
       )}
       {entity.entity_type === "character" && chronicleSection}
-      {ancestors.length > 0 && (
+      {(ancestors.length > 0 || otherParent) && (
         <CharacterSection
           title="Lineage"
           expanded={sectionState.lineage}
@@ -738,6 +745,24 @@ function NarrativeDetails({
                   </li>
                 );
               })}
+              {otherParent && (
+                <li className="other-parent">
+                  <ObjectItemBullet active={false} />
+                  <span className="ancestor-copy">
+                    <small className="other-parent-label">Other parent</small>
+                    <button
+                      type="button"
+                      className="link-button ancestor-name"
+                      aria-label={`Other parent, character: ${String(otherParent.name)}`}
+                      onClick={() =>
+                        onSelect({ kind: "narrative", id: otherParent.id })
+                      }
+                    >
+                      {String(otherParent.name)}
+                    </button>
+                  </span>
+                </li>
+              )}
             </ul>
           </div>
         </CharacterSection>

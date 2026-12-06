@@ -258,6 +258,31 @@ function buildIndex(
     ]);
   };
 
+  // Effective parent_id / other_parent_id already recorded as a Chronicle
+  // lineage entry. An update that restates the same value must not add a
+  // duplicate "Child of" / "Child:" pair; a change, or a first write, does.
+  const lineageParent = new Map<string, string>();
+  const lineageOtherParent = new Map<string, string>();
+
+  const applyLineage = (
+    childId: string,
+    record: NarrativeRecord,
+    field: "parent_id" | "other_parent_id",
+    effective: Map<string, string>,
+    date: string,
+    sourceChapter: string,
+  ) => {
+    if (!Object.hasOwn(record, field)) return;
+    const parentId = stringOf(record[field]);
+    if (!parentId) {
+      effective.delete(childId);
+      return;
+    }
+    if (effective.get(childId) === parentId) return;
+    effective.set(childId, parentId);
+    lineage(childId, parentId, date, sourceChapter);
+  };
+
   const settlement = (
     locationId: string,
     record: NarrativeRecord,
@@ -371,14 +396,24 @@ function buildIndex(
       );
       if (type === "character") {
         noteReplicant(introduced, id);
-        const parent = stringOf(introduced.parent_id);
-        if (parent)
-          lineage(
-            id,
-            parent,
-            stringOf(introduced.birth_date) ?? date,
-            sourceChapter,
-          );
+        const birthDate = stringOf(introduced.birth_date) ?? date;
+        applyLineage(
+          id,
+          introduced,
+          "parent_id",
+          lineageParent,
+          birthDate,
+          sourceChapter,
+        );
+        // ADR-0042: the second biological parent gets the same entries.
+        applyLineage(
+          id,
+          introduced,
+          "other_parent_id",
+          lineageOtherParent,
+          birthDate,
+          sourceChapter,
+        );
         lifeStatus(id, introduced.status_events, sourceChapter);
       }
       if (type === "location") settlement(id, introduced, date, sourceChapter);
@@ -465,8 +500,22 @@ function buildIndex(
         );
       if (type === "character") {
         noteReplicant(update, id);
-        const parent = stringOf(update.parent_id);
-        if (parent) lineage(id, parent, updateDate, sourceChapter);
+        applyLineage(
+          id,
+          update,
+          "parent_id",
+          lineageParent,
+          updateDate,
+          sourceChapter,
+        );
+        applyLineage(
+          id,
+          update,
+          "other_parent_id",
+          lineageOtherParent,
+          updateDate,
+          sourceChapter,
+        );
         lifeStatus(id, update.status_events, sourceChapter);
       }
       if (type === "location")
