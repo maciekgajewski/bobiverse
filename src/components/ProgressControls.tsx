@@ -10,7 +10,6 @@ import { useReadThroughConfirmationFocus } from "./useReadThroughConfirmationFoc
 import {
   PRE_BOOK_LABEL,
   chapterBook,
-  chapterNumber,
   CHAPTER_TITLE_SEPARATOR,
   compactReadThroughLabel,
   readThroughLabel,
@@ -20,6 +19,12 @@ import {
   type ReaderProgress,
 } from "../narrative/progress";
 import { compareNarrativeChapters } from "../narrative/model";
+import {
+  chapterLabel,
+  chapterShortLabel,
+  numberingForReveal,
+} from "../narrative/chapter-numbering";
+import { useChapterNumbering } from "./ChapterNumberingContext";
 import { ChapterPicker } from "./ChapterPicker";
 import { BookGlyph, ChevronIcon, ShieldIcon } from "./icons";
 
@@ -61,6 +66,7 @@ export function ReadThroughOptions({
   chapters: readonly NarrativeChapterSummary[];
   readThroughChapter?: string | null;
 }) {
+  const numbering = useChapterNumbering();
   return (
     <>
       <option value="">{PRE_BOOK_LABEL}</option>
@@ -68,7 +74,10 @@ export function ReadThroughOptions({
         <TitledOption
           key={chapter.chapter}
           value={chapter.chapter}
-          label={readThroughLabel(chapter.chapter)}
+          label={readThroughLabel(
+            chapter.chapter,
+            numberingForReveal(numbering, chapter.chapter, readThroughChapter),
+          )}
           title={visibleChapterTitle(
             chapters,
             chapter.chapter,
@@ -110,6 +119,7 @@ export function KnowledgeThroughSelect({
   onKnowledgeChapter,
   onReturnToZeroState,
 }: KnowledgeThroughSelectProps) {
+  const numbering = useChapterNumbering();
   return (
     <div className="knowledge-control">
       <label htmlFor={id}>As of</label>
@@ -128,7 +138,7 @@ export function KnowledgeThroughSelect({
           <TitledOption
             key={chapter.chapter}
             value={chapter.chapter}
-            label={`Chapter ${chapter.chapter}`}
+            label={chapterLabel(numbering, chapter.chapter)}
             title={visibleChapterTitle(
               chapters,
               chapter.chapter,
@@ -199,6 +209,7 @@ export function ReadThroughConfirmation({
   onConfirm,
   onCancel,
 }: ReadThroughConfirmationProps) {
+  const numbering = useChapterNumbering();
   const dialog = useRef<HTMLDivElement>(null);
   return (
     <div className="confirmation-layer">
@@ -237,7 +248,7 @@ export function ReadThroughConfirmation({
         </div>
         <p>
           {pendingReadThrough
-            ? `Set spoiler progress through Chapter ${pendingReadThrough}? This reveals its chapter information.`
+            ? `Set spoiler progress through ${chapterLabel(numbering, pendingReadThrough)}? This reveals its chapter information.`
             : "Return to the pre-book zero state? This hides every chapter-derived fact."}
         </p>
         <button ref={confirmButton} className="button" onClick={onConfirm}>
@@ -287,6 +298,7 @@ export function TopbarReadThrough({
   onPickerOpenChange,
   openRequest = 0,
 }: TopbarReadThroughProps) {
+  const numbering = useChapterNumbering();
   const chip = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -336,7 +348,7 @@ export function TopbarReadThrough({
         className="read-through-chip"
         aria-haspopup="dialog"
         aria-expanded={pickerOpen}
-        aria-label={`Read through, ${readThroughLabel(value).replace(" · ", " ")}`}
+        aria-label={`Read through, ${readThroughLabel(value, numbering).split(" · ").join(" ")}`}
         onClick={() => setOpen(true)}
       >
         <span className="read-through-chip-pill">
@@ -346,7 +358,7 @@ export function TopbarReadThrough({
               <>
                 {chapterBook(value)}
                 <span className="read-through-chip-separator"> · </span>
-                Ch {chapterNumber(value)}
+                {chapterShortLabel(numbering, value)}
               </>
             ) : (
               compactReadThroughLabel(value)

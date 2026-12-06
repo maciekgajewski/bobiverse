@@ -1,4 +1,10 @@
 import {
+  NO_PARTS,
+  chapterLabel,
+  chaptersLabel,
+  type ChapterNumbering,
+} from "./chapter-numbering";
+import {
   compareNarrativeChapters,
   formatNarrativeDate,
   formatNarrativeDateShort,
@@ -32,20 +38,26 @@ export function asOfView(progress: ReaderProgress): AsOfView {
  * Pill value: "Chapter 1.12" (never the title), an abbreviated story date in
  * Date mode ("17 Aug 2133"), or "Pre-book" in the zero view.
  */
-export function asOfPillValue(progress: ReaderProgress): string {
+export function asOfPillValue(
+  progress: ReaderProgress,
+  numbering: ChapterNumbering = NO_PARTS,
+): string {
   const view = asOfView(progress);
   return view.kind === "chapter"
-    ? `Chapter ${view.chapter}`
+    ? chapterLabel(numbering, view.chapter)
     : view.kind === "date"
       ? formatNarrativeDateShort(view.date)
       : "Pre-book";
 }
 
 /** Picker subtitle: "Chapter 1.12 · 17 August 2133" or "Story date · …". */
-export function asOfPickerSubtitle(progress: ReaderProgress): string {
+export function asOfPickerSubtitle(
+  progress: ReaderProgress,
+  numbering: ChapterNumbering = NO_PARTS,
+): string {
   const view = asOfView(progress);
   return view.kind === "chapter"
-    ? `Chapter ${view.chapter} · ${formatNarrativeDate(view.date)}`
+    ? `${chapterLabel(numbering, view.chapter)} · ${formatNarrativeDate(view.date)}`
     : view.kind === "date"
       ? `Story date · ${formatNarrativeDate(view.date)}`
       : PRE_BOOK_LABEL;
@@ -65,11 +77,15 @@ export function asOfUnlockedChapters(
   );
 }
 
-/** "Revealed in Chapter 1.9" / "Revealed in Chapters 1.12, 1.13". */
-export function revealedInLabel(sourceChapters: readonly string[]): string {
-  return sourceChapters.length === 1
-    ? `Revealed in Chapter ${sourceChapters[0]}`
-    : sourceChapters.length > 1
-      ? `Revealed in Chapters ${sourceChapters.join(", ")}`
-      : "Reader-visible source";
+/**
+ * "Revealed in Chapter 1.9" / "Revealed in Chapters 1.12, 1.13"; chapters in
+ * a part read "Revealed in Part 2 · Chapter 1".
+ */
+export function revealedInLabel(
+  sourceChapters: readonly string[],
+  numbering: ChapterNumbering = NO_PARTS,
+): string {
+  return sourceChapters.length > 0
+    ? `Revealed in ${chaptersLabel(numbering, sourceChapters)}`
+    : "Reader-visible source";
 }

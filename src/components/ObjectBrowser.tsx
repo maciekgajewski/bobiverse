@@ -15,17 +15,23 @@ import {
 import { normalizeBrowserSearch } from "../narrative/browser";
 import { astronomySearchValues } from "../narrative/map";
 import { formatNarrativeDate } from "../narrative/model";
+import {
+  chapterLabel,
+  type ChapterNumbering,
+} from "../narrative/chapter-numbering";
+import { useChapterNumbering } from "./ChapterNumberingContext";
 
 function recencyLabel(
   group: NarrativeBrowserGroup,
   index: number,
   mode: BrowserMode,
+  numbering: ChapterNumbering,
 ): string | null {
   const item = group.items[index]!;
   if (item.active) return "Active";
   if (!item.lastActivity) return null;
   return mode === "chapter"
-    ? `Last active · Chapter ${item.lastActivity.source_chapter}`
+    ? `Last active · ${chapterLabel(numbering, item.lastActivity.source_chapter)}`
     : item.lastActivity.effective_date
       ? `Last active · ${formatNarrativeDate(item.lastActivity.effective_date)}`
       : null;
@@ -54,6 +60,7 @@ export function ObjectBrowser({
   onToggle: (group: BrowserGroupId) => void;
   onSelect: (selection: SelectionIdentity) => void;
 }) {
+  const numbering = useChapterNumbering();
   const resultCount = groups.reduce(
     (total, group) => total + group.items.length,
     0,
@@ -132,7 +139,7 @@ export function ObjectBrowser({
                     const selected =
                       selection?.kind === "narrative" &&
                       selection.id === item.entity.id;
-                    const recency = recencyLabel(group, index, mode);
+                    const recency = recencyLabel(group, index, mode, numbering);
                     return (
                       <li key={item.entity.id}>
                         <button

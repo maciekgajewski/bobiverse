@@ -11,12 +11,17 @@ import { createPortal } from "react-dom";
 import {
   PRE_BOOK_LABEL,
   chapterBook,
-  chapterNumber,
   readThroughLabel,
   visibleChapterTitle,
   type NarrativeChapterSummary,
 } from "../narrative/progress";
+import {
+  bookChapterNumberText,
+  chapterPartPosition,
+  numberingForReveal,
+} from "../narrative/chapter-numbering";
 import { BookGlyph, CloseIcon, ShieldIcon } from "./icons";
+import { useChapterNumbering } from "./ChapterNumberingContext";
 
 // The Read through chapter picker (compact chapter selector, Variant A): a
 // popover under the top-bar chip on desktop and a bottom sheet on compact
@@ -42,6 +47,7 @@ export function ChapterPicker({
   onChoose,
   onClose,
 }: ChapterPickerProps) {
+  const numbering = useChapterNumbering();
   const dialog = useRef<HTMLDivElement>(null);
   const books = useMemo(() => {
     const grouped = new Map<string, NarrativeChapterSummary[]>();
@@ -305,15 +311,30 @@ export function ChapterPicker({
               // the cell's tooltip (and so its accessible description); the
               // accessible name stays the stable "Book N · Chapter M".
               const title = visibleChapterTitle(chapters, chapter, value);
+              // Every chapter shows its part-local number and a "P2" tag
+              // where a part starts (Maciej, 2026-12-06). Titles still
+              // appear only up to the confirmed Read through.
+              const shown = numberingForReveal(numbering, chapter, value);
+              const position = chapterPartPosition(shown, chapter);
+              const partStart = position?.chapter === 1 ? position : null;
               return (
                 <button
                   key={chapter}
                   className="chapter-picker-cell"
-                  aria-label={readThroughLabel(chapter)}
+                  aria-label={readThroughLabel(chapter, shown)}
                   title={title ?? undefined}
+                  data-part-start={partStart?.part}
                   {...radio(chapter)}
                 >
-                  {chapterNumber(chapter)}
+                  {partStart && (
+                    <span
+                      className="chapter-picker-cell-part"
+                      aria-hidden="true"
+                    >
+                      P{partStart.part}
+                    </span>
+                  )}
+                  {bookChapterNumberText(shown, chapter)}
                 </button>
               );
             })}

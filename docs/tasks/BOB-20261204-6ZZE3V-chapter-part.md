@@ -41,8 +41,8 @@ Maciej asked for this (BE-25 follow-up 3c, relayed by the Piotr Developer Manage
 ## Out of scope
 
 - Read-through and As-of pickers, the timeline, breadcrumbs and other
-  "Chapter X.Y" labels keep their current form. A follow-up can add the part
-  there if Maciej wants it.
+  "Chapter X.Y" labels were out of scope here. They now use part-local numbers
+  in BOB-20261206-C74S5X.
 - `chapter_source` per-chapter parts.
 - Book 4 data: the Extractor adds `parts` with the Book 4 entry.
 

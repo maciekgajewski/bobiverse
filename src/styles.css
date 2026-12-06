@@ -406,10 +406,25 @@ h2 {
   overflow-y: auto;
 }
 .chapter-picker-cell {
+  position: relative;
   min-width: var(--tap);
   min-height: var(--tap);
   padding: 0;
   font-size: 0.8rem;
+}
+/* The first chapter of a book part, where part-local numbers start over. */
+.chapter-picker-cell[data-part-start] {
+  border-color: var(--accent-cyan);
+}
+.chapter-picker-cell-part {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  color: var(--text-muted);
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
 }
 .menu-button {
   display: none;

@@ -1,3 +1,8 @@
+import {
+  NO_PARTS,
+  chapterLabel,
+  type ChapterNumbering,
+} from "./chapter-numbering";
 import type { Journey } from "./journeys";
 import { formatNarrativeDate, type NarrativeEntity } from "./model";
 import { travelRouteNote } from "./travel-route-copy";
@@ -25,6 +30,7 @@ export function journeyTooltip(
   entities: ReadonlyMap<string, NarrativeEntity>,
   systemName: (astronomySystemId: string) => string,
   layer: "route" | "exploration",
+  numbering: ChapterNumbering = NO_PARTS,
 ): JourneyTooltip {
   const names = journey.travellers.map((id) => {
     const name = entities.get(id)?.name;
@@ -35,8 +41,8 @@ export function journeyTooltip(
     travellers: journeyTravellerSummary(names),
     route: `${systemName(leg.from_astronomy_system_id)} → ${systemName(leg.to_astronomy_system_id)}`,
     when: leg.in_transit
-      ? `In transit · since Chapter ${leg.arrival.source_chapter}`
-      : `Chapter ${leg.arrival.source_chapter} · ${formatNarrativeDate(leg.arrival.effective_date)}`,
+      ? `In transit · since ${chapterLabel(numbering, leg.arrival.source_chapter)}`
+      : `${chapterLabel(numbering, leg.arrival.source_chapter)} · ${formatNarrativeDate(leg.arrival.effective_date)}`,
     note: leg.in_transit ? null : travelRouteNote(leg.arrival, entities),
     badge:
       layer !== "exploration"
