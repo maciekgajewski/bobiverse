@@ -365,8 +365,10 @@ station may be a location. Use `locale` for an ordinary station or base. A stati
 orbits is a `locale` with `parent_relation: "orbits"`, parented to the most
 specific body the source names (a planet or moon, else a star, else the system).
 Belts and Oort clouds are not parents of a locale (ADR-0041). Author `unmapped`
-only when the source names no system or body. Never author `orbital_order` on a
-locale; qualitative position stays in `description`. Reserve
+only when the source names no system or body. A locale on the inner surface of a
+megastructure uses `located_on`; a locale contained inside one uses
+`contained_in`. Never author `orbital_order` on a locale; qualitative position
+stays in `description`. Reserve
 `megastructure` for an engineered structure exceptional in physical scale; size is
 part of the classification, not a synonym for every space-based installation.
 Eligible scale is not sufficient by itself: require durable narrative identity. Do

@@ -14,6 +14,18 @@ relayed by the Piotr Developer Manager at 12:32 (Europe/Warsaw), as proposed at
    docs/code gap.
 3. Orbiting locales get no `orbital_order`.
 
+A later corpus census showed ten existing locale rows would fail the full table
+as accepted. The Piotr Developer Manager decided, later on 2026-12-06:
+
+1. Widen the table to also allow `megastructure` → `locale` with `located_on`,
+   for inner-surface locales such as on the topopolis. That legalises the eight
+   topopolis children with no data change.
+2. `location:bill-skunkworks` (1.17) and `location:newholme` (4.41) will be
+   re-parented by the Extractor to the body the source names, with `located_on`,
+   or `orbits` for a station, falling back to `unmapped`. Until then they are
+   temporarily allowlisted in the validator. The allowlist is removed by the
+   migration queued after BE-32 (together with 4.16 and Maleb).
+
 ## Context
 
 Chapter 4.16 introduces `location:vulcan-post-life-arcology`, a community of human
@@ -52,7 +64,9 @@ Checks made on master `66c2832`, read-only:
   `located_on`, 3 are `contained_in`, and the 2.39 Dyson sphere and 4.6 topopolis
   (megastructures) are `orbits` under a system or star. The only unmapped records are
   the arcology and the 4.30 megastructure Jovah. No other station orbits anything in
-  the data.
+  the data. A later census against the full parent table, as first accepted, found
+  ten violating locale rows (see Decision 3): eight topopolis children with
+  `located_on`, plus `location:bill-skunkworks` and `location:newholme`.
 - The guided system view recognises only planets, dwarf planets, moons and belts
   (`RECOGNIZED_ORBITAL_KINDS`; `docs/design/guided-system-view.md`). Other kinds
   are skipped while "the relative projected order of recognized orbital siblings"
@@ -89,6 +103,9 @@ Option B, with the acceptance decisions above.
    `dwarf_planet` or `moon`, `located_on` (surface) stays valid, so one parent kind
    now has two relations that mean different things. A `star_system` or `star`
    parent allows only `orbits`. Belts and Oort clouds are never parents of a locale.
+   A `megastructure` may have a `locale` child with `contained_in` or with
+   `located_on` (inner-surface locales such as on the topopolis). A nested
+   `megastructure` child still uses only `contained_in`.
 2. **No `orbital_order`.** An orbiting locale must not carry `orbital_order` and does
    not take part in the inner-to-outer sibling sequence of planets, moons and belts
    (ADR-0020). Its place in `child_ids` follows the same non-orbital rule as a
@@ -96,9 +113,29 @@ Option B, with the acceptance decisions above.
    `description`.
 3. **Validator.** `narrative:validate` enforces the whole documented parent table,
    not only the locale rows, closing the docs/code gap. A projected location's
-   `(parent kind, parent_relation)` must be a table row; existing data already
-   satisfies the current rows, and the new locale-orbits rows are used by the 4.16
-   migration. The JSON Schema does not encode the pairs; the check is semantic.
+   `(parent kind, parent_relation)` must be a table row. This is not a non-breaking
+   check against today's data. A census on master `66c2832` found ten locale rows
+   that failed the table as first accepted:
+
+   | Chapter | Location | Parent | Relation | Resolution |
+   | ------- | -------- | ------ | -------- | ---------- |
+   | 4.17 | `location:garacks-spine` | `location:topopolis` (`megastructure`) | `located_on` | Table widened: `megastructure` → `locale` may be `located_on` |
+   | 4.19 | `location:arcadia-river` | `location:topopolis` (`megastructure`) | `located_on` | Same |
+   | 4.21 | `location:galen-town` | `location:topopolis` (`megastructure`) | `located_on` | Same |
+   | 4.25 | `location:elbow` | `location:topopolis` (`megastructure`) | `located_on` | Same |
+   | 4.25 | `location:first-stop` | `location:topopolis` (`megastructure`) | `located_on` | Same |
+   | 4.25 | `location:gronk` | `location:topopolis` (`megastructure`) | `located_on` | Same |
+   | 4.27 | `location:utopia-river` | `location:topopolis` (`megastructure`) | `located_on` | Same |
+   | 4.27 | `location:three-lagoons` | `location:topopolis` (`megastructure`) | `located_on` | Same |
+   | 1.17 | `location:bill-skunkworks` | `location:epsilon-eridani` (`star_system`) | `located_on` | Temporary validator allowlist; Extractor re-parents |
+   | 4.41 | `location:newholme` | `location:gamma-pavonis` (`star_system`) | `contained_in` | Temporary validator allowlist; Extractor re-parents |
+
+   Widening `megastructure` → `locale` to allow `located_on` legalises the eight
+   topopolis rows with no data change. The other two stay illegal under the widened
+   table. The validator allowlists only those two IDs until the Extractor re-parents
+   each to the body the source names, with `located_on`, or `orbits` for a station,
+   falling back to `unmapped`. The JSON Schema does not encode the pairs; the check
+   is semantic.
 4. **UI.** No component changes. The inspector breadcrumb and the parent's child
    list show it automatically. The guided view and map draw nothing for it, as for
    any `locale`. Selecting it keeps its own inspection and focuses its nearest
@@ -112,20 +149,26 @@ Option B, with the acceptance decisions above.
    `mapped_system_ancestry` activity for the system begins at the same chapter and
    date as the arcology's own. At a lower Read through, the system card is
    unchanged.
-6. **Migration.** Only chapter 4.16 changes: replace `map_status: "unmapped"` with
-   `parent_location_id: "location:omicron2-eridani"` and `parent_relation:
-   "orbits"`, and remove the now-redundant `location:omicron2-eridani` mention. Do
-   not author `orbital_order`. With exactly those two edits, a scratch run
-   validated the corpus (zero state and 258 chapter files). The edit is chapter
-   data, so the Extractor makes it in a data PR once the validator change has
-   landed. No other record changes.
+6. **Migration.** Chapter data is the Extractor's. One queued data PR after BE-32
+   covers:
+   - Chapter 4.16: replace `map_status: "unmapped"` with
+     `parent_location_id: "location:omicron2-eridani"` and `parent_relation:
+     "orbits"`, and remove the now-redundant `location:omicron2-eridani` mention.
+     Do not author `orbital_order`. (A scratch run with exactly those two edits
+     validated the corpus as it stood, because the parent-table check is not
+     implemented yet.)
+   - Re-parent `location:bill-skunkworks` (1.17) and `location:newholme` (4.41) as
+     above, and remove their validator allowlist entries.
+   - Maleb's `other_parent_id` (ADR-0042) travels in the same PR.
+   The eight topopolis locales do not change. No other record changes for this ADR.
 7. **Extractor.** Add to `docs/chapter-extraction.md` §Locations: a station or base
    that orbits is a `locale` with `parent_relation: "orbits"`, parented to the most
    specific body the source names (a planet or moon, else a star, else the system).
    Belts and Oort clouds are not parents. Author `unmapped` only when the source
-   names no system or body. Never use `megastructure` for scale reasons it does not
-   meet. Never author `orbital_order` on a locale; qualitative position stays in
-   `description`.
+   names no system or body. A locale on the inner surface of a megastructure uses
+   `located_on`; a locale contained inside one uses `contained_in`. Never use
+   `megastructure` for scale reasons it does not meet. Never author `orbital_order`
+   on a locale; qualitative position stays in `description`.
 
 ## Consequences
 
@@ -150,7 +193,10 @@ tree and was not considered credible.
 
 ## Follow-up
 
-- A task for the whole-table parent-pair check in `narrative:validate`, the
-  locale `orbital_order` prohibition, docs already amended here, and tests.
-- A data PR from the Extractor for chapter 4.16, after that validator change
-  has landed.
+- A task for the whole-table parent-pair check in `narrative:validate` (with a
+  temporary allowlist of only `location:bill-skunkworks` and `location:newholme`),
+  the locale `orbital_order` prohibition, docs already amended here, and tests.
+  Enforcing the table is not non-breaking: those two rows fail the widened table
+  until they are re-parented.
+- A data PR from the Extractor, queued after BE-32, for chapter 4.16, the two
+  re-parents and allowlist removal, and Maleb (ADR-0042).

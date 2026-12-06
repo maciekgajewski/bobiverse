@@ -2022,6 +2022,8 @@ text types.
 An ordinary durable station or base uses `locale`. A station or base that orbits is
 still a `locale`, with `parent_relation: "orbits"` under a `star_system`, `star`,
 `planet`, `dwarf_planet` or `moon` (ADR-0041); it must not carry `orbital_order`.
+A locale on the inner surface of a `megastructure` uses `located_on`; one contained
+inside it uses `contained_in`.
 An incidental, unnamed, or short-lived place is omitted rather than promoted solely
 to supply a chapter or appearance location. Authors use the most specific supported reader-visible location;
 when a finer locale is unavailable or intentionally omitted, they climb the
@@ -2057,7 +2059,8 @@ semantic parent table is:
 | `planet`, `dwarf_planet`                                                       | `moon`                                                                 | `orbits`                   |
 | `planet`, `dwarf_planet`, `moon`, `asteroid_belt`, `kuiper_belt`, `oort_cloud` | `megastructure`                                                        | `orbits` or `located_on`   |
 | `planet`, `dwarf_planet`, `moon`                                               | `locale`                                                               | `located_on` or `orbits`   |
-| `megastructure`                                                                | `locale`, `megastructure`                                              | `contained_in`             |
+| `megastructure`                                                                | `locale`                                                               | `contained_in` or `located_on` |
+| `megastructure`                                                                | `megastructure`                                                        | `contained_in`             |
 | `locale`                                                                       | `locale`                                                               | `contained_in`             |
 
 A single-star system is one location entity: the `star_system`. It has no
@@ -2110,7 +2113,10 @@ destination. This is the journey's one course change. Both fields are journey
 metadata, not location properties, and they take effect with the introduction. The second validation layer
 checks all table pairs (ADR-0041: the validator enforces the whole documented
 parent table), parent-tree acyclicity, mapped-system ancestry, unmapped
-propagation, and the final projected location after a location update. A
+propagation, and the final projected location after a location update.
+Until the Extractor re-parents them, `location:bill-skunkworks` and
+`location:newholme` are the only temporary exceptions to the parent-table check
+(ADR-0041); the allowlist is removed when those rows are migrated. A
 `location_update` permits every location property except `id`; after applying it, the
 result must still satisfy these rules.
 
