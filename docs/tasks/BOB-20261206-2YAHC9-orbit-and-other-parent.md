@@ -138,6 +138,35 @@ No Chromium spec covers the new row: the current data has no character with
 tests render the real card for the row, the label, the click and the no-leak
 cases.
 
+## Validation results
+
+Run on this branch at `18454a2` (post-merge of origin/master `ba612f0`, including
+the typecheck fix), Europe/Warsaw, 6 December 2026.
+
+- `python3 scripts/tasks.py check`: 153 task files and 44 ADRs.
+- `format:check`: pass.
+- `lint`: 0 errors, 2 warnings (`react-refresh/only-export-components` in
+  `src/components/AboutDialog.tsx:67` and
+  `src/components/ChapterNumberingContext.tsx:27`). Both are pre-existing on
+  `ba612f0`; this branch does not touch those files.
+- `npm run typecheck`: pass.
+- `npm test`: 1201 passed, 91 files.
+- `data:validate`: 502 reconciled systems and six pinned astronomy sources.
+- `narrative:validate`: zero state and 258 chapter source files; 186
+  candidates.
+- `data:test`: 259 passed.
+- `build`: pass.
+- `git diff --check`: clean.
+- Full 3-browser e2e (`npm run test:e2e`): 378 passed, 11 skipped, 1 failed
+  (19.3 min). The failure is the known Firefox flake
+  `tests/e2e/travel-lines.spec.ts:155` (hovering a Bob travels corridor). A
+  rerun of that spec alone on Firefox passed (9.6 s). Per browser, of 130
+  tests each: Chromium 126 passed, 4 skipped; Firefox 125 passed, 4 skipped, 1
+  failed then passed on rerun; WebKit 127 passed, 3 skipped. The 11 skips are
+  the three Enter-system tests (`ENABLE_ENTER_SYSTEM` is false) on all three
+  browsers, plus the iPhone Search-focus test skipped on Chromium and Firefox.
+- CSP (`npm run test:e2e:csp`): 3 passed (Chromium, Firefox, WebKit), 16.6 s.
+
 ## Risks and unresolved decisions
 
 - Migration order: the Extractor's data change (after BE-32) must re-parent the
