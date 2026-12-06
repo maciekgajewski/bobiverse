@@ -223,6 +223,27 @@ describe("chronicleEntries: all seven entity types", () => {
     ]);
   });
 
+  it("does not add a duplicate lineage entry when an update restates parent_id", () => {
+    const raw = createNarrativeFixtureCorpus();
+    raw.chapters = fixtureChapters();
+    raw.knownAstronomyObjectIds = [
+      ...raw.knownAstronomyObjectIds,
+      "stellar-system-005582",
+    ];
+    const chapter = raw.chapters.find((entry) => entry.chapter === "1.3")!;
+    const existing = (chapter.updates as Record<string, unknown>[]) ?? [];
+    chapter.updates = [...existing, { entity_id: kai, parent_id: alex }];
+    const restated = prepareNarrativeCorpus(raw);
+    const childOf = (id: string) =>
+      lines(chronicleEntries(restated, "1.4", id)).filter((line) =>
+        /Child of|Child:/.test(line),
+      );
+    expect(childOf(kai)).toEqual(["1.2 2200-03 Child of [Fixture Alex]"]);
+    expect(childOf(alex).filter((line) => /Child:/.test(line))).toEqual([
+      "1.2 2200-03 Child: [Fixture Kai Prime]",
+    ]);
+  });
+
   it("species: introduction and settlement", () => {
     expect(at("1.4", human)).toEqual([
       "1.1 2200-01 Introduced",

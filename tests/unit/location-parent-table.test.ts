@@ -8,6 +8,7 @@ import {
 import {
   generateNarrativeWorld,
   prepareNarrativeCorpus,
+  preparedNarrativeChapters,
   validateNarrativeCorpus,
   type NarrativeCorpus,
 } from "../../src/narrative/model";
@@ -38,44 +39,61 @@ const relations = [
   "contained_in",
 ] as const;
 
-// The documented table, written out independently of the implementation:
-// "parent|child|relation".
-const allowed = new Set<string>();
-function allow(
-  parents: string[],
-  children: string[],
-  relationList: string[],
-): void {
-  for (const parent of parents)
-    for (const child of children)
-      for (const relation of relationList)
-        allowed.add(`${parent}|${child}|${relation}`);
-}
-const belts = ["asteroid_belt", "kuiper_belt", "oort_cloud"];
-allow(["star_system"], ["star"], ["member_of_system"]);
-allow(
-  ["star_system", "star"],
-  ["planet", "dwarf_planet", ...belts],
-  ["orbits"],
+// Expected allowed triples, written out as individual rows from
+// docs/data-model-definition.md (shared semantic parent table) plus the
+// accepted ADR-0041 locale-orbits rows and the megastructure inner-surface
+// `located_on` decision. This is a flat list, not a grouping that follows
+// LOCATION_PARENT_TABLE.
+const allowed = new Set(
+  [
+    // Stars in a system
+    ["star_system", "star", "member_of_system"],
+    // Bodies that orbit a system or a star
+    ["star_system", "planet", "orbits"],
+    ["star_system", "dwarf_planet", "orbits"],
+    ["star_system", "asteroid_belt", "orbits"],
+    ["star_system", "kuiper_belt", "orbits"],
+    ["star_system", "oort_cloud", "orbits"],
+    ["star", "planet", "orbits"],
+    ["star", "dwarf_planet", "orbits"],
+    ["star", "asteroid_belt", "orbits"],
+    ["star", "kuiper_belt", "orbits"],
+    ["star", "oort_cloud", "orbits"],
+    // Moons
+    ["planet", "moon", "orbits"],
+    ["dwarf_planet", "moon", "orbits"],
+    // Megastructures
+    ["star_system", "megastructure", "orbits"],
+    ["star_system", "megastructure", "located_on"],
+    ["star", "megastructure", "orbits"],
+    ["star", "megastructure", "located_on"],
+    ["planet", "megastructure", "orbits"],
+    ["planet", "megastructure", "located_on"],
+    ["dwarf_planet", "megastructure", "orbits"],
+    ["dwarf_planet", "megastructure", "located_on"],
+    ["moon", "megastructure", "orbits"],
+    ["moon", "megastructure", "located_on"],
+    ["asteroid_belt", "megastructure", "orbits"],
+    ["asteroid_belt", "megastructure", "located_on"],
+    ["kuiper_belt", "megastructure", "orbits"],
+    ["kuiper_belt", "megastructure", "located_on"],
+    ["oort_cloud", "megastructure", "orbits"],
+    ["oort_cloud", "megastructure", "located_on"],
+    ["megastructure", "megastructure", "contained_in"],
+    // Locales (including ADR-0041 orbits, and located_on a megastructure)
+    ["planet", "locale", "located_on"],
+    ["planet", "locale", "orbits"],
+    ["dwarf_planet", "locale", "located_on"],
+    ["dwarf_planet", "locale", "orbits"],
+    ["moon", "locale", "located_on"],
+    ["moon", "locale", "orbits"],
+    ["star_system", "locale", "orbits"],
+    ["star", "locale", "orbits"],
+    ["megastructure", "locale", "contained_in"],
+    ["megastructure", "locale", "located_on"],
+    ["locale", "locale", "contained_in"],
+  ].map(([parent, child, relation]) => `${parent}|${child}|${relation}`),
 );
-allow(["star_system", "star"], ["megastructure"], ["orbits", "located_on"]);
-allow(["planet", "dwarf_planet"], ["moon"], ["orbits"]);
-allow(
-  ["planet", "dwarf_planet", "moon", ...belts],
-  ["megastructure"],
-  ["orbits", "located_on"],
-);
-allow(["planet", "dwarf_planet", "moon"], ["locale"], ["located_on"]);
-allow(["megastructure"], ["locale", "megastructure"], ["contained_in"]);
-allow(["locale"], ["locale"], ["contained_in"]);
-// ADR-0041 (accepted Dec 6): orbiting locales, never around a belt or Oort cloud.
-allow(
-  ["star_system", "star", "planet", "dwarf_planet", "moon"],
-  ["locale"],
-  ["orbits"],
-);
-// Inner-surface locales of a megastructure (decision of Dec 6).
-allow(["megastructure"], ["locale"], ["located_on"]);
 
 describe("location parent table", () => {
   it("allows exactly the documented (parent kind, child kind, relation) triples", () => {
@@ -98,7 +116,10 @@ describe("location parent table", () => {
           );
           checked += 1;
         }
-    expect(checked).toBe(kinds.length ** 2 * relations.length);
+    // 11 location kinds × 11 kinds × 4 relations = 484, not a larger product.
+    expect(kinds).toHaveLength(11);
+    expect(relations).toHaveLength(4);
+    expect(checked).toBe(484);
     expect(LOCATION_PARENT_TABLE.length).toBeGreaterThan(0);
   });
 
@@ -361,6 +382,26 @@ describe("location parent table in the corpus (ADR-0041)", () => {
       "Chapter 1.2 /locations: projection at",
     );
   });
+
+  it("rejects existing children when an update changes the parent's kind", () => {
+    const corpus = withLocations(
+      {
+        id: "location:fixture-body",
+        name: "Fixture Body",
+        kind: "planet",
+        parent_location_id: "location:sol",
+        parent_relation: "orbits",
+      },
+      locale("location:fixture-station", "location:fixture-body", "located_on"),
+    );
+    expect(() => validateNarrativeCorpus(corpus)).not.toThrow();
+    corpus.chapters[1]!.updates = [
+      { entity_id: "location:fixture-body", kind: "asteroid_belt" },
+    ];
+    expect(() => validateNarrativeCorpus(corpus)).toThrow(
+      "location:fixture-station (kind locale) cannot have parent location:fixture-body (kind asteroid_belt) with parent_relation located_on: the location parent table has no asteroid_belt → locale row.",
+    );
+  });
 });
 
 describe("pending location parent migrations (temporary allowlist)", () => {
@@ -490,22 +531,32 @@ describe("pending location parent migrations (temporary allowlist)", () => {
     }
   });
 
-  it("has no stale entry: each row still exists in the real data exactly as listed", () => {
-    // When the Extractor re-parents a row, its entry must go with it.
-    const introduced = new Map<string, Record<string, unknown>>();
-    for (const chapter of narrativeCorpus!.chapters)
-      for (const record of (chapter.introducing as
-        Record<string, unknown>[] | undefined) ?? [])
-        introduced.set(String(record.id), record);
+  it("has no stale entry: each row still suppresses a real violation in the latest projection", () => {
+    // An introduction-only check would stay green if an update re-parented
+    // the row and left the allowlist entry dead. The latest-chapter
+    // projection is the effective parent and relation; those must still
+    // match the entry and still violate the table without the allowlist.
+    const corpus = narrativeCorpus!;
+    const last = preparedNarrativeChapters(corpus).at(-1);
+    expect(last?.chapter, "latest chapter").toBeTruthy();
+    const world = generateNarrativeWorld(corpus, String(last!.chapter));
+    const byId = new Map(world.entities.map((entity) => [entity.id, entity]));
+    expect(PENDING_LOCATION_PARENT_MIGRATIONS.length).toBeGreaterThan(0);
     for (const entry of PENDING_LOCATION_PARENT_MIGRATIONS) {
-      expect(introduced.get(entry.id), entry.id).toMatchObject({
+      const child = byId.get(entry.id);
+      const parent = byId.get(entry.parent_location_id);
+      expect(child, entry.id).toMatchObject({
         kind: entry.kind,
         parent_location_id: entry.parent_location_id,
         parent_relation: entry.parent_relation,
       });
-      expect(introduced.get(entry.parent_location_id), entry.id).toMatchObject({
+      expect(parent, entry.parent_location_id).toMatchObject({
         kind: entry.parent_kind,
       });
+      expect(
+        locationParentViolation(child!, parent!, []),
+        `${entry.id} should still violate the table`,
+      ).not.toBeNull();
     }
   });
 });

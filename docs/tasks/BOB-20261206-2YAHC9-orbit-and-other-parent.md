@@ -197,3 +197,19 @@ Extractor migrations; until then, steps 1 to 3 confirm nothing changed.
    nothing on the map.
 7. Phone width (about 390×844): the Lineage card with an Other parent row fits
    and the label does not wrap badly.
+
+## Should-fixes after review
+
+The reviewer approved `af8a83d` with should-fixes, applied before landing:
+
+1. The allowlist stale-entry test now projects the real corpus at the latest
+   chapter and checks that each entry still matches the entity's effective
+   parent and relation and still violates the table. An update that re-parents
+   a row would fail it.
+2. Chronicle lineage dedupes an update that restates an unchanged `parent_id`
+   or `other_parent_id`. A change, a first write, or a write after a clear
+   still adds an entry.
+3. The exhaustive parent-table unit test covers 11 location kinds × 11 kinds ×
+   4 relations = 484 combinations (not 4,356). The expected triples are a flat
+   list of documented rows, not a mirror of the code's grouping. A parent-kind
+   change that leaves existing children illegal is also tested.

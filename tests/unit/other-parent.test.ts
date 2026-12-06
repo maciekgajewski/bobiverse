@@ -502,4 +502,82 @@ describe("other_parent_id (ADR-0042) Chronicle", () => {
       expect.stringMatching(/^1\.3 .* Child: \[Fixture Late\]$/),
     ]);
   });
+
+  it("does not add a duplicate entry when an update restates parent_id or other_parent_id", () => {
+    const corpus = corpusWithParents();
+    introductions(corpus, 0).push({
+      id: maleb,
+      name: "Fixture Maleb",
+      parent_id: kal,
+      other_parent_id: gina,
+    });
+    updates(corpus, 1).push({
+      entity_id: maleb,
+      parent_id: kal,
+      other_parent_id: gina,
+      current_state: "Unchanged lineage restated.",
+    });
+    const preparedCorpus = prepareNarrativeCorpus(corpus);
+    expect(
+      lines(chronicleEntries(preparedCorpus, "1.2", maleb)).filter((line) =>
+        /Child of/.test(line),
+      ),
+    ).toEqual([
+      "1.1 2200.0 Child of [Fixture Kal]",
+      "1.1 2200.0 Child of [Fixture Gina]",
+    ]);
+    expect(
+      lines(chronicleEntries(preparedCorpus, "1.2", kal)).filter((line) =>
+        /Child:/.test(line),
+      ),
+    ).toEqual(["1.1 2200.0 Child: [Fixture Maleb]"]);
+    expect(
+      lines(chronicleEntries(preparedCorpus, "1.2", gina)).filter((line) =>
+        /Child:/.test(line),
+      ),
+    ).toEqual(["1.1 2200.0 Child: [Fixture Maleb]"]);
+  });
+
+  it("adds a new entry when either parent field changes, and again after a clear", () => {
+    const later = "character:fixture-later-parent";
+    const corpus = corpusWithParents();
+    introductions(corpus, 0).push(
+      { id: later, name: "Fixture Later Parent" },
+      {
+        id: maleb,
+        name: "Fixture Maleb",
+        parent_id: kal,
+        other_parent_id: gina,
+      },
+    );
+    updates(corpus, 1).push({ entity_id: maleb, parent_id: later });
+    updates(corpus, 2).push({
+      entity_id: maleb,
+      other_parent_id: null,
+    });
+    corpus.chapters.push({
+      chapter: "1.4",
+      title: "Fixture other parent again",
+      summary: "A fictional chapter restores a second parent.",
+      date: "2200.3",
+      location_id: "location:earth",
+      updates: [{ entity_id: maleb, other_parent_id: gina }],
+    });
+    const preparedCorpus = prepareNarrativeCorpus(corpus);
+    expect(
+      lines(chronicleEntries(preparedCorpus, "1.4", maleb)).filter((line) =>
+        /Child of/.test(line),
+      ),
+    ).toEqual([
+      "1.1 2200.0 Child of [Fixture Kal]",
+      "1.1 2200.0 Child of [Fixture Gina]",
+      "1.2 2200.2 Child of [Fixture Later Parent]",
+      "1.4 2200.3 Child of [Fixture Gina]",
+    ]);
+    expect(
+      lines(chronicleEntries(preparedCorpus, "1.4", later)).filter((line) =>
+        /Child:/.test(line),
+      ),
+    ).toEqual(["1.2 2200.2 Child: [Fixture Maleb]"]);
+  });
 });
