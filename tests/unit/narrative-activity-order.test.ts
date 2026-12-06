@@ -298,13 +298,16 @@ function referenceOrder(
 
 // Dated records are pairwise comparable: compareMoments always returns a
 // number once both sides have a date, so the dated subset is a tournament.
-// When that tournament is acyclic (otherwise both this reference and the
-// production sort throw), it is a total preorder and the ready set of the
-// repeated scan is exactly the remaining undated records together with the
-// current moment-minimum dated bucket. Building an O(n²) edge list is
-// unnecessary; each prefix can be ordered in a sort plus a frontier walk.
-// This is still the independent reference, not a copy of the production
-// heap, and it is not the full-corpus order restricted to the prefix.
+// When that tournament is acyclic, it is a total preorder and the ready
+// set of the repeated scan is exactly the remaining undated records
+// together with the current moment-minimum dated bucket. Building an
+// O(n²) edge list is unnecessary; each prefix can be ordered in a sort
+// plus a frontier walk. A cycle is rejected: after the sort, any later
+// dated record that precedes an earlier one means the comparator is not
+// a linear extension, and this reference throws the same error as the
+// repeated-scan and production sorts. This is still the independent
+// reference, not a copy of the production heap, and it is not the
+// full-corpus order restricted to the prefix.
 function referenceMomentOrdering(
   left: NarrativeActivity,
   right: NarrativeActivity,
@@ -367,6 +370,37 @@ function referenceOrderFromFrontierParts(
   return ordered;
 }
 
+function referenceDatedMomentOrderingAt(
+  moments: readonly {
+    start: number;
+    end: number;
+    precision: ReferenceDate["precision"];
+    suffix: bigint;
+    book: number;
+    chapterNumber: number;
+  }[],
+  leftIndex: number,
+  rightIndex: number,
+): number {
+  const left = moments[leftIndex]!;
+  const right = moments[rightIndex]!;
+  const dateOrdering =
+    left.end < right.start
+      ? -1
+      : right.end < left.start
+        ? 1
+        : left.precision !== right.precision || left.start !== right.start
+          ? null
+          : left.suffix < right.suffix
+            ? -1
+            : left.suffix > right.suffix
+              ? 1
+              : 0;
+  return dateOrdering !== null && dateOrdering !== 0
+    ? dateOrdering
+    : left.book - right.book || left.chapterNumber - right.chapterNumber;
+}
+
 function referenceDatedMomentOrder(
   records: readonly NarrativeActivity[],
 ): number[] {
@@ -374,11 +408,40 @@ function referenceDatedMomentOrder(
   for (let i = 0; i < records.length; i += 1) {
     if (records[i]!.effective_date) dated.push(i);
   }
-  dated.sort((left, right) => {
-    const ordering = referenceMomentOrdering(records[left]!, records[right]!);
-    return ordering !== 0 ? ordering : left - right;
+  const moments = dated.map((index) => {
+    const record = records[index]!;
+    const date = referenceParseDate(record.effective_date!);
+    const [start, end] = referenceRange(date);
+    const [book, chapterNumber] = record.source_chapter.split(".").map(Number);
+    return {
+      start,
+      end,
+      precision: date.precision,
+      suffix: date.suffix,
+      book: book!,
+      chapterNumber: chapterNumber!,
+    };
   });
-  return dated;
+  const order = dated.map((_, index) => index);
+  order.sort((left, right) => {
+    const ordering = referenceDatedMomentOrderingAt(moments, left, right);
+    return ordering !== 0 ? ordering : dated[left]! - dated[right]!;
+  });
+  const sorted = order.map((index) => dated[index]!);
+  // A consistent sort of an acyclic tournament is a linear extension:
+  // later records must not precede earlier ones. A cycle always produces
+  // a backward edge in any order, including whatever Array.sort yields
+  // from an inconsistent comparator. Prefix walks reuse this list, so
+  // the check runs once per sorted universe, not once per chapter.
+  for (let i = 0; i < order.length; i += 1) {
+    const left = order[i]!;
+    for (let j = i + 1; j < order.length; j += 1) {
+      if (referenceDatedMomentOrderingAt(moments, left, order[j]!) > 0) {
+        throw new Error("Narrative activity ordering contains a cycle.");
+      }
+    }
+  }
+  return sorted;
 }
 
 function referenceOrderFrontier(
@@ -637,6 +700,9 @@ describe("narrative activity ordering", () => {
       "Narrative activity ordering contains a cycle.",
     );
     expect(() => referenceOrder(records)).toThrow(
+      "Narrative activity ordering contains a cycle.",
+    );
+    expect(() => referenceOrderFrontier(records)).toThrow(
       "Narrative activity ordering contains a cycle.",
     );
     expect(() => orderNarrativeActivity(records)).toThrow(

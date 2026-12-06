@@ -1,6 +1,6 @@
 # BOB-20261206-RHYRNS: speed up the activity-order every-chapter unit test
 
-Status: In progress
+Status: Done
 Phase: 2 (tooling)
 Last updated: 2026-12-06
 
@@ -16,9 +16,10 @@ modest budget. No reader-visible change.
 
 Requested by Maciej Gajewski on 6 December 2026, as a follow-up recorded in
 BOB-20261206-ZMQH4S, on review branch `bob-20261206-activity-order-speed` from
-origin/master at `04b9db8`, rebased onto `66c2832` before the checks. Push the
-branch for review; do not land it. No LAN or production deploy. `~/extraction-scratch` stays read-only; no book text
-leaves the machine.
+origin/master at `04b9db8`, rebased onto `66c2832` before the checks. The
+manager approved `51d848a` with a should-fix (frontier cycle detection).
+Landing of that fix is authorized; no LAN or production deploy.
+`~/extraction-scratch` stays read-only; no book text leaves the machine.
 
 ## Binding references
 
@@ -45,7 +46,7 @@ leaves the machine.
 
 ## Out of scope
 
-Landing, a LAN deploy, production ordering or world-generation changes unless
+A LAN deploy, production ordering or world-generation changes unless
 profiling shows they are the bottleneck, and any corpus or extractor data
 edits.
 
@@ -75,7 +76,10 @@ None. The moment-frontier reference is an equivalent form of the repeated-scan
 ready set for dated records (a total preorder when acyclic) plus always-ready
 undated records. It is checked against the incremental Kahn form at chapter
 2.10, at the last chapter, on a 20-chapter prefix, and on the undated fixture.
-It is not the full-corpus order restricted to a prefix.
+It is not the full-corpus order restricted to a prefix. After review, the
+frontier also throws the same cycle error as the Kahn, repeated-scan, and
+production sorts when the dated tournament is inconsistent, asserted on the
+existing precision-overlap fixture.
 
 ## Implementation notes
 
@@ -95,3 +99,12 @@ finished in 45.5s (file 49.6s). The remaining time is the production calls
 the test must keep. In a full `npm test` run on this branch (base `66c2832`)
 the file took 63.5s (63497ms); 1153 tests passed. Timeout is 190s, about 3×
 that full-suite file time.
+
+Should-fix after approval of `51d848a`: `referenceOrderFrontier` is now
+checked on the precision-overlap cycle fixture and throws the same error
+as the other references. Cycle detection is a linear-extension check on
+the once-sorted dated list (a backward precedes edge), not a per-chapter
+O(n²) rebuild, so the speed gain is kept. Isolated and full-suite timings
+after this fix are recorded at landing if they change meaningfully.
+Isolated re-run after the should-fix: every-chapter 45.3s (file 49.4s),
+unchanged from 45.5s / 49.6s.
