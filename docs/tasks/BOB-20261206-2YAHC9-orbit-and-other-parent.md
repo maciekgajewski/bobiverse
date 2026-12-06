@@ -1,6 +1,6 @@
 # BOB-20261206-2YAHC9: orbiting locales and a second biological parent
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-06
 
@@ -25,7 +25,8 @@ Maciej accepted both ADRs at 12:32 on 6 December 2026, and decided the
 Step 1 findings at 12:39 (widen the table, temporary two-row allowlist),
 relayed by the Piotr Developer Manager. That counts as the Captain's
 authorisation. The work is on review branch `bob-20261206-orbit-other-parent`
-from origin/master `66c2832`. It goes to a one-off review first; it is not
+from origin/master `66c2832`, with origin/master `ba612f0` (the accepted ADRs
+and their documentation) merged in. It goes to a one-off review first; it is not
 authorized for landing or a deploy.
 
 ## Binding references
@@ -96,7 +97,7 @@ authorized for landing or a deploy.
 - Any chapter data (the Extractor owns it): 4.16 orbits, Maleb's
   `other_parent_id: character:gina` in 4.20, and the re-parent of the two
   allowlisted rows.
-- ADR and documentation amendments (landed by the ADR branch
+- ADR and documentation amendments (already on master as `ba612f0`, from
   `bob-20261206-schema-gap-adrs`) and the ADR-0035 follow-up ADR.
 - A two-branch Lineage design, landing, and a deploy.
 
