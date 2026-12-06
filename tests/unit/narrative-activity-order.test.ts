@@ -361,11 +361,11 @@ describe("narrative activity ordering", () => {
     // chapters): 58s with one collect+world per chapter before the
     // shared collect and incremental ready-set; 31.9s with those plus
     // book-boundary-only world checks. Every-chapter world assertions
-    // are restored (review B1). Copy-on-write location projection is
-    // expected to keep this inside the 90s budget; a measured time is
-    // recorded in the task file after the run. 90s is kept for
-    // headroom through about 3.76 under load.
-  }, 90_000);
+    // are restored (review B1). A measured time is recorded in the
+    // task file after the run. 240s is kept after later Book 4
+    // chapters exceeded the former 90s budget in a full-suite run
+    // under load.
+  }, 240_000);
 
   it("ignores input order apart from exact ties", () => {
     const visible = chapters.slice(0, 20);
