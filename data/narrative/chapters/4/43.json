@@ -1,0 +1,59 @@
+{
+  "chapter": "4.43",
+  "title": "43 - A Declaration of War",
+  "summary": "At a virtual UFS session, [[character:riker|Will]] hears [[character:representative-hee|Representative Hee]] describe Pangea's escalating conflict with [[organization:starfleet|Starfleet]]. After Pangea loses vital industrial and communications assets, its council declares war and the UFS approves nuclear action against a threatened factory. Will sees a financial risk for the Bobs and considers bringing [[character:neil|Neil]] and [[character:herschel|Herschel]] into a project that has become more consequential.",
+  "date": "2334-07",
+  "location_id": "location:82-eridani-2-moon-02",
+  "introducing": [
+    {
+      "id": "character:representative-hee",
+      "name": "Representative Hee",
+      "description": "Pangea's representative to the United Federation of Sentients council.",
+      "current_state": "He presents Pangea's case against Starfleet, calling its conduct an act of war and urging consequences."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He sees the Pangea conflict as a financial danger to the Bobs. He considers asking Neil and Herschel to discuss a personal project that now seems more consequential."
+    },
+    {
+      "entity_id": "character:howard",
+      "current_state": "He offers to safeguard assets that the Bobs can transfer, drawing on his connections, business holdings, and physical property."
+    },
+    {
+      "entity_id": "organization:starfleet",
+      "current_state": "Pangea declares war on it after destructive confrontations over local communications and factory assets. Pangea also moves to identify and seize its assets and criminalizes dealings with its operatives."
+    },
+    {
+      "entity_id": "organization:united-federation-of-sentients",
+      "current_state": "Its council approves Pangea's use of nuclear weapons against a threatened spaceyard factory."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:representative-hee",
+      "role": "other"
+    },
+    {
+      "character_id": "character:howard",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    }
+  ],
+  "mentions": [
+    "character:herschel",
+    "character:neil",
+    "location:eta-cassiopeiae-3",
+    "location:oort-cloud",
+    "technology:autofactory",
+    "technology:manny",
+    "technology:roamers",
+    "technology:vr"
+  ]
+}

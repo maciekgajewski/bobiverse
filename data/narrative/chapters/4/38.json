@@ -1,0 +1,37 @@
+{
+  "chapter": "4.38",
+  "title": "38 - Played",
+  "date": "2334-07",
+  "location_id": "location:epsilon-eridani",
+  "summary": "In a virtual meeting, Bill and Garfield determine that Starfleet embedded a rootkit in the standard autofactory software image roughly a decade earlier. The code may survive normal rebuilding, making recovery factory by factory and raising fears about traps, reduced production, and worsening human–digital relations. Bill and Will consider whether the UFS can be deterred from a preemptive response.",
+  "updates": [
+    {
+      "entity_id": "organization:starfleet",
+      "description": "A faction of Bob replicants led by [[character:jeremy|Morlock]]. It seeks a formal commitment to noninterference and advocates ending contact with humans. Its members use virtual uniforms reminiscent of Star Trek. It embedded a rootkit in the standard autofactory image.",
+      "current_state": "It controls compromised autofactories; analysis indicates it gained access by embedding a rootkit in the standard image about a decade earlier. Its code-level placement is expected to survive the next build."
+    },
+    {
+      "entity_id": "organization:united-federation-of-sentients",
+      "aliases": ["UFS"],
+      "current_state": "It says monetary-policy calculations exclude autofactories owned by the Bobiverse."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    }
+  ],
+  "mentions": ["species:human", "technology:autofactory"]
+}

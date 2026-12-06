@@ -1,0 +1,39 @@
+{
+  "chapter": "4.36",
+  "title": "36 - A Second Visit",
+  "date": "2334-07",
+  "location_id": "location:82-eridani-2-moon-02",
+  "summary": "[[character:riker|Will]] consults [[character:steven-gilligan|Steven Gilligan]] in Virt about expedition scans of [[location:topopolis|Heaven’s River]]. Gilligan identifies segment baffles, a broad vacuum rail system, and possible hidden access points that may help [[character:bob-replicant|Bob]] search for [[character:bender|Bender]]. He also warns that the habitat's surveillance could eventually expose the expedition, while disruption from the Bobiverse War has led him to pause teaching.",
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He consults Gilligan on expedition scans and plans to relay the inferred infrastructure and possible access points to Bob for the search for Bender."
+    },
+    {
+      "entity_id": "character:steven-gilligan",
+      "current_state": "He has paused lectures amid wider replicant tensions and analyzes expedition scans for Will, identifying possible hidden infrastructure and access points in Heaven’s River."
+    },
+    {
+      "entity_id": "location:topopolis",
+      "state": "Gilligan's scan analysis identifies mountain-boundary baffles that regulate light between alternating day and night segments, plus a vacuum rail network spanning the habitat. The baffles may house infrastructure, while hidden mechanisms may seal a segment."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:steven-gilligan",
+      "role": "other",
+      "location_id": "location:vulcan-post-life-arcology"
+    }
+  ],
+  "mentions": [
+    "character:bob-replicant",
+    "character:bender",
+    "character:bill",
+    "organization:united-federation-of-sentients"
+  ]
+}

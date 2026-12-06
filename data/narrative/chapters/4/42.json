@@ -1,0 +1,47 @@
+{
+  "chapter": "4.42",
+  "title": "42 - The Search",
+  "summary": "In Cedar Rapids, [[character:bob-replicant|Bob]] uses costly dockside lodging to watch for possible [[organization:resistance|Resistance]] surveillance, but gains no useful lead. In a [[technology:vr|virtual]] meeting, [[character:hugh|Hugh]] describes working as a deckhand along the [[location:arcadia-river|Arcadia River]] and offers a broad view of [[species:snarks|Quinlan]] life. With no lead to Halep’s Ending, Bob decides to attempt entry to a transit station.",
+  "date": "2334-07",
+  "location_id": "location:cedar-rapids",
+  "introducing": [
+    {
+      "id": "location:cedar-rapids",
+      "name": "Cedar Rapids",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "contained_in",
+      "description": "A prosperous Quinlan town in Heaven’s River, nearest the mountains and a bottleneck for goods bound for the next habitat segment. Its comparatively large ship fleet serves a dockside district."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "His remote Quinlan manny rents dockside lodging in Cedar Rapids to watch for a possible Resistance presence. After days without a lead, he decides to try entering a transit station."
+    },
+    {
+      "entity_id": "character:hugh",
+      "aliases": ["Beer Can"],
+      "current_state": "His remote manny works as a deckhand on a trading vessel traveling down the Arcadia River. He reports that most Quinlans accept their circumstances, while Bob suspects he may be withholding something of uncertain importance."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    }
+  ],
+  "mentions": [
+    "location:arcadia-river",
+    "organization:resistance",
+    "species:snarks",
+    "technology:manny",
+    "technology:vr"
+  ]
+}

@@ -1,19 +1,18 @@
 {
   "candidates": [
     {
+      "aliases": [],
       "id": "candidate:11-leonis-minoris",
       "kind": "location",
-      "name": "11 Leonis Minoris",
-      "aliases": [],
       "mentions": ["2.57"],
+      "name": "11 Leonis Minoris",
       "note": "2.57: system Bruce calls in from; the Bobs' distance record, 37 ly from Earth (claims 009-010). Named off-screen; no record (pi3-orionis/tau-ceti precedent).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:administrator",
       "kind": "technology",
-      "name": "Administrator",
-      "aliases": [],
       "mentions": [
         "4.21",
         "4.22",
@@ -23,35 +22,40 @@
         "4.29",
         "4.31",
         "4.32",
-        "4.34"
+        "4.34",
+        "4.35",
+        "4.37",
+        "4.42",
+        "4.44"
       ],
+      "name": "Administrator",
       "note": "4.21: Authority said to punish breaches of the Limits; its nature is not established (claim 021)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:aizzilkva",
       "kind": "location",
-      "name": "Aizzilkva",
-      "aliases": [],
       "mentions": ["2.68"],
+      "name": "Aizzilkva",
       "note": "2.68: Rural Pav town just below ten thousand residents, listed with Mheijrkva (claim 017).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:alaina",
       "kind": "character",
-      "name": "Alaina",
-      "aliases": [],
       "mentions": ["2.65", "3.76"],
+      "name": "Alaina",
       "note": "2.65: Bob pictures his parents as grandparents to Andrea and Alaina (claim 006). Canon 1.1 prose: his twin sister; first_mentioned 1.1 if promoted.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:android-project",
       "kind": "technology",
-      "name": "Android Project",
-      "aliases": [],
       "mentions": ["2.67"],
+      "name": "Android Project",
       "note": "2.67: Bill’s on-and-off effort of 65 years toward human-like remote bodies, with Garfield; Manny is its latest prototype (claims 025-029, 042).",
       "promotion": {
         "chapter": "2.69",
@@ -59,38 +63,38 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:anec",
       "kind": "character",
-      "name": "Anec",
-      "aliases": [],
       "mentions": ["4.25", "4.29"],
+      "name": "Anec",
       "note": "4.25: Quinlan religious figure in an origin tradition, described as godlike. (claim 026)",
       "promotion": null
     },
     {
+      "aliases": ["Angeline"],
       "id": "candidate:angelina",
       "kind": "character",
-      "name": "Angelina",
-      "aliases": ["Angeline"],
       "mentions": ["3.59", "3.62"],
+      "name": "Angelina",
       "note": "3.59: Howie's bride at their Catholic wedding on Vulcan, attended by Bridget and Howard in androids.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:annie",
       "kind": "character",
-      "name": "Annie",
-      "aliases": [],
       "mentions": ["3.34"],
+      "name": "Annie",
       "note": "3.34: Bob compares her with Cruella after Donald describes the healer’s objection to treating captors (claim 027)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:arcadia-river",
       "kind": "location",
-      "name": "Arcadia River",
-      "aliases": [],
       "mentions": ["4.17"],
+      "name": "Arcadia River",
       "note": "4.17: Bill identifies it as the waterway at Garack’s Spine. (claim 022)",
       "promotion": {
         "chapter": "4.19",
@@ -98,11 +102,11 @@
       }
     },
     {
+      "aliases": ["Buster"],
       "id": "candidate:archimedes-son",
       "kind": "character",
-      "name": "Archimedes' son",
-      "aliases": ["Buster"],
       "mentions": ["2.19", "2.22"],
+      "name": "Archimedes' son",
       "note": "Seeded from Maciej's 2.11-2.20 review (ADR-0032 Decided 3). 2.22: named Buster, a teased cub. 2.27: stated to be Archimedes' son (claim 027); promoted. Merged from draft candidate:buster.",
       "promotion": {
         "chapter": "2.27",
@@ -110,73 +114,90 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:arik",
       "kind": "character",
-      "name": "Arik",
-      "aliases": [],
       "mentions": ["4.25"],
+      "name": "Arik",
       "note": "4.25: Quinlan riverboat passenger traveling with Kar, Malin, and Ti. (claim 033)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:axler",
       "kind": "character",
-      "name": "Axler",
-      "aliases": [],
       "mentions": ["2.11", "2.19"],
+      "name": "Axler",
       "note": "Seeded from Maciej's 2.11-2.20 review (ADR-0032 Decided 3).",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:ayelands",
+      "kind": "location",
+      "mentions": ["4.42"],
+      "name": "Ayelands",
+      "note": "4.42: One of two libraries identified while Bob seeks Theodore (claim 016)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:backup-station",
       "kind": "location",
-      "name": "backup station",
-      "aliases": [],
       "mentions": ["4.26"],
+      "name": "backup station",
       "note": "4.26: The facility called the backup station has already been relocated with the moot. (claim 033)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:barneys-place",
       "kind": "location",
-      "name": "Barney’s Place",
-      "aliases": [],
       "mentions": ["4.22"],
+      "name": "Barney’s Place",
       "note": "4.22: Galen Town hotel named Barney’s Place; its native name is only approximately rendered (claim 007)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:battle-of-sol",
       "kind": "event",
+      "mentions": ["2.19", "4.40"],
       "name": "Battle of Sol",
-      "aliases": [],
-      "mentions": ["2.19"],
       "note": "2.19: past battle named in passing; no entity exists.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:beatrice",
       "kind": "character",
-      "name": "Beatrice",
-      "aliases": [],
       "mentions": ["3.54"],
+      "name": "Beatrice",
       "note": "3.54: A great-granddaughter of Justin Hendricks who lets Riker in at the 75th-birthday reunion on Romulus; met before on a video call.",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:big-heads",
+      "kind": "organization",
+      "mentions": ["4.41"],
+      "name": "Big Heads",
+      "note": "4.41: Local slang for Newholme government authorities in the dispute with Claude. (claim 033)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:bishop-rings",
       "kind": "technology",
+      "mentions": ["4.6", "4.16", "4.36"],
       "name": "Bishop Rings",
-      "aliases": [],
-      "mentions": ["4.6", "4.16"],
       "note": "4.6: Bill lists these as a better-known habitat concept than the topopolis (claim 027)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:bob-moot",
       "kind": "event",
-      "name": "Bob-moot",
-      "aliases": [],
       "mentions": [
         "2.32",
         "2.34",
@@ -215,96 +236,115 @@
         "4.26",
         "4.30"
       ],
+      "name": "Bob-moot",
       "note": "2.32; 2.34; 2.39 VR/43 (004); 2.44 ball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 grim; 2.70 weekly; 2.72 VR; 2.74; 2.77; 3.2: due (017)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:bobbi",
       "kind": "character",
-      "name": "Bobbi",
-      "aliases": [],
       "mentions": ["4.6"],
+      "name": "Bobbi",
       "note": "4.6: Bill describes her existence as a rumor (claim 005)",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:bobhub",
+      "kind": "technology",
+      "mentions": ["4.38"],
+      "name": "BobHub",
+      "note": "4.38: Named BobHub, where the standard autofactory image's canonical version was thought to be held. (claim 007)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:bobiverse",
       "kind": "location",
+      "mentions": ["4.26", "4.28", "4.30", "4.32", "4.33", "4.38", "4.43"],
       "name": "Bobiverse",
-      "aliases": [],
-      "mentions": ["4.26", "4.28", "4.30", "4.32", "4.33"],
       "note": "4.26: Bill changes legacy access credentials throughout the named Bobiverse after reviewing attempted logins. (claim 013)",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:bobiverse-war",
+      "kind": "event",
+      "mentions": ["4.36"],
+      "name": "Bobiverse War",
+      "note": "4.36: Named ongoing conflict reported as leading UFS news; its parties and outcome are unstated (claim 010)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:bobtube",
       "kind": "technology",
-      "name": "BobTube",
-      "aliases": [],
       "mentions": ["4.19"],
+      "name": "BobTube",
       "note": "4.19: Bob recalls its overdubbed videos of Pav mealtimes. (claim 022)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:boojum-androids",
       "kind": "technology",
-      "name": "Boojum androids",
-      "aliases": [],
       "mentions": ["4.9"],
+      "name": "Boojum androids",
       "note": "4.9: Locutus’s team is designing androids to mimic the natives’ movement and anatomy (claim 016)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:borg",
       "kind": "organization",
+      "mentions": ["4.5", "4.8", "4.12", "4.14", "4.24", "4.44"],
       "name": "Borg",
-      "aliases": [],
-      "mentions": ["4.5", "4.8", "4.12", "4.14", "4.24"],
       "note": "4.5: Bob cites the Borg as a group organized around a shared interest (claim 020)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:brontoburger",
       "kind": "location",
-      "name": "BrontoBurger",
-      "aliases": [],
       "mentions": ["3.4"],
+      "name": "BrontoBurger",
       "note": "3.4: Eatery in Landing’s mall where Howard and Bridget go for burgers (claim 011).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:bruce",
       "kind": "character",
-      "name": "Bruce",
-      "aliases": [],
       "mentions": ["2.57"],
+      "name": "Bruce",
       "note": "2.57: Bob of Calvin and Goku's first cohort, named at the moot as the new distance-record holder, calling in from 11 Leonis Minoris (claims 007-010). Off-screen; parent not given.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:bullseye",
       "kind": "location",
-      "name": "Bullseye",
-      "aliases": [],
       "mentions": ["2.36", "2.74"],
+      "name": "Bullseye",
       "note": "2.36: Bill names the sea filling the crater of an iceberg he missed on Ragnarök (020-022). 2.74: now fresh water ringing an island; the sight sparks an idea (023, 027).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:camelot-attack",
       "kind": "event",
-      "name": "Camelot attack",
-      "aliases": [],
       "mentions": ["2.19"],
+      "name": "Camelot attack",
       "note": "Seeded from Maciej's 2.11-2.20 review (ADR-0032 Decided 3).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:canvas",
       "kind": "technology",
-      "name": "Canvas",
-      "aliases": [],
       "mentions": ["3.62", "4.13"],
+      "name": "Canvas",
       "note": "3.62: An airborne computer display Bridget uses to examine a diagram of Quilt’s native life (claim 006).",
       "promotion": {
         "chapter": "4.16",
@@ -312,82 +352,81 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:casimir-power-core",
       "kind": "technology",
-      "name": "Casimir power core",
-      "aliases": [],
       "mentions": ["3.51", "3.60", "3.64", "3.69", "4.3", "4.11", "4.24"],
+      "name": "Casimir power core",
       "note": "3.51: Bill schedules a report from Garfield on the Casimir power core (claim 007)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:clan-bob",
       "kind": "organization",
-      "name": "Clan Bob",
-      "aliases": [],
       "mentions": ["2.31"],
+      "name": "Clan Bob",
       "note": "2.31: the Bobs' sister's descendants, on Romulus; Julia is its spokesperson (claims 004-007, 013). Earlier: plain text in 1.54 data.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:cone-of-silence",
       "kind": "technology",
-      "name": "Cone of Silence",
-      "aliases": [],
       "mentions": ["4.3"],
+      "name": "Cone of Silence",
       "note": "4.3: A VR feature for reducing ambient noise that Bill uses to make a conversation private (claim 023)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:council-circle",
       "kind": "location",
-      "name": "Council Circle",
-      "aliases": [],
       "mentions": ["3.1"],
+      "name": "Council Circle",
       "note": "3.1: Camelot meeting spot frequented by council members (claim 023)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:crew",
       "kind": "organization",
+      "mentions": ["4.25", "4.34", "4.35", "4.36", "4.44"],
       "name": "Crew",
-      "aliases": [],
-      "mentions": ["4.25", "4.34"],
       "note": "4.25: Administration staff are generally called Crew; their status and residence are unclear. (claim 029)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:cuba",
       "kind": "location",
-      "name": "Cuba",
-      "aliases": [],
       "mentions": ["3.67", "3.71"],
+      "name": "Cuba",
       "note": "3.67: A beam strikes this Earth pickup area before evacuation. Drones show many bodies at the assembly sites (claim 017).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:cupid-bug-hunter",
       "kind": "technology",
-      "name": "Cupid Bug hunter",
-      "aliases": [],
       "mentions": ["2.31", "3.18"],
+      "name": "Cupid Bug hunter",
       "note": "2.31: Howard's small autonomous drone for hunting the adult Cupid Bug, to join the Landing surveillance system (claims 036-038, 051, 053).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:current-events-rss-feed",
       "kind": "technology",
-      "name": "Current Events RSS feed",
-      "aliases": [],
       "mentions": ["2.66"],
+      "name": "Current Events RSS feed",
       "note": "2.66: the Bob news feed through which Bill expects the wider group to learn of the convoy (claim 007).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:death-asteroid",
       "kind": "vessel",
-      "name": "Death Asteroid",
-      "aliases": [],
       "mentions": [
         "2.39",
         "2.53",
@@ -398,6 +437,7 @@
         "2.64",
         "2.66"
       ],
+      "name": "Death Asteroid",
       "note": "Others' gamma platform (2.39: 011); 2.53 hit Decoy 1 (027); 2.54 drone risk (017); 2.55 convoy (013); 2.57 self-charging (021); 2.61 busters weak (012); 2.64 spikes too (018); 2.66 20 to Delta (019).",
       "promotion": {
         "chapter": "2.72",
@@ -405,20 +445,20 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:deep-copse",
       "kind": "location",
-      "name": "Deep Copse",
-      "aliases": [],
       "mentions": ["3.34"],
+      "name": "Deep Copse",
       "note": "3.34: Grove of mature trees and sparse undergrowth that the rescuers cross to intercept the captors (claim 011)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:delta-pavonis",
       "kind": "location",
-      "name": "Delta Pavonis",
-      "aliases": [],
       "mentions": ["2.59", "2.60"],
+      "name": "Delta Pavonis",
       "note": "2.59: unvisited, likely habitable; Bill fears the Others will hit it next; Jacques due in ~22 months (008-010, 013-014). 2.60: 18 months; as near Gamma Pavonis as GL 877 (032-034).",
       "promotion": {
         "chapter": "2.63",
@@ -426,38 +466,38 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:derelict-project",
       "kind": "event",
-      "name": "Derelict Project",
-      "aliases": [],
       "mentions": ["3.33"],
+      "name": "Derelict Project",
       "note": "3.33: Herschel and Neil lead a salvage and freighter conversion effort and report its progress to the moot (claim 020).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:dr-carlisle",
       "kind": "character",
-      "name": "Dr. Carlisle",
-      "aliases": [],
       "mentions": ["2.77"],
+      "name": "Dr. Carlisle",
       "note": "2.77: Bill thinks Carlisle’s theories are borne out by the apparent prevalence of compatible ecosystems (claim 033)",
       "promotion": null
     },
     {
+      "aliases": ["Chief Draper"],
       "id": "candidate:draper",
       "kind": "character",
-      "name": "Draper",
-      "aliases": ["Chief Draper"],
       "mentions": ["2.49", "2.62"],
+      "name": "Draper",
       "note": "2.49: off-screen Poseidon colony figure, expected to take a kraken death and the net delay badly, as Butterworth would (038, 048). 2.62: Chief Draper sees Mulder off (claim 022).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:dyson-sphere",
       "kind": "location",
-      "name": "Dyson Sphere",
-      "aliases": [],
       "mentions": ["2.38"],
+      "name": "Dyson Sphere",
       "note": "Others' megastructure. Plain mentions 2.38, 2.39, 2.55, 2.57. 2.77: Andrew expects the Others to keep building it despite their Sol plans (claim 058).",
       "promotion": {
         "chapter": "2.39",
@@ -465,146 +505,149 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:dyson-swarm",
       "kind": "technology",
-      "name": "Dyson Swarm",
-      "aliases": [],
       "mentions": ["4.6"],
+      "name": "Dyson Swarm",
       "note": "4.6: Bob guesses the structure could be this type before viewing the scan (claim 025)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:earth-moon-l5",
       "kind": "location",
-      "name": "Earth–Moon L5",
-      "aliases": [],
       "mentions": ["3.75"],
+      "name": "Earth–Moon L5",
       "note": "3.75: The Earth–Moon Lagrange point serves as the collection site for battle debris that did not fall to Earth (claim 018).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:emergency-management",
       "kind": "organization",
-      "name": "Emergency Management",
-      "aliases": [],
       "mentions": ["4.15"],
+      "name": "Emergency Management",
       "note": "4.15: A municipal office on Quin that Bridget selects as a place to investigate (claim 014)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:erol",
       "kind": "character",
-      "name": "Erol",
-      "aliases": [],
       "mentions": ["4.21"],
+      "name": "Erol",
       "note": "4.21: Quinlan whom Bob overhears arranging Skeve’s killing with two others (claim 018)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:eternity-solutions",
       "kind": "organization",
-      "name": "Eternity Solutions",
-      "aliases": [],
       "mentions": ["4.12"],
+      "name": "Eternity Solutions",
       "note": "4.12: Two Asgard replicants attending the moot are customers (claim 025)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:exodus-43",
       "kind": "vessel",
-      "name": "Exodus-43",
-      "aliases": [],
       "mentions": ["3.18"],
+      "name": "Exodus-43",
       "note": "3.18: one of the three colony ships at 82 Eridani; the colony leaders meet in its common area after waking.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:exodus-7",
       "kind": "vessel",
-      "name": "Exodus-7",
-      "aliases": [],
       "mentions": ["2.51"],
+      "name": "Exodus-7",
       "note": "2.51: colony ship that Dexter escorted to Vulcan before he stayed on as resident Bob (claim 017). Named once, off-screen; no record.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:farm-6",
       "kind": "location",
-      "name": "Farm-6",
-      "aliases": [],
       "mentions": ["2.23"],
+      "name": "Farm-6",
       "note": "2.23: newly commissioned kudzu-gardens donut destroyed, VEHEMENT announcement (claims 005-011, 019). Named installation below granularity; kept as text.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:fence-construction-group",
       "kind": "organization",
-      "name": "Fence Construction group",
-      "aliases": [],
       "mentions": ["2.16"],
+      "name": "Fence Construction group",
       "note": "2.16: Landing colony work group named once in passing; below the modelling threshold.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:fibrex",
       "kind": "technology",
-      "name": "fibrex",
-      "aliases": [],
       "mentions": ["3.13", "3.19", "3.35", "3.56", "3.59", "4.20"],
+      "name": "fibrex",
       "note": "3.13: Transparent material used for the dome over the Helium prototype (claim 009). 3.19: Amhor’s dome material retains less infrared than standard glass (claim 007).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:fleas",
       "kind": "technology",
+      "mentions": ["4.25", "4.37"],
       "name": "Fleas",
-      "aliases": [],
-      "mentions": ["4.25"],
       "note": "4.25: Small cutting devices used to sever a latch during the group’s escape. (claim 021)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:florianopolis",
       "kind": "location",
-      "name": "Florianópolis",
-      "aliases": [],
       "mentions": ["2.18", "2.21", "2.23"],
+      "name": "Florianópolis",
       "note": "2.18: Brazilian city named in passing; attack city only implied (claim 021). Earlier: plain text in the 2.7 data (bombings), so first_mentioned should be 2.7 if promoted.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:fortress-of-solitude",
       "kind": "location",
-      "name": "Fortress of Solitude",
-      "aliases": [],
       "mentions": ["3.26"],
+      "name": "Fortress of Solitude",
       "note": "3.26: Marcus stores a backup at this facility in orbit around Eta Cassiopeiae B (claim 007).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:freida",
       "kind": "character",
-      "name": "Freida",
-      "aliases": [],
       "mentions": ["3.19"],
+      "name": "Freida",
       "note": "3.19: planning technician on Amhor who asks Marcus what the group will do.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:frieda",
       "kind": "character",
+      "mentions": ["4.32", "4.34", "4.35"],
       "name": "Frieda",
-      "aliases": [],
-      "mentions": ["4.32", "4.34"],
       "note": "4.32: Resistance member who questions captive Bob in a friendlier manner and offers a name the translator renders as Frieda (independent verification F002)",
-      "promotion": null
+      "promotion": {
+        "chapter": "4.37",
+        "entity_id": "character:frieda"
+      }
     },
     {
+      "aliases": [],
       "id": "candidate:gamers",
       "kind": "organization",
-      "name": "Gamers",
-      "aliases": [],
       "mentions": ["4.1"],
+      "name": "Gamers",
       "note": "4.1: Gandalf’s group runs live-action role-playing campaigns in VR. Ferb mainly designs campaigns for them (claim 033).",
       "promotion": {
         "chapter": "4.8",
@@ -612,11 +655,11 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:gamma-pavonis",
       "kind": "location",
-      "name": "Gamma Pavonis",
-      "aliases": [],
       "mentions": ["2.59"],
+      "name": "Gamma Pavonis",
       "note": "2.59: unvisited, likely habitable system Bill fears the Others will hit next; Claude due in about a month, promises a priority report (008-010, 013-014, 029).",
       "promotion": {
         "chapter": "2.60",
@@ -624,20 +667,20 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:gamma-pavonis-3",
       "kind": "location",
-      "name": "Gamma Pavonis 3",
-      "aliases": [],
       "mentions": ["3.53"],
+      "name": "Gamma Pavonis 3",
       "note": "3.53: Claude considers this planet ideal for human settlement (claim 008).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:gandalf",
       "kind": "character",
-      "name": "Gandalf",
-      "aliases": [],
       "mentions": ["4.1"],
+      "name": "Gandalf",
       "note": "4.1: Ferb identifies the Gamers as Gandalf’s group while explaining his campaign design work (claim 033).",
       "promotion": {
         "chapter": "4.9",
@@ -645,74 +688,74 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:genetic-banks",
       "kind": "technology",
-      "name": "Genetic Banks",
-      "aliases": [],
       "mentions": ["3.76"],
+      "name": "Genetic Banks",
       "note": "3.76: Archive for preserving terrestrial life. The Bobs now gather subatomic scans in place of physical samples (claim 012).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:gl-902",
       "kind": "location",
-      "name": "GL 902",
-      "aliases": [],
       "mentions": ["2.60"],
+      "name": "GL 902",
       "note": "2.60: nearest star beyond Gamma Pavonis, more than two light-years farther away, so Claude doubts the Others will skip Gamma again (025-026).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:great-exodus",
       "kind": "event",
-      "name": "Great Exodus",
-      "aliases": [],
       "mentions": ["4.4"],
+      "name": "Great Exodus",
       "note": "4.4: Bellerophon still carries all its stasis pods from this evacuation effort (claim 017).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:great-romulan-presidential-scandal",
       "kind": "event",
-      "name": "Great Romulan Presidential Scandal",
-      "aliases": [],
       "mentions": ["4.2"],
+      "name": "Great Romulan Presidential Scandal",
       "note": "4.2: The Bobs recall the scandal and say Cranston could not substantiate Howard’s involvement (claim 039)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:gren",
       "kind": "character",
-      "name": "Gren",
-      "aliases": [],
       "mentions": ["4.21"],
+      "name": "Gren",
       "note": "4.21: Quinlan who directs Bob to the Growling Guppy; only translated kinship detail is given (claim 015)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:groggery",
       "kind": "location",
-      "name": "Groggery",
-      "aliases": [],
       "mentions": ["2.16"],
+      "name": "Groggery",
       "note": "2.16: a named drinking spot, placed in Landing per chapter context (not stated); incidental place below location granularity (claim 023).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:growling-guppy",
       "kind": "location",
-      "name": "Growling Guppy",
-      "aliases": [],
       "mentions": ["4.21", "4.22"],
+      "name": "Growling Guppy",
       "note": "4.21: Quinlan tavern serving beer where Bob overhears the plan against Skeve (claim 018)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:h-bomb",
       "kind": "technology",
-      "name": "H-bomb",
-      "aliases": [],
       "mentions": ["2.61", "2.64", "2.66"],
+      "name": "H-bomb",
       "note": "2.61: Butterworth gave Howard H-bomb plans, putting the Others above secrecy (claim 023). 2.64: Garfield credits USE and Butterworth for the plans (017). 2.66: Jacques' fusion bombs unfinished (010).",
       "promotion": {
         "chapter": "2.72",
@@ -720,65 +763,74 @@
       }
     },
     {
+      "aliases": [],
+      "id": "candidate:haleps-ending",
+      "kind": "location",
+      "mentions": ["4.35", "4.37", "4.42", "4.44"],
+      "name": "Halep’s Ending",
+      "note": "4.35: Named place near Bender's detention site; whether it is a town or a station is not established (claim 044)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:hand-of-ar",
       "kind": "location",
-      "name": "Hand of Ar",
-      "aliases": [],
       "mentions": ["4.17"],
+      "name": "Hand of Ar",
       "note": "4.17: Bob names it as the travelers’ origin when an officer questions them. (claim 033)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:harvard",
       "kind": "organization",
-      "name": "Harvard",
-      "aliases": [],
       "mentions": ["3.18"],
+      "name": "Harvard",
       "note": "3.18: Katsu Ito received his education there (claim 018).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:harvey",
       "kind": "character",
-      "name": "Harvey",
-      "aliases": [],
       "mentions": ["3.76"],
+      "name": "Harvey",
       "note": "3.76: Tenth-generation Bob stationed at Earth who arranges the androids used for the visit (claim 006).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:hawaii",
       "kind": "location",
-      "name": "Hawaii",
-      "aliases": [],
       "mentions": ["2.59"],
+      "name": "Hawaii",
       "note": "2.59: one of Bill's guesses for the setting of Claude's VR beach, which he decides is made up (claim 024).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:heavens-river-project",
       "kind": "event",
-      "name": "Heaven’s River project",
-      "aliases": [],
       "mentions": ["4.26"],
+      "name": "Heaven’s River project",
       "note": "4.26: Bill recalls meeting the Gamers during earlier Heaven’s River project negotiations. (claim 024)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:homo-sideria",
       "kind": "species",
-      "name": "Homo sideria",
-      "aliases": [],
       "mentions": ["3.73", "3.76"],
+      "name": "Homo sideria",
       "note": "3.73: Garfield uses this name for the Bobs and sees them as more than digitized humans (claim 015)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:howard-brodeur",
       "kind": "character",
-      "name": "Howard Brodeur",
-      "aliases": [],
       "mentions": ["2.58"],
+      "name": "Howard Brodeur",
       "note": "2.58: son of Bridget and Stéphane Brodeur, named Howard; surname from the Brodeur family name. Known only from Dexter's email to Howard.",
       "promotion": {
         "chapter": "2.69",
@@ -786,47 +838,47 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:hulk-2",
       "kind": "vessel",
-      "name": "Hulk-2",
-      "aliases": [],
       "mentions": ["3.27", "3.32", "3.33"],
+      "name": "Hulk-2",
       "note": "3.27: The second alien wreck is reported to be under dismantling for salvage (claim 020).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:jaegers",
       "kind": "organization",
-      "name": "Jaegers",
-      "aliases": [],
       "mentions": ["4.6"],
+      "name": "Jaegers",
       "note": "4.6: Named among groups exploring unconventional spacecraft hulls (claim 017)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:japan",
       "kind": "location",
-      "name": "Japan",
-      "aliases": [],
       "mentions": ["3.18"],
+      "name": "Japan",
       "note": "3.18: origin of one colony ship and the enclave led by Katsu Ito (005, 018).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:jenny",
       "kind": "character",
-      "name": "Jenny",
-      "aliases": [],
       "mentions": ["3.12"],
+      "name": "Jenny",
       "note": "3.12: Riker says she died long ago (claim 031)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:jokers",
       "kind": "vessel",
-      "name": "Jokers",
-      "aliases": [],
       "mentions": ["3.57", "3.64"],
+      "name": "Jokers",
       "note": "3.57: Bill calls for the Jokers to deploy ahead of the approaching Others force (claim 021).",
       "promotion": {
         "chapter": "3.68",
@@ -834,38 +886,47 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:kar",
       "kind": "character",
-      "name": "Kar",
-      "aliases": [],
       "mentions": ["4.25", "4.27"],
+      "name": "Kar",
       "note": "4.25: Quinlan riverboat passenger traveling with Malin, Arik, and Ti. (claim 033)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:kevin",
       "kind": "character",
-      "name": "Kevin",
-      "aliases": [],
       "mentions": ["4.23"],
+      "name": "Kevin",
       "note": "4.23: Named participant in Biil's VR tabletop-style game (claim 009)",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:l5-spaceyards",
+      "kind": "location",
+      "mentions": ["4.43"],
+      "name": "L5 spaceyards",
+      "note": "4.43: Pangea cannot regain control of these named spaceyards. (claim 025)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:large-magellanic-cloud",
       "kind": "location",
-      "name": "Large Magellanic Cloud",
-      "aliases": [],
       "mentions": ["4.1"],
+      "name": "Large Magellanic Cloud",
       "note": "4.1: Phineas is already travelling toward this galaxy and remains in periodic radio contact with Ferb (claim 031).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:lenny",
       "kind": "character",
-      "name": "Lenny",
-      "aliases": [],
       "mentions": ["4.30"],
+      "name": "Lenny",
       "note": "4.30: Starfleet spokesperson encountered only in VR; physical location and parent remain unstated (claim 009)",
       "promotion": {
         "chapter": "4.33",
@@ -873,227 +934,311 @@
       }
     },
     {
+      "aliases": [],
+      "id": "candidate:lieutenant-miller",
+      "kind": "character",
+      "mentions": ["4.41"],
+      "name": "Lieutenant Miller",
+      "note": "4.41: Newholme military officer who coordinates the counteroperation. (claim 005)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:maldives",
       "kind": "location",
-      "name": "Maldives",
-      "aliases": [],
       "mentions": ["2.14", "2.18", "2.26", "2.49"],
+      "name": "Maldives",
       "note": "Seeded from Maciej's 2.11-2.20 review (ADR-0032 Decided 3). 2.49: enclaves among Poseidon's first colonists (claim 030). Plain text in the 2.7 data, so first_mentioned should be 2.7 if promoted.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:malin",
       "kind": "character",
-      "name": "Malin",
-      "aliases": [],
       "mentions": ["4.25", "4.27"],
+      "name": "Malin",
       "note": "4.25: Quinlan riverboat passenger traveling with Kar, Arik, and Ti. (claim 033)",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:marty-mcbarfly",
+      "kind": "character",
+      "mentions": ["4.42"],
+      "name": "Marty McBarfly",
+      "note": "4.42: Bar patron Bob asks for directions to Theodore (claim 014)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:mat-war",
       "kind": "event",
+      "mentions": ["4.20", "4.43"],
       "name": "Mat War",
-      "aliases": [],
-      "mentions": ["4.20"],
       "note": "4.20: Marcus dates an earlier period of widespread remote work on Poseidon to the aftermath of this conflict (claim 019).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:matryoshka-brain",
       "kind": "technology",
-      "name": "Matryoshka Brain",
-      "aliases": [],
       "mentions": ["4.3", "4.5"],
+      "name": "Matryoshka Brain",
       "note": "4.3: Bill reports that a group of Bobs is trying to build one, reportedly around a gray dwarf (claim 029)",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:maurice",
+      "kind": "character",
+      "mentions": ["4.42"],
+      "name": "Maurice",
+      "note": "4.42: Melanie’s cousin and the Oaken Bale’s landlord (claim 011)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:meat-hook",
+      "kind": "location",
+      "mentions": ["4.42"],
+      "name": "Meat Hook",
+      "note": "4.42: One of two libraries identified while Bob seeks Theodore (claim 016)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:melanie",
+      "kind": "character",
+      "mentions": ["4.42"],
+      "name": "Melanie",
+      "note": "4.42: Cedar Rapids barkeep who speaks with Bob (claim 010)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:mexico",
       "kind": "location",
-      "name": "Mexico",
-      "aliases": [],
       "mentions": ["2.59"],
+      "name": "Mexico",
       "note": "2.59: one of Bill's guesses for the setting of Claude's VR beach, which he decides is made up (claim 024).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:micronesia",
       "kind": "location",
-      "name": "Micronesia",
-      "aliases": [],
       "mentions": ["2.26", "2.49"],
+      "name": "Micronesia",
       "note": "2.26: with the Maldives, has largely secured the claim to settle Poseidon but lacks colonists (claims 017-020). 2.49: enclaves among its first colonists (claim 030). Island group on Earth.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:midway-relay-station",
       "kind": "location",
-      "name": "Midway relay station",
-      "aliases": [],
       "mentions": ["4.29"],
+      "name": "Midway relay station",
       "note": "4.29: Relay station sent from Delta Eridani to the midpoint with Eta Leporis. (claim 009)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:milky-way",
       "kind": "location",
-      "name": "Milky Way",
-      "aliases": [],
       "mentions": ["3.17"],
+      "name": "Milky Way",
       "note": "3.17: Galaxy shown in the panoramic display during transit (claim 005)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:minnesota",
       "kind": "location",
-      "name": "Minnesota",
-      "aliases": [],
       "mentions": ["3.14"],
+      "name": "Minnesota",
       "note": "3.14: Howard recalls a human childhood in Minnesota (claim 012)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:motorola",
       "kind": "character",
-      "name": "Motorola",
-      "aliases": [],
       "mentions": ["4.34"],
+      "name": "Motorola",
       "note": "4.34: Radio voice who joins Bob’s questioning and uses untranslated English; actual identity unresolved (claim 022)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:mr-kistler",
       "kind": "character",
-      "name": "Mr. Kistler",
-      "aliases": [],
       "mentions": ["3.29", "3.37"],
+      "name": "Mr. Kistler",
       "note": "3.29: Counsel for Bridget’s children who questions Howard in their suit (claim 013).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:natashas-manservant",
       "kind": "character",
+      "mentions": ["4.34", "4.35"],
       "name": "Natasha’s manservant",
-      "aliases": [],
-      "mentions": ["4.34"],
       "note": "4.34: Servant in Natasha’s household who fetches Philip; Bob gives him a butler nickname, but he is unrelated to technology:jeeves (extractor review)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:new-jerusalem",
       "kind": "location",
-      "name": "New Jerusalem",
-      "aliases": [],
       "mentions": ["2.45", "2.58", "3.12"],
+      "name": "New Jerusalem",
       "note": "2.45: Cranston's territory, where Howard's whiskey arrives despite his ban. 2.58: a democracy with religious and civil authority separated again after Cranston resigns. Kind and host system unstated.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:new-jerusalem-space-corps",
       "kind": "organization",
-      "name": "New Jerusalem Space Corps",
-      "aliases": [],
       "mentions": ["3.12"],
+      "name": "New Jerusalem Space Corps",
       "note": "3.12: Justin is a captain in its six-ship freight and transport fleet, loosely based on the second Heaven design (claim 007)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:new-male",
       "kind": "location",
-      "name": "New Malé",
-      "aliases": [],
       "mentions": ["3.13"],
+      "name": "New Malé",
       "note": "3.13: Population center roughly three miles from Marcus’s demonstration site on the Great Northern Mat (claim 005).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:new-vancouver",
       "kind": "location",
-      "name": "New Vancouver",
-      "aliases": [],
       "mentions": ["3.21"],
+      "name": "New Vancouver",
       "note": "3.21: Settlement on Asgard where pest-control machines are popular (claim 005)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:new-zealand",
       "kind": "location",
-      "name": "New Zealand",
-      "aliases": [],
       "mentions": ["2.18", "2.28", "2.43", "3.15"],
+      "name": "New Zealand",
       "note": "2.18: delegate affiliation. 2.28: source of Homer's control signal; VEHEMENT tech centre (claims 039, 041-042). 2.43: both ship-buster strikes (claims 021, 026). Plain text in 1.41, 1.49 data.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:newfoundland",
       "kind": "location",
-      "name": "Newfoundland",
-      "aliases": [],
       "mentions": ["4.28"],
+      "name": "Newfoundland",
       "note": "4.28: Place on Asgard linked to UFS delegate Ser Wahl (independent verification F008).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:newholme",
       "kind": "location",
-      "name": "Newholme",
-      "aliases": [],
       "mentions": ["4.13", "4.28"],
+      "name": "Newholme",
       "note": "4.13: Marcus cites work there to develop and breed an intelligent flying species. (claim 036)",
+      "promotion": {
+        "chapter": "4.41",
+        "entity_id": "location:newholme"
+      }
+    },
+    {
+      "aliases": [],
+      "id": "candidate:newholme-capitol",
+      "kind": "location",
+      "mentions": ["4.41"],
+      "name": "Newholme capitol",
+      "note": "4.41: Building where Claude keeps his manny for government contacts and town travel. (claim 027)",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:newholme-council",
+      "kind": "organization",
+      "mentions": ["4.41"],
+      "name": "Newholme Council",
+      "note": "4.41: Government body named in the order to arrest Claude. (claim 041)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:newholme-military",
+      "kind": "organization",
+      "mentions": ["4.41"],
+      "name": "Newholme military",
+      "note": "4.41: Local force carrying out the response to a Starfleet seizure. (claim 005)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:nirvana",
       "kind": "location",
-      "name": "Nirvana",
-      "aliases": [],
       "mentions": ["4.17"],
+      "name": "Nirvana",
       "note": "4.17: Bill supplies this English rendering for one of the habitat’s four rivers. (claim 023)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:nn-4285",
       "kind": "location",
-      "name": "NN 4285",
-      "aliases": [],
       "mentions": ["2.59", "2.60", "2.64", "3.51"],
+      "name": "NN 4285",
       "note": "2.59: small, dim M star; the Others' new expedition from GL 877 appears bound for it (004-006). 2.60: Claude links the choice to Gamma's low metallicity (024). 2.64: Bill recaps it (006).",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:oaken-bale",
+      "kind": "location",
+      "mentions": ["4.42"],
+      "name": "Oaken Bale",
+      "note": "4.42: Expensive dockside apartments where Bob rents lodging to observe the docks (claims 011-013)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:olde-gaiter",
       "kind": "location",
-      "name": "Olde Gaiter",
-      "aliases": [],
       "mentions": ["4.22"],
+      "name": "Olde Gaiter",
       "note": "4.22: Galen Town pub where the group gathers while Skeve is missing (independent verification F001).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:oneill-cylinder",
       "kind": "technology",
-      "name": "O’Neill cylinders",
-      "aliases": [],
       "mentions": ["4.6", "4.8", "4.17"],
+      "name": "O’Neill cylinders",
       "note": "4.6: A rotating habitat design Bill uses to explain the topopolis (claim 027)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:orion-cygnus-arm",
       "kind": "location",
-      "name": "Orion-Cygnus arm",
-      "aliases": [],
       "mentions": ["3.17"],
+      "name": "Orion-Cygnus arm",
       "note": "3.17: Galactic arm visible in the annotated panorama (claim 005)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:others-attack-on-sol",
       "kind": "event",
-      "name": "Others' attack on Sol",
-      "aliases": [],
       "mentions": ["3.57", "3.58", "3.60", "3.63", "3.64", "3.66", "3.67"],
+      "name": "Others' attack on Sol",
       "note": "3.57: Riker detects the incoming fleet. 3.58: evacuation planning. 3.60: the Bobs' opening strike hits ten death asteroids and twenty-two carriers before the Others' pulse.",
       "promotion": {
         "chapter": "3.68",
@@ -1101,146 +1246,167 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:others-war",
       "kind": "event",
-      "name": "Others war",
-      "aliases": [],
       "mentions": ["4.9"],
+      "name": "Others war",
       "note": "4.9: Hugh offers trauma from the conflict as one possible explanation for Starfleet’s stance (claim 013)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:outward-bound",
       "kind": "organization",
-      "name": "Outward Bound",
-      "aliases": [],
       "mentions": ["4.7", "4.10"],
+      "name": "Outward Bound",
       "note": "4.7: Working name Will suggests for an emigration society in Omicron² Eridani (claim 021)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:p-eridani",
       "kind": "location",
-      "name": "P Eridani",
-      "aliases": [],
       "mentions": ["3.21"],
+      "name": "P Eridani",
       "note": "3.21: Hank is here, a little under 11 light-years from 82 Eridani by Bill’s account (claim 032)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:pams",
       "kind": "technology",
-      "name": "pams",
-      "aliases": [],
       "mentions": ["4.16"],
+      "name": "pams",
       "note": "4.16: Human-space currency measured by the value of a minute of autofactory operation (claim 030)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:pangea",
       "kind": "location",
+      "mentions": ["4.28", "4.43"],
       "name": "Pangea",
-      "aliases": [],
-      "mentions": ["4.28"],
       "note": "4.28: Colony whose leaders nearly threaten Pav vessels crossing its system's outer boundary. (claim 014)",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:pangea-navy",
+      "kind": "organization",
+      "mentions": ["4.43"],
+      "name": "Pangea Navy",
+      "note": "4.43: It fights Starfleet-controlled devices near Pangea's communications station. (claim 008)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:pangean-council",
+      "kind": "organization",
+      "mentions": ["4.43"],
+      "name": "Pangean Council",
+      "note": "4.43: Pangea's governing council declares war on Starfleet. (claim 013)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:paradise",
       "kind": "location",
-      "name": "Paradise",
-      "aliases": [],
       "mentions": ["4.17"],
+      "name": "Paradise",
       "note": "4.17: Bill supplies this English rendering for one of the habitat’s four rivers. (claim 023)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:pav-council",
       "kind": "organization",
-      "name": "Pav Council",
-      "aliases": [],
       "mentions": ["3.74"],
+      "name": "Pav Council",
       "note": "3.74: Hazjiar plans to brief the colony’s council after hearing that the Others were defeated and the Bobs intend to step back (claim 020).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:pelias",
       "kind": "location",
-      "name": "Pelias",
-      "aliases": [],
       "mentions": ["3.31"],
+      "name": "Pelias",
       "note": "3.31: Inner moon used by Marcus to hide buster squads (claim 010)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:perimeter-security",
       "kind": "organization",
-      "name": "Perimeter Security",
-      "aliases": [],
       "mentions": ["4.13"],
+      "name": "Perimeter Security",
       "note": "4.13: Marcus intends to report the leviathan near the mat to this group. (claim 030)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:perseus-arm",
       "kind": "location",
-      "name": "Perseus arm",
-      "aliases": [],
       "mentions": ["4.4"],
+      "name": "Perseus arm",
       "note": "4.4: A region Neil floats as a possible destination for a distant human settlement (claim 019).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:perseus-transit",
       "kind": "location",
+      "mentions": ["4.30", "4.40"],
       "name": "Perseus Transit",
-      "aliases": [],
-      "mentions": ["4.30"],
       "note": "4.30: Region toward which Starfleet is dispersed; no distinct physical setting shown (claim 035)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:peter-project",
       "kind": "event",
-      "name": "Peter Project",
-      "aliases": [],
       "mentions": ["2.31"],
+      "name": "Peter Project",
       "note": "2.31: Dr. Sheehy's release of Terran rabbits on Vulcan; they eat the vine, raptors eat them (claims 048-050, 062). Earlier: proposal plain text in 2.25 data.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:philip",
       "kind": "character",
-      "name": "Philip",
-      "aliases": [],
       "mentions": ["2.20"],
+      "name": "Philip",
       "note": "2.20: named once in a question (surname unknown); borderline, not modelled (claims 031/036).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:pi3-orionis",
       "kind": "location",
-      "name": "Pi(3) Orionis",
-      "aliases": [],
       "mentions": ["2.15", "2.24"],
+      "name": "Pi(3) Orionis",
       "note": "2.15: one of the ten systems on the SCUT connection list; bare list entry, no role (claim 016). 2.24: Marvin's destination, not yet reached (claim 010).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:popeye",
       "kind": "character",
+      "mentions": ["4.32", "4.34", "4.35"],
       "name": "Popeye",
-      "aliases": [],
-      "mentions": ["4.32", "4.34"],
       "note": "4.32: Older Resistance captor whom Bob nicknames Popeye; he hits Bob and threatens him with a sword during detention (independent verification F003)",
-      "promotion": null
+      "promotion": {
+        "chapter": "4.37",
+        "entity_id": "character:popeye"
+      }
     },
     {
+      "aliases": [],
       "id": "candidate:poseidon-administrative-council",
       "kind": "organization",
-      "name": "Poseidon Administrative Council",
-      "aliases": [],
       "mentions": ["3.3"],
+      "name": "Poseidon Administrative Council",
       "note": "3.3: Poseidon's governing body draws on Marcus's help without giving him official authority (claim 016)",
       "promotion": {
         "chapter": "3.8",
@@ -1248,47 +1414,47 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:practical-ai",
       "kind": "technology",
-      "name": "practical AI",
-      "aliases": [],
       "mentions": ["4.24"],
+      "name": "practical AI",
       "note": "4.24: Discussed machine intelligence that may be conscious or only simulate it; no instance is described. (claim 043)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:prancing-pralia",
       "kind": "location",
-      "name": "Prancing Pralia",
-      "aliases": [],
       "mentions": ["4.21"],
+      "name": "Prancing Pralia",
       "note": "4.21: Named venue from which the plotters depart before the pursuit (claim 026)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:prometheus-expedition",
       "kind": "event",
-      "name": "Prometheus expedition",
-      "aliases": [],
       "mentions": ["4.3", "4.16"],
+      "name": "Prometheus expedition",
       "note": "4.3: Bob alludes to an earlier expedition while discussing Howard and Bridget’s survey work (claim 027)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:randall",
       "kind": "character",
-      "name": "Randall",
-      "aliases": [],
       "mentions": ["4.11"],
+      "name": "Randall",
       "note": "4.11: A drone operator identifies probable repairs when the drones encounter a maintenance bot. The drone operators are Gamers, so a Bob if promoted (claim 016)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:resistance",
       "kind": "organization",
-      "name": "Resistance",
-      "aliases": [],
       "mentions": ["4.21", "4.22", "4.24", "4.25", "4.31"],
+      "name": "Resistance",
       "note": "4.21: Named group Skeve asks whether Bob’s party supports; connection is unestablished (claim 034)",
       "promotion": {
         "chapter": "4.32",
@@ -1296,92 +1462,110 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:revolutionary-council",
       "kind": "organization",
-      "name": "Revolutionary Council",
-      "aliases": [],
       "mentions": ["3.8", "3.26"],
+      "name": "Revolutionary Council",
       "note": "3.8: Marcus’s name for his Poseidon circle with Kal, Denu and Gina, whom he messages after the Council refuses flying cities (claim 020).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:richard",
       "kind": "character",
-      "name": "Richard",
-      "aliases": [],
       "mentions": ["2.31"],
+      "name": "Richard",
       "note": "2.31: family member on Riker's call; an environmental crank per Julia, he doubts the colonies' care (claims 017-018, 020, 025). Surname unknown.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:rocky",
       "kind": "technology",
-      "name": "Rocky",
-      "aliases": [],
       "mentions": ["2.44", "3.55"],
+      "name": "Rocky",
       "note": "2.44: Garfield's winged android, his answer to Bullwinkle, flown by moving his mind into it; wrecked in a crash on its first test flight on Ragnarök (claims 029-035).",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:rootkit",
+      "kind": "technology",
+      "mentions": ["4.38"],
+      "name": "rootkit",
+      "note": "4.38: Code embedded in a standard autofactory image that is expected to persist through the next build. (claim 008)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:sagittarius-a-star",
       "kind": "location",
-      "name": "Sagittarius A-Star",
-      "aliases": [],
       "mentions": ["3.17"],
+      "name": "Sagittarius A-Star",
       "note": "3.17: Proposed destination for Icarus and Daedalus after their delivery (claim 021)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:saint-lucia",
       "kind": "location",
-      "name": "Saint Lucia",
-      "aliases": [],
       "mentions": ["2.49"],
+      "name": "Saint Lucia",
       "note": "2.49: enclaves among Poseidon's first colonists, with Micronesia, the Maldives and Vanuatu (claim 030). Island nation on Earth below location granularity.",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:salty-seas",
+      "kind": "organization",
+      "mentions": ["4.35"],
+      "name": "Salty Seas",
+      "note": "4.35: Named Quinlan clan used in Bob's cover story and associated with legendary warriors (claim 087)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:ser-lambert",
       "kind": "character",
-      "name": "Ser Lambert",
-      "aliases": [],
       "mentions": ["4.28"],
+      "name": "Ser Lambert",
       "note": "4.28: Pangea's delegate at the UFS session. (claim 015)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:ser-wahl",
       "kind": "character",
-      "name": "Ser Wahl",
-      "aliases": [],
       "mentions": ["4.28"],
+      "name": "Ser Wahl",
       "note": "4.28: UFS delegate urging restraint in the dispute. (claim 020)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:silkies",
       "kind": "organization",
-      "name": "Silkies",
-      "aliases": [],
       "mentions": ["4.6"],
+      "name": "Silkies",
       "note": "4.6: Named among groups exploring unconventional spacecraft hulls (claim 017)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:singularity-project",
       "kind": "technology",
-      "name": "Singularity Project",
-      "aliases": [],
       "mentions": ["4.6", "4.8", "4.9"],
+      "name": "Singularity Project",
       "note": "4.6: Project pursued by the Skippies (claim 016)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:skippies",
       "kind": "organization",
-      "name": "Skippies",
-      "aliases": [],
       "mentions": ["4.5", "4.6", "4.8"],
+      "name": "Skippies",
       "note": "4.5: Bill says they are trying to build a Matryoshka Brain and oppose contact with humans (claim 021)",
       "promotion": {
         "chapter": "4.9",
@@ -1389,38 +1573,47 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:somatic-regeneration-from-genetic-material",
       "kind": "technology",
-      "name": "Somatic Regeneration from Genetic Material",
-      "aliases": [],
       "mentions": ["3.45"],
+      "name": "Somatic Regeneration from Genetic Material",
       "note": "3.45: Title of a blog series by Bill on regrowing organisms from samples; Phineas and Ferb think it could work for the Pav (claim 022).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:southern-mat-three",
       "kind": "location",
-      "name": "Southern Mat Three",
-      "aliases": [],
       "mentions": ["3.3"],
+      "name": "Southern Mat Three",
       "note": "3.3: Named jurisdiction where Kal serves as an assistant governor (claim 009)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:space-dragons",
       "kind": "organization",
-      "name": "Space Dragons",
-      "aliases": [],
       "mentions": ["4.6"],
+      "name": "Space Dragons",
       "note": "4.6: Named among groups exploring unconventional spacecraft hulls (claim 017)",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:spider-roamer",
+      "kind": "technology",
+      "mentions": ["4.37"],
+      "name": "spider roamer",
+      "note": "4.37: Bob uses this mobile cutting device to escape a net, but its design is not established (claim 022)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:spin-transfer",
       "kind": "technology",
-      "name": "Spin Transfer",
-      "aliases": [],
       "mentions": ["4.8"],
+      "name": "Spin Transfer",
       "note": "4.8: Proposed mechanism for matching the inner shell’s rotation on entry and shedding that motion on departure (claim 032)",
       "promotion": {
         "chapter": "4.11",
@@ -1428,20 +1621,29 @@
       }
     },
     {
+      "aliases": [],
+      "id": "candidate:standard-autofactory-os",
+      "kind": "technology",
+      "mentions": ["4.38"],
+      "name": "standard autofactory O/S",
+      "note": "4.38: Frequently updated standard software image for autofactories; its canonical version was thought to be held on BobHub. (claim 007)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:stanford-tori",
       "kind": "technology",
-      "name": "Stanford tori",
-      "aliases": [],
       "mentions": ["4.6"],
+      "name": "Stanford tori",
       "note": "4.6: Bill lists these as a better-known habitat concept than the topopolis (claim 027)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:starfleet",
       "kind": "organization",
-      "name": "Starfleet",
-      "aliases": [],
       "mentions": ["4.5", "4.6", "4.8", "4.9"],
+      "name": "Starfleet",
       "note": "4.5: Nickname for Morlock’s group, which advocates formal noninterference and opposes human contact (claim 017)",
       "promotion": {
         "chapter": "4.12",
@@ -1449,38 +1651,47 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:steve",
       "kind": "character",
-      "name": "Steve",
-      "aliases": [],
       "mentions": ["3.45"],
+      "name": "Steve",
       "note": "3.45: The Bob who explored HIP 84051 and wrote the detailed survey that Jacques studies (claim 013).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:tau-ceti",
       "kind": "location",
-      "name": "Tau Ceti",
-      "aliases": [],
       "mentions": ["2.15"],
+      "name": "Tau Ceti",
       "note": "2.15 S-list: one of the ten systems on Mario's SCUT connection list; bare list entry, no role (claim 016).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:the-shaded-green",
       "kind": "location",
-      "name": "The Shaded Green",
-      "aliases": [],
       "mentions": ["2.35"],
+      "name": "The Shaded Green",
       "note": "2.35: a named restaurant in Landing where Dr. Sheehy dines and Howard joins by tablet (claims 020-021); incidental place below location granularity.",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:theodore",
+      "kind": "character",
+      "mentions": ["4.42"],
+      "name": "Theodore",
+      "note": "4.42: Library worker in Bob’s cover story; the claimed family tie is unverified (claim 015)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:three-lagoons",
       "kind": "location",
-      "name": "Three Lagoons",
-      "aliases": [],
       "mentions": ["4.25"],
+      "name": "Three Lagoons",
       "note": "4.25: Largest nearby town on the Utopia river system at a tributary mouth. (claim 031)",
       "promotion": {
         "chapter": "4.27",
@@ -1488,47 +1699,56 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:ti",
       "kind": "character",
-      "name": "Ti",
-      "aliases": [],
       "mentions": ["4.25"],
+      "name": "Ti",
       "note": "4.25: Quinlan riverboat passenger who voices a contrasting view of local society. (claim 035)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:tim",
       "kind": "character",
-      "name": "Tim",
-      "aliases": [],
       "mentions": ["4.23"],
+      "name": "Tim",
       "note": "4.23: Named participant in Biil's VR tabletop-style game (claim 007)",
       "promotion": null
     },
     {
+      "aliases": [],
+      "id": "candidate:true-ai",
+      "kind": "technology",
+      "mentions": ["4.39"],
+      "name": "true AI",
+      "note": "4.39: Bobs are developing this proposed AI to investigate questions of identity and transfer. (claim 028)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:ultima-thule",
       "kind": "location",
-      "name": "Ultima Thule",
-      "aliases": [],
       "mentions": ["4.3", "4.26"],
+      "name": "Ultima Thule",
       "note": "4.3: Bob backs up to Bill’s archive in Epsilon Eridani once the interstellar relay is online (claim 014)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:university-of-landing",
       "kind": "organization",
-      "name": "University of Landing",
-      "aliases": [],
       "mentions": ["4.16"],
+      "name": "University of Landing",
       "note": "4.16: Vulcan university where Gilligan formerly chaired a department and now teaches as a guest using an android (claim 005)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:utopia",
       "kind": "location",
-      "name": "Utopia",
-      "aliases": [],
       "mentions": ["4.17", "4.25"],
+      "name": "Utopia",
       "note": "4.17: Bill supplies this English rendering for one of the habitat’s four rivers. (claim 023)",
       "promotion": {
         "chapter": "4.27",
@@ -1536,29 +1756,29 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:vancouver-island",
       "kind": "location",
-      "name": "Vancouver Island",
-      "aliases": [],
       "mentions": ["2.21", "3.18"],
+      "name": "Vancouver Island",
       "note": "2.21: destination of the bombed food delivery (claims 007-008); place on Earth below location granularity, plain text in summary and states.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:vanuatu",
       "kind": "location",
-      "name": "Vanuatu",
-      "aliases": [],
       "mentions": ["2.49"],
+      "name": "Vanuatu",
       "note": "2.49: enclaves among Poseidon's first colonists, with Micronesia, the Maldives and Saint Lucia (claim 030). Island nation on Earth below location granularity.",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:vulcan-post-life-arcology",
       "kind": "location",
-      "name": "Vulcan Post-Life Arcology",
-      "aliases": [],
       "mentions": ["4.9"],
+      "name": "Vulcan Post-Life Arcology",
       "note": "4.9: The unnamed megastructure specialist retired here after becoming a replicant (claim 022)",
       "promotion": {
         "chapter": "4.16",
@@ -1566,29 +1786,29 @@
       }
     },
     {
+      "aliases": [],
       "id": "candidate:west-indies",
       "kind": "location",
-      "name": "West Indies",
-      "aliases": [],
       "mentions": ["4.13"],
+      "name": "West Indies",
       "note": "4.13: Poseidon plant mat where Moody Port is situated. (claim 016)",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:wikibob",
       "kind": "technology",
-      "name": "WikiBob",
-      "aliases": [],
       "mentions": ["2.67"],
+      "name": "WikiBob",
       "note": "2.67: the Bobs’ shared knowledge base; Howard learns from it that no gas giant has had more than a cursory survey (claim 009).",
       "promotion": null
     },
     {
+      "aliases": [],
       "id": "candidate:zjentfen",
       "kind": "organization",
-      "name": "Zjentfen",
-      "aliases": [],
       "mentions": ["2.63"],
+      "name": "Zjentfen",
       "note": "2.63: self-name of the people of the early-America-like Pav country Jacques studies; their language is Tinozj (claims 024-029).",
       "promotion": null
     }

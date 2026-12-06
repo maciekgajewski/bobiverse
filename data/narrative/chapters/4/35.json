@@ -1,0 +1,65 @@
+{
+  "chapter": "4.35",
+  "title": "35 - Escape",
+  "date": "2334-07",
+  "location_id": "location:three-lagoons",
+  "summary": "Bob escapes Natasha’s group, repairs Bender’s radio, and learns that the Resistance recovered Bender's matrix after the habitat’s patrol destroyed his vessel. The call narrows Bender’s likely area in Heaven’s River before it is cut off, so Bob hides his android, arranges support, and starts a covert search. Hugh sends a backup to Eta Leporis for activation and assistance.",
+  "updates": [
+    {
+      "entity_id": "character:bender",
+      "aliases": ["Motorola"],
+      "current_state": "His recovered matrix is held by the Resistance, who use its interface to communicate with him. He narrows his detention site to a small stretch of Heaven’s River before the connection ends."
+    },
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "After escaping Natasha’s estate, he conceals his Quinlan android and begins a covert search for Bender. He orders a scanner drone and plans to search until Hugh’s backup can be activated."
+    },
+    {
+      "entity_id": "character:hugh",
+      "current_state": "He sends a backup to Eta Leporis for a priority matrix and expects to remain offline until Bob activates it, intending to assist the search for Bender."
+    },
+    {
+      "entity_id": "organization:resistance",
+      "current_state": "Its members hold Bender’s recovered matrix and have communicated with him, but their contact with Bob ends after he learns where Bender may be held."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:natasha",
+      "role": "other",
+      "location_id": "location:three-lagoons"
+    },
+    {
+      "character_id": "character:philip-three-lagoons",
+      "role": "other",
+      "location_id": "location:three-lagoons"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:epsilon-indi"
+    }
+  ],
+  "mentions": [
+    "organization:bobnet",
+    "technology:guppi-interface",
+    "technology:manny",
+    "technology:replicant-matrix",
+    "technology:roamers",
+    "technology:subspace-communications",
+    "technology:suddar",
+    "technology:vr",
+    "location:gamma-leporis-a",
+    "location:topopolis"
+  ]
+}

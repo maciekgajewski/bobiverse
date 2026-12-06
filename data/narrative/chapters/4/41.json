@@ -1,0 +1,62 @@
+{
+  "chapter": "4.41",
+  "title": "41 - The Battle of Newholme",
+  "date": "2334-07",
+  "location_id": "location:newholme",
+  "summary": "At [[location:newholme|Newholme]] in [[location:gamma-pavonis|Gamma Pavonis]], [[character:claude|Claude]] helps [[character:commander-hobart|Commander Hobart]] answer [[organization:starfleet|Starfleet]]'s capture of a relay station and factory. The counterattack defeats twenty [[technology:buster-drone|Busters]], but the station destroys itself and officials decline to recover the possibly compromised factory. Facing legal blame, Claude moves his manny and assets toward the [[location:oort-cloud|Oort]], avoids arrest under [[technology:suddar|SUDDAR]] cloaking, warns [[character:bill|Bill]], and considers joining [[character:mario|Mario]]'s expedition.",
+  "introducing": [
+    {
+      "id": "location:newholme",
+      "name": "Newholme",
+      "first_mentioned": "4.13",
+      "kind": "locale",
+      "description": "A colony in [[location:gamma-pavonis|Gamma Pavonis]]. Marcus previously associated it with work to create and breed an intelligent flying species.",
+      "state": "Starfleet's capture of a relay station and an autofactory triggers a coordinated military response. The station self-destructs, and Newholme declines to recover the factory because of possible malware.",
+      "parent_location_id": "location:gamma-pavonis",
+      "parent_relation": "contained_in"
+    },
+    {
+      "id": "character:commander-hobart",
+      "name": "Commander Hobart",
+      "description": "A commander in Newholme's military.",
+      "current_state": "He directs Newholme's counteroperation against Starfleet, then orders Claude to surrender under a government arrest directive."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:claude",
+      "current_state": "He moves his manny and assets toward the Oort after Newholme seeks to hold him legally responsible. Cloaked from searchers, he warns Bill and considers joining Mario's distant crew."
+    },
+    {
+      "entity_id": "organization:starfleet",
+      "current_state": "It loses twenty Busters in Newholme's response after seizing a relay station and an autofactory. The station self-destructs, and Newholme declines to reclaim the factory because it may contain malware."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:claude",
+      "role": "lead",
+      "location_id": "location:gamma-pavonis"
+    },
+    {
+      "character_id": "character:commander-hobart",
+      "role": "other",
+      "location_id": "location:newholme"
+    }
+  ],
+  "mentions": [
+    "character:bill",
+    "character:howard",
+    "character:mario",
+    "location:oort-cloud",
+    "organization:skippies",
+    "organization:united-federation-of-sentients",
+    "species:human",
+    "technology:ami",
+    "technology:autofactory",
+    "technology:buster-drone",
+    "technology:manny",
+    "technology:subspace-communications",
+    "technology:suddar"
+  ]
+}
