@@ -53,13 +53,13 @@ authorized for landing or a deploy.
    `orbital_order`: none is allocated, none is retained, an authored value is
    rejected, and it does not count in the sibling sequence (planets and belts
    keep theirs). It still appears in its parent's `child_ids`.
-4. **Temporary allowlist.** Two existing rows break the table and are listed in
-   `PENDING_LOCATION_PARENT_MIGRATIONS`, each pinned to entity id, kind, exact
-   parent, parent kind and relation:
+4. **Temporary allowlist (removed).** Two existing rows broke the table and were
+   listed in `PENDING_LOCATION_PARENT_MIGRATIONS`:
    `location:bill-skunkworks` (1.17, `located_on` star system
    `location:epsilon-eridani`) and `location:newholme` (4.41, `contained_in` star
-   system `location:gamma-pavonis`). The Extractor re-parents both after BE-32;
-   that change deletes the list. A test fails if an entry goes stale.
+   system `location:gamma-pavonis`). The Extractor re-parented both in BE-33
+   (`7d69bb2`); a follow-up on `bob-20261207-drop-pending-parent-migrations`
+   deleted the list and its tests.
 5. **`other_parent_id`.** Optional on `character` and nullable on
    `character_update`. It requires `parent_id` (schema, and the effective value
    after each chapter), differs from it and from the character, resolves like
@@ -80,7 +80,8 @@ authorized for landing or a deploy.
 
 ## Scope
 
-- `src/narrative/location-parents.ts` (table, allowlist, `carriesOrbitalOrder`).
+- `src/narrative/location-parents.ts` (table, `carriesOrbitalOrder`; the
+  temporary allowlist has been removed).
 - `src/narrative/model.ts`: parent-table check, orbital-order exemption,
   `other_parent_id` in the schema-checked flow (identity map, reference
   resolution on introductions and updates, structural reference), the
@@ -169,34 +170,33 @@ the typecheck fix), Europe/Warsaw, 6 December 2026.
 
 ## Risks and unresolved decisions
 
-- Migration order: the Extractor's data change (after BE-32) must re-parent the
-  two allowlisted rows and delete `PENDING_LOCATION_PARENT_MIGRATIONS` together,
-  or the stale-entry test fails.
-- `other_parent_id` on Maleb and the 4.16 orbit are not in the data yet, so the
-  manual checklist below can only show them after those edits.
+None remaining. BE-33 (`7d69bb2`) migrated the two allowlisted rows, 4.16, and
+Maleb. The follow-up on `bob-20261207-drop-pending-parent-migrations` deleted
+`PENDING_LOCATION_PARENT_MIGRATIONS` and its tests.
 
 ## Manual test checklist (Maciej)
 
-Use a build of this branch. The real data shows the new shapes only after the
-Extractor migrations; until then, steps 1 to 3 confirm nothing changed.
+Use a build of this branch. The BE-33 data migration is already in the
+corpus.
 
-1. Set **Read through** to Book 4, chapter 4.44 and open any character, for
-   example Garfield: **Lineage** is as before (no "Other parent" row).
-2. Open the Omicron² Eridani and Epsilon Eridani system cards: children and
-   breadcrumbs are as before.
-3. Open the map: no new marks and no change to the guided system view.
-4. After the migration, Maleb (Read through 4.20 or later): the Lineage card
-   lists Kal and his ancestors, then one **Other parent** row for Gina with no
-   arrow and none of her ancestors. Clicking it opens Gina.
-5. After the migration, Gina's Chronicle has "Child: Maleb" and Maleb's has both
-   "Child of Kal" and "Child of Gina". With Read through before 4.20, neither
-   shows.
-6. After the migration, with Read through before 4.16 the arcology does not
-   exist; from 4.16 it is listed under Omicron² Eridani, its breadcrumb shows
-   the system, and Steven Gilligan's last known system resolves to it. It draws
-   nothing on the map.
-7. Phone width (about 390×844): the Lineage card with an Other parent row fits
-   and the label does not wrap badly.
+1. Set **Read through** to Book 4, chapter 4.44 (or later). Open Garfield:
+   **Lineage** has no **Other parent** row (only Maleb has a second parent).
+2. Open Maleb: the Lineage card lists Kal and his ancestors, then one
+   **Other parent** row for Gina, with no arrow and none of her ancestors.
+   Clicking it opens Gina. This is visible from Read through 4.20.
+3. Gina's Chronicle has "Child: Maleb" and Maleb's has both "Child of Kal"
+   and "Child of Gina". With Read through before 4.20, neither shows.
+4. With Read through before 4.16 the Vulcan Post-Life Arcology does not
+   exist. From 4.16 it is a locale that orbits Omicron² Eridani (no
+   `orbital_order`), it is listed under that system, its breadcrumb shows
+   the system, and Steven Gilligan's last known system resolves to it. It
+   draws nothing on the map.
+5. From 1.17, Bill's skunkworks is a locale that orbits Epsilon Eridani.
+   From 4.41, Newholme is unmapped (no parent). Neither is allowlisted.
+6. The guided system view still draws nothing for a locale among orbital
+   siblings.
+7. Phone width (about 390×844): the Lineage card with an Other parent row
+   fits and the label does not wrap badly.
 
 ## Should-fixes after review
 

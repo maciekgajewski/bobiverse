@@ -200,3 +200,6 @@ tree and was not considered credible.
   until they are re-parented.
 - A data PR from the Extractor, queued after BE-32, for chapter 4.16, the two
   re-parents and allowlist removal, and Maleb (ADR-0042).
+
+The Extractor migration landed as BE-33 (`7d69bb2`). The validator allowlist
+was then removed; the parent-table check now applies to every row.

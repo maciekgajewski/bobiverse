@@ -2113,10 +2113,7 @@ destination. This is the journey's one course change. Both fields are journey
 metadata, not location properties, and they take effect with the introduction. The second validation layer
 checks all table pairs (ADR-0041: the validator enforces the whole documented
 parent table), parent-tree acyclicity, mapped-system ancestry, unmapped
-propagation, and the final projected location after a location update.
-Until the Extractor re-parents them, `location:bill-skunkworks` and
-`location:newholme` are the only temporary exceptions to the parent-table check
-(ADR-0041); the allowlist is removed when those rows are migrated. A
+propagation, and the final projected location after a location update. A
 `location_update` permits every location property except `id`; after applying it, the
 result must still satisfy these rules.
 

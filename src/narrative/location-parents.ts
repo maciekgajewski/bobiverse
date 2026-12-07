@@ -70,60 +70,12 @@ export const LOCATION_PARENT_TABLE: readonly LocationParentRule[] = [
   { parents: ["locale"], children: ["locale"], relations: ["contained_in"] },
 ];
 
-/**
- * TEMPORARY allowlist of the two existing rows that break the table. Each
- * entry names the child, its exact violating parent and relation, so it hides
- * nothing else (not another parent, relation or entity). The Extractor
- * re-parents both in the data migration that follows BE-32 (together with the
- * 4.16 orbits and Maleb's `other_parent_id` edits); that change removes this
- * list.
- */
-export const PENDING_LOCATION_PARENT_MIGRATIONS: readonly {
-  readonly id: string;
-  readonly kind: string;
-  readonly parent_location_id: string;
-  readonly parent_kind: string;
-  readonly parent_relation: LocationParentRelation;
-  readonly reason: string;
-}[] = [
-  {
-    // 1.17: a locale `located_on` a star system.
-    id: "location:bill-skunkworks",
-    kind: "locale",
-    parent_location_id: "location:epsilon-eridani",
-    parent_kind: "star_system",
-    parent_relation: "located_on",
-    reason: "pending Extractor re-parent (ADR-0041 follow-up)",
-  },
-  {
-    // 4.41: a locale `contained_in` a star system.
-    id: "location:newholme",
-    kind: "locale",
-    parent_location_id: "location:gamma-pavonis",
-    parent_kind: "star_system",
-    parent_relation: "contained_in",
-    reason: "pending Extractor re-parent (ADR-0041 follow-up)",
-  },
-];
-
 /** A message for a parent/child pair the table forbids, or null when it is allowed. */
 export function locationParentViolation(
   child: Readonly<Record<string, unknown>> & { id: string },
   parent: Readonly<Record<string, unknown>> & { id: string },
-  pending: typeof PENDING_LOCATION_PARENT_MIGRATIONS = PENDING_LOCATION_PARENT_MIGRATIONS,
 ): string | null {
   const relation = child.parent_relation;
-  if (
-    pending.some(
-      (entry) =>
-        entry.id === child.id &&
-        entry.kind === child.kind &&
-        entry.parent_location_id === parent.id &&
-        entry.parent_kind === parent.kind &&
-        entry.parent_relation === relation,
-    )
-  )
-    return null;
   const rows = LOCATION_PARENT_TABLE.filter(
     (rule) =>
       rule.parents.includes(String(parent.kind)) &&

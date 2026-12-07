@@ -10,10 +10,9 @@
       "name": "Newholme",
       "first_mentioned": "4.13",
       "kind": "locale",
+      "map_status": "unmapped",
       "description": "A colony in [[location:gamma-pavonis|Gamma Pavonis]]. Marcus previously associated it with work to create and breed an intelligent flying species.",
-      "state": "Starfleet's capture of a relay station and an autofactory triggers a coordinated military response. The station self-destructs, and Newholme declines to recover the factory because of possible malware.",
-      "parent_location_id": "location:gamma-pavonis",
-      "parent_relation": "contained_in"
+      "state": "Starfleet's capture of a relay station and an autofactory triggers a coordinated military response. The station self-destructs, and Newholme declines to recover the factory because of possible malware."
     },
     {
       "id": "character:commander-hobart",
