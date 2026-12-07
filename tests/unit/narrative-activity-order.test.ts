@@ -139,8 +139,8 @@ function referencePrecedes(
 // keep the cubic scan affordable; the scan itself is unchanged.
 type Precedes = (left: NarrativeActivity, right: NarrativeActivity) => boolean;
 
-function memoizedReferencePrecedes(): Precedes {
-  const capacity = 4096;
+function memoizedReferencePrecedes(recordCount: number): Precedes {
+  const capacity = recordCount;
   const indexes = new Map<string, number>();
   const recordIndexes = new WeakMap<NarrativeActivity, number>();
   const dates: (ReferenceDate | null)[] = Array.from(
@@ -512,7 +512,6 @@ describe("narrative activity ordering", () => {
 
   it("matches the reference repeated-scan order for every chapter", () => {
     let compared = 0;
-    const precedes = memoizedReferencePrecedes();
     // collect() walks the prefix from scratch, so N prefixes would be
     // quadratic. Records are tagged with the chapter that produced them
     // and earlier prefixes do not depend on later chapters, so one full
@@ -523,6 +522,7 @@ describe("narrative activity ordering", () => {
       chapters,
       corpus.knownAstronomyObjectIds,
     );
+    const precedes = memoizedReferencePrecedes(allCollected.length);
     const midChapter =
       chapters.find((chapter) => String(chapter.chapter) === "2.10") ??
       chapters.find(
@@ -657,7 +657,7 @@ describe("narrative activity ordering", () => {
       visible,
       corpus.knownAstronomyObjectIds,
     );
-    const precedes = memoizedReferencePrecedes();
+    const precedes = memoizedReferencePrecedes(collected.length);
     expectSameActivityRecords(
       referenceOrder(collected, precedes),
       referenceOrderRepeatedScan(collected, precedes),
