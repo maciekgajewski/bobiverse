@@ -1,0 +1,91 @@
+{
+  "chapter": "4.54",
+  "title": "54 - Moving On",
+  "date": "2334-08",
+  "location_id": "location:misty-falls",
+  "summary": "Bob leaves Misty Falls after police pressure and works as a deckhand aboard Clipper, keeping Bender’s matrix concealed in freight. A virtual discussion raises the prospect that Quinlan sapience may be lost without intervention, while a firl prompts suspicions of surveillance. At Six Hills, officers seize a decoy crate and detain Bob’s cover identity as Clipper prepares to depart.",
+  "introducing": [
+    {
+      "id": "location:six-hills",
+      "name": "Six Hills",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "contained_in",
+      "description": "A named dock on [[location:topopolis|Heaven’s River]] where river vessels unload cargo."
+    },
+    {
+      "id": "vessel:clipper",
+      "name": "Clipper",
+      "description": "A catamaran on [[location:topopolis|Heaven’s River]] with below-deck living quarters."
+    },
+    {
+      "id": "character:ralph-clipper",
+      "name": "Ralph",
+      "description": "The foreman aboard [[vessel:clipper|Clipper]], who assigns deck work."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "His remote manny is detained at Six Hills after steering police toward a decoy crate, awaiting Crew’s examination while Clipper prepares to depart."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "His deactivated matrix remains concealed aboard Clipper after authorities take a decoy crate at Six Hills."
+    },
+    {
+      "entity_id": "character:theresa",
+      "name": "Theresa Sykorski",
+      "aliases": ["Theresa"]
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:theresa",
+      "role": "other",
+      "location_id": "location:misty-falls"
+    },
+    {
+      "character_id": "character:ralph-clipper",
+      "role": "other",
+      "location_id": "location:six-hills"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:tantor"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "species:snarks",
+    "technology:manny",
+    "technology:subspace-communications",
+    "technology:surge-drive",
+    "vessel:boojums"
+  ]
+}

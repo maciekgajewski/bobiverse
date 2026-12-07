@@ -1,0 +1,71 @@
+{
+  "chapter": "4.48",
+  "title": "48 - Getting Out",
+  "date": "2334-07",
+  "location_id": "location:topopolis",
+  "summary": "Bob’s remote [[technology:manny|manny]] escapes a maintenance complex in [[location:topopolis|Heaven’s River]] with [[character:bender|Bender]]’s matrix after both of his transit cards fail. He passes through two spokes, reaches [[location:forest-hill|Forest Hill]], and tries to arrange safe transport toward [[location:garacks-spine|Garack’s Spine]]. When an unidentified party tries to enter his hotel room, he retrieves the matrix and flees into the woods, where he considers how to leave town without displaying it.",
+  "introducing": [
+    {
+      "id": "location:utopia-spoke",
+      "name": "Utopia Spoke",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "contained_in",
+      "description": "A named spoke within [[location:topopolis|Heaven’s River]] at an elevator’s upper terminus."
+    },
+    {
+      "id": "location:nirvana-spoke",
+      "name": "Nirvana Spoke",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "contained_in",
+      "description": "A named spoke within [[location:topopolis|Heaven’s River]] with an elevator down to ground level."
+    },
+    {
+      "id": "location:forest-hill",
+      "name": "Forest Hill",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "contained_in",
+      "description": "A Quinlan town within [[location:topopolis|Heaven’s River]] with lodging, a funeral home, and forest at its edge."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "His remote manny has escaped Forest Hill carrying Bender’s matrix and hides in the woods while he works out how to leave without exposing it."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "His deactivated matrix remains in Bob’s remote manny’s custody after their escape from Forest Hill."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:spike",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    }
+  ],
+  "mentions": [
+    "character:natasha",
+    "character:bridget",
+    "character:gandalf",
+    "location:garacks-spine",
+    "organization:skippies",
+    "species:snarks",
+    "technology:ami",
+    "technology:manny",
+    "technology:vr"
+  ]
+}

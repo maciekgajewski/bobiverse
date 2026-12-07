@@ -1,0 +1,39 @@
+{
+  "chapter": "4.49",
+  "title": "49 - Frustrations Mount",
+  "date": "2334-07",
+  "location_id": "location:tantor",
+  "summary": "At [[location:tantor|Trantor]], [[character:howard|Howard]] and [[character:bridget|Bridget]] discuss avoiding human political attention while looking out over [[location:epsilon-indi-1|Big Top]]. With their existing children grown and further adoptions on hold, Bridget favors a nearby ecology-focused trip over [[character:herschel|Herschel]] and [[character:neil|Neil]]’s distant proposal via [[location:romulus|Romulus]]. Howard agrees that she should pick the next destination.",
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He agrees to let Bridget choose their next excursion and worries about a possible human seizure of their assets. He expects their lawyers could keep a court dispute going beyond many opponents’ lifetimes."
+    },
+    {
+      "entity_id": "character:bridget",
+      "description": "A replicant of [[character:dr-sheehy|Dr. Sheehy]], activated by [[character:howard]] from the scan of her body after she died of heart failure. A biologist, she accepted replication for the chance to study the life of [[location:odin]]. She is regarded as the foremost specialist on Jovian life across human space.",
+      "current_state": "She recommends a low profile and deferring more adoptions for now. She favors a nearer ecology-focused excursion over Herschel and Neil’s very long prospective journey."
+    },
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He and Neil are considering a trip via Romulus that would leave human space and might take a century to reach its first unnamed system. Bridget describes its exploration prospects as uncertain."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He and Herschel are considering a trip via Romulus that would leave human space and might take a century to reach its first unnamed system. Bridget describes its exploration prospects as uncertain."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:tantor"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:tantor"
+    }
+  ],
+  "mentions": ["location:epsilon-indi-1", "species:human", "location:romulus"]
+}

@@ -1,0 +1,36 @@
+{
+  "chapter": "4.53",
+  "title": "53 - Recall Is a Thing",
+  "date": "2334-08",
+  "location_id": "location:tantor",
+  "summary": "At Trantor, Howard and Bridget discuss a recall drive targeting Senator MacIntosh and continuing human suspicion of replicants. Howard uses a rumor about living people gaining manny access to make a ban politically less appealing. Bridget shares an unnamed new system discovered in Mario’s search for the Others; its striking ecosystem prompts reconnaissance and research plans.",
+  "updates": [
+    {
+      "entity_id": "character:howard",
+      "current_state": "He spreads a rumor that people who are still alive may gain manny access, hoping it will make a complete prohibition less appealing."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She plans to investigate a newly found unnamed system with an unusual ecosystem, using Mario’s drones before a larger research effort."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:howard",
+      "role": "lead",
+      "location_id": "location:tantor"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:tantor"
+    }
+  ],
+  "mentions": [
+    "species:human",
+    "technology:manny",
+    "character:mario",
+    "species:others",
+    "technology:autofactory"
+  ]
+}

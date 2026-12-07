@@ -1,0 +1,84 @@
+{
+  "chapter": "4.52",
+  "title": "52 - Trouble with Snidely",
+  "date": "2334-08",
+  "location_id": "location:nirvana-river",
+  "summary": "Bob’s remote manny, traveling as Enoki aboard [[vessel:hurricane|Hurricane]], gets through Snidely’s false accusation at [[location:orchard-hill|Orchard Hill]] and recovers [[character:bender|Bender]]’s matrix from cargo. [[character:theresa|Theresa]] recognizes that he is an outsider but keeps his secret. At [[location:misty-falls|Misty Falls]], Bob takes the matrix ashore and meets a group of police.",
+  "introducing": [
+    {
+      "id": "location:orchard-hill",
+      "name": "Orchard Hill",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "contained_in",
+      "first_mentioned": "4.50",
+      "description": "A named [[location:topopolis|Heaven’s River]] stop that [[vessel:hurricane|Hurricane]] reaches after crossing segment mountains."
+    },
+    {
+      "id": "location:misty-falls",
+      "name": "Misty Falls",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "contained_in",
+      "description": "A [[vessel:hurricane|Hurricane]] stop in [[location:topopolis|Heaven’s River]] where the vessel reverses for its return journey."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "aliases": ["Bob-1", "bawbe", "Robert", "Enoki Funguy", "Enoki"],
+      "current_state": "His remote manny carries Bender’s matrix off Hurricane at Misty Falls after Theresa agrees to protect his cover. He then encounters local police."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "His deactivated matrix remains in Bob’s remote manny’s custody after being taken off Hurricane at Misty Falls."
+    },
+    {
+      "entity_id": "character:snidely-whiplash",
+      "current_state": "He is put off Hurricane at Orchard Hill after his accusation against Enoki fails."
+    },
+    {
+      "entity_id": "character:theresa",
+      "current_state": "She agrees not to expose Bob’s cover identity and leaves Hurricane at Misty Falls with Belinda."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:captain-lisa",
+      "role": "other",
+      "location_id": "location:misty-falls"
+    },
+    {
+      "character_id": "character:hurricane-frieda",
+      "role": "other",
+      "location_id": "location:misty-falls"
+    },
+    {
+      "character_id": "character:snidely-whiplash",
+      "role": "other",
+      "location_id": "location:orchard-hill"
+    },
+    {
+      "character_id": "character:theresa",
+      "role": "other",
+      "location_id": "location:misty-falls"
+    },
+    {
+      "character_id": "character:hurricane-belinda",
+      "role": "other",
+      "location_id": "location:misty-falls"
+    }
+  ],
+  "mentions": [
+    "location:arcadia-river",
+    "location:garacks-spine",
+    "organization:resistance",
+    "species:snarks",
+    "vessel:hurricane"
+  ]
+}

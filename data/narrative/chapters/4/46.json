@@ -1,0 +1,72 @@
+{
+  "chapter": "4.46",
+  "title": "46 - Halep’s Ending",
+  "date": "2334-07",
+  "location_id": "location:topopolis",
+  "summary": "Bob’s remote [[technology:manny|manny]] rides the local rail system to Halep’s Ending, enters a hidden maintenance complex, and takes [[character:bender|Bender]]’s matrix from the [[organization:resistance|Resistance]]. Bender describes the Resistance’s long struggle against the Administrator, while Bill reports pressure on [[organization:starfleet|Starfleet]] and Bob grows wary of [[character:hugh|Hugh]]. After escaping an ambush with the matrix, Bob returns to the complex to seek an upward transport route.",
+  "introducing": [
+    {
+      "id": "location:haleps-ending",
+      "name": "Halep’s Ending",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "contained_in",
+      "first_mentioned": "4.35",
+      "description": "A Quinlan town within [[location:topopolis|Heaven’s River]], served by a local rail line and close to its artificial mountain terrain."
+    },
+    {
+      "id": "technology:heavens-river-train-system",
+      "name": "Heaven’s River train system",
+      "description": "A rail network inside [[location:topopolis|Heaven’s River]] with local and long-distance express service. Express cars offer sleeping berths and follow helical tracks counter to habitat rotation, producing roughly one Quinlan g of apparent gravity."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "His remote manny has Bender’s matrix and reenters the hidden complex, trying to reach the central cylinder’s transport system."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "His deactivated matrix is in Bob’s custody after Bob removes it from the hidden complex."
+    },
+    {
+      "entity_id": "organization:resistance",
+      "description": "A clandestine Quinlan group in [[location:topopolis|Heaven’s River]] concerned about unknown outsiders. Its members use technology forbidden by local rules and have leaders who decide how to handle unusual discoveries. It began as a network of technical workers opposed to the Administrator and survives through their descendants, whose uneven education has narrowed their expertise.",
+      "current_state": "Its members pursue Bob after he takes Bender’s matrix and guard the rail stations near Halep’s Ending."
+    },
+    {
+      "entity_id": "organization:starfleet",
+      "current_state": "In the network conflict, most compromised equipment has been purged or replaced. Its members say they do not know who carried out the broad intrusion."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:bender",
+      "role": "other",
+      "location_id": "location:topopolis"
+    }
+  ],
+  "mentions": [
+    "character:bill",
+    "character:hugh",
+    "technology:guppi-interface",
+    "species:snarks",
+    "location:garacks-spine",
+    "technology:manny",
+    "technology:roamers",
+    "technology:replicant-matrix",
+    "character:natasha",
+    "technology:suddar",
+    "technology:subspace-communications"
+  ]
+}

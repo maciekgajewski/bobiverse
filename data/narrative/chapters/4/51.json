@@ -1,0 +1,54 @@
+{
+  "chapter": "4.51",
+  "title": "51 - Trolling for Treasure",
+  "date": "2334-08",
+  "location_id": "location:epsilon-eridani",
+  "summary": "Bill’s [[technology:vr|virtual]] game party ventures through the Pits of Paebak, where Tim exposes Kevin’s plan to put Bill in danger and turns the campaign’s golem against him. Afterward, Bill asks Gandalf about Kevin’s behavior and resolves to treat other replicants as individuals.",
+  "introducing": [
+    {
+      "id": "character:kevin",
+      "name": "Kevin",
+      "first_mentioned": "4.23",
+      "description": "A Gamer and a distant descendant of Gandalf. He arranges a virtual campaign intended to humble Bill after a dispute over game loot, but the attempt fails.",
+      "current_state": "His unsuccessful scheme is expected to damage his reputation among the Gamers, though Gandalf expects he will remain welcome in their games.",
+      "replicant_of": "character:robert-johansson"
+    },
+    {
+      "id": "character:tim",
+      "name": "Tim",
+      "first_mentioned": "4.23",
+      "description": "A virtual-game participant who adventures with Bill. After his game character is reset to the initial level, he uses the Golem Scroll to counter Kevin’s scheme.",
+      "replicant_of": "character:robert-johansson"
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:gandalf",
+      "role": "other"
+    },
+    {
+      "character_id": "character:kevin",
+      "role": "other"
+    },
+    {
+      "character_id": "character:tim",
+      "role": "other"
+    },
+    {
+      "character_id": "character:verne",
+      "role": "other",
+      "location_id": "location:82-eridani"
+    },
+    {
+      "character_id": "character:pete",
+      "role": "other",
+      "location_id": "location:delta-eridani"
+    }
+  ],
+  "mentions": ["organization:gamers", "technology:vr"]
+}

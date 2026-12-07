@@ -1,0 +1,121 @@
+{
+  "chapter": "4.50",
+  "title": "50 - Still Trying",
+  "date": "2334-07",
+  "location_id": "location:nirvana-river",
+  "summary": "[[character:bob-replicant|Bob]] sends his remote manny down the [[location:nirvana-river|Nirvana River]] aboard [[vessel:hurricane|Hurricane]] under the Enoki Funguy cover identity, with [[character:bender|Bender]]’s matrix concealed in a locked trunk. At [[location:beetle-juice|Beetle Juice]], he avoids a police inspection by exploiting passenger [[character:snidely-whiplash|Snidely Whiplash]]’s intervention. The vessel later carries [[character:theresa|Theresa]] and her granddaughter Belinda while Bob discusses identity and learning with Theresa. After Snidely tries to inspect the trunk, Bob drives him away but expects further trouble.",
+  "introducing": [
+    {
+      "id": "location:nirvana-river",
+      "name": "Nirvana River",
+      "kind": "locale",
+      "parent_location_id": "location:topopolis",
+      "parent_relation": "located_on",
+      "first_mentioned": "4.17",
+      "description": "One of [[location:topopolis|Heaven’s River]]’s four artificial rivers, serving riverboat traffic among settlements below the segment mountains."
+    },
+    {
+      "id": "location:beetle-juice",
+      "name": "Beetle Juice",
+      "kind": "locale",
+      "parent_location_id": "location:nirvana-river",
+      "parent_relation": "contained_in",
+      "description": "A town on the [[location:nirvana-river|Nirvana River]] before the segment mountains, whose principal trade is liquor made from insect waste."
+    },
+    {
+      "id": "vessel:hurricane",
+      "name": "Hurricane",
+      "description": "A [[species:snarks|Quinlan]] cargo vessel, built as a sail-equipped barge. It can cross multiple [[location:topopolis|Heaven’s River]] segments when the cargo warrants the journey."
+    },
+    {
+      "id": "character:captain-lisa",
+      "name": "Captain Lisa",
+      "species_id": "species:snarks",
+      "description": "A Quinlan captain who commands [[vessel:hurricane|Hurricane]] and directs its cargo work."
+    },
+    {
+      "id": "character:hurricane-frieda",
+      "name": "Frieda",
+      "description": "A deckhand aboard [[vessel:hurricane|Hurricane]] whose translation-rendered name is also used by a Resistance member."
+    },
+    {
+      "id": "character:snidely-whiplash",
+      "name": "Snidely Whiplash",
+      "description": "A [[vessel:hurricane|Hurricane]] passenger from a wine-trading family who studied business at Peachland University.",
+      "species_id": "species:snarks"
+    },
+    {
+      "id": "character:theresa",
+      "name": "Theresa",
+      "species_id": "species:snarks",
+      "description": "An elderly Quinlan scholar and former teacher at the University of Peachland, interested in philosophy, mathematics, and history."
+    },
+    {
+      "id": "character:hurricane-belinda",
+      "name": "Belinda",
+      "description": "Theresa’s granddaughter, traveling with her toward home after a long upstream swim."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "aliases": ["Bob-1", "bawbe", "Robert", "Enoki Funguy"],
+      "current_state": "Using the Enoki Funguy cover identity aboard Hurricane, his remote manny conceals Bender’s matrix in a locked trunk. He expects continued conflict with Snidely after stopping the attempted inspection."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "His matrix and associated organic material are concealed in Bob’s locked trunk during the Hurricane voyage."
+    },
+    {
+      "entity_id": "location:topopolis",
+      "description": "An orbital megastructure at Eta Leporis. A single continuous cylinder with a radius of 56 miles loops three times around the star in a torus knot. Bill explains that rotation about the minor radius provides artificial gravity. It is divided into 1,000-henn segments and has a radius of 100 henn; rotation produces 0.86 G."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:captain-lisa",
+      "role": "other",
+      "location_id": "location:nirvana-river"
+    },
+    {
+      "character_id": "character:hurricane-frieda",
+      "role": "other",
+      "location_id": "location:nirvana-river"
+    },
+    {
+      "character_id": "character:snidely-whiplash",
+      "role": "other",
+      "location_id": "location:nirvana-river"
+    },
+    {
+      "character_id": "character:theresa",
+      "role": "other",
+      "location_id": "location:nirvana-river"
+    },
+    {
+      "character_id": "character:hurricane-belinda",
+      "role": "other",
+      "location_id": "location:nirvana-river"
+    }
+  ],
+  "mentions": [
+    "character:bridget",
+    "location:arcadia-river",
+    "location:garacks-spine",
+    "organization:gamers",
+    "organization:skippies",
+    "technology:ami",
+    "technology:manny",
+    "technology:vr"
+  ]
+}

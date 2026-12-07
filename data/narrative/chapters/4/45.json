@@ -1,0 +1,42 @@
+{
+  "chapter": "4.45",
+  "title": "45 - The War in Meatspace",
+  "date": "2334-07",
+  "location_id": "location:82-eridani-2-moon-02",
+  "summary": "Will attends a UFS council session after Romulus WorldGov destroys local autofactories. Ella Cranston calls for removing Bobiverse equipment from Omicron2 Eridani, while Will confronts economic, legal, and social pressure against replicants. He fears that human anxiety and resentment could weaken the long effort toward a stable galactic government.",
+  "introducing": [
+    {
+      "id": "character:ella-cranston",
+      "name": "Representative Ella Cranston",
+      "description": "A representative who speaks during a United Federation of Sentients council session."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:riker",
+      "current_state": "He sees human fear and resentment as threats to the Bobiverse's social access and to the long effort toward a stable galactic government."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:riker",
+      "role": "lead",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:ella-cranston",
+      "role": "other"
+    }
+  ],
+  "mentions": [
+    "location:omicron2-eridani",
+    "location:vulcan",
+    "organization:starfleet",
+    "organization:united-federation-of-sentients",
+    "species:human",
+    "technology:autofactory",
+    "technology:manny",
+    "technology:relay-station",
+    "technology:subspace-communications"
+  ]
+}

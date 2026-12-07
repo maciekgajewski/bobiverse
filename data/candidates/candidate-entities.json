@@ -26,10 +26,24 @@
         "4.35",
         "4.37",
         "4.42",
-        "4.44"
+        "4.44",
+        "4.46",
+        "4.48",
+        "4.50",
+        "4.52",
+        "4.54"
       ],
       "name": "Administrator",
       "note": "4.21: Authority said to punish breaches of the Limits; its nature is not established (claim 021)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:afterlife-replicant-reserve",
+      "kind": "location",
+      "mentions": ["4.53"],
+      "name": "Afterlife replicant reserve",
+      "note": "4.53: Replicant reserve Howard speculates may be within Senator MacIntosh’s district. (claim 008)",
       "promotion": null
     },
     {
@@ -151,6 +165,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:barb",
+      "kind": "character",
+      "mentions": ["4.54"],
+      "name": "Barb",
+      "note": "4.54: Tina identifies her as a member of the homesteading group. (claim 014)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:barneys-place",
       "kind": "location",
       "mentions": ["4.22"],
@@ -174,6 +197,24 @@
       "mentions": ["3.54"],
       "name": "Beatrice",
       "note": "3.54: A great-granddaughter of Justin Hendricks who lets Riker in at the 75th-birthday reunion on Romulus; met before on a video call.",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:ben-hendricks",
+      "kind": "character",
+      "mentions": ["4.45"],
+      "name": "Representative Ben Hendricks",
+      "note": "4.45: Council representative described as a Bobiverse descendant; direct lineage is unstated. (claim 017)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:benders-matrix",
+      "kind": "technology",
+      "mentions": ["4.46", "4.48", "4.52", "4.54"],
+      "name": "Bender’s matrix",
+      "note": "4.46: The physical hardware containing Bender, which Bob removes from the complex.",
       "promotion": null
     },
     {
@@ -262,7 +303,16 @@
       "aliases": [],
       "id": "candidate:bobiverse",
       "kind": "location",
-      "mentions": ["4.26", "4.28", "4.30", "4.32", "4.33", "4.38", "4.43"],
+      "mentions": [
+        "4.26",
+        "4.28",
+        "4.30",
+        "4.32",
+        "4.33",
+        "4.38",
+        "4.43",
+        "4.45"
+      ],
       "name": "Bobiverse",
       "note": "4.26: Bill changes legacy access credentials throughout the named Bobiverse after reviewing attempted logins. (claim 013)",
       "promotion": null
@@ -353,6 +403,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:carmine",
+      "kind": "character",
+      "mentions": ["4.48"],
+      "name": "Carmine",
+      "note": "4.48: A Quinlan who refers Bob to a carpenter relative. (claim 022)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:casimir-power-core",
       "kind": "technology",
       "mentions": ["3.51", "3.60", "3.64", "3.69", "4.3", "4.11", "4.24"],
@@ -380,6 +439,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:constabulary",
+      "kind": "organization",
+      "mentions": ["4.52"],
+      "name": "constabulary",
+      "note": "4.52: Local law officers inspect Enoki’s trunk after Snidely’s accusation. (claim 011)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:council-circle",
       "kind": "location",
       "mentions": ["3.1"],
@@ -391,7 +459,16 @@
       "aliases": [],
       "id": "candidate:crew",
       "kind": "organization",
-      "mentions": ["4.25", "4.34", "4.35", "4.36", "4.44"],
+      "mentions": [
+        "4.25",
+        "4.34",
+        "4.35",
+        "4.36",
+        "4.44",
+        "4.46",
+        "4.48",
+        "4.54"
+      ],
       "name": "Crew",
       "note": "4.25: Administration staff are generally called Crew; their status and residence are unclear. (claim 029)",
       "promotion": null
@@ -524,6 +601,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:east-point",
+      "kind": "location",
+      "mentions": ["4.46"],
+      "name": "East Point",
+      "note": "4.46: A named destination where Hugh arrives by boat.",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:emergency-management",
       "kind": "organization",
       "mentions": ["4.15"],
@@ -551,6 +637,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:ever-onward-society",
+      "kind": "organization",
+      "mentions": ["4.47"],
+      "name": "Ever Onward Society",
+      "note": "4.47: A named society connected to prospective colony volunteers. (claim 008)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:exodus-43",
       "kind": "vessel",
       "mentions": ["3.18"],
@@ -565,6 +660,15 @@
       "mentions": ["2.51"],
       "name": "Exodus-7",
       "note": "2.51: colony ship that Dexter escorted to Vulcan before he stayed on as resident Bob (claim 017). Named once, off-screen; no record.",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:family",
+      "kind": "organization",
+      "mentions": ["4.52"],
+      "name": "Family",
+      "note": "4.52: A named Family is associated with Mr. Whiplash; its nature is unstated. (claim 014)",
       "promotion": null
     },
     {
@@ -589,7 +693,7 @@
       "aliases": [],
       "id": "candidate:fibrex",
       "kind": "technology",
-      "mentions": ["3.13", "3.19", "3.35", "3.56", "3.59", "4.20"],
+      "mentions": ["3.13", "3.19", "3.35", "3.56", "3.59", "4.20", "4.49"],
       "name": "fibrex",
       "note": "3.13: Transparent material used for the dome over the Helium prototype (claim 009). 3.19: Amhor’s dome material retains less infrared than standard glass (claim 007).",
       "promotion": null
@@ -598,7 +702,7 @@
       "aliases": [],
       "id": "candidate:fleas",
       "kind": "technology",
-      "mentions": ["4.25", "4.37"],
+      "mentions": ["4.25", "4.37", "4.48"],
       "name": "Fleas",
       "note": "4.25: Small cutting devices used to sever a latch during the group’s escape. (claim 021)",
       "promotion": null
@@ -641,6 +745,15 @@
         "chapter": "4.37",
         "entity_id": "character:frieda"
       }
+    },
+    {
+      "aliases": [],
+      "id": "candidate:galway",
+      "kind": "vessel",
+      "mentions": ["4.50"],
+      "name": "Galway",
+      "note": "4.50: A river vessel said to remain inside a single segment. (claim 023)",
+      "promotion": null
     },
     {
       "aliases": [],
@@ -688,6 +801,15 @@
       }
     },
     {
+      "id": "candidate:gargh",
+      "kind": "character",
+      "name": "Gargh",
+      "aliases": [],
+      "mentions": ["4.51"],
+      "note": "4.51: Named holder of a game hoard mentioned in a reported trade (claim 004)",
+      "promotion": null
+    },
+    {
       "aliases": [],
       "id": "candidate:genetic-banks",
       "kind": "technology",
@@ -698,11 +820,29 @@
     },
     {
       "aliases": [],
+      "id": "candidate:gil",
+      "kind": "character",
+      "mentions": ["4.54"],
+      "name": "Gil",
+      "note": "4.54: Clipper worker assigned to gather breakfast with Bob. (claim 027)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:gl-902",
       "kind": "location",
       "mentions": ["2.60"],
       "name": "GL 902",
       "note": "2.60: nearest star beyond Gamma Pavonis, more than two light-years farther away, so Claude doubts the Others will skip Gamma again (025-026).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:golem-scroll",
+      "kind": "technology",
+      "name": "Golem Scroll",
+      "aliases": [],
+      "mentions": ["4.51"],
+      "note": "4.51: A named game item that directs the campaign’s golem (claim 022)",
       "promotion": null
     },
     {
@@ -730,6 +870,15 @@
       "mentions": ["4.21"],
       "name": "Gren",
       "note": "4.21: Quinlan who directs Bob to the Growling Guppy; only translated kinship detail is given (claim 015)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:grendel",
+      "kind": "location",
+      "mentions": ["4.46"],
+      "name": "Grendel",
+      "note": "4.46: A named rail destination in the topopolis, opposite the current point.",
       "promotion": null
     },
     {
@@ -769,6 +918,18 @@
       "mentions": ["4.35", "4.37", "4.42", "4.44"],
       "name": "Halep’s Ending",
       "note": "4.35: Named place near Bender's detention site; whether it is a town or a station is not established (claim 044)",
+      "promotion": {
+        "chapter": "4.46",
+        "entity_id": "location:haleps-ending"
+      }
+    },
+    {
+      "aliases": [],
+      "id": "candidate:hamilton",
+      "kind": "vessel",
+      "mentions": ["4.50"],
+      "name": "Hamilton",
+      "note": "4.50: A river vessel that can travel three or four segments when cargo permits. (claim 023)",
       "promotion": null
     },
     {
@@ -793,7 +954,7 @@
       "aliases": [],
       "id": "candidate:harvey",
       "kind": "character",
-      "mentions": ["3.76"],
+      "mentions": ["3.76", "4.52"],
       "name": "Harvey",
       "note": "3.76: Tenth-generation Bob stationed at Earth who arranges the androids used for the visit (claim 006).",
       "promotion": null
@@ -818,11 +979,29 @@
     },
     {
       "aliases": [],
+      "id": "candidate:high-peak",
+      "kind": "location",
+      "mentions": ["4.50"],
+      "name": "High Peak",
+      "note": "4.50: A named place where travelers can leave a local river vessel for an inter-segment crossing.",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:homo-sideria",
       "kind": "species",
       "mentions": ["3.73", "3.76"],
       "name": "Homo sideria",
       "note": "3.73: Garfield uses this name for the Bobs and sees them as more than digitized humans (claim 015)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:house-of-setting-sun",
+      "kind": "location",
+      "mentions": ["4.48"],
+      "name": "House of Setting Sun",
+      "note": "4.48: The translated name of a Forest Hill funeral home. (claim 021)",
       "promotion": null
     },
     {
@@ -866,6 +1045,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:jeff",
+      "kind": "character",
+      "mentions": ["4.46"],
+      "name": "Jeff",
+      "note": "4.46: Named Resistance member; only an immediate role during the complex escape is established. (claim 055)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:jenny",
       "kind": "character",
       "mentions": ["3.12"],
@@ -901,7 +1089,10 @@
       "mentions": ["4.23"],
       "name": "Kevin",
       "note": "4.23: Named participant in Biil's VR tabletop-style game (claim 009)",
-      "promotion": null
+      "promotion": {
+        "chapter": "4.51",
+        "entity_id": "character:kevin"
+      }
     },
     {
       "aliases": [],
@@ -940,6 +1131,15 @@
       "mentions": ["4.41"],
       "name": "Lieutenant Miller",
       "note": "4.41: Newholme military officer who coordinates the counteroperation. (claim 005)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:little-creek",
+      "kind": "location",
+      "mentions": ["4.54"],
+      "name": "Little Creek",
+      "note": "4.54: A named destination on the label Bob uses for the decoy shipment.",
       "promotion": null
     },
     {
@@ -989,6 +1189,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:matthew",
+      "kind": "character",
+      "mentions": ["4.46"],
+      "name": "Matthew",
+      "note": "4.46: Resistance member whom Bob meets during his escape with Bender’s matrix. (claim 055)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:maurice",
       "kind": "character",
       "mentions": ["4.42"],
@@ -1012,6 +1221,15 @@
       "mentions": ["4.42"],
       "name": "Melanie",
       "note": "4.42: Cedar Rapids barkeep who speaks with Bob (claim 010)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:melon-patch",
+      "kind": "location",
+      "mentions": ["4.50"],
+      "name": "Melon Patch",
+      "note": "4.50: A named destination Captain Lisa expects Hurricane to reach by nightfall.",
       "promotion": null
     },
     {
@@ -1186,7 +1404,10 @@
       "mentions": ["4.17"],
       "name": "Nirvana",
       "note": "4.17: Bill supplies this English rendering for one of the habitat’s four rivers. (claim 023)",
-      "promotion": null
+      "promotion": {
+        "chapter": "4.50",
+        "entity_id": "location:nirvana-river"
+      }
     },
     {
       "aliases": [],
@@ -1217,11 +1438,41 @@
     },
     {
       "aliases": [],
+      "id": "candidate:omicomms-llc",
+      "kind": "organization",
+      "mentions": ["4.45"],
+      "name": "OmiComms LLC",
+      "note": "4.45: Company Will expects to control Omicron2 Eridani while retaining the Bobiverse as a customer. (claim 020)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:oneill-cylinder",
       "kind": "technology",
       "mentions": ["4.6", "4.8", "4.17"],
       "name": "O’Neill cylinders",
       "note": "4.6: A rotating habitat design Bill uses to explain the topopolis (claim 027)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:orchard-hill",
+      "kind": "location",
+      "mentions": ["4.50"],
+      "name": "Orchard Hill",
+      "note": "4.50: Shipment destination reached across the segment mountains. (claim 032)",
+      "promotion": {
+        "chapter": "4.52",
+        "entity_id": "location:orchard-hill"
+      }
+    },
+    {
+      "aliases": [],
+      "id": "candidate:oric",
+      "kind": "character",
+      "mentions": ["4.50"],
+      "name": "Oric",
+      "note": "4.50: Hurricane deckhand who explains the vessel’s segment travel. (claims 015, 022, 024)",
       "promotion": null
     },
     {
@@ -1285,7 +1536,7 @@
       "aliases": [],
       "id": "candidate:pangea",
       "kind": "location",
-      "mentions": ["4.28", "4.43"],
+      "mentions": ["4.28", "4.43", "4.45"],
       "name": "Pangea",
       "note": "4.28: Colony whose leaders nearly threaten Pav vessels crossing its system's outer boundary. (claim 014)",
       "promotion": null
@@ -1312,7 +1563,7 @@
       "aliases": [],
       "id": "candidate:paradise",
       "kind": "location",
-      "mentions": ["4.17"],
+      "mentions": ["4.17", "4.52"],
       "name": "Paradise",
       "note": "4.17: Bill supplies this English rendering for one of the habitat’s four rivers. (claim 023)",
       "promotion": null
@@ -1387,6 +1638,15 @@
       "mentions": ["2.15", "2.24"],
       "name": "Pi(3) Orionis",
       "note": "2.15: one of the ten systems on the SCUT connection list; bare list entry, no role (claim 016). 2.24: Marvin's destination, not yet reached (claim 010).",
+      "promotion": null
+    },
+    {
+      "id": "candidate:pits-of-paebak",
+      "kind": "location",
+      "name": "Pits of Paebak",
+      "aliases": [],
+      "mentions": ["4.51"],
+      "note": "4.51: Named virtual dungeon setting for Bill’s game (claim 002)",
       "promotion": null
     },
     {
@@ -1490,6 +1750,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:romulus-worldgov",
+      "kind": "organization",
+      "mentions": ["4.45"],
+      "name": "Romulus WorldGov",
+      "note": "4.45: Romulus's government destroys local space-based autofactories before the council session. (claim 003)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:rootkit",
       "kind": "technology",
       "mentions": ["4.38"],
@@ -1522,6 +1791,33 @@
       "mentions": ["4.35"],
       "name": "Salty Seas",
       "note": "4.35: Named Quinlan clan used in Bob's cover story and associated with legendary warriors (claim 087)",
+      "promotion": null
+    },
+    {
+      "id": "candidate:saruman-the-wise",
+      "kind": "character",
+      "name": "Saruman the Wise",
+      "aliases": [],
+      "mentions": ["4.51"],
+      "note": "4.51: Named participant in a reported game-equipment trade (claim 004)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:senator-macintosh",
+      "kind": "character",
+      "mentions": ["4.53"],
+      "name": "Senator MacIntosh",
+      "note": "4.53: Senator facing a recall campaign whose result remains unsettled. (claim 004)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:sentry-roamer",
+      "kind": "technology",
+      "mentions": ["4.50"],
+      "name": "Sentry roamer",
+      "note": "4.50: A device that alerts Bob’s manny when his trunk is disturbed. (claim 045)",
       "promotion": null
     },
     {
@@ -1601,6 +1897,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:spider",
+      "kind": "technology",
+      "mentions": ["4.48", "4.50", "4.52"],
+      "name": "spider",
+      "note": "4.48: A device Bob leaves to monitor his hotel room. (claim 025)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:spider-roamer",
       "kind": "technology",
       "mentions": ["4.37"],
@@ -1661,11 +1966,29 @@
     },
     {
       "aliases": [],
+      "id": "candidate:steve-shopkeeper",
+      "kind": "character",
+      "mentions": ["4.50"],
+      "name": "Steve",
+      "note": "4.50: A shopkeeper who sells Bob a locking trunk. (claim 006)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:tau-ceti",
       "kind": "location",
       "mentions": ["2.15"],
       "name": "Tau Ceti",
       "note": "2.15 S-list: one of the ten systems on Mario's SCUT connection list; bare list entry, no role (claim 016).",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:ted",
+      "kind": "character",
+      "mentions": ["4.50", "4.52"],
+      "name": "Ted",
+      "note": "4.50: Hurricane deckhand who comments on Snidely and stands night watch. (claims 015, 018, 047)",
       "promotion": null
     },
     {
@@ -1714,6 +2037,18 @@
       "mentions": ["4.23"],
       "name": "Tim",
       "note": "4.23: Named participant in Biil's VR tabletop-style game (claim 007)",
+      "promotion": {
+        "chapter": "4.51",
+        "entity_id": "character:tim"
+      }
+    },
+    {
+      "aliases": [],
+      "id": "candidate:tina",
+      "kind": "character",
+      "mentions": ["4.54"],
+      "name": "Tina",
+      "note": "4.54: Homesteading-group member seeking distance from towns. (claim 015)",
       "promotion": null
     },
     {
@@ -1745,6 +2080,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:university-of-peachland",
+      "kind": "organization",
+      "mentions": ["4.50", "4.54"],
+      "name": "University of Peachland",
+      "note": "4.50: University associated with Snidely’s degree and Theresa’s teaching. (claims 038-039)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:utopia",
       "kind": "location",
       "mentions": ["4.17", "4.25"],
@@ -1771,6 +2115,15 @@
       "mentions": ["2.49"],
       "name": "Vanuatu",
       "note": "2.49: enclaves among Poseidon's first colonists, with Micronesia, the Maldives and Saint Lucia (claim 030). Island nation on Earth below location granularity.",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:vinny",
+      "kind": "character",
+      "mentions": ["4.48"],
+      "name": "Vinny",
+      "note": "4.48: A carpenter who can make a custom funerary box for Bob. (claim 029)",
       "promotion": null
     },
     {
