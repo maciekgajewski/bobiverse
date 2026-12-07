@@ -1,0 +1,59 @@
+{
+  "chapter": "4.47",
+  "title": "47 - Getting Busy",
+  "date": "2334-07",
+  "location_id": "location:hip-84051",
+  "summary": "Herschel and Neil weigh Will’s proposal for a distant colony mission during a virtual meeting aboard Bellerophon. Will describes his decades-long work on a smaller craft that would leave AMI survey stations, relays, and blank matrices on its route. The pair show him Ex-Man-1, their private reconfigurable manny prototype based on modified mechanical ants.",
+  "introducing": [
+    {
+      "id": "technology:ex-man-1",
+      "name": "Ex-Man-1",
+      "aliases": ["Mannequin Skywalker"],
+      "description": "Ex-Man-1 (Experimental Mannequin One) is a humanoid manny prototype Herschel and Neil built from modified [[technology:mechanical-ants|mechanical ants]]. Its units reconfigure into programmed shapes, including SCUT and SURGE hardware, and distributed cores eliminate any single vulnerable point."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:herschel",
+      "current_state": "He is considering a distant human colony voyage without routine communication, using AMI-operated vessels ahead of his own ship; he and Neil privately develop Ex-Man-1."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He has devoted roughly fifty years at 82 Eridani to building a smaller vessel to deploy AMI survey, relay, and blank-matrix stations while traveling.",
+      "description": "A Bob whose replicative drift gives him an unusually strong sense of duty."
+    },
+    {
+      "entity_id": "character:neil",
+      "current_state": "He and Herschel privately develop Ex-Man-1, a reconfigurable manny prototype; its present control is too coarse for a convincing skin."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:herschel",
+      "role": "lead",
+      "location_id": "location:hip-84051"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:neil",
+      "role": "other",
+      "location_id": "location:hip-84051"
+    }
+  ],
+  "mentions": [
+    "vessel:hulk-1",
+    "location:82-eridani",
+    "species:human",
+    "organization:united-federation-of-sentients",
+    "technology:ami",
+    "technology:surge-drive",
+    "technology:replicant-matrix",
+    "technology:manny",
+    "technology:mechanical-ants",
+    "technology:subspace-communications"
+  ]
+}
