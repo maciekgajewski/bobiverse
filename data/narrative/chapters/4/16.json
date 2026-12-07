@@ -10,7 +10,8 @@
       "name": "Vulcan Post-Life Arcology",
       "kind": "locale",
       "first_mentioned": "4.9",
-      "map_status": "unmapped",
+      "parent_location_id": "location:omicron2-eridani",
+      "parent_relation": "orbits",
       "description": "A community of human replicants based aboard a station orbiting in [[location:omicron2-eridani|Omicron² Eridani]], just inward of the system’s Oort cloud.",
       "state": "The arcology has about 200 members, most of them wealthy or prominent."
     },
@@ -72,7 +73,6 @@
     "location:vulcan",
     "technology:manny",
     "character:bob-replicant",
-    "location:omicron2-eridani",
     "technology:vr",
     "species:snarks",
     "technology:autofactory",

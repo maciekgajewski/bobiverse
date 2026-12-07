@@ -85,7 +85,7 @@
       "kind": "locale",
       "description": "[[character:bill]]'s dedicated [[location:epsilon-eridani]] workshop for the new system's manufacturing and research work.",
       "parent_location_id": "location:epsilon-eridani",
-      "parent_relation": "located_on",
+      "parent_relation": "orbits",
       "prominent": true,
       "colony_of": ["species:human"]
     },
