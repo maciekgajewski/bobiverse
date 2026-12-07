@@ -1,23 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   LOCATION_PARENT_TABLE,
-  PENDING_LOCATION_PARENT_MIGRATIONS,
   carriesOrbitalOrder,
   locationParentViolation,
 } from "../../src/narrative/location-parents";
 import {
   generateNarrativeWorld,
   prepareNarrativeCorpus,
-  preparedNarrativeChapters,
   validateNarrativeCorpus,
-  type NarrativeCorpus,
 } from "../../src/narrative/model";
-import { narrativeCorpus } from "../../src/narrative/runtime";
 import { createNarrativeFixtureCorpus } from "../fixtures/narrative";
 
 // The shared semantic location parent table (docs/data-model-definition.md)
-// with ADR-0041's orbiting locales. Fictional data except where a test names
-// the two real allowlisted rows.
+// with ADR-0041's orbiting locales. Fictional data only.
 
 const kinds = [
   "star_system",
@@ -108,7 +103,6 @@ describe("location parent table", () => {
               parent_relation: relation,
             },
             { id: "location:fixture-parent", kind: parent },
-            [],
           );
           const expected = allowed.has(`${parent}|${child}|${relation}`);
           expect(violation === null, `${parent} → ${child} ${relation}`).toBe(
@@ -132,7 +126,6 @@ describe("location parent table", () => {
           parent_relation: "orbits",
         },
         { id: "location:fixture-belt", kind: "asteroid_belt" },
-        [],
       ),
     ).toBe(
       "location:fixture-station (kind locale) cannot have parent location:fixture-belt (kind asteroid_belt) with parent_relation orbits: the location parent table has no asteroid_belt → locale row.",
@@ -145,7 +138,6 @@ describe("location parent table", () => {
           parent_relation: "located_on",
         },
         { id: "location:fixture-ring", kind: "locale" },
-        [],
       ),
     ).toBe(
       "location:fixture-town (kind locale) under location:fixture-ring (kind locale) must have parent_relation contained_in, not located_on.",
@@ -401,162 +393,5 @@ describe("location parent table in the corpus (ADR-0041)", () => {
     expect(() => validateNarrativeCorpus(corpus)).toThrow(
       "location:fixture-station (kind locale) cannot have parent location:fixture-body (kind asteroid_belt) with parent_relation located_on: the location parent table has no asteroid_belt → locale row.",
     );
-  });
-});
-
-describe("pending location parent migrations (temporary allowlist)", () => {
-  const bill = "location:bill-skunkworks";
-  const newholme = "location:newholme";
-  const epsilon = "location:epsilon-eridani";
-  const pavonis = "location:gamma-pavonis";
-
-  function corpusWithSystems(): NarrativeCorpus {
-    const corpus = createNarrativeFixtureCorpus();
-    corpus.knownAstronomyObjectIds = [
-      "sol",
-      "epsilon-eridani",
-      "gamma-pavonis",
-    ];
-    corpus.chapters[0]!.introducing = [
-      ...(corpus.chapters[0]!.introducing as unknown[]),
-      {
-        id: epsilon,
-        name: "Epsilon Eridani",
-        kind: "star_system",
-        astronomy_object_id: "epsilon-eridani",
-      },
-      {
-        id: pavonis,
-        name: "Gamma Pavonis",
-        kind: "star_system",
-        astronomy_object_id: "gamma-pavonis",
-      },
-      {
-        id: "location:fixture-mapped-system",
-        name: "Fixture Mapped System",
-        kind: "star_system",
-        astronomy_object_id: "sol",
-      },
-    ];
-    return corpus;
-  }
-  function plus(
-    corpus: NarrativeCorpus,
-    ...locations: Record<string, unknown>[]
-  ) {
-    corpus.chapters[0]!.introducing = [
-      ...(corpus.chapters[0]!.introducing as unknown[]),
-      ...locations,
-    ];
-    return corpus;
-  }
-
-  it("lists exactly the two known rows, each still a table violation", () => {
-    expect(
-      PENDING_LOCATION_PARENT_MIGRATIONS.map(
-        ({ id, parent_location_id, parent_relation }) => [
-          id,
-          parent_location_id,
-          parent_relation,
-        ],
-      ),
-    ).toEqual([
-      [bill, epsilon, "located_on"],
-      [newholme, pavonis, "contained_in"],
-    ]);
-    // Without the allowlist both rows break the table, so it hides real
-    // violations only for those two entities.
-    expect(
-      locationParentViolation(
-        { id: bill, kind: "locale", parent_relation: "located_on" },
-        { id: epsilon, kind: "star_system" },
-        [],
-      ),
-    ).not.toBeNull();
-    expect(
-      locationParentViolation(
-        { id: newholme, kind: "locale", parent_relation: "contained_in" },
-        { id: pavonis, kind: "star_system" },
-        [],
-      ),
-    ).not.toBeNull();
-  });
-
-  it("accepts the two rows exactly as they stand in the data", () => {
-    const corpus = plus(
-      corpusWithSystems(),
-      locale(bill, epsilon, "located_on"),
-      locale(newholme, pavonis, "contained_in"),
-    );
-    expect(() => validateNarrativeCorpus(corpus)).not.toThrow();
-  });
-
-  it("hides nothing else: other parent, relation, entity or kind still fail", () => {
-    const rejected: Array<[string, Record<string, unknown>[]]> = [
-      [
-        "same entity, other system",
-        [locale(bill, "location:fixture-mapped-system", "located_on")],
-      ],
-      ["same entity, other relation", [locale(bill, epsilon, "contained_in")]],
-      [
-        "same entity, orbit relation under another system",
-        [locale(newholme, epsilon, "contained_in")],
-      ],
-      [
-        "other entity, same parent and relation",
-        [locale("location:fixture-other", epsilon, "located_on")],
-      ],
-      [
-        "other entity under the other system",
-        [locale("location:fixture-other", pavonis, "contained_in")],
-      ],
-      [
-        "same id and parent but another kind",
-        [
-          {
-            id: bill,
-            name: "Bill",
-            kind: "planet",
-            parent_location_id: epsilon,
-            parent_relation: "located_on",
-          },
-        ],
-      ],
-    ];
-    for (const [label, locations] of rejected) {
-      const corpus = plus(corpusWithSystems(), ...locations);
-      expect(() => validateNarrativeCorpus(corpus), label).toThrow(
-        /parent_relation|cannot have parent|must have parent_relation/,
-      );
-    }
-  });
-
-  it("has no stale entry: each row still suppresses a real violation in the latest projection", () => {
-    // An introduction-only check would stay green if an update re-parented
-    // the row and left the allowlist entry dead. The latest-chapter
-    // projection is the effective parent and relation; those must still
-    // match the entry and still violate the table without the allowlist.
-    const corpus = narrativeCorpus!;
-    const last = preparedNarrativeChapters(corpus).at(-1);
-    expect(last?.chapter, "latest chapter").toBeTruthy();
-    const world = generateNarrativeWorld(corpus, String(last!.chapter));
-    const byId = new Map(world.entities.map((entity) => [entity.id, entity]));
-    expect(PENDING_LOCATION_PARENT_MIGRATIONS.length).toBeGreaterThan(0);
-    for (const entry of PENDING_LOCATION_PARENT_MIGRATIONS) {
-      const child = byId.get(entry.id);
-      const parent = byId.get(entry.parent_location_id);
-      expect(child, entry.id).toMatchObject({
-        kind: entry.kind,
-        parent_location_id: entry.parent_location_id,
-        parent_relation: entry.parent_relation,
-      });
-      expect(parent, entry.parent_location_id).toMatchObject({
-        kind: entry.parent_kind,
-      });
-      expect(
-        locationParentViolation(child!, parent!, []),
-        `${entry.id} should still violate the table`,
-      ).not.toBeNull();
-    }
   });
 });

@@ -53,13 +53,13 @@ authorized for landing or a deploy.
    `orbital_order`: none is allocated, none is retained, an authored value is
    rejected, and it does not count in the sibling sequence (planets and belts
    keep theirs). It still appears in its parent's `child_ids`.
-4. **Temporary allowlist.** Two existing rows break the table and are listed in
-   `PENDING_LOCATION_PARENT_MIGRATIONS`, each pinned to entity id, kind, exact
-   parent, parent kind and relation:
+4. **Temporary allowlist (removed).** Two existing rows broke the table and were
+   listed in `PENDING_LOCATION_PARENT_MIGRATIONS`:
    `location:bill-skunkworks` (1.17, `located_on` star system
    `location:epsilon-eridani`) and `location:newholme` (4.41, `contained_in` star
-   system `location:gamma-pavonis`). The Extractor re-parents both after BE-32;
-   that change deletes the list. A test fails if an entry goes stale.
+   system `location:gamma-pavonis`). The Extractor re-parented both in BE-33
+   (`7d69bb2`); a follow-up on `bob-20261207-drop-pending-parent-migrations`
+   deleted the list and its tests.
 5. **`other_parent_id`.** Optional on `character` and nullable on
    `character_update`. It requires `parent_id` (schema, and the effective value
    after each chapter), differs from it and from the character, resolves like
@@ -80,7 +80,8 @@ authorized for landing or a deploy.
 
 ## Scope
 
-- `src/narrative/location-parents.ts` (table, allowlist, `carriesOrbitalOrder`).
+- `src/narrative/location-parents.ts` (table, `carriesOrbitalOrder`; the
+  temporary allowlist has been removed).
 - `src/narrative/model.ts`: parent-table check, orbital-order exemption,
   `other_parent_id` in the schema-checked flow (identity map, reference
   resolution on introductions and updates, structural reference), the
@@ -169,11 +170,9 @@ the typecheck fix), Europe/Warsaw, 6 December 2026.
 
 ## Risks and unresolved decisions
 
-- Migration order: the Extractor's data change (after BE-32) must re-parent the
-  two allowlisted rows and delete `PENDING_LOCATION_PARENT_MIGRATIONS` together,
-  or the stale-entry test fails.
-- `other_parent_id` on Maleb and the 4.16 orbit are not in the data yet, so the
-  manual checklist below can only show them after those edits.
+None remaining. BE-33 (`7d69bb2`) migrated the two allowlisted rows, 4.16, and
+Maleb. The follow-up on `bob-20261207-drop-pending-parent-migrations` deleted
+`PENDING_LOCATION_PARENT_MIGRATIONS` and its tests.
 
 ## Manual test checklist (Maciej)
 
