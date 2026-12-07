@@ -105,3 +105,26 @@ export function carriesOrbitalOrder(
     location.kind !== "locale"
   );
 }
+
+/**
+ * Inspector row label for a location's `parent_relation`. The four documented
+ * relations (data-model parent table and ADR-0041) get their vocabulary as
+ * sentence-case labels: "Orbits", "Located on", "Contained in", and
+ * "Member of system". Any missing or unknown value falls back to "Parent",
+ * so a fixture or a defensive render never invents a relation the projection
+ * did not supply.
+ */
+export function locationParentRelationLabel(relation: unknown): string {
+  switch (relation) {
+    case "orbits":
+      return "Orbits";
+    case "located_on":
+      return "Located on";
+    case "contained_in":
+      return "Contained in";
+    case "member_of_system":
+      return "Member of system";
+    default:
+      return "Parent";
+  }
+}
