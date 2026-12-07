@@ -1,6 +1,6 @@
 # BOB-20261207-AZK3A1: show parent_relation on the location inspector
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-07
 
@@ -90,6 +90,35 @@ Fast checks: `python3 scripts/tasks.py check`, `format:check`, `lint`,
 `data:test`, `build`, `git diff --check`, and targeted Chromium e2e for
 `tests/e2e/location-parent-relation.spec.ts`. Then one full `npm run test:e2e`
 and `npm run test:e2e:csp`.
+
+
+## Validation results
+
+Run on this branch at `3e5df5f`, Europe/Warsaw, 7 December 2026.
+
+- `python3 scripts/tasks.py check`: 155 task files and 44 ADRs.
+- `format:check`: pass.
+- `lint`: 0 errors, 2 warnings (`react-refresh/only-export-components` in
+  `src/components/AboutDialog.tsx:67` and
+  `src/components/ChapterNumberingContext.tsx:27`). Both are pre-existing on
+  `4900f32`; this branch does not touch those files.
+- `npm run typecheck`: pass.
+- `npm test`: 1210 passed, 93 files.
+- `data:validate`: 502 reconciled systems and six pinned astronomy sources.
+- `narrative:validate`: zero state and 268 chapter source files; 221
+  candidates.
+- `data:test`: 259 passed.
+- `build`: pass.
+- `git diff --check`: clean.
+- Targeted Chromium e2e (`tests/e2e/location-parent-relation.spec.ts`):
+  4 passed (24.3 s).
+- Full 3-browser e2e (`npm run test:e2e`) on `3e5df5f`: 391 passed, 11
+  skipped (19.8 min). No failures and no flake reruns. Per browser, of 134
+  tests each: Chromium 130 passed, 4 skipped; Firefox 130 passed, 4 skipped;
+  WebKit 131 passed, 3 skipped. The 11 skips are the three Enter-system tests
+  (`ENABLE_ENTER_SYSTEM` is false) on all three browsers, plus the iPhone
+  Search-focus test skipped on Chromium and Firefox.
+- CSP (`npm run test:e2e:csp`): 3 passed (Chromium, Firefox, WebKit), 16.8 s.
 
 ## Documentation and generated artifacts
 
