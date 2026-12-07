@@ -28,6 +28,7 @@ import {
   disambiguatedEntityLabel,
   replicantLineLabel,
 } from "../narrative/entity-label";
+import { locationParentRelationLabel } from "../narrative/location-parents";
 import type {
   CharacterInspectorSectionState,
   NarrativeChapterSummary,
@@ -217,11 +218,13 @@ function EntityLink({
   entities,
   currentName,
   onSelect,
+  ariaLabel,
 }: {
   id: string;
   entities: ReadonlyMap<string, NarrativeEntity>;
   currentName: string;
   onSelect: (selection: SelectionIdentity) => void;
+  ariaLabel?: string;
 }) {
   const target = entities.get(id);
   if (!target) return null;
@@ -229,6 +232,7 @@ function EntityLink({
     <button
       type="button"
       className="link-button"
+      aria-label={ariaLabel}
       onClick={() => onSelect({ kind: "narrative", id })}
     >
       {disambiguatedEntityLabel(target, currentName)}
@@ -436,6 +440,17 @@ function NarrativeDetails({
         : " · chronologically unplaced"}
     </>
   ) : null;
+  const parentLocationId =
+    entity.entity_type === "location" &&
+    typeof entity.parent_location_id === "string"
+      ? entity.parent_location_id
+      : null;
+  const parentLocation = parentLocationId
+    ? entities.get(parentLocationId)
+    : undefined;
+  const parentRelationLabel = parentLocation
+    ? locationParentRelationLabel(entity.parent_relation)
+    : null;
   const relationship = (id: unknown) =>
     typeof id === "string" ? (
       <EntityLink
@@ -633,9 +648,15 @@ function NarrativeDetails({
           )}
           {entity.entity_type === "location" && (
             <>
-              {relationship(entity.parent_location_id) && (
-                <Detail label="Parent">
-                  {relationship(entity.parent_location_id)}
+              {parentLocation && parentRelationLabel && (
+                <Detail label={parentRelationLabel}>
+                  <EntityLink
+                    id={parentLocation.id}
+                    entities={entities}
+                    currentName={name}
+                    onSelect={onSelect}
+                    ariaLabel={`${parentRelationLabel}, location: ${disambiguatedEntityLabel(parentLocation, name)}`}
+                  />
                 </Detail>
               )}
               {relationship(entity.origin_location_id) && (

@@ -1265,7 +1265,9 @@ describe("object inspector", () => {
       />,
     );
     expect(
-      screen.getByRole("button", { name: "Epsilon Eridani (star system)" }),
+      screen.getByRole("button", {
+        name: "Parent, location: Epsilon Eridani (star system)",
+      }),
     ).toBeInTheDocument();
 
     rerender(
