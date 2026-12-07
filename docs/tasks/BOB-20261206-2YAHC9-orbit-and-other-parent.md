@@ -176,26 +176,27 @@ Maleb. The follow-up on `bob-20261207-drop-pending-parent-migrations` deleted
 
 ## Manual test checklist (Maciej)
 
-Use a build of this branch. The real data shows the new shapes only after the
-Extractor migrations; until then, steps 1 to 3 confirm nothing changed.
+Use a build of this branch. The BE-33 data migration is already in the
+corpus.
 
-1. Set **Read through** to Book 4, chapter 4.44 and open any character, for
-   example Garfield: **Lineage** is as before (no "Other parent" row).
-2. Open the Omicron² Eridani and Epsilon Eridani system cards: children and
-   breadcrumbs are as before.
-3. Open the map: no new marks and no change to the guided system view.
-4. After the migration, Maleb (Read through 4.20 or later): the Lineage card
-   lists Kal and his ancestors, then one **Other parent** row for Gina with no
-   arrow and none of her ancestors. Clicking it opens Gina.
-5. After the migration, Gina's Chronicle has "Child: Maleb" and Maleb's has both
-   "Child of Kal" and "Child of Gina". With Read through before 4.20, neither
-   shows.
-6. After the migration, with Read through before 4.16 the arcology does not
-   exist; from 4.16 it is listed under Omicron² Eridani, its breadcrumb shows
-   the system, and Steven Gilligan's last known system resolves to it. It draws
-   nothing on the map.
-7. Phone width (about 390×844): the Lineage card with an Other parent row fits
-   and the label does not wrap badly.
+1. Set **Read through** to Book 4, chapter 4.44 (or later). Open Garfield:
+   **Lineage** has no **Other parent** row (only Maleb has a second parent).
+2. Open Maleb: the Lineage card lists Kal and his ancestors, then one
+   **Other parent** row for Gina, with no arrow and none of her ancestors.
+   Clicking it opens Gina. This is visible from Read through 4.20.
+3. Gina's Chronicle has "Child: Maleb" and Maleb's has both "Child of Kal"
+   and "Child of Gina". With Read through before 4.20, neither shows.
+4. With Read through before 4.16 the Vulcan Post-Life Arcology does not
+   exist. From 4.16 it is a locale that orbits Omicron² Eridani (no
+   `orbital_order`), it is listed under that system, its breadcrumb shows
+   the system, and Steven Gilligan's last known system resolves to it. It
+   draws nothing on the map.
+5. From 1.17, Bill's skunkworks is a locale that orbits Epsilon Eridani.
+   From 4.41, Newholme is unmapped (no parent). Neither is allowlisted.
+6. The guided system view still draws nothing for a locale among orbital
+   siblings.
+7. Phone width (about 390×844): the Lineage card with an Other parent row
+   fits and the label does not wrap badly.
 
 ## Should-fixes after review
 
