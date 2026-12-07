@@ -2,11 +2,18 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ObjectInspector } from "../../src/components/ObjectInspector";
-import type { NarrativeBrowserItem } from "../../src/narrative/browser";
-import type {
-  NarrativeEntity,
-  NarrativeWorld,
+import {
+  buildNarrativeBrowserGroups,
+  type NarrativeBrowserItem,
+} from "../../src/narrative/browser";
+import {
+  chapterSoftCeiling,
+  generateNarrativeWorld,
+  prepareNarrativeCorpus,
+  type NarrativeEntity,
+  type NarrativeWorld,
 } from "../../src/narrative/model";
+import { createNarrativeFixtureCorpus } from "../fixtures/narrative";
 
 // Location inspector parent row: show parent_relation in place of "Parent".
 // Synthetic, fictional data.
@@ -136,5 +143,96 @@ describe("location inspector parent_relation label", () => {
         name: "Orbits, location: Fixture System",
       }),
     ).toBeInTheDocument();
+  });
+});
+
+describe("parent_relation follows the hard ceiling through a real projection", () => {
+  afterEach(cleanup);
+
+  const stationId = "location:fixture-station";
+
+  function projectedWorld(readThrough: string, selectedChapter: string) {
+    const corpus = createNarrativeFixtureCorpus();
+    const first = corpus.chapters[0] as Record<string, unknown>;
+    const introducing = [
+      ...((first.introducing as unknown[]) ?? []),
+      {
+        id: stationId,
+        name: "Fixture Station",
+        kind: "locale",
+        parent_location_id: "location:earth",
+        parent_relation: "orbits",
+      },
+    ];
+    first.introducing = introducing;
+    const second = corpus.chapters[1] as Record<string, unknown>;
+    const updates = [
+      ...((second.updates as unknown[]) ?? []),
+      {
+        entity_id: stationId,
+        parent_location_id: "location:venus",
+        parent_relation: "located_on",
+      },
+    ];
+    second.updates = updates;
+    const prepared = prepareNarrativeCorpus(corpus);
+    return generateNarrativeWorld(prepared, {
+      readThrough,
+      softCeiling: chapterSoftCeiling(prepared, selectedChapter),
+      chapter: selectedChapter,
+    });
+  }
+
+  function renderProjected(world: NarrativeWorld) {
+    const narrativeItem = buildNarrativeBrowserGroups(world, "chapter")
+      .flatMap((group) => group.items)
+      .find((candidate) => candidate.entity.id === stationId);
+    if (!narrativeItem) throw new Error("Fixture Station is not in the world");
+    render(
+      <ObjectInspector
+        selection={{ kind: "narrative", id: stationId }}
+        narrativeItem={narrativeItem}
+        world={world}
+        systems={[]}
+        assets={{ assets: [] }}
+        onSelect={vi.fn()}
+        onChapterSelect={vi.fn()}
+        readThroughChapter={world.view.chapter}
+      />,
+    );
+  }
+
+  function expectParentRow(label: string, parentName: string) {
+    expect(screen.getByText(label)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: `${label}, location: ${parentName}`,
+      }),
+    ).toHaveTextContent(parentName);
+  }
+
+  it("shows Orbits Earth at Read through 1.1", () => {
+    renderProjected(projectedWorld("1.1", "1.1"));
+    expectParentRow("Orbits", "Earth");
+    expect(screen.queryByText("Located on")).toBeNull();
+    expect(screen.queryByText("Venus")).toBeNull();
+  });
+
+  it("keeps Located on Venus at Read through 1.2 with chapter 1.1 selected", () => {
+    // parent_location_id and parent_relation are structural, so they follow
+    // the hard ceiling only (docs/design-principles.md §5.3: structural
+    // fields take the latest write read; ADR-0041; softCeilingProperties).
+    // Selecting chapter 1.1 only lowers the soft ceiling, not Read through.
+    renderProjected(projectedWorld("1.2", "1.1"));
+    expectParentRow("Located on", "Venus");
+    expect(screen.queryByText("Orbits")).toBeNull();
+    expect(screen.queryByText("Earth")).toBeNull();
+  });
+
+  it("shows Located on Venus at Read through 1.2 with the latest chapter selected", () => {
+    renderProjected(projectedWorld("1.2", "1.2"));
+    expectParentRow("Located on", "Venus");
+    expect(screen.queryByText("Orbits")).toBeNull();
+    expect(screen.queryByText("Earth")).toBeNull();
   });
 });

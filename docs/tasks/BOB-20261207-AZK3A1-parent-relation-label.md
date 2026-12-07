@@ -151,3 +151,32 @@ Use a build of this branch, or a later landing of it. No deploy is included.
    **Orbits Omicron2 Eridani**.
 6. Phone width (about 390×844): the longer labels (**Located on**,
    **Contained in**, **Member of system**) fit and do not wrap badly.
+
+## Should-fixes after review
+
+The reviewer approved `0bb125f` with should-fixes, applied before landing.
+`member_of_system` was accepted.
+
+1. `locationParentRelationLabel` now reads a
+   `satisfies Record<LocationParentRelation, string>` map, so a new documented
+   relation fails typecheck instead of falling back to "Parent". Missing or
+   unknown runtime values still fall back to "Parent".
+2. A projection-backed component test introduces a locale that orbits Earth
+   at 1.1 and becomes located on Venus at 1.2. At Read through 1.1 the card
+   shows "Orbits Earth". At Read through 1.2, with either chapter 1.1 or
+   chapter 1.2 selected, it shows "Located on Venus".
+   `docs/design-principles.md` §5.3 (and ADR-0041) treat `parent_location_id`
+   and `parent_relation` as structural fields: they take the latest write
+   read, not the soft ceiling. Selecting chapter 1.1 after reading 1.2 only
+   lowers the soft ceiling, so the label does not roll back to "Orbits Earth".
+
+Re-run of the fast checks after those fixes, Europe/Warsaw, 7 December 2026:
+
+- `python3 scripts/tasks.py check`: 155 task files and 44 ADRs.
+- `format:check`: pass.
+- `lint`: 0 errors, 2 pre-existing `react-refresh` warnings, unchanged.
+- `npm run typecheck`: pass.
+- `npm test`: 1213 passed, 93 files (three new projection-backed cases).
+- `data:validate`, `narrative:validate`, `data:test` (259), `build`, and
+  `git diff --check`: pass, same as at `3e5df5f`.
+
