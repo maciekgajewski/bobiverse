@@ -179,4 +179,3 @@ Re-run of the fast checks after those fixes, Europe/Warsaw, 7 December 2026:
 - `npm test`: 1213 passed, 93 files (three new projection-backed cases).
 - `data:validate`, `narrative:validate`, `data:test` (259), `build`, and
   `git diff --check`: pass, same as at `3e5df5f`.
-
