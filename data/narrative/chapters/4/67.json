@@ -1,0 +1,31 @@
+{
+  "chapter": "4.67",
+  "title": "67 - Coda",
+  "date": "2334-12",
+  "location_id": "location:misty-falls",
+  "summary": "Bob reaches Misty Falls with ANEC’s permission and uses its resident records to find Theresa Sykorski’s family. Belinda welcomes him, and he sees Theresa’s frailty and encounters two unnamed young badgers who have just become sentient. Bob tells Theresa that he intends to satisfy her wish to learn more about their worlds.",
+  "updates": [
+    {
+      "entity_id": "character:theresa",
+      "current_state": "Age has left her visibly frail, and Belinda supports her as she moves through the house."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:theresa",
+      "role": "other",
+      "location_id": "location:misty-falls"
+    },
+    {
+      "character_id": "character:hurricane-belinda",
+      "role": "other",
+      "location_id": "location:misty-falls"
+    }
+  ],
+  "mentions": ["character:anec", "character:archimedes", "species:snarks"]
+}

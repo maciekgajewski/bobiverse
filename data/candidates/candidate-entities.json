@@ -218,7 +218,7 @@
       "aliases": [],
       "id": "candidate:bawbes",
       "kind": "species",
-      "mentions": ["4.63"],
+      "mentions": ["4.63", "4.67"],
       "name": "BAWBES",
       "note": "4.63: Named alien people whose agreement with ANEC bears on Quinlan prospects (claim 028)",
       "promotion": null
@@ -279,7 +279,7 @@
       "promotion": null
     },
     {
-      "aliases": [],
+      "aliases": ["Bobmoot"],
       "id": "candidate:bob-moot",
       "kind": "event",
       "mentions": [
@@ -318,7 +318,8 @@
         "4.12",
         "4.20",
         "4.26",
-        "4.30"
+        "4.30",
+        "4.65"
       ],
       "name": "Bob-moot",
       "note": "2.32; 2.34; 2.39 VR/43 (004); 2.44 ball (012); 2.52 pub (020); 2.55 (034); 2.57 Others (035); 2.59 Claude; 2.63 due; 2.64 no plan; 2.66 grim; 2.70 weekly; 2.72 VR; 2.74; 2.77; 3.2: due (017)",
@@ -356,7 +357,9 @@
         "4.43",
         "4.45",
         "4.58",
-        "4.64"
+        "4.64",
+        "4.65",
+        "4.66"
       ],
       "name": "Bobiverse",
       "note": "4.26: Bill changes legacy access credentials throughout the named Bobiverse after reviewing attempted logins. (claim 013)",
@@ -1296,7 +1299,7 @@
       "aliases": [],
       "id": "candidate:matryoshka-brain",
       "kind": "technology",
-      "mentions": ["4.3", "4.5"],
+      "mentions": ["4.3", "4.5", "4.66"],
       "name": "Matryoshka Brain",
       "note": "4.3: Bill reports that a group of Bobs is trying to build one, reportedly around a gray dwarf (claim 029)",
       "promotion": null
@@ -1740,7 +1743,7 @@
       "aliases": [],
       "id": "candidate:perseus-transit",
       "kind": "location",
-      "mentions": ["4.30", "4.40"],
+      "mentions": ["4.30", "4.40", "4.66"],
       "name": "Perseus Transit",
       "note": "4.30: Region toward which Starfleet is dispersed; no distinct physical setting shown (claim 035)",
       "promotion": null
@@ -1779,6 +1782,15 @@
       "aliases": [],
       "mentions": ["4.51"],
       "note": "4.51: Named virtual dungeon setting for Bill’s game (claim 002)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:planet-1",
+      "kind": "location",
+      "mentions": ["4.66"],
+      "name": "Planet 1",
+      "note": "4.66: ANEC is dismantling Planet 1 for materials, removing its reported resource shortage. (claim 016)",
       "promotion": null
     },
     {
@@ -1830,6 +1842,15 @@
       "mentions": ["4.3", "4.16"],
       "name": "Prometheus expedition",
       "note": "4.3: Bob alludes to an earlier expedition while discussing Howard and Bridget’s survey work (claim 027)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:quiniverse",
+      "kind": "technology",
+      "mentions": ["4.65", "4.66"],
+      "name": "Quiniverse",
+      "note": "4.66: ANEC’s studies make the prospective Quiniverse possible after minor adaptations. (claim 017)",
       "promotion": null
     },
     {
@@ -1932,6 +1953,15 @@
       "aliases": [],
       "mentions": ["4.51"],
       "note": "4.51: Named participant in a reported game-equipment trade (claim 004)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:scattering",
+      "kind": "technology",
+      "mentions": ["4.66"],
+      "name": "scattering",
+      "note": "4.66: ANEC separates a group across the megastructure to prevent it continuing together. (claim 037)",
       "promotion": null
     },
     {
@@ -2310,7 +2340,7 @@
       "aliases": [],
       "id": "candidate:virt",
       "kind": "location",
-      "mentions": ["4.58", "4.62", "4.64"],
+      "mentions": ["4.58", "4.62", "4.64", "4.66"],
       "name": "Virt",
       "note": "4.58: Named realm Lenny says Starfleet aims to protect while isolating itself from biological society. (claim 033)",
       "promotion": null

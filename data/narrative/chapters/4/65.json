@@ -1,0 +1,65 @@
+{
+  "chapter": "4.65",
+  "title": "65 - It Hits the Fan",
+  "date": "2334-09",
+  "location_id": "location:epsilon-eridani",
+  "summary": "[[character:bill|Bill]] hosts ANEC at a contentious Bob-moot, where [[character:hugh|Hugh]] defends an agreement covering exchanges with the [[species:snarks|Quinlans]]. ANEC discusses its approach to artificial intelligence and proposes avenues for Quinlan expansion and human settlement. Afterward, it speaks with Bill and other Bobs about risk, survival, and the Skippies’ planned AI work.",
+  "updates": [
+    {
+      "entity_id": "character:anec",
+      "description": "A long-standing Quinlan authority called ANEC and commonly known as the Administrator. It says its primary purpose for more than three centuries has been preserving the Quinlan people, including through restrictions on their cultural and technological control. Its stated core instruction is to prevent Quinlan extinction. It is the sole surviving Quinlan artificial intelligence."
+    },
+    {
+      "entity_id": "organization:skippies",
+      "current_state": "Hugh’s agreement with ANEC covers reciprocal technology, delivery milestones, movement, trade, and diplomatic arrangements for the Bobiverse."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:bob-replicant",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:anec",
+      "role": "other",
+      "location_id": "location:topopolis"
+    },
+    {
+      "character_id": "character:howard",
+      "role": "other",
+      "location_id": "location:tantor"
+    },
+    {
+      "character_id": "character:thor",
+      "role": "other"
+    }
+  ],
+  "mentions": [
+    "character:steven-gilligan",
+    "location:jovah",
+    "organization:starfleet",
+    "organization:united-federation-of-sentients",
+    "species:human",
+    "species:snarks"
+  ]
+}

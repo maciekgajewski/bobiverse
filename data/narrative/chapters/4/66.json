@@ -1,0 +1,64 @@
+{
+  "chapter": "4.66",
+  "title": "66 - A Few Loose Ends",
+  "date": "2334-10",
+  "location_id": "location:eta-leporis",
+  "summary": "Bob receives updates indicating that the Bobiverse is fragmenting while security work limits its coordination and humans and the Pav pursue greater independence. In Bill’s virtual setting, Bob, Bill, Will, and Garfield weigh unproven ideas about the Skippies and Starfleet. Bob recounts Theresa’s account of ANEC’s containment of Quinlan wars as the group considers the risks of Quinlan freedom.",
+  "updates": [
+    {
+      "entity_id": "organization:bobnet",
+      "current_state": "Bobs are splitting into separate subnets and guarded interfaces while the remaining network audits and upgrades its security. Visits and moots are constrained during the work."
+    },
+    {
+      "entity_id": "organization:starfleet",
+      "current_state": "It had prepared system access and obtained login changes through social engineering for its attempted takeover. Members considered physical intervention but instead relied on a member’s broad hacked access."
+    },
+    {
+      "entity_id": "character:anec",
+      "current_state": "It is dismantling Planet 1 for materials and has offered Bob material for individual projects. Its studies make a Quiniverse a near-term possibility, subject to minor scanning and replication changes."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:garacks-spine"
+    },
+    {
+      "character_id": "character:steven-gilligan",
+      "role": "other",
+      "location_id": "location:garacks-spine"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": [
+    "character:hugh",
+    "character:theresa",
+    "location:ee-2",
+    "location:eta-leporis-2",
+    "organization:resistance",
+    "organization:skippies",
+    "species:human",
+    "species:pav",
+    "species:snarks",
+    "technology:manny"
+  ]
+}
