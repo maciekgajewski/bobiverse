@@ -1,0 +1,39 @@
+{
+  "chapter": "4.61",
+  "title": "61 - We’ve Arrived",
+  "date": "2334-09",
+  "location_id": "location:arcadia-river",
+  "summary": "Bob and Hugh take Bender’s matrix along the Arcadia River toward a transit station. In Garack’s Spine, masked Quinlans launch a fog-assisted ambush. Hugh remains with the attackers after being hit, while Bob gets free and runs toward the hills with the matrix.",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "His remote manny slips free of an ambush in Garack’s Spine and heads toward the hills with Bender’s matrix, while Hugh remains to confront the attackers."
+    },
+    {
+      "entity_id": "character:hugh",
+      "current_state": "His remote manny is hit during an ambush in Garack’s Spine and stays with the attackers as Bob flees with Bender’s matrix."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "His deactivated matrix is in Bob’s backpack as Bob flees toward the hills after an ambush."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    }
+  ],
+  "mentions": [
+    "location:garacks-spine",
+    "location:topopolis",
+    "species:snarks",
+    "technology:manny"
+  ]
+}

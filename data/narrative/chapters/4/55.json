@@ -1,0 +1,41 @@
+{
+  "chapter": "4.55",
+  "title": "55 - Earth Abides",
+  "date": "2334-09",
+  "location_id": "location:epsilon-eridani",
+  "summary": "Bill meets Charles in virtual reality after assessing the damage from Starfleet’s attack. Their discussion of scattered descendants and social drift leaves Bill mourning a lost shared purpose. Charles reports that work to restore Earth has begun reversing the ice age and preserving biological material for a future renewal.",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He is assessing damage from Starfleet’s attack and voices disappointment at the broader loss of cooperation."
+    },
+    {
+      "entity_id": "character:charles",
+      "current_state": "He reports that Earth’s ice age has been halted and that biological samples are being recovered for its eventual renewal."
+    },
+    {
+      "entity_id": "location:earth",
+      "state": "Climate intervention has begun reversing glaciation; the team is limiting additional warming and expects temperate conditions in roughly a century."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:charles",
+      "role": "other",
+      "location_id": "location:sol"
+    }
+  ],
+  "mentions": [
+    "character:robert-johansson",
+    "organization:starfleet",
+    "organization:united-federation-of-sentients",
+    "species:human",
+    "species:others",
+    "technology:vr"
+  ]
+}

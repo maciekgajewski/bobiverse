@@ -1,0 +1,60 @@
+{
+  "chapter": "4.57",
+  "title": "57 - The Road to Garack’s Spine",
+  "date": "2334-09",
+  "location_id": "location:nirvana-river",
+  "summary": "Bob and Hugh move Bender covertly along the Nirvana River. Bridget identifies the animal Bob calls His Badgerness as a young, pre-sentient Quinlan. Bob learns that Will has left 82 Eridani and plans to hand off Valhalla work. When four boats pursue them, Bob diverts attention, disables a surveillance device, and hides the transport case while Hugh stays concealed with Bender.",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "His remote manny uses the transport case as a decoy against four pursuing boats, disables a surveillance device, and buries the case before returning to the river."
+    },
+    {
+      "entity_id": "character:hugh",
+      "current_state": "He hides under a catamaran with Bender after helping Bob use the floating transport case to evade pursuit."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "His deactivated matrix is being moved covertly by Hugh, who is hidden beneath a catamaran after Bob buries the transport case ashore."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He has left 82 Eridani in a mini-Bellerophon. He plans to leave Valhalla’s terraforming work to the Asgard government and continue traveling after an unspecified activity with Herschel and Neil."
+    },
+    {
+      "entity_id": "character:bridget",
+      "current_state": "She assesses Bob’s animal as a pre-sentient young Quinlan and suspects that it may have missed necessary early language exposure."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other"
+    }
+  ],
+  "mentions": [
+    "character:herschel",
+    "character:neil",
+    "location:82-eridani",
+    "location:82-eridani-2-moon-02",
+    "location:arcadia-river",
+    "location:garacks-spine",
+    "organization:resistance",
+    "species:snarks",
+    "technology:fleas",
+    "technology:manny",
+    "technology:spider",
+    "technology:subspace-communications",
+    "technology:vr"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "chapter": "4.58",
+  "title": "58 - Negotiations",
+  "date": "2334-09",
+  "location_id": "location:epsilon-eridani",
+  "summary": "Bill takes a firewalled video call from Lenny to hear Starfleet's terms for ending the conflict. Lenny presents isolation from biological society and protection of Virt as the faction's purpose, but will not explain the feared danger or its earlier strategy. The exchange ends without agreement, leaving Bill to suspect that something beyond ordinary replicative drift changed Lenny's group.",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "The failed exchange with Lenny leaves him suspecting a cause beyond replicative drift for Lenny's faction."
+    },
+    {
+      "entity_id": "character:lenny",
+      "current_state": "He presents separation from biological society and Virt as Starfleet's intended outcome while withholding the threats he says justify it."
+    },
+    {
+      "entity_id": "organization:starfleet",
+      "current_state": "Lenny seeks terms while saying the faction's purpose is isolation from biological society, not control of star systems. The negotiation ends with the conflict still unresolved."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:lenny",
+      "role": "other"
+    }
+  ],
+  "mentions": ["species:human", "technology:guppi-interface"]
+}

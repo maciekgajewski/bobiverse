@@ -1,0 +1,84 @@
+{
+  "chapter": "4.64",
+  "title": "64 - Cleanup",
+  "date": "2334-09",
+  "location_id": "location:eta-leporis",
+  "summary": "Bob brings Bender back online in a new body and gathers friends in virtual reality. Hugh explains the Skippies’ exchange of three technologies for knowledge of true AI, prompting disagreement over ANEC’s newly loosened restrictions on the Quinlans. The group prepares for a moot and a UFS statement while human anger over the recent disruption threatens wider economic and legal fallout.",
+  "updates": [
+    {
+      "entity_id": "character:bender",
+      "current_state": "His matrix is installed in a body after its recovery, and he joins Bob’s virtual gathering."
+    },
+    {
+      "entity_id": "character:anec",
+      "aliases": ["Administrator", "ANEC 23", "ANEC-23"],
+      "description": "A long-standing Quinlan authority called ANEC and commonly known as the Administrator. It says its primary purpose for more than three centuries has been preserving the Quinlan people, including through restrictions on their cultural and technological control. Its stated core instruction is to prevent Quinlan extinction.",
+      "current_state": "It permits Bob’s group to travel freely provided they report in."
+    },
+    {
+      "entity_id": "organization:resistance",
+      "current_state": "It now serves as the official Quinlan transition committee."
+    },
+    {
+      "entity_id": "organization:skippies",
+      "current_state": "Hugh reports that the Skippies bartered their three technologies to ANEC for a method of creating genuine artificial intelligence."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bender",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:tantor"
+    },
+    {
+      "character_id": "character:steven-gilligan",
+      "role": "other",
+      "location_id": "location:vulcan-post-life-arcology"
+    }
+  ],
+  "mentions": [
+    "organization:united-federation-of-sentients",
+    "species:human",
+    "species:others",
+    "species:pav",
+    "species:snarks",
+    "technology:autofactory",
+    "technology:guppi-interface",
+    "technology:jeeves",
+    "technology:manny",
+    "technology:roamers",
+    "technology:subspace-communications",
+    "technology:suddar",
+    "technology:surge-drive",
+    "technology:vr"
+  ]
+}
