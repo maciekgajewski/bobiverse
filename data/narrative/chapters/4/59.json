@@ -1,0 +1,42 @@
+{
+  "chapter": "4.59",
+  "title": "59 - Crossover",
+  "date": "2334-09",
+  "location_id": "location:nirvana-river",
+  "summary": "Bob and Hugh covertly move Bender’s matrix through the Garack segment. After getting supplies in a watched town and testing their waterproofed carrier, they evade a river blockade by hiking around a guard post and crossing the Scrubber. Drained by the journey in their mannies, they establish a concealed camp and return to VR.",
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "His remote manny and Hugh’s avoid the Crew blockade by going around a guard post and crossing the Scrubber. They establish a concealed camp and return to VR."
+    },
+    {
+      "entity_id": "character:hugh",
+      "current_state": "His remote manny crosses the Scrubber with Bob. Afterward, they leave their wet mannies at a concealed camp and return to VR."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "His deactivated matrix is in the pair’s waterproofed backpack as they travel beyond the Crew blockade."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    }
+  ],
+  "mentions": [
+    "location:arcadia-river",
+    "location:garacks-spine",
+    "organization:resistance",
+    "species:snarks",
+    "technology:manny",
+    "technology:spider",
+    "technology:vr"
+  ]
+}

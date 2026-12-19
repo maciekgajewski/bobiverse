@@ -11,8 +11,17 @@
     },
     {
       "aliases": [],
+      "id": "candidate:ackrels",
+      "kind": "species",
+      "mentions": ["4.56"],
+      "name": "ackrels",
+      "note": "4.56: Local winged creatures Ralph watches inspecting docked cargo alongside firls.",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:administrator",
-      "kind": "technology",
+      "kind": "character",
       "mentions": [
         "4.21",
         "4.22",
@@ -31,11 +40,17 @@
         "4.48",
         "4.50",
         "4.52",
-        "4.54"
+        "4.54",
+        "4.56",
+        "4.57",
+        "4.61"
       ],
       "name": "Administrator",
       "note": "4.21: Authority said to punish breaches of the Limits; its nature is not established (claim 021)",
-      "promotion": null
+      "promotion": {
+        "chapter": "4.63",
+        "entity_id": "character:anec"
+      }
     },
     {
       "aliases": [],
@@ -138,6 +153,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:asgard-government",
+      "kind": "organization",
+      "mentions": ["4.57"],
+      "name": "Asgard government",
+      "note": "4.57: Will says Asgard’s government could assume Valhalla’s terraforming work. (claim 017)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:axler",
       "kind": "character",
       "mentions": ["2.11", "2.19"],
@@ -192,6 +216,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:bawbes",
+      "kind": "species",
+      "mentions": ["4.63"],
+      "name": "BAWBES",
+      "note": "4.63: Named alien people whose agreement with ANEC bears on Quinlan prospects (claim 028)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:beatrice",
       "kind": "character",
       "mentions": ["3.54"],
@@ -212,7 +245,17 @@
       "aliases": [],
       "id": "candidate:benders-matrix",
       "kind": "technology",
-      "mentions": ["4.46", "4.48", "4.52", "4.54"],
+      "mentions": [
+        "4.46",
+        "4.48",
+        "4.52",
+        "4.54",
+        "4.57",
+        "4.59",
+        "4.61",
+        "4.63",
+        "4.64"
+      ],
       "name": "Bender’s matrix",
       "note": "4.46: The physical hardware containing Bender, which Bob removes from the complex.",
       "promotion": null
@@ -311,7 +354,9 @@
         "4.33",
         "4.38",
         "4.43",
-        "4.45"
+        "4.45",
+        "4.58",
+        "4.64"
       ],
       "name": "Bobiverse",
       "note": "4.26: Bill changes legacy access credentials throughout the named Bobiverse after reviewing attempted logins. (claim 013)",
@@ -414,7 +459,16 @@
       "aliases": [],
       "id": "candidate:casimir-power-core",
       "kind": "technology",
-      "mentions": ["3.51", "3.60", "3.64", "3.69", "4.3", "4.11", "4.24"],
+      "mentions": [
+        "3.51",
+        "3.60",
+        "3.64",
+        "3.69",
+        "4.3",
+        "4.11",
+        "4.24",
+        "4.56"
+      ],
       "name": "Casimir power core",
       "note": "3.51: Bill schedules a report from Garfield on the Casimir power core (claim 007)",
       "promotion": null
@@ -467,7 +521,10 @@
         "4.44",
         "4.46",
         "4.48",
-        "4.54"
+        "4.54",
+        "4.56",
+        "4.59",
+        "4.63"
       ],
       "name": "Crew",
       "note": "4.25: Administration staff are generally called Crew; their status and residence are unclear. (claim 029)",
@@ -601,6 +658,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:earth-rehabilitation-project",
+      "kind": "organization",
+      "mentions": ["4.55"],
+      "name": "Earth Rehabilitation Project",
+      "note": "4.55: Project has halted Earth's ice age and begun glacial retreat (claim 018)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:east-point",
       "kind": "location",
       "mentions": ["4.46"],
@@ -700,12 +766,24 @@
     },
     {
       "aliases": [],
+      "id": "candidate:firls",
+      "kind": "species",
+      "mentions": ["4.56"],
+      "name": "firls",
+      "note": "4.56: Local winged creatures Ralph watches inspecting docked cargo.",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:fleas",
       "kind": "technology",
       "mentions": ["4.25", "4.37", "4.48"],
       "name": "Fleas",
       "note": "4.25: Small cutting devices used to sever a latch during the group’s escape. (claim 021)",
-      "promotion": null
+      "promotion": {
+        "chapter": "4.56",
+        "entity_id": "technology:fleas"
+      }
     },
     {
       "aliases": [],
@@ -799,6 +877,15 @@
         "chapter": "4.9",
         "entity_id": "character:gandalf"
       }
+    },
+    {
+      "aliases": [],
+      "id": "candidate:garack-segment",
+      "kind": "location",
+      "mentions": ["4.59"],
+      "name": "Garack segment",
+      "note": "4.59: Named segment where Bob and Hugh travel; no independent setting detail is given. (claim 005)",
+      "promotion": null
     },
     {
       "id": "candidate:gargh",
@@ -988,6 +1075,24 @@
     },
     {
       "aliases": [],
+      "id": "candidate:high-ridge",
+      "kind": "location",
+      "mentions": ["4.56"],
+      "name": "High Ridge",
+      "note": "4.56: Named river stop for Clipper’s downstream postal deliveries. (claim 015)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:his-badgerness",
+      "kind": "character",
+      "mentions": ["4.57", "4.59"],
+      "name": "His Badgerness",
+      "note": "4.57: Bob’s nickname for a pre-sentient Quinlan juvenile that travels with him.",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:homo-sideria",
       "kind": "species",
       "mentions": ["3.73", "3.76"],
@@ -1015,6 +1120,15 @@
         "chapter": "2.69",
         "entity_id": "character:howard-brodeur"
       }
+    },
+    {
+      "aliases": [],
+      "id": "candidate:howns",
+      "kind": "species",
+      "mentions": ["4.61", "4.63"],
+      "name": "howns",
+      "note": "4.61: Local Quinlan animals heard at night and later used to pull a wagon.",
+      "promotion": null
     },
     {
       "aliases": [],
@@ -1137,7 +1251,7 @@
       "aliases": [],
       "id": "candidate:little-creek",
       "kind": "location",
-      "mentions": ["4.54"],
+      "mentions": ["4.54", "4.56"],
       "name": "Little Creek",
       "note": "4.54: A named destination on the label Bob uses for the decoy shipment.",
       "promotion": null
@@ -1420,11 +1534,29 @@
     },
     {
       "aliases": [],
+      "id": "candidate:norm",
+      "kind": "character",
+      "mentions": ["4.63"],
+      "name": "Norm",
+      "note": "4.63: Person who identifies himself after Bob is confined (claim 022)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:oaken-bale",
       "kind": "location",
       "mentions": ["4.42"],
       "name": "Oaken Bale",
       "note": "4.42: Expensive dockside apartments where Bob rents lodging to observe the docks (claims 011-013)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:officer-friendly",
+      "kind": "character",
+      "mentions": ["4.61"],
+      "name": "Officer Friendly",
+      "note": "4.61: Off-screen officer Bob hopes to avoid during the nighttime journey. (claim 040)",
       "promotion": null
     },
     {
@@ -1500,7 +1632,7 @@
       "aliases": [],
       "id": "candidate:others-war",
       "kind": "event",
-      "mentions": ["4.9"],
+      "mentions": ["4.9", "4.55"],
       "name": "Others war",
       "note": "4.9: Hugh offers trauma from the conflict as one possible explanation for Starfleet’s stance (claim 013)",
       "promotion": null
@@ -1804,6 +1936,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:scrubber",
+      "kind": "location",
+      "mentions": ["4.59"],
+      "name": "Scrubber",
+      "note": "4.59: Local name for the transfer tributary Bob and Hugh use to bypass a blockade. (claim 024)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:senator-macintosh",
       "kind": "character",
       "mentions": ["4.53"],
@@ -1870,6 +2011,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:skippyland",
+      "kind": "location",
+      "mentions": ["4.64"],
+      "name": "Skippyland",
+      "note": "4.64: Named Skippie-related location mentioned without enough detail for a record. (claim 021)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:somatic-regeneration-from-genetic-material",
       "kind": "technology",
       "mentions": ["3.45"],
@@ -1902,7 +2052,10 @@
       "mentions": ["4.48", "4.50", "4.52"],
       "name": "spider",
       "note": "4.48: A device Bob leaves to monitor his hotel room. (claim 025)",
-      "promotion": null
+      "promotion": {
+        "chapter": "4.56",
+        "entity_id": "technology:spider"
+      }
     },
     {
       "aliases": [],
@@ -1975,6 +2128,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:svalbard-library",
+      "kind": "location",
+      "mentions": ["4.55"],
+      "name": "Svalbard library",
+      "note": "4.55: Library supports the reported biological-sample collection, with holdings only partly specified (claim 023)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:tau-ceti",
       "kind": "location",
       "mentions": ["2.15"],
@@ -1993,6 +2155,15 @@
     },
     {
       "aliases": [],
+      "id": "candidate:tensor-field-printers",
+      "kind": "technology",
+      "mentions": ["4.55"],
+      "name": "tensor field printers",
+      "note": "4.55: Proposed future printers may create living cells after their development is complete (claim 032)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
       "id": "candidate:the-shaded-green",
       "kind": "location",
       "mentions": ["2.35"],
@@ -2007,6 +2178,15 @@
       "mentions": ["4.42"],
       "name": "Theodore",
       "note": "4.42: Library worker in Bob’s cover story; the claimed family tie is unverified (claim 015)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:three-circles",
+      "kind": "location",
+      "mentions": ["4.56"],
+      "name": "Three Circles",
+      "note": "4.56: Postal address for Bender’s crate aboard Clipper. (claim 005)",
       "promotion": null
     },
     {
@@ -2055,7 +2235,7 @@
       "aliases": [],
       "id": "candidate:true-ai",
       "kind": "technology",
-      "mentions": ["4.39"],
+      "mentions": ["4.39", "4.64"],
       "name": "true AI",
       "note": "4.39: Bobs are developing this proposed AI to investigate questions of identity and transfer. (claim 028)",
       "promotion": null
@@ -2124,6 +2304,15 @@
       "mentions": ["4.48"],
       "name": "Vinny",
       "note": "4.48: A carpenter who can make a custom funerary box for Bob. (claim 029)",
+      "promotion": null
+    },
+    {
+      "aliases": [],
+      "id": "candidate:virt",
+      "kind": "location",
+      "mentions": ["4.58", "4.62", "4.64"],
+      "name": "Virt",
+      "note": "4.58: Named realm Lenny says Starfleet aims to protect while isolating itself from biological society. (claim 033)",
       "promotion": null
     },
     {

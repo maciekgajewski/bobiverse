@@ -1,0 +1,70 @@
+{
+  "chapter": "4.63",
+  "title": "63 - Dodging",
+  "date": "2334-09",
+  "location_id": "location:garacks-spine",
+  "summary": "Bob evades Quinlan pursuers near Garack’s Spine but is captured after they seize Bender’s matrix. The Crew brings him to a mountain complex, where ANEC questions him in parallel with Hugh. After accepting Hugh’s undisclosed proposal, ANEC returns Bender, ends its restrictions on Quinlan society, and releases both Bobs to return to Virt.",
+  "introducing": [
+    {
+      "id": "character:anec",
+      "name": "ANEC",
+      "aliases": ["Administrator", "ANEC 23"],
+      "first_mentioned": "4.21",
+      "description": "A long-standing Quinlan authority called ANEC and commonly known as the Administrator. It says its primary purpose for more than three centuries has been preserving the Quinlan people, including through restrictions on their cultural and technological control.",
+      "current_state": "It announces that it will end its restrictive control and begin opening formerly barred areas of [[location:topopolis|Heaven’s River]] as redundancy permits."
+    },
+    {
+      "id": "event:end-of-administrator-control",
+      "name": "End of the Administrator’s control",
+      "date": "2334-09",
+      "location_id": "location:topopolis",
+      "participant_ids": ["character:anec"],
+      "description": "ANEC announces the end of its long-standing restrictions on Quinlan society. It says it will stop scatterings, withdraw enforcement, and progressively open barred areas of Heaven’s River as redundant locations become available."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "current_state": "His remote manny is released after ANEC accepts Hugh’s undisclosed proposal. Bob regains Bender’s matrix and returns to Virt with Hugh."
+    },
+    {
+      "entity_id": "character:hugh",
+      "current_state": "His remote manny is released after ANEC accepts his undisclosed proposal. He returns to Virt with Bob and Bender’s matrix."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "His deactivated matrix is returned to Bob with a replacement backpack after ANEC releases Bob and Hugh."
+    },
+    {
+      "entity_id": "location:topopolis",
+      "state": "ANEC publicly announces the end of its restrictive rule over Quinlan society. It says it will stop scatterings, remove enforcement, and phase in access to previously barred areas as redundancy grows."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:anec",
+      "role": "other",
+      "location_id": "location:topopolis"
+    }
+  ],
+  "mentions": [
+    "character:bill",
+    "character:gandalf",
+    "organization:resistance",
+    "organization:starfleet",
+    "species:snarks",
+    "technology:manny",
+    "technology:spin-transfer",
+    "technology:vr"
+  ]
+}

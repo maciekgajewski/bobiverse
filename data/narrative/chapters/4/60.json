@@ -1,0 +1,47 @@
+{
+  "chapter": "4.60",
+  "title": "60 - Winding Down",
+  "summary": "Bill reviews the widening divide between humanity and the Bobs after communications and manufacturing assets are lost or reclaimed. Will and Oliver plan to preempt a human expansion drive around New Pav with defensive Bob claims that might later go to the Pav, while Bill expects the rift and rebuilding to persist.",
+  "date": "2334-09",
+  "location_id": "location:epsilon-eridani",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He privately pursues a possible explanation for Lenny's faction and believes his research has produced preliminary clues."
+    },
+    {
+      "entity_id": "character:riker",
+      "current_state": "He and Oliver plan to lead an effort to claim systems near New Pav ahead of human expeditions, with possible transfer of the claims to the Pav."
+    },
+    {
+      "entity_id": "character:oliver",
+      "current_state": "He and Will plan to lead an effort to claim systems near New Pav ahead of human expeditions, with possible transfer of the claims to the Pav."
+    },
+    {
+      "entity_id": "organization:starfleet",
+      "current_state": "Other Bobs are taking down hardware to remove it from their systems, and all communications stations are separated from BobNet."
+    },
+    {
+      "entity_id": "organization:united-federation-of-sentients",
+      "current_state": "Its council approves human efforts to claim systems near New Pav, treating the nearby systems as abandoned."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other"
+    }
+  ],
+  "mentions": [
+    "location:hip-84051-2",
+    "organization:bobnet",
+    "species:human",
+    "species:pav",
+    "technology:autofactory"
+  ]
+}

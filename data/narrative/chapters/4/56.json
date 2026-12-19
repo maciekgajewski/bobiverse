@@ -1,0 +1,69 @@
+{
+  "chapter": "4.56",
+  "title": "56 - Another Close Call",
+  "date": "2334-09",
+  "location_id": "location:six-hills",
+  "summary": "Bob’s remote manny escapes custody at Six Hills, reaches Clipper, and recovers Bender’s parcel. He takes it ashore before authorities can search the vessel. A badger disrupts Quinlan searchers at the deadfall where Bob hides. Hugh helps make the crate watertight so it can be floated downriver after dark.",
+  "introducing": [
+    {
+      "id": "technology:fleas",
+      "name": "Fleas",
+      "first_mentioned": "4.25",
+      "description": "Fleas are miniature robotic tools that inspect structures and cut material with plasma."
+    },
+    {
+      "id": "technology:spider",
+      "name": "spider",
+      "first_mentioned": "4.48",
+      "description": "A spider is a small mobile reconnaissance device that can examine cargo, receive radio telemetry, and retrieve debris."
+    }
+  ],
+  "updates": [
+    {
+      "entity_id": "character:bob-replicant",
+      "aliases": ["Bob-1", "bawbe", "Robert", "Enoki Funguy", "Enoki", "Wyatt"],
+      "current_state": "His remote manny escapes Six Hills with Bender’s matrix. With Hugh’s help, he waterproofs the crate and plans to float it downriver at night."
+    },
+    {
+      "entity_id": "character:bender",
+      "current_state": "His deactivated matrix is sealed in a waterproofed crate after Bob escapes Six Hills; Bob and Hugh plan a nighttime river journey."
+    },
+    {
+      "entity_id": "character:hugh",
+      "current_state": "His remote manny reaches Bob’s hiding place and helps waterproof Bender’s crate for a nighttime river journey."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bob-replicant",
+      "role": "lead",
+      "location_id": "location:eta-leporis"
+    },
+    {
+      "character_id": "character:ralph-clipper",
+      "role": "other",
+      "location_id": "location:topopolis"
+    },
+    {
+      "character_id": "character:bill",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:riker",
+      "role": "other",
+      "location_id": "location:82-eridani-2-moon-02"
+    },
+    {
+      "character_id": "character:bridget",
+      "role": "other",
+      "location_id": "location:tantor"
+    },
+    {
+      "character_id": "character:hugh",
+      "role": "other",
+      "location_id": "location:eta-leporis"
+    }
+  ],
+  "mentions": ["species:snarks", "technology:suddar"]
+}

@@ -1,0 +1,38 @@
+{
+  "chapter": "4.62",
+  "title": "62 - Claiming Victory",
+  "date": "2334-09",
+  "location_id": "location:epsilon-eridani",
+  "summary": "Bill convenes a virtual meeting for Starfleet's representatives after their conflict with the other Bobs. Lenny says the faction will release what it still controls, sever shared arrangements, and establish separate infrastructure and territory. Bill rejects Starfleet's claim of success; the representatives leave without revisiting an earlier private matter, and he remains uncertain how to respond.",
+  "updates": [
+    {
+      "entity_id": "character:bill",
+      "current_state": "He hears Starfleet's terms for releasing controlled assets and separating its network, backups, and territory from other Bobs. He rejects its claim of victory and remains uncertain how to respond."
+    },
+    {
+      "entity_id": "character:lenny",
+      "current_state": "He announces Starfleet's plan to release controlled assets while ending shared arrangements with other Bobs and establishing separate infrastructure and territory. He does not revisit the private issue Bill raises."
+    },
+    {
+      "entity_id": "organization:starfleet",
+      "current_state": "It plans to release remaining controlled assets while ending shared arrangements with other Bobs, creating separate network and backup capacity, and providing a map of its territory."
+    }
+  ],
+  "appearances": [
+    {
+      "character_id": "character:bill",
+      "role": "lead",
+      "location_id": "location:epsilon-eridani"
+    },
+    {
+      "character_id": "character:lenny",
+      "role": "other"
+    },
+    {
+      "character_id": "character:garfield",
+      "role": "other",
+      "location_id": "location:epsilon-eridani"
+    }
+  ],
+  "mentions": ["organization:bobnet"]
+}
