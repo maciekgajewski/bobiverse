@@ -1,6 +1,6 @@
 # BOB-20261221-6E1ERC: release v0.9.2 (Books 3 and 4)
 
-Status: Ready
+Status: Done
 Phase: 5 (publication readiness)
 Last updated: 2026-12-21
 
@@ -49,3 +49,7 @@ This task file and `src/release-notes.ts`.
 ## Risks and unresolved decisions
 
 Notes wording pending Maciej's approval. No book text, chapter titles or plot events.
+
+## Implementation notes
+
+Independent review approved b76f68e with no findings; marked Done for landing. Tagging and deploys remain separate steps awaiting Maciej's go.
