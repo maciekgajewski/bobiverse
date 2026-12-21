@@ -315,14 +315,21 @@ describe("As of picker", () => {
     expect(within(dialog).getByText(/Read through ·/).textContent).toBe(
       "Read through · Book 4 · Ch 2.1",
     );
-    const rows = within(dialog)
-      .getAllByRole("radio", { name: /^Book 4, / })
-      .map((row) => row.getAttribute("aria-label"));
-    expect(rows).toEqual([
+    const rowButtons = within(dialog).getAllByRole("radio", {
+      name: /^Book 4, /,
+    });
+    expect(rowButtons.map((row) => row.getAttribute("aria-label"))).toEqual([
       "Book 4, Chapter 1.1",
       "Book 4, Chapter 1.2",
       "Book 4, Chapter 2.1",
     ]);
+    // Inside the Book 4 tab the visible row uses the short form ("Chapter 2.1")
+    // rather than repeating "Book 4 · ".
+    expect(
+      rowButtons.map(
+        (row) => row.querySelector(".as-of-row-name")?.textContent,
+      ),
+    ).toEqual(["Chapter 1.1", "Chapter 1.2", "Chapter 2.1"]);
     // Chapter 4.4 is past Read through: nothing names it or its part.
     expect(dialog.textContent).not.toMatch(/Chapter 2\.2|4\.4|Locked/);
   });
@@ -353,13 +360,13 @@ describe("timeline dock", () => {
 
   it("labels read chapters by part and keeps locked ones to their plain ID", () => {
     renderDock();
+    const readButton = screen.getByRole("button", {
+      name: "Book 4, Chapter 2.1 — Escape Fixture",
+    });
+    expect(readButton).toBeEnabled();
+    expect(readButton).toHaveTextContent("4 · Ch 2.1 — Escape Fixture");
     expect(
-      screen.getByRole("button", {
-        name: "Book 4, 4 · Ch 2.1 — Escape Fixture",
-      }),
-    ).toBeEnabled();
-    expect(
-      screen.getByRole("button", { name: "Book 4, 4 · Ch 1.2 — Second" }),
+      screen.getByRole("button", { name: "Book 4, Chapter 1.2 — Second" }),
     ).toBeEnabled();
     const locked = screen.getByRole("button", {
       name: "Book 4, Chapter 4, locked",

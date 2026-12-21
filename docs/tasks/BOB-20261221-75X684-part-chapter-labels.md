@@ -1,6 +1,6 @@
 # BOB-20261221-75X684: part.chapter notation for parted books
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-21
 
@@ -85,3 +85,19 @@ production deploy is authorized.
 ## Risks and unresolved decisions
 
 None.
+
+## Implementation notes
+
+Independent review approved `92d1579` with no P1s and endorsed keeping the
+book name in standalone labels (`Book 4 · Chapter 2.1`). Two P3 review
+items were addressed before landing:
+
+- `TimelineDock.tsx`: unlocked parted chapter buttons use accessible name
+  `Book 4, Chapter 2.1 — Title` while keeping the compact visible label
+  `4 · Ch 2.1 — Title`.
+- `AsOfPicker.tsx`: visible row names inside the Book 4 tab use the short
+  `Chapter 2.1` form while keeping the `Book 4, Chapter 2.1` accessible name.
+
+The P2 note on showing `part.chapter` numbers on unread Read-through list
+cells was left unchanged per Maciej's 6 December 2026 rule
+(`REVEAL_PARTS_PAST_READ_THROUGH = true`, `docs/data-model-definition.md`).

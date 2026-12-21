@@ -24,6 +24,7 @@ import {
 import {
   bookChapterLabel,
   chapterLabel,
+  chapterPartPosition,
   chapterShortLabel,
 } from "../narrative/chapter-numbering";
 import { useChapterNumbering } from "./ChapterNumberingContext";
@@ -538,7 +539,9 @@ export function AsOfPicker({
                       >
                         <span className="as-of-row-main">
                           <span className="as-of-row-name">
-                            {chapterLabel(numbering, chapter)}
+                            {chapterPartPosition(numbering, chapter)
+                              ? bookChapterLabel(numbering, chapter)
+                              : chapterLabel(numbering, chapter)}
                           </span>
                           {title && (
                             <span

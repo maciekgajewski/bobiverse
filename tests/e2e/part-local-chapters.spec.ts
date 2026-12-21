@@ -128,9 +128,10 @@ test("desktop: the Read-through list uses part-local numbers; locked timeline en
   await expect(locked).toBeDisabled();
   await expect(locked).toHaveText("Chapter 4.37");
   const read = page.getByRole("button", {
-    name: "Book 4, 4 · Ch 2.1 — Escape",
+    name: "Book 4, Chapter 2.1 — Escape",
   });
   await expect(read).toBeEnabled();
+  await expect(read).toHaveText("4 · Ch 2.1 — Escape");
 });
 
 test("desktop: books without parts are unchanged", async ({ page }) => {
@@ -170,9 +171,9 @@ test("phone: the As of pill and picker use part-local numbers for a read chapter
   ).toHaveText(/Ch 2\.2/);
   const rows = dialog.getByRole("radio", { name: /^Book 4, / });
   await expect(rows).toHaveCount(36);
-  await expect(
-    dialog.getByRole("radio", { name: "Book 4, Chapter 2.1" }),
-  ).toBeVisible();
+  const row21 = dialog.getByRole("radio", { name: "Book 4, Chapter 2.1" });
+  await expect(row21).toBeVisible();
+  await expect(row21.locator(".as-of-row-name")).toHaveText("Chapter 2.1");
   await expect(
     dialog.getByRole("radio", { name: "Book 4, Chapter 2.2" }),
   ).toBeVisible();
