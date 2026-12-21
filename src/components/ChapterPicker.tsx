@@ -17,7 +17,6 @@ import {
 } from "../narrative/progress";
 import {
   bookChapterNumberText,
-  chapterPartPosition,
   numberingForReveal,
 } from "../narrative/chapter-numbering";
 import { BookGlyph, CloseIcon, ShieldIcon } from "./icons";
@@ -311,29 +310,18 @@ export function ChapterPicker({
               // the cell's tooltip (and so its accessible description); the
               // accessible name stays the stable "Book N · Chapter M".
               const title = visibleChapterTitle(chapters, chapter, value);
-              // Every chapter shows its part-local number and a "P2" tag
-              // where a part starts (Maciej, 2026-12-06). Titles still
-              // appear only up to the confirmed Read through.
+              // Every chapter in a parted book uses part.chapter notation
+              // ("1.1", "2.1") directly in the cell (Maciej, 2026-12-21).
+              // Titles still appear only up to the confirmed Read through.
               const shown = numberingForReveal(numbering, chapter, value);
-              const position = chapterPartPosition(shown, chapter);
-              const partStart = position?.chapter === 1 ? position : null;
               return (
                 <button
                   key={chapter}
                   className="chapter-picker-cell"
                   aria-label={readThroughLabel(chapter, shown)}
                   title={title ?? undefined}
-                  data-part-start={partStart?.part}
                   {...radio(chapter)}
                 >
-                  {partStart && (
-                    <span
-                      className="chapter-picker-cell-part"
-                      aria-hidden="true"
-                    >
-                      P{partStart.part}
-                    </span>
-                  )}
                   {bookChapterNumberText(shown, chapter)}
                 </button>
               );

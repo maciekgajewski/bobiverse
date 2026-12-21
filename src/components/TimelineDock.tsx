@@ -15,7 +15,11 @@ import {
   chapterDisplayTitle,
   chapterTimelineLabel,
 } from "../narrative/progress";
-import { chaptersLabel } from "../narrative/chapter-numbering";
+import {
+  bookChapterLabel,
+  chapterPartPosition,
+  chaptersLabel,
+} from "../narrative/chapter-numbering";
 import { useChapterNumbering } from "./ChapterNumberingContext";
 import {
   compareNarrativeChapters,
@@ -453,9 +457,16 @@ export function TimelineDock({
               const label = chapterTimelineLabel(chapter, numbering);
               // A titled entry ellipsizes; its full label is the tooltip.
               // Locked entries never show a title (spoiler gate).
-              const titled = !locked && chapterDisplayTitle(chapter) !== null;
+              const displayTitle = chapterDisplayTitle(chapter);
+              const titled = !locked && displayTitle !== null;
               const bookNumber = chapter.chapter.split(".")[0]!;
               const localNumber = chapter.chapter.split(".")[1]!;
+              const accessibleLabel = chapterPartPosition(
+                numbering,
+                chapter.chapter,
+              )
+                ? `${bookChapterLabel(numbering, chapter.chapter)}${displayTitle ? ` — ${displayTitle}` : ""}`
+                : label;
               return (
                 <Fragment key={chapter.chapter}>
                   {(index === 0 ||
@@ -478,7 +489,7 @@ export function TimelineDock({
                       aria-label={
                         locked
                           ? `Book ${bookNumber}, Chapter ${localNumber}, locked`
-                          : `Book ${bookNumber}, ${label}`
+                          : `Book ${bookNumber}, ${accessibleLabel}`
                       }
                       onClick={() =>
                         (onChapterTimeline ?? onKnowledgeChapter)(

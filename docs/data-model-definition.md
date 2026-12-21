@@ -1723,11 +1723,13 @@ A book split into parts while its chapter IDs run continuously (Book 4: `4.1`, `
 `{ "number": N, "first_chapter": M }`, where `M` is a local chapter number. A part
 runs from its `first_chapter` to the chapter before the next part's. Validation
 requires part numbers and first chapters to increase strictly, and no part may start
-past `chapter_count`. Parts are labels only. Reader-facing chapter numbers in a book with parts are
-part-local (BOB-20261206-C74S5X): a read chapter `4.35` is shown as
-"Part 2 · Chapter 1", with the heading taken from the stored title after its
-continuous-number prefix is stripped. Internal chapter IDs stay continuous
-(`4.35`). A chapter without a known part, and a book without parts, keep the usual
+past `chapter_count`. Parts are labels only. Reader-facing chapter numbers in a book with parts use
+`<part>.<part-local chapter>` notation (BOB-20261206-C74S5X,
+BOB-20261221-75X684): a read chapter `4.35` is shown as `2.1` in the chapter
+selector and card stepper, and as "Book 4 · Chapter 2.1" where the book is
+not already named nearby, with the heading taken from the stored title after
+its continuous-number prefix is stripped. Internal chapter IDs stay
+continuous (`4.35`). A chapter without a known part, and a book without parts, keep the usual
 "Chapter 4.35" form. The Read-through chapter list may show parts and
 part-local numbers for chapters the reader has not yet reached — as Maciej
 put it, "the list of chapters is barely a spoiler" — but unread chapter

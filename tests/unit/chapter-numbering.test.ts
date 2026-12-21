@@ -120,7 +120,7 @@ describe("numberingForReveal", () => {
     expect(numberingForReveal(numbering, "4.35", "")).toBe(numbering);
     expect(
       chapterLabel(numberingForReveal(numbering, "4.36", "4.35"), "4.36"),
-    ).toBe("Part 2 · Chapter 2");
+    ).toBe("Book 4 · Chapter 2.2");
   });
 
   it("can still hide parts past Read through when the flag is forced off", () => {
@@ -148,29 +148,27 @@ describe("shared chapter labels", () => {
   });
 
   it("shows the part and part-local number for a chapter in a part", () => {
-    expect(chapterLabel(numbering, "4.35")).toBe("Part 2 · Chapter 1");
-    expect(chapterLabel(numbering, "4.34")).toBe("Part 1 · Chapter 34");
-    expect(chapterNumberText(numbering, "4.35")).toBe("1");
-    expect(bookChapterNumberText(numbering, "4.35")).toBe("1");
-    expect(bookChapterLabel(numbering, "4.35")).toBe("Part 2 · Chapter 1");
-    expect(chapterShortLabel(numbering, "4.35")).toBe("P2 · Ch 1");
+    expect(chapterLabel(numbering, "4.35")).toBe("Book 4 · Chapter 2.1");
+    expect(chapterLabel(numbering, "4.34")).toBe("Book 4 · Chapter 1.34");
+    expect(chapterNumberText(numbering, "4.35")).toBe("2.1");
+    expect(bookChapterNumberText(numbering, "4.35")).toBe("2.1");
+    expect(bookChapterLabel(numbering, "4.35")).toBe("Chapter 2.1");
+    expect(chapterShortLabel(numbering, "4.35")).toBe("Ch 2.1");
     expect(chaptersLabel(numbering, ["4.34", "4.35"])).toBe(
-      "Part 1 · Chapter 34, Part 2 · Chapter 1",
+      "Book 4 · Chapter 1.34, Book 4 · Chapter 2.1",
     );
     // Mixed books still name every chapter in its own form.
     expect(chaptersLabel(numbering, ["1.2", "4.36"])).toBe(
-      "Chapter 1.2, Part 2 · Chapter 2",
+      "Chapter 1.2, Book 4 · Chapter 2.2",
     );
   });
 
   it("labels Read through, compactly and in full", () => {
     expect(readThroughLabel("1.43", numbering)).toBe("Book 1 · Chapter 43");
-    expect(readThroughLabel("4.35", numbering)).toBe(
-      "Book 4 · Part 2 · Chapter 1",
-    );
+    expect(readThroughLabel("4.35", numbering)).toBe("Book 4 · Chapter 2.1");
     expect(readThroughLabel("", numbering)).toBe("Pre-book zero state");
     expect(compactReadThroughLabel("1.43", numbering)).toBe("1 · Ch 43");
-    expect(compactReadThroughLabel("4.35", numbering)).toBe("4 · P2 · Ch 1");
+    expect(compactReadThroughLabel("4.35", numbering)).toBe("4 · Ch 2.1");
     expect(compactReadThroughLabel("", numbering)).toBe("Pre-book");
     // Without parts nothing changes, with or without the argument.
     expect(readThroughLabel("4.35")).toBe("Book 4 · Chapter 35");
@@ -179,10 +177,10 @@ describe("shared chapter labels", () => {
 
   it("builds chapter references, headings and timeline labels", () => {
     expect(chapterReferenceLabel("4.35", "Escape", numbering)).toBe(
-      "Part 2 · Chapter 1 · Escape",
+      "Book 4 · Chapter 2.1 · Escape",
     );
     expect(chapterReferenceLabel("4.35", null, numbering)).toBe(
-      "Part 2 · Chapter 1",
+      "Book 4 · Chapter 2.1",
     );
     expect(chapterReferenceLabel("2.3", "Title", numbering)).toBe(
       "Chapter 2.3 · Title",
@@ -193,12 +191,10 @@ describe("shared chapter labels", () => {
     expect(chapterHeading(titled, numbering)).toBe("Escape");
     // An untitled chapter in a part never shows its continuous number.
     const untitled = { chapter: "4.35", title: "35" };
-    expect(chapterHeading(untitled, numbering)).toBe("1");
+    expect(chapterHeading(untitled, numbering)).toBe("2.1");
     expect(chapterHeading(untitled, NO_PARTS)).toBe("35");
-    expect(chapterTimelineLabel(titled, numbering)).toBe(
-      "Part 2 · Ch 1 — Escape",
-    );
-    expect(chapterTimelineLabel(untitled, numbering)).toBe("Part 2 · Ch 1");
+    expect(chapterTimelineLabel(titled, numbering)).toBe("4 · Ch 2.1 — Escape");
+    expect(chapterTimelineLabel(untitled, numbering)).toBe("4 · Ch 2.1");
     expect(chapterTimelineLabel(titled, NO_PARTS)).toBe("4.35 — Escape");
     expect(
       chapterTimelineLabel({ chapter: "1.3", title: "3 - Three" }, numbering),
@@ -237,15 +233,15 @@ describe("as-of, breadcrumb, journey and ceiling copy", () => {
 
   it("names the viewed chapter by part in the pill and picker subtitle", () => {
     expect(asOfPillValue(progress("4.35"), numbering)).toBe(
-      "Part 2 · Chapter 1",
+      "Book 4 · Chapter 2.1",
     );
     expect(asOfPillValue(progress("4.35"))).toBe("Chapter 4.35");
     expect(asOfPickerSubtitle(progress("4.35"), numbering)).toMatch(
-      /^Part 2 · Chapter 1 · /,
+      /^Book 4 · Chapter 2\.1 · /,
     );
     expect(asOfPillValue(progress("1.2"), numbering)).toBe("Chapter 1.2");
     expect(revealedInLabel(["4.35"], numbering)).toBe(
-      "Revealed in Part 2 · Chapter 1",
+      "Revealed in Book 4 · Chapter 2.1",
     );
     expect(revealedInLabel(["1.12", "1.13"], numbering)).toBe(
       "Revealed in Chapters 1.12, 1.13",
@@ -262,7 +258,7 @@ describe("as-of, breadcrumb, journey and ceiling copy", () => {
         [],
         numbering,
       )[0]!.label,
-    ).toBe("Part 2 · Chapter 1");
+    ).toBe("Book 4 · Chapter 2.1");
     expect(
       inspectorBreadcrumbTrail({ kind: "chapter", id: "4.35" }, world, [])[0]!
         .label,
@@ -285,10 +281,10 @@ describe("as-of, breadcrumb, journey and ceiling copy", () => {
         chapter,
       });
     expect(narrativeSoftCeilingLabel(view("1.4"), parted)).toBe(
-      "Part 2 · Chapter 2",
+      "Book 1 · Chapter 2.2",
     );
     expect(narrativeSoftCeilingLabel(view("1.2"), parted)).toBe(
-      "Part 1 · Chapter 2",
+      "Book 1 · Chapter 1.2",
     );
     expect(narrativeSoftCeilingLabel(view("1.4"))).toBe("Chapter 1.4");
     expect(
@@ -316,7 +312,7 @@ describe("as-of, breadcrumb, journey and ceiling copy", () => {
     } as never;
     const tooltip = (n?: typeof numbering) =>
       journeyTooltip(journey, new Map(), (id) => id, "route", n).when;
-    expect(tooltip(numbering)).toMatch(/^Part 2 · Chapter 1 · /);
+    expect(tooltip(numbering)).toMatch(/^Book 4 · Chapter 2\.1 · /);
     expect(tooltip()).toMatch(/^Chapter 4\.35 · /);
   });
 });
@@ -349,9 +345,30 @@ describe("real Book 4 data", () => {
         new RegExp(`^${summary.chapter.split(".")[1]}\\s*[-–—:]\\s`),
       );
       expect(chapterLabel(real, summary.chapter)).toBe(
-        `Part ${position.part} · Chapter ${position.chapter}`,
+        `Book 4 · Chapter ${position.part}.${position.chapter}`,
       );
     }
+  });
+
+  it("derives part.chapter labels for any future multi-part book from metadata", () => {
+    const future = chapterNumberingFromBooks({
+      "6": {
+        parts: [
+          { number: 1, first_chapter: 1 },
+          { number: 2, first_chapter: 11 },
+          { number: 3, first_chapter: 21 },
+        ],
+      },
+    });
+    expect(bookChapterNumberText(future, "6.1")).toBe("1.1");
+    expect(bookChapterNumberText(future, "6.10")).toBe("1.10");
+    expect(bookChapterNumberText(future, "6.11")).toBe("2.1");
+    expect(bookChapterNumberText(future, "6.25")).toBe("3.5");
+    expect(chapterLabel(future, "6.25")).toBe("Book 6 · Chapter 3.5");
+    expect(compactReadThroughLabel("6.25", future)).toBe("6 · Ch 3.5");
+    expect(
+      chapterTimelineLabel({ chapter: "6.25", title: "25 - Far" }, future),
+    ).toBe("6 · Ch 3.5 — Far");
   });
 
   it("leaves Books 1-3 unchanged", () => {

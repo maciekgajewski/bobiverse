@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { NEWEST_RELEASE_NOTES_VERSION } from "../../src/release-notes";
 
 // Part-local chapter numbers (BOB-20261206-C74S5X): in a book with parts,
-// a read chapter 4.35 is shown as "Part 2 · Chapter 1". IDs stay 4.35.
+// a read chapter 4.35 is shown as "Book 4 · Chapter 2.1" (part.chapter). IDs stay 4.35.
 // Unread picker cells use part-local numbers and hide their titles.
 // Locked timeline entries keep the plain ID.
 
@@ -65,16 +65,14 @@ test("desktop: a read Book 4 chapter uses part-local numbers and keeps its id", 
   await page.goto("/");
 
   const chip = page.locator("#topbar-read-through");
-  await expect(chip).toHaveAccessibleName(
-    "Read through, Book 4 Part 2 Chapter 2",
-  );
-  await expect(chip).toHaveText(/4\s*·\s*P2\s*·\s*Ch 2/);
+  await expect(chip).toHaveAccessibleName("Read through, Book 4 Chapter 2.2");
+  await expect(chip).toHaveText(/4\s*·\s*Ch 2\.2/);
 
-  const inspector = await openChapterFromBadge(page, "Part 2 · Chapter 1");
+  const inspector = await openChapterFromBadge(page, "Book 4 · Chapter 2.1");
   const card = inspector.locator("article[data-chapter='4.35']");
   await expect(card).toBeVisible();
-  await expect(card.locator(".chapter-part-label")).toHaveText("Part 2 ·");
-  await expect(card.locator(".chapter-seq-current")).toHaveText("1");
+  await expect(card.locator(".chapter-part-label")).toHaveCount(0);
+  await expect(card.locator(".chapter-seq-current")).toHaveText("2.1");
   await expect(
     card.getByRole("heading", { level: 2, name: "Escape" }),
   ).toBeVisible();
@@ -83,13 +81,13 @@ test("desktop: a read Book 4 chapter uses part-local numbers and keeps its id", 
 
   await inspector
     .getByRole("button", {
-      name: "Previous chapter, Part 1 · Chapter 34 · Higher-Ups",
+      name: "Previous chapter, Book 4 · Chapter 1.34 · Higher-Ups",
     })
     .click();
   const previous = inspector.locator("article[data-chapter='4.34']");
   await expect(previous).toBeVisible();
-  await expect(previous.locator(".chapter-part-label")).toHaveText("Part 1 ·");
-  await expect(previous.locator(".chapter-seq-current")).toHaveText("34");
+  await expect(previous.locator(".chapter-part-label")).toHaveCount(0);
+  await expect(previous.locator(".chapter-seq-current")).toHaveText("1.34");
   expect((await savedProgress(page)).viewChapter).toBe("4.34");
   expect((await savedProgress(page)).furthestChapterRead).toBe("4.36");
 });
@@ -107,23 +105,20 @@ test("desktop: the Read-through list uses part-local numbers; locked timeline en
   const cell = (chapter: string) =>
     picker.locator(`.chapter-picker-cell[data-chapter="${chapter}"]`);
 
-  await expect(cell("4.35")).toHaveAccessibleName(
-    "Book 4 · Part 2 · Chapter 1",
-  );
-  await expect(cell("4.35")).toHaveAttribute("data-part-start", "2");
-  await expect(cell("4.35")).toHaveText(/P2\s*1/);
-  await expect(cell("4.36")).toHaveAccessibleName(
-    "Book 4 · Part 2 · Chapter 2",
-  );
-  await expect(cell("4.36")).toHaveText(/^2$/);
-  // Option B: an unread cell still uses the part-local number, but has no title.
-  await expect(cell("4.37")).toHaveAccessibleName(
-    "Book 4 · Part 2 · Chapter 3",
-  );
+  await expect(picker.locator(".chapter-picker-cell-part")).toHaveCount(0);
+  await expect(cell("4.1")).toHaveAccessibleName("Book 4 · Chapter 1.1");
+  await expect(cell("4.1")).toHaveText("1.1");
+  await expect(cell("4.34")).toHaveText("1.34");
+  await expect(cell("4.35")).toHaveAccessibleName("Book 4 · Chapter 2.1");
+  await expect(cell("4.35")).not.toHaveAttribute("data-part-start");
+  await expect(cell("4.35")).toHaveText("2.1");
+  await expect(cell("4.36")).toHaveAccessibleName("Book 4 · Chapter 2.2");
+  await expect(cell("4.36")).toHaveText("2.2");
+  // An unread cell still uses part.chapter notation, but has no title.
+  await expect(cell("4.37")).toHaveAccessibleName("Book 4 · Chapter 2.3");
   await expect(cell("4.37")).not.toHaveAttribute("data-part-start");
-  await expect(cell("4.37")).toHaveText("3");
+  await expect(cell("4.37")).toHaveText("2.3");
   await expect(cell("4.37")).not.toHaveAttribute("title");
-  await expect(cell("4.1")).toHaveAccessibleName("Book 4 · Part 1 · Chapter 1");
   await expect(picker).not.toContainText("Up the Creek");
   await picker.getByRole("button", { name: "Close" }).click();
 
@@ -133,9 +128,10 @@ test("desktop: the Read-through list uses part-local numbers; locked timeline en
   await expect(locked).toBeDisabled();
   await expect(locked).toHaveText("Chapter 4.37");
   const read = page.getByRole("button", {
-    name: "Book 4, Part 2 · Ch 1 — Escape",
+    name: "Book 4, Chapter 2.1 — Escape",
   });
   await expect(read).toBeEnabled();
+  await expect(read).toHaveText("4 · Ch 2.1 — Escape");
 });
 
 test("desktop: books without parts are unchanged", async ({ page }) => {
@@ -164,22 +160,22 @@ test("phone: the As of pill and picker use part-local numbers for a read chapter
   await page.goto("/");
 
   const pill = page.getByTestId("as-of-pill");
-  await expect(pill).toHaveText("As of Part 2 · Chapter 1");
+  await expect(pill).toHaveText("As of Book 4 · Chapter 2.1");
   await pill.click();
   const dialog = page.getByRole("dialog", { name: "As of" });
   await expect(
-    dialog.getByRole("button", { name: "Inspect Part 2 · Chapter 1" }),
+    dialog.getByRole("button", { name: "Inspect Book 4 · Chapter 2.1" }),
   ).toBeVisible();
   await expect(
-    dialog.getByRole("button", { name: "Latest read, Part 2 · Chapter 2" }),
-  ).toHaveText(/P2\s*·\s*Ch 2/);
+    dialog.getByRole("button", { name: "Latest read, Book 4 · Chapter 2.2" }),
+  ).toHaveText(/Ch 2\.2/);
   const rows = dialog.getByRole("radio", { name: /^Book 4, / });
   await expect(rows).toHaveCount(36);
+  const row21 = dialog.getByRole("radio", { name: "Book 4, Chapter 2.1" });
+  await expect(row21).toBeVisible();
+  await expect(row21.locator(".as-of-row-name")).toHaveText("Chapter 2.1");
   await expect(
-    dialog.getByRole("radio", { name: "Book 4, Part 2 · Chapter 1" }),
-  ).toBeVisible();
-  await expect(
-    dialog.getByRole("radio", { name: "Book 4, Part 2 · Chapter 2" }),
+    dialog.getByRole("radio", { name: "Book 4, Chapter 2.2" }),
   ).toBeVisible();
   await expect(dialog.getByRole("radio", { name: /Chapter 37/ })).toHaveCount(
     0,

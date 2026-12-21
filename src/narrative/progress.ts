@@ -35,22 +35,19 @@ export function chapterNumber(chapter: string): string {
 
 /**
  * Full Read through label, e.g. "Book 1 · Chapter 43", or the pre-book zero
- * state for "". A chapter in a part reads "Book 4 · Part 2 · Chapter 1"
- * (BOB-20261206-C74S5X).
+ * state for "". A chapter in a part reads "Book 4 · Chapter 2.1"
+ * (BOB-20261221-75X684).
  */
 export function readThroughLabel(
   chapter: string,
   numbering: ChapterNumbering = NO_PARTS,
 ): string {
   if (!chapter) return PRE_BOOK_LABEL;
-  const position = chapterPartPosition(numbering, chapter);
-  return position
-    ? `Book ${chapterBook(chapter)} · Part ${position.part} · Chapter ${position.chapter}`
-    : `Book ${chapterBook(chapter)} · Chapter ${chapterNumber(chapter)}`;
+  return `Book ${chapterBook(chapter)} · Chapter ${bookChapterNumberText(numbering, chapter)}`;
 }
 
 /**
- * Compact chip label, e.g. "1 · Ch 43" ("4 · P2 · Ch 1" for a chapter in a
+ * Compact chip label, e.g. "1 · Ch 43" ("4 · Ch 2.1" for a chapter in a
  * part), or "Pre-book" for "".
  */
 export function compactReadThroughLabel(
@@ -58,10 +55,7 @@ export function compactReadThroughLabel(
   numbering: ChapterNumbering = NO_PARTS,
 ): string {
   if (!chapter) return "Pre-book";
-  const position = chapterPartPosition(numbering, chapter);
-  return position
-    ? `${chapterBook(chapter)} · P${position.part} · Ch ${position.chapter}`
-    : `${chapterBook(chapter)} · Ch ${chapterNumber(chapter)}`;
+  return `${chapterBook(chapter)} · Ch ${bookChapterNumberText(numbering, chapter)}`;
 }
 
 /** Separator between a chapter reference and its title, e.g. "Chapter 2.3 · Title". */
@@ -128,7 +122,7 @@ export function visibleChapterTitle(
 
 /**
  * "Chapter 2.3 · Title", or the plain "Chapter 2.3" when untitled. A chapter
- * in a part reads "Part 2 · Chapter 1 · Title".
+ * in a part reads "Book 4 · Chapter 2.1 · Title".
  */
 export function chapterReferenceLabel(
   chapter: string,
@@ -161,12 +155,12 @@ export function chapterTimelineLabel(
   // books carry the full reference ("2.1 — Title", or "2.5") so a track entry
   // stays unambiguous once the "Book N" divider has scrolled out of view.
   // Both strip the stored "N - " prefix (BOB-20261116-35B47D). A chapter in a
-  // part carries its part and part-local number ("Part 2 · Ch 1 — Title")
-  // instead (BOB-20261206-C74S5X).
+  // part carries its book and part.chapter number ("4 · Ch 2.1 — Title")
+  // instead (BOB-20261221-75X684).
   const position = chapterPartPosition(numbering, chapter.chapter);
   if (position) {
     const title = chapterDisplayTitle(chapter);
-    const reference = `Part ${position.part} · Ch ${position.chapter}`;
+    const reference = `${chapterBook(chapter.chapter)} · Ch ${position.part}.${position.chapter}`;
     return title ? `${reference} — ${title}` : reference;
   }
   if (chapterBook(chapter.chapter) !== "1") {

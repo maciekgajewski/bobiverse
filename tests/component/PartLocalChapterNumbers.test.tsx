@@ -85,10 +85,10 @@ describe("stepper", () => {
         />,
       ),
     );
-    expect(screen.getByText("1")).toHaveClass("chapter-seq-current");
+    expect(screen.getByText("2.1")).toHaveClass("chapter-seq-current");
     expect(
       screen.getByRole("button", {
-        name: "Previous chapter, Part 1 · Chapter 2 · Second",
+        name: "Previous chapter, Book 4 · Chapter 1.2 · Second",
       }),
     ).toBeEnabled();
     // The next chapter is past Read through: disabled, and no part leaks.
@@ -138,9 +138,9 @@ describe("Read through controls", () => {
   it("labels the chip by part and leaves unparted books alone", () => {
     renderChip("4.3");
     const chip = screen.getByRole("button", {
-      name: "Read through, Book 4 Part 2 Chapter 1",
+      name: "Read through, Book 4 Chapter 2.1",
     });
-    expect(chip.textContent?.replace(/\s+/g, " ").trim()).toBe("4 · P2 · Ch 1");
+    expect(chip.textContent?.replace(/\s+/g, " ").trim()).toBe("4 · Ch 2.1");
     cleanup();
     renderChip("1.1");
     expect(
@@ -158,23 +158,23 @@ describe("Read through controls", () => {
     const dialog = screen.getByRole("dialog", { name: "Read through" });
     await user.click(within(dialog).getByRole("tab", { name: /Book 4/ }));
     const cells = within(dialog).getAllByRole("radio", { name: /^Book 4/ });
-    // Option B: every cell uses part-local numbers. 4.3 is the first
-    // chapter of part 2, so it carries the P2 tag. Titles stay hidden
-    // past Read through (4.2).
+    // Every cell uses part.chapter notation directly, with no P1/P2 corner
+    // tag. Titles stay hidden past Read through (4.2).
     expect(cells.map((cell) => cell.getAttribute("aria-label"))).toEqual([
-      "Book 4 · Part 1 · Chapter 1",
-      "Book 4 · Part 1 · Chapter 2",
-      "Book 4 · Part 2 · Chapter 1",
-      "Book 4 · Part 2 · Chapter 2",
+      "Book 4 · Chapter 1.1",
+      "Book 4 · Chapter 1.2",
+      "Book 4 · Chapter 2.1",
+      "Book 4 · Chapter 2.2",
     ]);
     expect(cells.map((cell) => cell.textContent)).toEqual([
-      "P11",
-      "2",
-      "P21",
-      "2",
+      "1.1",
+      "1.2",
+      "2.1",
+      "2.2",
     ]);
-    expect(cells[2]).toHaveAttribute("data-part-start", "2");
-    expect(cells[3]).not.toHaveAttribute("data-part-start");
+    expect(dialog.querySelector(".chapter-picker-cell-part")).toBeNull();
+    expect(cells[0]).not.toHaveAttribute("data-part-start");
+    expect(cells[2]).not.toHaveAttribute("data-part-start");
     // Cells keep their continuous ID for selection and focus.
     expect(cells.map((cell) => cell.getAttribute("data-chapter"))).toEqual([
       "4.1",
@@ -208,21 +208,21 @@ describe("Read through controls", () => {
     ).toEqual([
       "Pre-book zero state",
       "Book 1 · Chapter 1 · Plain One",
-      "Book 4 · Part 1 · Chapter 1 · First Part",
-      "Book 4 · Part 1 · Chapter 2 · Second",
-      "Book 4 · Part 2 · Chapter 1",
-      "Book 4 · Part 2 · Chapter 2",
+      "Book 4 · Chapter 1.1 · First Part",
+      "Book 4 · Chapter 1.2 · Second",
+      "Book 4 · Chapter 2.1",
+      "Book 4 · Chapter 2.2",
     ]);
     // Unread options are part-local numbers only: no title is appended.
     expect(
-      screen.getByRole("option", { name: "Book 4 · Part 2 · Chapter 1" }),
+      screen.getByRole("option", { name: "Book 4 · Chapter 2.1" }),
     ).not.toHaveAttribute("title");
     expect(
-      screen.getByRole("option", { name: "Book 4 · Part 2 · Chapter 2" }),
+      screen.getByRole("option", { name: "Book 4 · Chapter 2.2" }),
     ).not.toHaveAttribute("title");
     expect(
       screen.getByRole("option", {
-        name: "Book 4 · Part 1 · Chapter 2 · Second",
+        name: "Book 4 · Chapter 1.2 · Second",
       }),
     ).toHaveAttribute("title", expect.stringContaining("Second"));
   });
@@ -234,10 +234,11 @@ describe("Read through controls", () => {
     const dialog = screen.getByRole("dialog", { name: "Read through" });
     await user.click(within(dialog).getByRole("tab", { name: /Book 4/ }));
     const unread = within(dialog).getByRole("radio", {
-      name: "Book 4 · Part 2 · Chapter 1",
+      name: "Book 4 · Chapter 2.1",
     });
     expect(unread).toHaveAttribute("data-chapter", "4.3");
-    expect(unread).toHaveAttribute("data-part-start", "2");
+    expect(unread).toHaveTextContent("2.1");
+    expect(unread).not.toHaveAttribute("data-part-start");
     expect(unread).not.toHaveAttribute("title");
     expect(unread).not.toHaveAccessibleDescription();
     expect(dialog.textContent).not.toContain("Escape Fixture");
@@ -269,13 +270,13 @@ describe("Read through controls", () => {
     expect(options.map((option) => option.textContent)).toEqual([
       "Zero state",
       "Chapter 1.1 · Plain One",
-      "Part 1 · Chapter 1 · First Part",
-      "Part 1 · Chapter 2 · Second",
-      "Part 2 · Chapter 1 · Escape Fixture",
+      "Book 4 · Chapter 1.1 · First Part",
+      "Book 4 · Chapter 1.2 · Second",
+      "Book 4 · Chapter 2.1 · Escape Fixture",
     ]);
     expect(
       screen.getByText(
-        "Set spoiler progress through Part 2 · Chapter 1? This reveals its chapter information.",
+        "Set spoiler progress through Book 4 · Chapter 2.1? This reveals its chapter information.",
       ),
     ).toBeInTheDocument();
   });
@@ -300,30 +301,37 @@ describe("As of picker", () => {
       ),
     );
     const dialog = screen.getByRole("dialog", { name: "As of" });
-    expect(within(dialog).getByText(/^Part 1 · Chapter 2 · /)).toBeVisible();
+    expect(within(dialog).getByText(/^Book 4 · Chapter 1\.2 · /)).toBeVisible();
     expect(
       within(dialog).getByRole("button", {
-        name: "Inspect Part 1 · Chapter 2",
+        name: "Inspect Book 4 · Chapter 1.2",
       }),
     ).toBeInTheDocument();
     expect(
       within(dialog).getByRole("button", {
-        name: "Latest read, Part 2 · Chapter 1",
+        name: "Latest read, Book 4 · Chapter 2.1",
       }),
-    ).toHaveTextContent("· P2 · Ch 1");
+    ).toHaveTextContent("· Ch 2.1");
     expect(within(dialog).getByText(/Read through ·/).textContent).toBe(
-      "Read through · Book 4 · P2 · Ch 1",
+      "Read through · Book 4 · Ch 2.1",
     );
-    const rows = within(dialog)
-      .getAllByRole("radio", { name: /^Book 4, / })
-      .map((row) => row.getAttribute("aria-label"));
-    expect(rows).toEqual([
-      "Book 4, Part 1 · Chapter 1",
-      "Book 4, Part 1 · Chapter 2",
-      "Book 4, Part 2 · Chapter 1",
+    const rowButtons = within(dialog).getAllByRole("radio", {
+      name: /^Book 4, /,
+    });
+    expect(rowButtons.map((row) => row.getAttribute("aria-label"))).toEqual([
+      "Book 4, Chapter 1.1",
+      "Book 4, Chapter 1.2",
+      "Book 4, Chapter 2.1",
     ]);
+    // Inside the Book 4 tab the visible row uses the short form ("Chapter 2.1")
+    // rather than repeating "Book 4 · ".
+    expect(
+      rowButtons.map(
+        (row) => row.querySelector(".as-of-row-name")?.textContent,
+      ),
+    ).toEqual(["Chapter 1.1", "Chapter 1.2", "Chapter 2.1"]);
     // Chapter 4.4 is past Read through: nothing names it or its part.
-    expect(dialog.textContent).not.toMatch(/Part 2 · Chapter 2|4\.4|Locked/);
+    expect(dialog.textContent).not.toMatch(/Chapter 2\.2|4\.4|Locked/);
   });
 });
 
@@ -352,13 +360,13 @@ describe("timeline dock", () => {
 
   it("labels read chapters by part and keeps locked ones to their plain ID", () => {
     renderDock();
+    const readButton = screen.getByRole("button", {
+      name: "Book 4, Chapter 2.1 — Escape Fixture",
+    });
+    expect(readButton).toBeEnabled();
+    expect(readButton).toHaveTextContent("4 · Ch 2.1 — Escape Fixture");
     expect(
-      screen.getByRole("button", {
-        name: "Book 4, Part 2 · Ch 1 — Escape Fixture",
-      }),
-    ).toBeEnabled();
-    expect(
-      screen.getByRole("button", { name: "Book 4, Part 1 · Ch 2 — Second" }),
+      screen.getByRole("button", { name: "Book 4, Chapter 1.2 — Second" }),
     ).toBeEnabled();
     const locked = screen.getByRole("button", {
       name: "Book 4, Chapter 4, locked",
@@ -397,11 +405,11 @@ describe("chapter links", () => {
       ),
     );
     const link = within(screen.getByTestId("read")).getByRole("button", {
-      name: "Part 2 · Chapter 1 · Escape Fixture",
+      name: "Book 4 · Chapter 2.1 · Escape Fixture",
     });
     expect(link).toHaveAttribute(
       "title",
-      "Part 2 · Chapter 1 · Escape Fixture",
+      "Book 4 · Chapter 2.1 · Escape Fixture",
     );
     expect(screen.getByTestId("unread").innerHTML).toBe("Chapter 4.4");
   });
