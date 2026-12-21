@@ -24,6 +24,19 @@ export interface ReleaseNote {
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: "0.9.2",
+    summary:
+      "Books 3 and 4 are now in the companion, with new ways to follow the Bobs across the map.",
+    highlights: [
+      "All 76 chapters of Book 3, All These Worlds, and all 67 chapters of Book 4, Heaven’s River, are included, 281 chapters across the four books. Book 4 is numbered by part, as in the book: 1.1 to 1.34, then 2.1 to 2.33.",
+      "The 3D map grows from 421 to 502 nearby systems.",
+      "Info cards gain a Chronicle: the known history of a character, place, vessel or technology in story order, each entry linked to its chapter, never past your Read through.",
+      "A new Map layers button can show how the Bobs spread out between the stars. Travel lines can be hovered and clicked to open a Journey card, and a journey still under way is drawn dashed.",
+      "On phones and tablets, an As of pill lets you look back at any chapter or story date you have already read.",
+      "Places show how they relate to their parent (Orbits, Located on, Contained in), renamed things stay searchable by their earlier names, and many smaller display improvements and fixes.",
+    ],
+  },
+  {
     version: "0.9.1",
     summary:
       "Book 2 is now in the companion, and the map is substantially fuller.",
