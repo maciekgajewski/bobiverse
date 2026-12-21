@@ -80,30 +80,28 @@ function renderCard(
 }
 
 describe("chapter card part label", () => {
-  it("shows Part N, Chapter and the number within the part", () => {
+  it("shows Chapter and the part.chapter number without a separate Part prefix", () => {
     // 4.3 is the first chapter of part 2.
     const { container } = renderCard(detail("4.3"));
     const eyebrow = container.querySelector(".chapter-title-label")!;
-    expect(eyebrow.querySelector(".chapter-part-label")).toHaveTextContent(
-      "Part 2 ·",
-    );
-    expect(eyebrow.textContent).toMatch(/^Part 2 ·\s*Chapter/);
+    expect(eyebrow.querySelector(".chapter-part-label")).toBeNull();
+    expect(
+      eyebrow.querySelector(".chapter-seq-eyebrow-word"),
+    ).toHaveTextContent("Chapter");
     expect(
       eyebrow.querySelector(".chapter-seq-current")!.textContent!.trim(),
-    ).toBe("1");
+    ).toBe("2.1");
     expect(
       container.querySelector("article")!.getAttribute("data-chapter"),
     ).toBe("4.3");
   });
 
-  it("numbers the last chapter of a part within that part", () => {
+  it("numbers the last chapter of a part in part.chapter notation", () => {
     const { container } = renderCard(detail("4.2"));
-    expect(container.querySelector(".chapter-part-label")).toHaveTextContent(
-      "Part 1 ·",
-    );
+    expect(container.querySelector(".chapter-part-label")).toBeNull();
     expect(
       container.querySelector(".chapter-seq-current")!.textContent!.trim(),
-    ).toBe("2");
+    ).toBe("1.2");
   });
 
   it("keeps the usual label and book-wide number when the book has no parts", () => {
@@ -127,7 +125,7 @@ describe("chapter card part label", () => {
   it("headlines an untitled chapter in a part by its part-local number", () => {
     renderCard(detail("4.4", "4"));
     expect(
-      screen.getByRole("heading", { level: 2, name: "2" }),
+      screen.getByRole("heading", { level: 2, name: "2.2" }),
     ).toBeInTheDocument();
   });
 
@@ -148,7 +146,7 @@ describe("chapter card part label", () => {
     );
     expect(
       screen.getByRole("img", {
-        name: "Illustration for Book 4, Part 2, Chapter 1, Fixture Title",
+        name: "Illustration for Book 4, Chapter 2.1, Fixture Title",
       }),
     ).toBeInTheDocument();
   });

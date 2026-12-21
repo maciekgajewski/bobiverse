@@ -79,7 +79,7 @@ export function asOfUnlockedChapters(
 
 /**
  * "Revealed in Chapter 1.9" / "Revealed in Chapters 1.12, 1.13"; chapters in
- * a part read "Revealed in Part 2 · Chapter 1".
+ * a part read "Revealed in Book 4 · Chapter 2.1".
  */
 export function revealedInLabel(
   sourceChapters: readonly string[],

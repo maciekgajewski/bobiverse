@@ -1,12 +1,13 @@
-// BOB-20261206-C74S5X: part-local chapter numbers for books split into parts.
+// BOB-20261206-C74S5X & BOB-20261221-75X684: part.chapter notation for books
+// split into parts.
 //
 // Chapter IDs stay continuous ("4.35"); a book's optional `parts` in
 // `books.json` say where each part starts. Wherever the app names a chapter
 // to the reader, this module is the one place that turns an ID into the
 // reader-facing label: "Chapter 1.12" for a book without parts, and
-// "Part 2 · Chapter 1" for Book 4's chapter 4.35 the way the book numbers it.
-// It is pure and has no imports, so the narrative model, the view helpers and
-// the components can all use it.
+// "Book 4 · Chapter 2.1" (with part.chapter notation "2.1") for Book 4's
+// chapter 4.35. It is pure and has no imports, so the narrative model, the
+// view helpers and the components can all use it.
 
 /** One part of a book: its number and the continuous chapter it starts at. */
 export interface BookPart {
@@ -29,6 +30,11 @@ export interface PartPosition {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** "<part>.<part-local chapter>", e.g. "2.1" for part 2, chapter 1. */
+function partChapterText(position: PartPosition): string {
+  return `${position.part}.${position.chapter}`;
 }
 
 /**
@@ -78,24 +84,28 @@ export function chapterPartPosition(
 
 /**
  * The text after the word "Chapter": the book-wide reference ("1.12") for a
- * book without parts, or the number within the part ("1") otherwise.
+ * book without parts, or the part.chapter number ("2.1") otherwise.
  */
 export function chapterNumberText(
   numbering: ChapterNumbering,
   chapter: string,
 ): string {
   const position = chapterPartPosition(numbering, chapter);
-  return position ? String(position.chapter) : chapter;
+  return position ? partChapterText(position) : chapter;
 }
 
-/** "Chapter 1.12", or "Part 2 · Chapter 1" for a chapter in a part. */
+/**
+ * "Chapter 1.12", or "Book 4 · Chapter 2.1" for a chapter in a part. Naming
+ * the book keeps "2.1" (Book 4, Part 2, Chapter 1) distinct from Book 2's
+ * "Chapter 2.1" wherever the book is not already shown nearby.
+ */
 export function chapterLabel(
   numbering: ChapterNumbering,
   chapter: string,
 ): string {
   const position = chapterPartPosition(numbering, chapter);
   return position
-    ? `Part ${position.part} · Chapter ${position.chapter}`
+    ? `Book ${chapter.split(".")[0]} · Chapter ${partChapterText(position)}`
     : `Chapter ${chapter}`;
 }
 
@@ -117,44 +127,38 @@ export function chaptersLabel(
 }
 
 /**
- * The chapter's number within its book as the book shows it: the number in
- * its part ("1" for 4.35) when the book has parts, otherwise the continuous
- * local number ("12" for 1.12).
+ * The chapter's number within its book as the book shows it: part.chapter
+ * ("2.1" for 4.35) when the book has parts, otherwise the continuous local
+ * number ("12" for 1.12).
  */
 export function bookChapterNumberText(
   numbering: ChapterNumbering,
   chapter: string,
 ): string {
   const position = chapterPartPosition(numbering, chapter);
-  return position ? String(position.chapter) : chapter.split(".")[1]!;
+  return position ? partChapterText(position) : chapter.split(".")[1]!;
 }
 
 /**
- * Compact chapter label: "Ch 12" for a book without parts, "P2 · Ch 1" for a
+ * Compact chapter label: "Ch 12" for a book without parts, "Ch 2.1" for a
  * chapter in a part. Used where space is tight and the book is named nearby.
  */
 export function chapterShortLabel(
   numbering: ChapterNumbering,
   chapter: string,
 ): string {
-  const position = chapterPartPosition(numbering, chapter);
-  return position
-    ? `P${position.part} · Ch ${position.chapter}`
-    : `Ch ${chapter.split(".")[1]}`;
+  return `Ch ${bookChapterNumberText(numbering, chapter)}`;
 }
 
 /**
- * "Chapter 12" within a named book, or "Part 2 · Chapter 1" for a chapter in
- * a part. For labels that already say which book ("Book 1, Chapter 12").
+ * "Chapter 12" within a named book, or "Chapter 2.1" for a chapter in a part.
+ * For labels that already say which book ("Book 4, Chapter 2.1").
  */
 export function bookChapterLabel(
   numbering: ChapterNumbering,
   chapter: string,
 ): string {
-  const position = chapterPartPosition(numbering, chapter);
-  return position
-    ? `Part ${position.part} · Chapter ${position.chapter}`
-    : `Chapter ${chapter.split(".")[1]}`;
+  return `Chapter ${bookChapterNumberText(numbering, chapter)}`;
 }
 
 /**

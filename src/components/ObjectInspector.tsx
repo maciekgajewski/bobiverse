@@ -53,10 +53,7 @@ import type { SystemViewEntry } from "../system-view";
 import { ENABLE_ENTER_SYSTEM } from "../features";
 import { ChapterStepper } from "./ChapterStepper";
 import { useChapterNumbering } from "./ChapterNumberingContext";
-import {
-  chapterLabel,
-  chapterPartPosition,
-} from "../narrative/chapter-numbering";
+import { bookChapterLabel, chapterLabel } from "../narrative/chapter-numbering";
 
 const typeLabels: Record<NarrativeEntity["entity_type"], string> = {
   character: "Character",
@@ -1072,19 +1069,13 @@ function ChapterDetails({
   // "2 - Bob Version 2.0") in its heading and illustration text; an untitled
   // chapter keeps its stored bare number as the heading. The card only opens
   // for a read chapter (BOB-20261116-35B47D).
-  // A chapter in a book part shows the part and its part-local number, the
-  // way the book numbers it (4.35 is "Part 2 · Chapter 1"); the chapter ID
-  // stays continuous (BOB-20261206-C74S5X).
+  // A chapter in a book part uses part.chapter notation ("2.1" for 4.35);
+  // the book title line above identifies the book and the chapter ID stays
+  // continuous (BOB-20261221-75X684).
   const numbering = useChapterNumbering();
   const displayTitle = chapterDisplayTitle(detail);
   const heading = chapterHeading(detail, numbering);
-  const position = chapterPartPosition(numbering, detail.chapter);
-  const partLabel = position ? `Part ${position.part}` : null;
-  const pictureAlt = `Illustration for Book ${detail.bookNumber}, ${
-    position
-      ? `${partLabel}, Chapter ${position.chapter}`
-      : `Chapter ${detail.localNumber}`
-  }${displayTitle ? `, ${displayTitle}` : ""}`;
+  const pictureAlt = `Illustration for Book ${detail.bookNumber}, ${bookChapterLabel(numbering, detail.chapter)}${displayTitle ? `, ${displayTitle}` : ""}`;
   return (
     <article
       className="details chapter-inspector-details"
@@ -1096,7 +1087,6 @@ function ChapterDetails({
         Book {detail.bookNumber} · {detail.bookTitle}
       </p>
       <div className="eyebrow chapter-title-label">
-        {partLabel && <span className="chapter-part-label">{partLabel} ·</span>}
         <span className="chapter-seq-eyebrow-word">Chapter</span>
         <ChapterStepper
           chapter={detail.chapter}

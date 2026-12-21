@@ -85,7 +85,7 @@ export function ChapterStepper({
   // untitled chapter keeps the number-only label.
   const titled = (target: string) => {
     const title = visibleChapterTitle(chapters, target, readThroughChapter);
-    // A chapter in a book part is named "Part 2 · Chapter 1", not by its ID.
+    // A chapter in a book part is named "Book 4 · Chapter 2.1", not by its ID.
     const reference = chapterPartPosition(numbering, target)
       ? chapterLabel(numbering, target)
       : target;
