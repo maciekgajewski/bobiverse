@@ -153,12 +153,18 @@ describe("AsOfPicker", () => {
       within(dialog)
         .getAllByRole("radio")
         .map((radio) => radio.getAttribute("aria-label")),
-    ).toEqual(["2016", "24 June 2133", "August 2133", "17 August 2133"]);
+    ).toEqual([
+      "2016, year only",
+      "June 2133, includes days",
+      "August 2133, includes days",
+    ]);
     expect(
-      within(dialog).getByRole("radio", { name: "17 August 2133" }),
-    ).toHaveAccessibleDescription("Revealed in Chapter 1.4");
+      within(dialog).getByRole("radio", { name: "August 2133, includes days" }),
+    ).toHaveAccessibleDescription("Revealed in Chapters 1.3, 1.4");
     expect(dialog).not.toHaveTextContent("1.5");
-    await user.click(within(dialog).getByRole("radio", { name: "2016" }));
+    await user.click(
+      within(dialog).getByRole("radio", { name: "2016, year only" }),
+    );
     expect(handlers.onDate).toHaveBeenCalledExactlyOnceWith("2016");
     expect(handlers.onChapter).not.toHaveBeenCalled();
   });
@@ -171,11 +177,11 @@ describe("AsOfPicker", () => {
       within(dialog).getByRole("tab", { name: "Story dates" }),
     ).toHaveAttribute("aria-selected", "true");
     expect(
-      within(dialog).getByRole("radio", { name: "24 June 2133" }),
+      within(dialog).getByRole("radio", { name: "June 2133, includes days" }),
     ).toHaveAttribute("aria-checked", "true");
-    expect(within(dialog).getByText("Story date · 24 June 2133")).toBeVisible();
+    expect(within(dialog).getByText("Story date · June 2133")).toBeVisible();
     expect(
-      within(dialog).getByRole("button", { name: "Inspect 24 June 2133" }),
+      within(dialog).getByRole("button", { name: "Inspect June 2133" }),
     ).toBeVisible();
   });
 
