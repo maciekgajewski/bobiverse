@@ -1,6 +1,6 @@
 # BOB-20261224-HFGMBN: move the mobile data-sources pill into the menu
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-24
 
@@ -100,3 +100,18 @@ the same menu. Decided for the whole compact layout (relayed 24 December
 ## Risks and unresolved decisions
 
 None.
+
+## Implementation notes
+
+Independent review approved `819e527` with one must-fix (P2: long credit
+tokens widened the compact menu grid and clipped the menu rows) and two
+P3s (close the desktop credits card and move its focus to Menu when the
+window enters the compact layout; reword the jsdom ordering comment). All
+were fixed in `d0473a8`, and the re-review of `d0473a8` was clean. Marked
+Done for landing. No deploy.
+
+Known limitation (non-blocking re-review nit, not fixed): the focus
+tracking in `src/App.tsx` listens only for `focusin`. If the desktop
+credits chip has focus and the reader then clicks a non-focusable area,
+the flag stays set, so a later resize into the compact layout still moves
+focus to the Menu button. Follow-up only if it proves noticeable.
