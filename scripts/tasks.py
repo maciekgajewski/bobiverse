@@ -35,7 +35,7 @@ FENCE_OPEN_RE = re.compile(r"^ {0,3}(?P<fence>`{3,}|~{3,})(?P<info>.*)$")
 ADR_FILENAME_RE = re.compile(r"^(?P<number>[0-9]{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 ADR_HEADING_RE = re.compile(r"^# ADR-(?P<number>[0-9]{4}): \S.*$")
 ADR_STATUS_RE = re.compile(
-    r"^(?:Proposed|Accepted|Rejected|Superseded by ADR-(?P<successor>[0-9]{4}))$"
+    r"^(?:Proposed|Accepted|Rejected|Shelved|Superseded by ADR-(?P<successor>[0-9]{4}))$"
 )
 ADR_DATE_RE = re.compile(r"^Date: (?P<date>.*)$")
 ADR_NUMBER_REFERENCE_RE = re.compile(r"\bADR-(?P<number>[0-9]{4})\b")
@@ -264,7 +264,7 @@ def check_adrs(
             if status_match is None:
                 errors.append(
                     f"{relative_path}: unsupported ADR status {statuses[0]!r}; expected Proposed, "
-                    "Accepted, Rejected or Superseded by ADR-NNNN"
+                    "Accepted, Rejected, Shelved or Superseded by ADR-NNNN"
                 )
             elif status_match.group("successor") is not None:
                 successors.append((relative_path, status_match.group("successor")))

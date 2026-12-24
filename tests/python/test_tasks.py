@@ -234,6 +234,11 @@ class ProcessMetadataTest(unittest.TestCase):
     def test_accepts_contiguous_adrs_with_known_duplicates(self) -> None:
         self.assertEqual(self.adr_errors(lambda _: None), [])
 
+    def test_accepts_shelved_adr_status(self) -> None:
+        self.assertEqual(
+            self.adr_errors(lambda d: write_adr(d, "0027-new.md", status="Shelved")), []
+        )
+
     def test_rejects_bad_adr_metadata(self) -> None:
         cases = (
             (lambda d: write_adr(d, "0027-New_Thing.md"), "ADR filename must be"),
