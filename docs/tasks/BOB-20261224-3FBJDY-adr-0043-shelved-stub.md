@@ -1,6 +1,6 @@
 # BOB-20261224-3FBJDY: shelved placeholder for ADR-0043
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-24
 
@@ -63,3 +63,7 @@ comes before landing; no deploy is authorized.
   `docs/adrs/0043-biological-child-of-replicant.md`, so un-shelving it later
   conflicts with this placeholder. Resolve by replacing the placeholder with the
   parked ADR in a normal merge or a new commit, never by force-pushing.
+
+## Implementation notes
+
+Independent review approved 3e1749f with no findings needing a change (one nit); marked Done for landing. No deploy.
