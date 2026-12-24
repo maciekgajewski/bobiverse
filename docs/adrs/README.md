@@ -32,6 +32,8 @@ duplicate fails the check.
 - `Accepted`
 - `Superseded by ADR-NNNN`
 - `Rejected`
+- `Shelved`: the decision is parked on another branch and not abandoned;
+  the file is a placeholder that keeps ADR numbering contiguous.
 
 ## Template
 
