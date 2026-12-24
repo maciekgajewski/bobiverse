@@ -1437,10 +1437,15 @@ test("compact reflow keeps As of reachable and traps focus", async ({
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
   await expect(pill).toBeFocused();
-  await expandAstronomyNotice(page);
+  // Compact layout: the credits are in the menu, not on the map.
+  await expect(page.locator(".astronomy-notice")).toHaveCount(0);
+  await page.getByRole("button", { name: "Menu" }).click();
   await expect(
-    page.getByRole("link", { name: /Astronomy backdrop:/ }),
+    page
+      .getByRole("dialog", { name: "Menu" })
+      .getByRole("link", { name: /Astronomy backdrop:/ }),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
   expect(
     await page.evaluate(
       () =>
@@ -1635,10 +1640,22 @@ test("the permanent local backdrop preserves responsive map interaction", async 
       "data-grid",
       "whisper",
     );
-    await expandAstronomyNotice(page);
-    await expect(
-      page.getByRole("link", { name: /Astronomy backdrop:/ }),
-    ).toBeVisible();
+    if (viewport.width < 1200) {
+      // Compact layout: the credits are in the menu, not on the map.
+      await expect(page.locator(".astronomy-notice")).toHaveCount(0);
+      await page.getByRole("button", { name: "Menu" }).click();
+      await expect(
+        page
+          .getByRole("dialog", { name: "Menu" })
+          .getByRole("link", { name: /Astronomy backdrop:/ }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+    } else {
+      await expandAstronomyNotice(page);
+      await expect(
+        page.getByRole("link", { name: /Astronomy backdrop:/ }),
+      ).toBeVisible();
+    }
   }
   const resourceOrigins = await page.evaluate(() =>
     performance
@@ -2412,43 +2429,25 @@ for (const viewport of [
     await expect(drawer).toHaveCount(0);
     await expect(menuButton).toBeFocused();
 
-    // Astronomy notice: a collapsed chip in the map's bottom-right corner.
-    const chip = page.getByRole("button", { name: /^Astronomy data credits:/ });
-    await expect(chip).toHaveAttribute("aria-expanded", "false");
+    // Astronomy credits: not on the compact map; they live in the menu
+    // (Maciej, 24 December 2026).
+    await expect(page.locator(".astronomy-notice")).toHaveCount(0);
+    await menuButton.click();
+    await expect(drawer).toBeVisible();
+    const menuCredits = drawer.getByRole("region", {
+      name: "Astronomy data credits",
+    });
+    await menuCredits.scrollIntoViewIfNeeded();
+    await expect(menuCredits).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /Astronomy backdrop:/ }),
-    ).toHaveCount(0);
-    const chipBox = await chip.boundingBox();
-    expect(chipBox!.height).toBeGreaterThanOrEqual(43.5);
-    expect(chipBox!.x + chipBox!.width).toBeLessThanOrEqual(viewport.width);
-    expect(chipBox!.x).toBeGreaterThan(viewport.width / 3);
-    // The collapsed chip itself shows the short backdrop credit, unclipped.
-    const summary = chip.locator(".astronomy-notice-summary");
-    await expect(summary).toHaveText(/^NASA\/GSFC SVS\s·\sESA\/Gaia\/DPAC$/);
-    expect(
-      await summary.evaluate(
-        (element) =>
-          element.scrollHeight <= element.clientHeight + 1 &&
-          element.scrollWidth <= element.clientWidth + 1,
-      ),
-    ).toBe(true);
-    await chip.click();
-    await expect(chip).toHaveAttribute("aria-expanded", "true");
-    const card = page.getByRole("region", { name: "Astronomy data credits" });
-    await expect(card).toBeVisible();
+      menuCredits.locator(".menu-astronomy-credits-short"),
+    ).toHaveText(/^NASA\/GSFC SVS\s·\sESA\/Gaia\/DPAC$/);
     await expect(
-      card.getByRole("link", { name: /Astronomy backdrop:/ }),
+      menuCredits.getByRole("link", { name: /Astronomy backdrop:/ }),
     ).toBeVisible();
-    const cardBox = await card.boundingBox();
-    expect(cardBox!.y).toBeGreaterThanOrEqual(topbar!.height);
-    expect(cardBox!.x).toBeGreaterThanOrEqual(0);
-    expect(cardBox!.y + cardBox!.height).toBeLessThanOrEqual(chipBox!.y);
-    await chip.click();
-    await expect(card).toHaveCount(0);
-    await chip.click();
     await page.keyboard.press("Escape");
-    await expect(chip).toHaveAttribute("aria-expanded", "false");
-    await expect(chip).toBeFocused();
+    await expect(drawer).toHaveCount(0);
+    await expect(menuButton).toBeFocused();
 
     // Reset view: a 44px icon control in the map's top-right corner.
     const map = await page.locator("#map-stage").boundingBox();

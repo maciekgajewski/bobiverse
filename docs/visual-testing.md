@@ -265,7 +265,8 @@ Open it and confirm the same **Read through**, mode, chapter/date, and timeline 
 appear in a non-animated modal panel. Tab and Shift+Tab must remain inside it; Escape
 and the visible close control must return focus to the invoking command (the menu
 button since BOB-20261113-3VCGFP). The page must not gain horizontal scrolling, and the
-attribution notice must remain reachable after the panel closes.
+attribution must remain reachable after the panel closes (on compact layouts, in
+the menu drawer).
 
 The dock remains one compact desktop row in ordinary Chapter and Date views; a dense
 same-coordinate Date-mode dot stack may increase its height so every compact plot point

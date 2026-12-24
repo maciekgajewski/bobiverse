@@ -143,6 +143,32 @@ interface SystemMode {
   entry: SystemViewEntry;
 }
 type MobilePanel = "menu" | "browser" | "inspector";
+/**
+ * The full astronomy data credits: the catalogue line, the source
+ * acknowledgements and the prescribed linked backdrop credit. Shared by the
+ * desktop map-corner notice card and the compact menu.
+ */
+function AstronomyCreditDetails() {
+  return (
+    <>
+      <p className="astronomy-notice-catalogues">{ASTRONOMY_CATALOGUE_LINE}</p>
+      <p>
+        {Object.values(nearbySystems?.metadata.sources ?? {})
+          .map((source) => source.acknowledgement)
+          .join(" ")}
+      </p>
+      <p>
+        <a
+          href={GALACTIC_STARFIELD_SOURCE_URL}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {GALACTIC_STARFIELD_UI_CREDIT}
+        </a>
+      </p>
+    </>
+  );
+}
 const ASTRONOMY_CATALOGUE_LINE =
   "GCNS · CNS5 · Gaia DR3 · WDS · Kirkpatrick 20-pc census · VizieR IV/27A";
 const FOCUSABLE_PANEL_ELEMENTS =
@@ -1008,8 +1034,17 @@ function AppShell() {
   // Shift+Tab inside itself so focus never disappears behind it.
   const containPanelFocus = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Tab") return;
-    const focusable = mobilePanelElement.current?.querySelectorAll<HTMLElement>(
-      FOCUSABLE_PANEL_ELEMENTS,
+    // querySelectorAll with a selector list is not guaranteed to return tree
+    // order in every DOM implementation, so sort explicitly: the compact menu
+    // now ends with the credits link, which follows every button.
+    const focusable = Array.from(
+      mobilePanelElement.current?.querySelectorAll<HTMLElement>(
+        FOCUSABLE_PANEL_ELEMENTS,
+      ) ?? [],
+    ).sort((left, right) =>
+      left.compareDocumentPosition(right) & Node.DOCUMENT_POSITION_FOLLOWING
+        ? -1
+        : 1,
     );
     if (!focusable?.length) return;
     const first = focusable[0]!;
@@ -1922,61 +1957,49 @@ function AppShell() {
                 : "Pre-book projection"}
             </span>
           </div>
-          <footer
-            className={`astronomy-notice${astronomyNoticeOpen ? " expanded" : ""}`}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && astronomyNoticeOpen) {
-                event.preventDefault();
-                event.stopPropagation();
-                closeAstronomyNotice();
-              }
-            }}
-          >
-            {astronomyNoticeOpen && (
-              <div
-                id="astronomy-notice-card"
-                className="astronomy-notice-card"
-                role="region"
-                aria-label="Astronomy data credits"
-              >
-                <p className="astronomy-notice-catalogues">
-                  {ASTRONOMY_CATALOGUE_LINE}
-                </p>
-                <p>
-                  {Object.values(nearbySystems.metadata.sources)
-                    .map((source) => source.acknowledgement)
-                    .join(" ")}
-                </p>
-                <p>
-                  <a
-                    href={GALACTIC_STARFIELD_SOURCE_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {GALACTIC_STARFIELD_UI_CREDIT}
-                  </a>
-                </p>
-              </div>
-            )}
-            <button
-              ref={astronomyNoticeButton}
-              type="button"
-              className="astronomy-notice-chip"
-              aria-expanded={astronomyNoticeOpen}
-              aria-controls={
-                astronomyNoticeOpen ? "astronomy-notice-card" : undefined
-              }
-              onClick={() => setAstronomyNoticeOpen((open) => !open)}
+          {/* Compact layouts (<= 1199px) show the credits in the menu instead,
+              so the map keeps the space (Maciej, 24 Dec 2026). */}
+          {!compactLayout && (
+            <footer
+              className={`astronomy-notice${astronomyNoticeOpen ? " expanded" : ""}`}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && astronomyNoticeOpen) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  closeAstronomyNotice();
+                }
+              }}
             >
-              <span className="astronomy-notice-icon" aria-hidden="true">
-                i
-              </span>
-              <span className="visually-hidden">Astronomy data credits:</span>{" "}
-              <span className="astronomy-notice-summary">
-                {GALACTIC_STARFIELD_SHORT_CREDIT}
-              </span>
-            </button>
-          </footer>
+              {astronomyNoticeOpen && (
+                <div
+                  id="astronomy-notice-card"
+                  className="astronomy-notice-card"
+                  role="region"
+                  aria-label="Astronomy data credits"
+                >
+                  <AstronomyCreditDetails />
+                </div>
+              )}
+              <button
+                ref={astronomyNoticeButton}
+                type="button"
+                className="astronomy-notice-chip"
+                aria-expanded={astronomyNoticeOpen}
+                aria-controls={
+                  astronomyNoticeOpen ? "astronomy-notice-card" : undefined
+                }
+                onClick={() => setAstronomyNoticeOpen((open) => !open)}
+              >
+                <span className="astronomy-notice-icon" aria-hidden="true">
+                  i
+                </span>
+                <span className="visually-hidden">Astronomy data credits:</span>{" "}
+                <span className="astronomy-notice-summary">
+                  {GALACTIC_STARFIELD_SHORT_CREDIT}
+                </span>
+              </button>
+            </footer>
+          )}
         </section>
         <aside className="right-rail" aria-label="Object inspector">
           <ObjectInspector
@@ -2255,6 +2278,18 @@ function AppShell() {
                 >
                   What is this?
                 </button>
+                <section
+                  className="menu-astronomy-credits"
+                  aria-labelledby="menu-astronomy-credits-heading"
+                >
+                  <h3 id="menu-astronomy-credits-heading">
+                    Astronomy data credits
+                  </h3>
+                  <p className="menu-astronomy-credits-short">
+                    {GALACTIC_STARFIELD_SHORT_CREDIT}
+                  </p>
+                  <AstronomyCreditDetails />
+                </section>
               </nav>
             ) : (
               <ObjectBrowser

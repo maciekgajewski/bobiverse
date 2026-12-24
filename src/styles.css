@@ -2751,6 +2751,41 @@ h2 {
     cursor: default;
     opacity: 0.4;
   }
+  /* Astronomy data credits moved off the compact map into the menu
+     (Maciej, 24 Dec 2026). */
+  .menu-astronomy-credits {
+    margin-top: 0.4rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line-hair);
+    color: #9db5d5;
+    font-size: 0.7rem;
+    line-height: 1.45;
+  }
+  .menu-astronomy-credits h3 {
+    margin: 0 0 0.35rem;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .menu-astronomy-credits p {
+    margin: 0 0 0.5rem;
+  }
+  .menu-astronomy-credits p:last-child {
+    margin-bottom: 0;
+  }
+  .menu-astronomy-credits-short,
+  .menu-astronomy-credits .astronomy-notice-catalogues {
+    color: #c9d8ef;
+  }
+  .menu-astronomy-credits a {
+    color: #93dce9;
+    text-decoration-color: rgb(147 220 233 / 55%);
+  }
+  .menu-astronomy-credits a:hover {
+    color: var(--accent-cyan);
+  }
   .menu-reset-view,
   .menu-search {
     background: transparent;
