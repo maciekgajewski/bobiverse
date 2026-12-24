@@ -379,7 +379,7 @@ test("empty map clicks clear inspection selection", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Measure" })).toHaveCount(0);
 });
 
-test("compact Date mode opens Date context in the inspector panel", async ({
+test("compact Date mode opens the date card in the inspector panel", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 720, height: 700 });
@@ -398,10 +398,11 @@ test("compact Date mode opens Date context in the inspector panel", async ({
     );
   });
   await page.goto("/");
-  // Date mode is the As-of picker's Story dates tab; Inspect › opens the
-  // Date context card (BOB-20261202-XXR0DP).
+  // Date mode is the As-of picker's Story dates tab, whose rows are date
+  // points; Inspect › opens the date card (ADR-0044). A day As of shows its
+  // month point.
   await expect(page.getByTestId("as-of-pill")).toHaveAccessibleName(
-    "As of 24 Jun 2133. Change",
+    "As of Jun 2133. Change",
   );
   const asOf = await openAsOfPicker(page);
   await expect(asOf.getByRole("tab", { name: "Story dates" })).toHaveAttribute(
@@ -411,23 +412,26 @@ test("compact Date mode opens Date context in the inspector panel", async ({
   await expect(
     page.getByRole("button", { name: "Inspect selection" }),
   ).toHaveCount(0);
-  await asOf.getByRole("button", { name: "Inspect 24 June 2133" }).click();
+  await asOf.getByRole("button", { name: "Inspect June 2133" }).click();
   await expect(asOf).toHaveCount(0);
   const inspector = page.getByRole("dialog", { name: "Selected object" });
-  await expect(inspector.getByText("Date context")).toBeVisible();
+  await expect(inspector.getByText("Date point")).toBeVisible();
   await expect(
-    inspector.getByRole("heading", { name: "24 June 2133", exact: true }),
+    inspector.getByRole("heading", { name: "June 2133", exact: true }),
   ).toBeVisible();
   await expect(
-    inspector.getByText("Chapter 1.2", { exact: true }),
+    inspector.getByRole("heading", { name: /Chapters at this date/ }),
   ).toBeVisible();
-  await expect(
-    inspector.getByRole("navigation", { name: "Inspector history" }),
-  ).toHaveCount(0);
   await inspector.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
-  await openMenuCommand(page, "Inspect selection");
-  await expect(inspector.getByText("Date context")).toBeVisible();
+  // Closing the sheet dismisses the card, like any other card.
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(
+    page
+      .getByRole("dialog", { name: "Menu" })
+      .getByRole("button", { name: "Inspect selection" }),
+  ).toHaveCount(0);
+  await page.keyboard.press("Escape");
   expect(
     await page.evaluate(() =>
       JSON.parse(localStorage.getItem("bobiverse.app-state.v2")!),
@@ -440,17 +444,17 @@ test("compact Date mode opens Date context in the inspector panel", async ({
   });
 });
 
-test("empty map click clears an open Date context", async ({ page }) => {
+test("empty map click clears an open date card", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await dockReadThrough(page).selectOption("1.2");
   await page.getByRole("button", { name: "Confirm read through" }).click();
   await page.getByRole("button", { name: "Date mode" }).click();
-  await page.locator(".date-event-dot").first().click();
-  await expect(page.getByText("Date context")).toBeVisible();
+  await page.locator("button.date-point").first().click();
+  await expect(page.getByText("Date point")).toBeVisible();
   await settleMapCamera(page);
   await clickEmptyMap(page);
-  await expect(page.getByText("Date context")).toHaveCount(0);
+  await expect(page.getByText("Date point")).toHaveCount(0);
   await expect(
     page.getByText(
       "Select a map marker or browser item to inspect its reader-safe details.",
@@ -2050,7 +2054,7 @@ test("reader progress is confirmed before chapter data is unlocked", async ({
       dateModeBox.y >= chapterModeBox.y + chapterModeBox.height,
   ).toBe(true);
   await page.getByRole("button", { name: "Date mode" }).click();
-  await page.locator(".date-event-dot").first().click();
+  await page.locator("button.date-point").first().click();
   await expect(page.locator(".map-narrative-badge")).toHaveText("As of 2016");
 });
 
@@ -2259,7 +2263,8 @@ test("desktop surfaces stay on one projection through chapter and date changes",
 
   await page.getByRole("button", { name: "Date mode" }).click();
   await page
-    .getByRole("button", { name: /Story state 1 of 1 · 2016 ·/ })
+    .getByRole("group", { name: "Story date points" })
+    .getByRole("button", { name: /^2016(,|$)/ })
     .click();
   // Date view names only the selected date: no chapter link (T6,
   // BOB-20261120-RQSMDX).
@@ -2271,13 +2276,16 @@ test("desktop surfaces stay on one projection through chapter and date changes",
   await expect(
     page.locator(".map-narrative-badge").getByRole("button"),
   ).toHaveCount(0);
-  // Bob does not exist yet in 2016, but his card is not cleared (rule (g),
-  // BOB-20261120-73F83F); the date marker shows its Date context meanwhile.
+  // The date point opens its date card on top of Bob's card (ADR-0044);
+  // Back returns to Bob, whose card is not cleared (rule (g)).
+  const inspectorPanel = page.getByRole("complementary", {
+    name: "Object inspector",
+  });
+  await expect(inspectorPanel.getByText("Date point")).toBeVisible();
+  await page.goBack();
   await expect(
-    page.getByText(
-      "Selection cleared because the object is not eligible in this view.",
-    ),
-  ).toHaveCount(0);
+    inspectorPanel.getByRole("heading", { name: "Bob" }),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Chapter mode" }).click();
   await expect(page.locator(".view-status")).toHaveText(sharedChapterStatus);

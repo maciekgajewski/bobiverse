@@ -1,6 +1,6 @@
 # ADR-0044: date points as inspectable entities
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-24
 
 ## Context
@@ -85,9 +85,43 @@ and chapters that share a date are grouped under it.
   order along the track. It also contradicts "unlocked entries do not repeat story
   years" (`../design/phase-2-desktop-ui.md:476`).
 
-## Decision (proposed)
+## Decision
 
-Adopt **Option A**, with these rules.
+Accepted by Maciej on 24 December 2026, after reviewing the UI Designer's
+mock-ups (Option A). Adopt **Option A**, with these rules, as decided by Maciej:
+
+1. **Timeline:** date points replace the linear Date-mode plot. They are evenly
+   spaced, with year markers where the year changes.
+2. **Grouping:** a day-precision date joins its month point, labelled by the
+   month. The one year-only date is its own point, drawn as a diamond on the
+   track and tagged "year only" on phones. When As of is a day inside a month,
+   the pill, the map badge and the highlighted point show the month; the stored
+   soft ceiling stays that day.
+3. **Card contents:** the read chapters at that date, the events at that date,
+   and the entities that changed at that date. A change is a state, position or
+   description change from an update whose effective date, or chapter date,
+   falls on the point. Each entity is linked with a short summary of what
+   changed; a description change reads "Description updated" and never shows
+   description text. This replaces the proposal's "events only" card, because
+   only 26 of 180 points have events.
+4. **History:** opening a date card adds a Back/Forward step, as does moving
+   with previous/next. Chapter mode is unchanged.
+5. **Labels and scrolling:** every point keeps its label. The track snaps its
+   scroll so that no label is clipped at an edge. Dates after Read through stay
+   hidden, not shown as locked.
+6. **Phones:** the As-of picker's **Story dates** rows become these date points.
+   Tapping a row sets As of; **Inspect ›** opens the date card.
+7. **Book 4 labels:** the existing rules stay.
+
+Follow-up decision (relayed by the Piotr Developer Manager): a date selection
+stays eligible in Chapter mode while its point is known up to Read through, so
+Back returns to the date card after a chapter link from it, which moves to
+Chapter mode. Switching to Chapter mode with the mode toggle closes an open date
+card, so plain Chapter mode is unchanged.
+
+Where the proposal differed: §1 recommended each day as its own point (decision
+2 groups days into months); §3 listed events first and other activity as
+optional (decision 3 adds changed entities).
 
 ### 1. What a date point is
 
@@ -97,7 +131,7 @@ Adopt **Option A**, with these rules.
 - Its identity is the **calendar value** of a meaningful date (ordering suffixes
   are hidden anyway, ADR-0026). It keeps the precision the data gives: "2165",
   "August 2165" or "17 August 2165".
-- **Precision (open question Q2).** Recommendation: a day-precision value is its
+- **Precision (open question Q2, decided: days join their month).** The proposal recommended: a day-precision value is its
   own date point, shown inside its month. A year-precision value is its own date
   point and is not merged into a month. Rule (e) still decides what is known at
   each.

@@ -782,19 +782,25 @@ is map-driven until BOB-014 supplies the final query-only contextual astronomy D
 path. Neither the browser nor inspector owns map markers, astronomy context coverage,
 narrative schema facts, or a second spoiler filter.
 
-Transient Date context is session UI only. Activating a Date-mode event dot opens
-it in the shared inspector with the formatted date, reader-visible source chapter
-identity, and reader-safe same-date activity. It does not enter inspector history,
-does not change reader progress, and is not persisted. It temporarily replaces details
-without changing an eligible object selection or its existing Back/Forward path.
-It dismisses when the reader selects any object (map, browser, or relationship),
-clears the map selection
-(`onDeselect`), chooses a different date, leaves Date mode, or when a projection
-transition makes its date ineligible. While it is active the inspector does not
-render Back/Forward controls. On compact layouts, opening Date context also opens
-the inspector panel so the context is readable without a separate Inspect action.
-Date context is inspectable even with no object selected: after closing the panel,
-**Inspect selection** can reopen it and receives focus on dismissal.
+**Date points and the date card (ADR-0044)** replace the transient Date context.
+Date mode shows date points derived from the meaningful dates up to Read through
+(`src/narrative/date-points.ts`): a point is a month ("YYYY-MM", with day dates
+grouped into it) or a year ("YYYY"). The selection model gains a date identity
+`{ kind: "date", id }` keyed by the point. Opening a point sets the soft ceiling
+to the point's latest meaningful date, unless As of is already a date inside the
+point, and selects the point. The date card lists the read chapters whose header
+or latest date falls on the point, the events known up to Read through whose
+projected date falls on it (undated events use their revealing chapter's date,
+rule (c)), and the entities changed there by a state, position or description
+update. It has previous and next date points.
+
+A date selection joins inspector history and browser Back/Forward like a chapter
+card (ADR-0030). It stays eligible while its point is known up to Read through,
+in either mode, so Back returns to it after a chapter link from the card. The
+mode toggle to Chapter mode closes an open date card. In Date mode the status
+line, the compact As-of pill and the picker header name the date point, so a day
+As of shows its month. On compact layouts the As-of picker's Story dates rows are
+date points; a row sets As of and **Inspect ›** opens the date card.
 
 ## 11. Visual language
 

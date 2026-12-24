@@ -498,25 +498,29 @@ The chronological timeline contains meaningful dates derivable from the permitte
 reader-visible claims: eligible chapter state dates, introductions, updates, dated
 events, and generated activity. It does not offer arbitrary year entry.
 
-Horizontal position is a linear function of Gregorian elapsed time. A 100-year gap
-occupies ten times the distance of a 10-year gap at the same zoom. Date mode presents
-this as a plot-style line with regular calendar ticks and labels below it. Tick detail
-is selected from rendered spacing, progressing through centuries, decades, years,
-months, and ISO days without colliding text. The UI may zoom and pan the time axis
-uniformly and provide a full-range overview; it may not redistribute meaningful dates
+**Superseded by [ADR-0044](../adrs/0044-date-points-as-inspectable-entities.md)
+(accepted 24 December 2026).** Date mode no longer uses a linear elapsed-time
+axis. It shows **date points** in story order, spaced evenly like the Chapter-mode
+track, each labelled with its date. A date point is a calendar month, with
+day-precision dates grouped into their month, or the year for the year-only date,
+which is drawn as a diamond. A gold year marker appears where the year changes,
+and a muted "N events" appears under points that have events. Every point keeps
+its label, and the track snaps its scroll so no label is clipped at an edge.
+Points exist only up to Read through; there are no locked or future date points.
+Opening a point sets As of to it and opens its **date card**. When As of is a day
+inside a month, the highlighted point and the status line show the month.
+
+The superseded requirement read: horizontal position is a linear function of
+Gregorian elapsed time, presented as a plot-style line with regular calendar
+ticks, with uniform zoom and pan, and meaningful dates may not be redistributed
 evenly. Wheel zoom preserves the calendar coordinate beneath the pointer, including at
 either data endpoint by allowing blank axis space beyond it; keyboard zoom remains
 centered in the viewport.
 
-Year values anchor at January 1, month values at the first of that month, and day
-values at that day's start, using elapsed whole days divided by the Gregorian year
-length. This is a non-semantic point-axis anchor and never narrows an imprecise fact.
-All suffix variants of one calendar portion share a coordinate and render as stacked,
-individually keyboard-operable event dots. Dots are the only date-selection controls;
-axis labels are not interactive. Their accessible names retain distinct spoiler-safe
-source context while suffixes are never displayed or converted into elapsed time.
-Reader-facing event dates use the shared English year, month-year, or day-month-year
-formatter.
+Since ADR-0044 each date point is one button, reachable with Tab and the arrow
+keys. Ordering suffixes stay hidden. Reader-facing dates use the shared English
+year, month-year, or day-month-year formatter; in Date mode the status line names
+the date point, so a day shows its month.
 
 The persistent status line uses wording such as:
 

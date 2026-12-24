@@ -169,7 +169,9 @@ test("portrait 390x844: Story dates is a vertical list and Inspect › opens the
   await picker.getByRole("tab", { name: "Story dates" }).click();
   await expect(picker.locator(".date-axis")).toHaveCount(0);
   await expect(picker.locator(".as-of-year").first()).toBeVisible();
-  const date = picker.getByRole("radio", { name: "17 August 2133" });
+  const date = picker.getByRole("radio", {
+    name: "August 2133, includes days",
+  });
   await expect(date).toHaveAccessibleDescription(/^Revealed in Chapters? /);
   const dateRows = await picker.getByRole("radio").all();
   const tops: number[] = [];
@@ -180,18 +182,21 @@ test("portrait 390x844: Story dates is a vertical list and Inspect › opens the
   await date.click();
   await expect(sheet(page)).toHaveCount(0);
   await expect(card).toHaveCount(0);
-  await expect(pill(page)).toHaveText("As of 17 Aug 2133");
+  await expect(pill(page)).toHaveText("As of Aug 2133");
   expect(await stored(page)).toMatchObject({
     furthestChapterRead: "1.27",
     mode: "date",
   });
   picker = await openSheet(page);
-  await expect(picker.getByText("Story date · 17 August 2133")).toBeVisible();
+  await expect(picker.getByText("Story date · August 2133")).toBeVisible();
   await expect(
     picker.getByRole("tab", { name: "Story dates" }),
   ).toHaveAttribute("aria-selected", "true");
-  await picker.getByRole("button", { name: "Inspect 17 August 2133" }).click();
-  await expect(card.getByText("Date context")).toBeVisible();
+  await picker.getByRole("button", { name: "Inspect August 2133" }).click();
+  await expect(card.getByText("Date point")).toBeVisible();
+  await expect(
+    card.getByRole("heading", { name: "August 2133", exact: true }),
+  ).toBeVisible();
 });
 
 test("portrait 390x844: footer Change opens the Read through picker and its confirmation", async ({

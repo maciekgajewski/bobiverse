@@ -457,32 +457,20 @@ ineligible selection must clear with an accessible announcement. Select an eligi
 object, inspect it, and return to Chapter mode, confirming that 2133 is restored and
 no later fact survives an earlier knowledge view.
 
-### Transient Date context
+### Date points and the date card (ADR-0044)
 
-Activate a Date-mode event dot. Confirm the inspector shows **Date context** with
-the formatted date, source chapter identity, and same-date activity, and that
-Back/Forward history controls are absent. First create a non-empty inspector path
-(e.g. Solar System → Sol → Back), then activate a dot and dismiss its context by
-pressing **Date mode** again. Confirm the selected object and the forward path to
-Sol survive unchanged. Select a map or browser object: the Date context must dismiss
-while the object details appear and **Read through** is
-unchanged. Clear the map selection with an empty canvas click: Date context must
-also dismiss, with no retained object details or history. Leave Date mode: Date
-context must not remain. Reload the page with Date mode restored from persistence: Date context must not reappear (it is not
-persisted). At a CSS viewport of **720 × 700**, without first selecting an object,
-open the **As of** pill, pick a row in **Story dates**, then tap **Inspect ›** and confirm the compact
-inspector dialog shows the same Date context. Close it and
-confirm **Inspect selection** reopens the standalone context.
-
-Repeat the compact As-of flow at a CSS viewport below 1200 pixels and at
-200% browser zoom. Also inspect a short desktop viewport with reduced motion enabled.
-Exercise empty search, no selection, explicitly unmapped,
-WebGL unavailable, missing astronomy coverage, and invalid narrative projection
-content. Every state must explain what remains usable or what the reader can do next.
-
-Complete current Chrome, Firefox, and Edge review from the remote workstation. Test
-real Safari when available; otherwise retain it as an explicit pre-publication gap
-rather than treating automated WebKit as real Safari coverage.
+Switch to **Date mode**. Confirm the dock shows evenly spaced date points, each
+labelled, with gold year markers and a diamond for the year-only point, and no
+linear axis or locked future dates. Scroll the track and confirm no label is cut
+off at an edge. Activate a point: the inspector shows the **date card** ("Date
+point", previous/next, the chapters, events and changed entities at that date)
+with Back/Forward controls, and Back returns to the previously selected object.
+Follow a chapter link on the card, then go Back: the date card returns. Open a
+date card and switch to **Chapter mode**: the card closes. Reload with a date
+card open: like other cards, it is restored from this tab's browser history. At a
+CSS viewport of **720 × 700**, open the **As of** pill, pick a **Story dates**
+row (a date point), then tap **Inspect ›**: the compact sheet shows the date
+card.
 
 ### BOB-015 manual acceptance
 

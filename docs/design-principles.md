@@ -78,8 +78,10 @@ knowledge up to the hard ceiling.
 
 ### 2.6 Future features
 
-- **Years as entities**, with previous and next like chapter cards, each listing the
-  events of that year known up to the hard ceiling.
+- **Date points as inspectable views**, with previous and next like chapter cards,
+  each listing the read chapters, the events and the changed entities at that
+  date known up to the hard ceiling. A date point is a month (day dates join
+  their month) or a year for a year-only date (ADR-0044, built).
 
 ## 3. Rules
 
@@ -243,7 +245,8 @@ Ordered; each step is its own task and review.
    > chapters revealed about that time, never going past the chapter you have read
    > up to.
 
-6. **Later.** Years as entities with previous and next like chapter cards, each
-   listing that year's events known up to Read through. Arbitrary time points for
+6. **Later.** Date points (month or year) with previous and next like chapter
+   cards, each listing that date's chapters, events and changes known up to Read
+   through (ADR-0044, built). Arbitrary time points for
    the date selector. (The per-entity Chronicle, first planned here, is built:
    [design](design/chronicle.md).)
