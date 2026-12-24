@@ -220,6 +220,8 @@ test.describe("touch taps paint no focus ring", () => {
   });
 
   test("astronomy credits chip: no ring after a tap", async ({ page }) => {
+    // The chip is desktop-only now; compact layouts list the credits in the menu.
+    await page.setViewportSize({ width: 1280, height: 800 });
     const chip = page.locator(".astronomy-notice-chip");
     await chip.tap();
     await expect(chip).toHaveAttribute("aria-expanded", "true");
@@ -251,8 +253,10 @@ test.describe("keyboard use keeps the ring and the focus moves", () => {
     await expectRing(close);
     // Shift+Tab from the X wraps to the last control; Tab wraps back.
     await page.keyboard.press("Shift+Tab");
+    // The last control is the credits link after the menu rows
+    // (BOB-20261224-HFGMBN).
     await expect(
-      menu.getByRole("button", { name: "What is this?" }),
+      menu.getByRole("link", { name: /Astronomy backdrop:/ }),
     ).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(close).toBeFocused();
@@ -264,8 +268,10 @@ test.describe("keyboard use keeps the ring and the focus moves", () => {
     await expectContainerFocus(menu);
     // Shift+Tab straight from the container wraps to the last control.
     await page.keyboard.press("Shift+Tab");
+    // The last control is the credits link after the menu rows
+    // (BOB-20261224-HFGMBN).
     await expect(
-      menu.getByRole("button", { name: "What is this?" }),
+      menu.getByRole("link", { name: /Astronomy backdrop:/ }),
     ).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(menu).toHaveCount(0);
@@ -382,6 +388,8 @@ test.describe("keyboard use keeps the ring and the focus moves", () => {
   test("astronomy credits: Enter opens, Escape closes and keeps focus on the chip with a ring", async ({
     page,
   }) => {
+    // The chip is desktop-only now; compact layouts list the credits in the menu.
+    await page.setViewportSize({ width: 1280, height: 800 });
     const chip = page.locator(".astronomy-notice-chip");
     await chip.focus();
     await page.keyboard.press("Enter");

@@ -648,12 +648,14 @@ grabber alternative to dragging, and an object trail of real parent links in its
 header; landscape phones get a right-hand drawer instead
 (`tasks/BOB-20261114-H960PW-mobile-snap-sheet.md`). The map above the sheet stays
 pannable and tappable, while Tab stays inside the sheet. Map tools such as **Reset view** and **Map layers** are icon controls stacked in the map's top-right corner
-(their tooltips open to the left so they never cover the next control), and
-source attribution is a notice chip in the map's corner. The collapsed chip always
-shows the short backdrop credit `NASA/GSFC SVS · ESA/Gaia/DPAC`; one tap or Enter
-expands it to the catalogue line, the source acknowledgements and the prescribed
-linked backdrop credit (`tasks/BOB-20261113-3VCGFP-mobile-map-chrome.md`). A
-**What is this?** control (a muted link after the desktop title, the last row of the
+(their tooltips open to the left so they never cover the next control). On
+compact layouts the map itself carries no source attribution; the astronomy data
+credits (the short backdrop credit `NASA/GSFC SVS · ESA/Gaia/DPAC`, the catalogue
+line, the source acknowledgements and the prescribed linked backdrop credit) are
+listed at the end of the menu drawer, after **What is this?**
+(`tasks/BOB-20261224-HFGMBN-mobile-sources-menu.md`; the chip previously used on
+compact maps is described in `tasks/BOB-20261113-3VCGFP-mobile-map-chrome.md`). A
+**What is this?** control (a muted link after the desktop title, the last command row of the
 phone menu) opens the About dialog: a centred modal on desktop, a bottom sheet on
 phones and a side-by-side dialog on short landscape screens. It closes on Close,
 Escape and a backdrop click, contains focus while open, makes the page behind it

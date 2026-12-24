@@ -1511,7 +1511,11 @@ describe("atlas shell", () => {
     // leaving the dialog backwards.
     drawer.focus();
     await user.tab({ shift: true });
-    expect(buttons.at(-1)).toHaveFocus();
+    // The last control is now the credits link after the menu rows.
+    expect(buttons.at(-1)).not.toHaveFocus();
+    expect(
+      within(drawer).getByRole("link", { name: /Astronomy backdrop:/ }),
+    ).toHaveFocus();
     await user.tab();
     expect(close).toHaveFocus();
 
@@ -2315,6 +2319,59 @@ describe("atlas shell", () => {
     expect(
       window.localStorage.getItem("bobiverse.app-state.v2") ?? "",
     ).not.toContain("mapLayers");
+  });
+
+  it("keeps the astronomy credits chip on the desktop map and out of any menu", () => {
+    render(<App />);
+    expect(
+      screen.getByRole("button", {
+        name: /^Astronomy data credits:\s*NASA\/GSFC SVS\s·\sESA\/Gaia\/DPAC$/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      document.querySelector(".menu-astronomy-credits"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("moves the astronomy credits off the compact map into the menu", async () => {
+    vi.stubGlobal("matchMedia", compactMatchMedia);
+    const user = userEvent.setup();
+    render(<App />);
+    expect(document.querySelector(".astronomy-notice")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /^Astronomy data credits:/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Astronomy data credits" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Menu" }));
+    const drawer = screen.getByRole("dialog", { name: "Menu" });
+    const credits = within(drawer).getByRole("region", {
+      name: "Astronomy data credits",
+    });
+    expect(credits).toHaveTextContent(
+      /^Astronomy data credits\s*NASA\/GSFC SVS\s·\sESA\/Gaia\/DPAC/,
+    );
+    expect(credits).toHaveTextContent("GCNS · CNS5 · Gaia DR3");
+    expect(credits).toHaveTextContent(/mission Gaia/);
+    expect(
+      within(credits).getByRole("link", {
+        name: /Astronomy backdrop: NASA\/Goddard Space Flight Center/i,
+      }),
+    ).toHaveAttribute("href", "https://svs.gsfc.nasa.gov/4851/");
+
+    // Keyboard: the credits link follows the last menu row.
+    within(drawer).getByRole("button", { name: "What is this?" }).focus();
+    await user.tab();
+    expect(
+      within(credits).getByRole("link", { name: /Astronomy backdrop:/i }),
+    ).toHaveFocus();
+    await user.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Menu" })).toHaveFocus(),
+    );
+    expect(document.querySelector(".astronomy-notice")).not.toBeInTheDocument();
   });
 
   it("closes the expanded astronomy notice with Escape and restores focus", async () => {
