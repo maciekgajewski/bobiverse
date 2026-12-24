@@ -2754,6 +2754,10 @@ h2 {
   /* Astronomy data credits moved off the compact map into the menu
      (Maciej, 24 Dec 2026). */
   .menu-astronomy-credits {
+    /* Long unbreakable tokens (catalogue URLs, cross-index names) must not
+       widen the menu grid, whose tracks size to their items by default. */
+    min-width: 0;
+    overflow-wrap: anywhere;
     margin-top: 0.4rem;
     padding-top: 0.8rem;
     border-top: 1px solid var(--line-hair);

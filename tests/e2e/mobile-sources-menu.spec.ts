@@ -113,3 +113,61 @@ test("crossing the compact breakpoint moves the credits between map and menu", a
   await expect(mapChip(page)).toBeVisible();
   await expect(mapChip(page)).toHaveAttribute("aria-expanded", "false");
 });
+
+for (const width of [390, 360, 320]) {
+  test(`compact menu rows stay inside the ${width}px viewport`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menu" }).click();
+    const menu = page.getByRole("dialog", { name: "Menu" });
+    await expect(menu).toBeVisible();
+    await expectMenuCredits(page);
+    const buttons = menu.getByRole("button");
+    const count = await buttons.count();
+    expect(count).toBeGreaterThanOrEqual(5);
+    for (let index = 0; index < count; index += 1) {
+      const button = buttons.nth(index);
+      const box = (await button.boundingBox())!;
+      const name =
+        (await button.getAttribute("aria-label")) ??
+        (await button.textContent());
+      expect(box.x, name ?? "").toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, name ?? "").toBeLessThanOrEqual(width);
+    }
+    // The menu itself does not scroll sideways.
+    expect(
+      await menu.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth,
+      ),
+    ).toBe(true);
+  });
+}
+
+for (const focused of ["chip", "link"] as const) {
+  test(`resizing to compact with the desktop credits ${focused} focused closes the card and moves focus to Menu`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    const chip = mapChip(page);
+    await chip.click();
+    const card = page.getByRole("region", { name: "Astronomy data credits" });
+    await expect(card).toBeVisible();
+    if (focused === "chip") await chip.focus();
+    else await card.getByRole("link", { name: /Astronomy backdrop:/ }).focus();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator(".astronomy-notice")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+
+    // Back on desktop the chip is collapsed again.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(mapChip(page)).toBeVisible();
+    await expect(mapChip(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(
+      page.getByRole("region", { name: "Astronomy data credits" }),
+    ).toHaveCount(0);
+  });
+}

@@ -1030,13 +1030,48 @@ function AppShell() {
     compactLayout.addEventListener("change", closeAtDesktop);
     return () => compactLayout.removeEventListener("change", closeAtDesktop);
   }, [focusAfterCommit, mobilePanel]);
+  // Whether focus is (or, after the chip was removed, was) inside the desktop
+  // credits notice. Removing a focused element fires no focusout, so the flag
+  // survives the chip unmounting and is cleared by the next focus elsewhere.
+  const focusInAstronomyNotice = useRef(false);
+  useEffect(() => {
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+      focusInAstronomyNotice.current =
+        target instanceof Element &&
+        target.closest(".astronomy-notice") !== null;
+    };
+    document.addEventListener("focusin", onFocusIn);
+    return () => document.removeEventListener("focusin", onFocusIn);
+  }, []);
+  // Entering the compact layout removes the desktop credits chip. Close an
+  // open credits card so it does not reappear open on returning to desktop,
+  // and if focus was inside the chip or card (it would otherwise drop to
+  // body), move it to the Menu button.
+  const previousCompactLayout = useRef(compactLayout);
+  useLayoutEffect(() => {
+    const enteredCompact = compactLayout && !previousCompactLayout.current;
+    previousCompactLayout.current = compactLayout;
+    if (!enteredCompact) return;
+    setAstronomyNoticeOpen(false);
+    if (
+      focusInAstronomyNotice.current &&
+      (document.activeElement === document.body ||
+        document.activeElement === null)
+    ) {
+      focusInAstronomyNotice.current = false;
+      menuButton.current?.focus({ preventScroll: true });
+    }
+  }, [compactLayout]);
+
   // Every compact panel, the non-modal detail sheet included, keeps Tab and
   // Shift+Tab inside itself so focus never disappears behind it.
   const containPanelFocus = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Tab") return;
-    // querySelectorAll with a selector list is not guaranteed to return tree
-    // order in every DOM implementation, so sort explicitly: the compact menu
-    // now ends with the credits link, which follows every button.
+    // jsdom groups querySelectorAll matches by selector, so the credits link
+    // (the only link in the compact menu) would come before the buttons.
+    // Sort into tree order so the first control stays Close and the last is
+    // the credits link, which follows every button.
     const focusable = Array.from(
       mobilePanelElement.current?.querySelectorAll<HTMLElement>(
         FOCUSABLE_PANEL_ELEMENTS,
