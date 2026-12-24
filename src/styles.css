@@ -3739,3 +3739,185 @@ h2 {
     min-height: 40px;
   }
 }
+
+/* ADR-0044: Date-mode track of evenly spaced date points. */
+.date-point-navigation {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+.date-point-viewport {
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+}
+.date-point-track {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  min-width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.date-point-track::before {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line-accent);
+  content: "";
+}
+.date-point-entry {
+  position: relative;
+  z-index: 1;
+  min-width: 7.6rem;
+  height: 100%;
+  scroll-snap-align: start;
+}
+.date-point-year-marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  align-self: stretch;
+  min-width: 3.4rem;
+  margin: 0 0.2rem;
+  color: #ffd26d;
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  scroll-snap-align: start;
+}
+.date-point-year-marker span {
+  align-self: end;
+  justify-self: center;
+  padding-bottom: 0.48rem;
+}
+.date-point-track button.date-point {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0.3rem;
+  background: transparent;
+  padding: 0 0.45rem;
+  color: inherit;
+  text-align: center;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+.date-point-label {
+  align-self: end;
+  padding-bottom: 0.45rem;
+  white-space: nowrap;
+}
+.date-point-dot {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  box-sizing: border-box;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid #7490ae;
+  border-radius: 50%;
+  background: #08101d;
+  box-shadow: 0 0 0 3px rgb(5 8 18 / 90%);
+}
+.date-point.year-only .date-point-dot {
+  border-radius: 0.1rem;
+  transform: rotate(45deg) scale(0.9);
+}
+.date-point.selected .date-point-dot {
+  border-color: #ffd26d;
+  background: #ffd26d;
+  box-shadow:
+    0 0 0 3px rgb(5 8 18 / 90%),
+    0 0 0.7rem rgb(255 210 109 / 65%);
+}
+.date-point.selected .date-point-label {
+  color: #ffd26d;
+  font-weight: 700;
+}
+.date-point-events {
+  align-self: start;
+  padding-top: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+.date-point:hover {
+  background: rgb(125 233 255 / 8%);
+}
+.date-point:hover .date-point-label {
+  color: #fff;
+}
+.date-point:hover .date-point-dot {
+  border-color: var(--accent-cyan);
+}
+.date-point:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: -2px;
+}
+
+/* ADR-0044: the date card. */
+.date-point-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.date-point-step-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.date-point-last {
+  margin-top: -0.25rem;
+  font-size: 0.75rem;
+}
+.date-point-count {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.date-point-list {
+  display: grid;
+  gap: 0.18rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+}
+.date-point-chapters {
+  max-height: 14.5rem;
+  overflow-y: auto;
+}
+.date-point-changes li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.2rem 0;
+}
+.date-point-change-summary {
+  font-size: 0.72rem;
+}
+.as-of-date-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--line-accent);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  font-weight: 500;
+  vertical-align: middle;
+}

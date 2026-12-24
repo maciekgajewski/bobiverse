@@ -6,7 +6,11 @@ import {
   type ChapterNumbering,
 } from "./chapter-numbering";
 import { disambiguatedAdjacentLabels } from "./entity-label";
-import type { NarrativeEntity, NarrativeWorld } from "./model";
+import {
+  formatNarrativeDate,
+  type NarrativeEntity,
+  type NarrativeWorld,
+} from "./model";
 
 export interface InspectorCrumb {
   key: string;
@@ -46,6 +50,14 @@ export function inspectorBreadcrumbTrail(
     ];
   if (selection.kind === "travel")
     return [{ key: `travel:${selection.id}`, label: "Journey", target: null }];
+  if (selection.kind === "date")
+    return [
+      {
+        key: `date:${selection.id}`,
+        label: formatNarrativeDate(selection.id),
+        target: null,
+      },
+    ];
   if (selection.kind === "astronomy") {
     const system = systems.find((candidate) => candidate.id === selection.id);
     return system

@@ -12,7 +12,6 @@ import { createPortal } from "react-dom";
 import {
   compareNarrativeChapters,
   formatNarrativeDate,
-  parseNarrativeDate,
 } from "../narrative/model";
 import {
   asOfPickerSubtitle,
@@ -28,6 +27,7 @@ import {
   chapterShortLabel,
 } from "../narrative/chapter-numbering";
 import { useChapterNumbering } from "./ChapterNumberingContext";
+import { datePointKey, deriveDatePoints } from "../narrative/date-points";
 import {
   PRE_BOOK_LABEL,
   chapterBook,
@@ -187,15 +187,26 @@ export function AsOfPicker({
         ? chapterBook(view.chapter)
         : (books[books.length - 1]?.book ?? DATES_TAB),
   );
+  // ADR-0044: Story dates rows are date points; a day As of marks its month.
+  const datePoints = useMemo(
+    () =>
+      deriveDatePoints(
+        meaningfulDates.map((date) => ({
+          date,
+          source_chapters: meaningfulDateSources.get(date) ?? [],
+        })),
+      ),
+    [meaningfulDates, meaningfulDateSources],
+  );
   const activeKey =
     view.kind === "chapter"
       ? view.chapter
       : view.kind === "date"
-        ? view.date
+        ? datePointKey(view.date)
         : null;
   const rowKeys =
     activeTab === DATES_TAB
-      ? meaningfulDates
+      ? datePoints.map((point) => point.key)
       : (books
           .find(({ book }) => book === activeTab)
           ?.chapters.map(({ chapter }) => chapter) ?? []);
@@ -346,21 +357,19 @@ export function AsOfPicker({
   const titleId = `${idBase}-title`;
   const panelId = `${idBase}-panel`;
   const latestPressed = view.kind === "chapter" && view.chapter === readThrough;
-  const datesByYear = useMemo(() => {
-    const groups: { year: string; dates: string[] }[] = [];
-    for (const date of meaningfulDates) {
-      let year: string;
-      try {
-        year = String(parseNarrativeDate(date).year);
-      } catch {
-        continue;
-      }
+  const pointsByYear = useMemo(() => {
+    const groups: { year: string; points: typeof datePoints }[] = [];
+    for (const point of datePoints) {
       const last = groups[groups.length - 1];
-      if (last?.year === year) last.dates.push(date);
-      else groups.push({ year, dates: [date] });
+      if (last?.year === point.year)
+        groups[groups.length - 1] = {
+          year: point.year,
+          points: [...last.points, point],
+        };
+      else groups.push({ year: point.year, points: [point] });
     }
     return groups;
-  }, [meaningfulDates]);
+  }, [datePoints]);
   // Source chapters are shown only up to Read through (defence in depth: the
   // date options are already bounded by it).
   const visibleSources = (date: string) =>
@@ -398,7 +407,7 @@ export function AsOfPicker({
               aria-label={
                 view.kind === "chapter"
                   ? `Inspect ${chapterLabel(numbering, view.chapter)}`
-                  : `Inspect ${formatNarrativeDate(view.date)}`
+                  : `Inspect ${formatNarrativeDate(datePointKey(view.date))}`
               }
               onClick={onInspect}
             >
@@ -476,34 +485,49 @@ export function AsOfPicker({
               aria-labelledby={`${idBase}-tab-${activeTab}`}
             >
               {activeTab === DATES_TAB
-                ? datesByYear.map(({ year, dates }) => (
+                ? pointsByYear.map(({ year, points }) => (
                     <div className="as-of-year-group" key={year}>
                       <p className="as-of-year" aria-hidden="true">
                         {year}
                       </p>
-                      {dates.map((date) => {
-                        const label = safeFormatDate(date) ?? date;
-                        const sourceId = `${idBase}-date-${date}`;
+                      {points.map((point) => {
+                        const tag =
+                          point.precision === "year"
+                            ? "year only"
+                            : point.includesDays
+                              ? "includes days"
+                              : null;
+                        const sourceId = `${idBase}-date-${point.key}`;
+                        const sources = [
+                          ...new Set(
+                            point.dates.flatMap((date) => visibleSources(date)),
+                          ),
+                        ].sort(compareNarrativeChapters);
                         return (
                           <button
-                            key={date}
+                            key={point.key}
                             className="as-of-row as-of-date-row"
-                            aria-label={label}
+                            aria-label={
+                              tag ? `${point.label}, ${tag}` : point.label
+                            }
                             aria-describedby={sourceId}
-                            {...row(date)}
-                            onClick={() => onDate(date)}
+                            data-date-point={point.key}
+                            {...row(point.key)}
+                            onClick={() => onDate(point.ceilingDate)}
                           >
                             <span className="as-of-row-main">
-                              <span className="as-of-row-name">{label}</span>
-                              <span className="as-of-row-title" id={sourceId}>
-                                {revealedInLabel(
-                                  visibleSources(date),
-                                  numbering,
+                              <span className="as-of-row-name">
+                                {point.label}
+                                {tag && (
+                                  <span className="as-of-date-tag">{tag}</span>
                                 )}
+                              </span>
+                              <span className="as-of-row-title" id={sourceId}>
+                                {revealedInLabel(sources, numbering)}
                               </span>
                             </span>
                             <span className="as-of-row-mark">
-                              {date === activeKey && <CheckIcon />}
+                              {point.key === activeKey && <CheckIcon />}
                             </span>
                           </button>
                         );
