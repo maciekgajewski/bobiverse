@@ -14,6 +14,7 @@ import {
   deriveDatePoints,
   eventsAtDatePoint,
 } from "../../src/narrative/date-points";
+import { nearestUnclippedScroll } from "../../src/components/DatePointTrack";
 
 // ADR-0044 date points, checked against the canonical corpus. Assertions use
 // dates, keys and counts only, never narrative text.
@@ -144,5 +145,28 @@ describe("date points (ADR-0044)", () => {
           .join(),
     );
     expect(differing.map((point) => point.key)).toEqual([]);
+  });
+});
+
+describe("nearestUnclippedScroll (ADR-0044 label snapping)", () => {
+  // Labels every 100 px, each 60 px wide, centred in its slot.
+  const labels = Array.from(
+    { length: 20 },
+    (_, i) => [i * 100 + 20, i * 100 + 80] as const,
+  );
+  const cuts = (edge: number) =>
+    labels.some(([start, end]) => start < edge + 0.5 && end > edge - 0.5);
+
+  it("leaves a position alone when neither edge cuts a label", () => {
+    expect(nearestUnclippedScroll(0, 1500, 300, labels)).toBe(0);
+  });
+
+  it("moves to the nearest position where neither edge cuts a label", () => {
+    for (let from = 0; from <= 1500; from += 3) {
+      const target = nearestUnclippedScroll(from, 1500, 337, labels);
+      expect(cuts(target) || cuts(target + 337)).toBe(false);
+      expect(target).toBeGreaterThanOrEqual(0);
+      expect(target).toBeLessThanOrEqual(1500);
+    }
   });
 });

@@ -73,3 +73,23 @@ card.
    their month with an "includes days" tag, and 2016 has a "year only" tag.
    Tapping a row sets As of without opening a card. **Inspect ›** opens the date
    card in the sheet.
+
+## Implementation decisions
+
+- Opening a date point keeps the current As of when it is already a date inside
+  that point; otherwise As of becomes the point's latest known date (its
+  `ceilingDate`).
+- Opening a date point while another card is open puts the date card on top of it
+  as a history step, as does previous/next on the card.
+- A date card stays eligible in Chapter mode while its point is known up to Read
+  through, so Back returns to it after a chapter link from the card. Switching to
+  Chapter mode with the mode toggle closes an open date card (relayed decision).
+- Closing the compact detail sheet dismisses the date card, like any other card,
+  so the old "Inspect selection" reopening of a Date context no longer applies.
+- On reload, an open date card is restored from this tab's browser history entry,
+  like chapter cards (ADR-0030). The old Date context was never restored.
+- Label snapping: CSS start snapping aligns only the left edge, so the right edge
+  could still cut a label. After scrolling settles (`scrollend`, or a short idle
+  timer where unavailable), the track moves to the nearest position where neither
+  edge cuts a label, with a 1 px margin for fractional layout. CSS snapping stays
+  suspended until the reader scrolls again, so it does not pull the track back.

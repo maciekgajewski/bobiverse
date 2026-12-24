@@ -193,7 +193,7 @@ test("portrait 390x844: Story dates is a vertical list and Inspect › opens the
     picker.getByRole("tab", { name: "Story dates" }),
   ).toHaveAttribute("aria-selected", "true");
   await picker.getByRole("button", { name: "Inspect August 2133" }).click();
-  await expect(card.getByText("Date point")).toBeVisible();
+  await expect(card.getByText("Date point", { exact: true })).toBeVisible();
   await expect(
     card.getByRole("heading", { name: "August 2133", exact: true }),
   ).toBeVisible();

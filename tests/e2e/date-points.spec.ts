@@ -115,24 +115,41 @@ test.describe("desktop date points", () => {
       await viewport.evaluate((box, f) => {
         box.scrollLeft = (box.scrollWidth - box.clientWidth) * f + 17;
       }, fraction);
-      // Let mandatory snapping settle.
-      await expect
-        .poll(() =>
-          viewport.evaluate((box) => {
-            const left = box.getBoundingClientRect().left;
-            const right = box.getBoundingClientRect().right;
-            return [...box.querySelectorAll(".date-point-label")].some(
-              (label) => {
-                const rect = label.getBoundingClientRect();
-                return (
-                  (rect.left < left - 0.5 && rect.right > left + 0.5) ||
-                  (rect.left < right - 0.5 && rect.right > right + 0.5)
-                );
-              },
-            );
+      // Wait until scrolling and snapping have settled: the scroll position
+      // stays unchanged for several consecutive frames.
+      await viewport.evaluate(
+        (box) =>
+          new Promise<void>((resolve) => {
+            let last = box.scrollLeft;
+            let stable = 0;
+            let frames = 0;
+            const tick = () => {
+              frames += 1;
+              if (Math.abs(box.scrollLeft - last) < 0.5) stable += 1;
+              else stable = 0;
+              last = box.scrollLeft;
+              if ((stable >= 8 && frames >= 12) || frames > 240) resolve();
+              else requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
           }),
-        )
-        .toBe(false);
+      );
+      const clipped = await viewport.evaluate((box) => {
+        const left = box.getBoundingClientRect().left;
+        const right = box.getBoundingClientRect().right;
+        return [
+          ...box.querySelectorAll(
+            ".date-point-label, .date-point-year-marker span",
+          ),
+        ].some((label) => {
+          const rect = label.getBoundingClientRect();
+          return (
+            (rect.left < left - 0.5 && rect.right > left + 0.5) ||
+            (rect.left < right - 0.5 && rect.right > right + 0.5)
+          );
+        });
+      });
+      expect(clipped).toBe(false);
     }
   });
 
@@ -143,7 +160,7 @@ test.describe("desktop date points", () => {
     await page.goto("/");
     await point(page, "2016").click();
     const card = inspector(page);
-    await expect(card.getByText("Date point")).toBeVisible();
+    await expect(card.getByText("Date point", { exact: true })).toBeVisible();
     await expect(
       card.getByRole("heading", { level: 2, name: "2016" }),
     ).toBeVisible();
@@ -182,18 +199,18 @@ test.describe("desktop date points", () => {
     await expect(
       page.getByRole("button", { name: "Chapter mode" }),
     ).toHaveAttribute("aria-pressed", "true");
-    await expect(card.getByText("Date point")).toHaveCount(0);
+    await expect(card.getByText("Date point", { exact: true })).toHaveCount(0);
     await page.goBack();
-    await expect(card.getByText("Date point")).toBeVisible();
+    await expect(card.getByText("Date point", { exact: true })).toBeVisible();
     await expect(
       card.getByRole("heading", { level: 2, name: "June 2133" }),
     ).toBeVisible();
 
     // The mode toggle closes an open date card.
     await page.getByRole("button", { name: "Chapter mode" }).click();
-    await expect(card.getByText("Date point")).toHaveCount(0);
+    await expect(card.getByText("Date point", { exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "Date mode" }).click();
-    await expect(card.getByText("Date point")).toHaveCount(0);
+    await expect(card.getByText("Date point", { exact: true })).toHaveCount(0);
   });
 
   test("a card with events and changes links its entities", async ({
@@ -218,9 +235,9 @@ test.describe("desktop date points", () => {
     });
     await expect(changes).toBeVisible();
     await eventLink.click();
-    await expect(card.getByText("Date point")).toHaveCount(0);
+    await expect(card.getByText("Date point", { exact: true })).toHaveCount(0);
     await page.goBack();
-    await expect(card.getByText("Date point")).toBeVisible();
+    await expect(card.getByText("Date point", { exact: true })).toBeVisible();
   });
 });
 
@@ -256,12 +273,12 @@ test.describe("phone date points", () => {
 
     await page.getByTestId("as-of-pill").click();
     await picker.getByRole("button", { name: "Inspect August 2133" }).click();
-    await expect(card.getByText("Date point")).toBeVisible();
+    await expect(card.getByText("Date point", { exact: true })).toBeVisible();
     await expect(
       card.getByRole("heading", { level: 2, name: "August 2133" }),
     ).toBeVisible();
     // The phone card takes part in history: Back closes it.
     await page.goBack();
-    await expect(card.getByText("Date point")).toHaveCount(0);
+    await expect(card.getByText("Date point", { exact: true })).toHaveCount(0);
   });
 });

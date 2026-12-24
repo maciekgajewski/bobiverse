@@ -415,7 +415,9 @@ test("compact Date mode opens the date card in the inspector panel", async ({
   await asOf.getByRole("button", { name: "Inspect June 2133" }).click();
   await expect(asOf).toHaveCount(0);
   const inspector = page.getByRole("dialog", { name: "Selected object" });
-  await expect(inspector.getByText("Date point")).toBeVisible();
+  await expect(
+    inspector.getByText("Date point", { exact: true }),
+  ).toBeVisible();
   await expect(
     inspector.getByRole("heading", { name: "June 2133", exact: true }),
   ).toBeVisible();
@@ -451,10 +453,10 @@ test("empty map click clears an open date card", async ({ page }) => {
   await page.getByRole("button", { name: "Confirm read through" }).click();
   await page.getByRole("button", { name: "Date mode" }).click();
   await page.locator("button.date-point").first().click();
-  await expect(page.getByText("Date point")).toBeVisible();
+  await expect(page.getByText("Date point", { exact: true })).toBeVisible();
   await settleMapCamera(page);
   await clickEmptyMap(page);
-  await expect(page.getByText("Date point")).toHaveCount(0);
+  await expect(page.getByText("Date point", { exact: true })).toHaveCount(0);
   await expect(
     page.getByText(
       "Select a map marker or browser item to inspect its reader-safe details.",
@@ -2281,7 +2283,9 @@ test("desktop surfaces stay on one projection through chapter and date changes",
   const inspectorPanel = page.getByRole("complementary", {
     name: "Object inspector",
   });
-  await expect(inspectorPanel.getByText("Date point")).toBeVisible();
+  await expect(
+    inspectorPanel.getByText("Date point", { exact: true }),
+  ).toBeVisible();
   await page.goBack();
   await expect(
     inspectorPanel.getByRole("heading", { name: "Bob" }),
