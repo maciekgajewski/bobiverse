@@ -63,6 +63,29 @@ Out of scope: new date-link features, landing, and deploy.
   `rootInspectorHistory` and a redundant fallback when recording views after a
   push were removed. Behaviour is unchanged.
 
+## Review fixes (independent review of 866aebd)
+
+The review was clean and asked for two P3 fixes before landing:
+
+- **Forward from the base entry restores the destination view.** After
+  chapter card, date link, `history.go(-2)` to the empty map, the base entry
+  kept Date mode. The next Forward landed on the chapter entry, which is not
+  a date card and has no date card before it, so the view was not restored
+  and the inspector stayed empty in Date mode. Any Forward step that leaves
+  the base entry (index -1) now restores the destination entry's view. Added
+  an e2e for this round trip; it fails on 866aebd and passes with the fix.
+  ADR-0044 records the added case.
+- **Audit render filter includes names.** The filter that decides which date
+  cards to render only looked at change summaries. It now also renders a card
+  when an event name or a change name contains `[[`, because the card shows
+  those names as written. Mutation check: prefixing `[[` to the displayed
+  event names, and separately to event and change names, makes the audit
+  fail. In the current corpus no event or change name contains `[[`, so the
+  same mutations also failed with the old filter, because those cards were
+  already rendered for their summaries.
+- **Reuse.** The audit builds each date card's data once per point and uses
+  it for both the rendered-card check and the link checks.
+
 ## Acceptance criteria
 
 - Browser Back to the empty map and Forward twice reopen the 2016 date card in

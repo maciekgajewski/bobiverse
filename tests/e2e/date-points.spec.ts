@@ -706,4 +706,38 @@ test.describe("date link history across modes", () => {
     ).toBeVisible();
     expect(await stored(page)).toMatchObject({ mode: "date" });
   });
+
+  test("chapter card, date link, history.go(-2) to the empty map, then Forward returns the chapter card in Chapter mode", async ({
+    page,
+  }) => {
+    await seed(page, "1.30", "1.1");
+    await page.goto("/");
+    await page.locator('button[data-chapter="1.1"]').click();
+    const card = inspector(page);
+    const chapterHeading = card.getByRole("heading", { level: 2 }).first();
+    await expect(chapterHeading).toBeVisible();
+    const chapterTitle = (await chapterHeading.innerText()).trim();
+
+    await card
+      .locator("button", { hasText: /^2016$/ })
+      .first()
+      .click();
+    await expect(
+      card.getByRole("heading", { level: 2, name: "2016" }),
+    ).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "date" });
+
+    await page.evaluate(() => history.go(-2));
+    await expect(card.getByText(/Select a map marker/)).toBeVisible();
+
+    await page.goForward();
+    await expect(
+      card.getByRole("heading", { level: 2, name: chapterTitle }),
+    ).toBeVisible();
+    await expect(card.getByText(/Select a map marker/)).toHaveCount(0);
+    expect(await stored(page)).toMatchObject({ mode: "chapter" });
+    await expect(
+      page.getByRole("button", { name: "Chapter mode" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
 });

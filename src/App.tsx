@@ -1501,7 +1501,9 @@ function AppShell() {
     // stored view (browser history.go can skip entries); other Back/Forward
     // steps leave reader progress unchanged, as before.
     const fromIndex = inspectorHistory.index;
-    let crossesDate = false;
+    // Leaving the base entry forwards restores the destination view: the
+    // base keeps whatever mode was current, which may differ from it.
+    let crossesDate = fromIndex < 0;
     for (
       let cursor = Math.max(Math.min(fromIndex, index), 0);
       cursor <= Math.max(fromIndex, index);

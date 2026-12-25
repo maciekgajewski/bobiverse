@@ -153,12 +153,17 @@ function checkNoRawMarkup(
     }
   }
   // Raw markup can only reach the card through a summary that contains
-  // "[[" (or does not parse), so only those cards need rendering.
-  const mayShowRaw = data.changes.some((change) =>
-    change.summaries.some(
-      (summary) => summary.includes("[[") || !parseInlineLinks(summary).ok,
-    ),
-  );
+  // "[[" (or does not parse), or through an event or change name, which
+  // the card shows as written, so only those cards need rendering.
+  const mayShowRaw =
+    data.events.some((event) => event.name.includes("[[")) ||
+    data.changes.some(
+      (change) =>
+        change.name.includes("[[") ||
+        change.summaries.some(
+          (summary) => summary.includes("[[") || !parseInlineLinks(summary).ok,
+        ),
+    );
   if (mayShowRaw && renderedDateCardText(data, world).includes("[[")) {
     failures.push(where + " rendered date card shows raw [[ markup");
   }
@@ -210,13 +215,14 @@ describe("date card links audit", () => {
 
       for (const [pointIndex, point] of points.entries()) {
         cardsChecked += 1;
+        const data = dateCardData(points, pointIndex, world, readThrough);
         checkNoRawMarkup(
-          dateCardData(points, pointIndex, world, readThrough),
+          data,
           world,
           `[${readThrough} @ ${point.key}]`,
           failures,
         );
-        for (const chapter of chaptersAtDatePoint(corpus, readThrough, point)) {
+        for (const chapter of data.chapters) {
           linksChecked += 1;
           if (!readSet.has(chapter)) {
             failures.push(
@@ -224,12 +230,7 @@ describe("date card links audit", () => {
             );
           }
         }
-        for (const event of eventsAtDatePoint(
-          corpus,
-          world,
-          readThrough,
-          point,
-        )) {
+        for (const event of data.events) {
           linksChecked += 1;
           const resolvable =
             browserIds.has(event.id) ||
@@ -241,12 +242,7 @@ describe("date card links audit", () => {
             );
           }
         }
-        for (const change of changesAtDatePoint(
-          corpus,
-          world,
-          readThrough,
-          point,
-        )) {
+        for (const change of data.changes) {
           linksChecked += 1;
           if (!change.linkable) {
             failures.push(
@@ -299,18 +295,14 @@ describe("date card links audit", () => {
               group.items.map((item) => item.entity.id),
             ),
           );
+          const data = dateCardData(points, pointIndex, world, readThrough);
           checkNoRawMarkup(
-            dateCardData(points, pointIndex, world, readThrough),
+            data,
             world,
             `[${readThrough} @ ${point.key} ceiling=${ceilingDate}]`,
             failures,
           );
-          for (const change of changesAtDatePoint(
-            corpus,
-            world,
-            readThrough,
-            point,
-          )) {
+          for (const change of data.changes) {
             const resolvable =
               change.linkable &&
               (browserIds.has(change.entityId) ||
