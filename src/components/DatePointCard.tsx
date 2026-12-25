@@ -1,6 +1,9 @@
 import { useChapterNumbering } from "./ChapterNumberingContext";
 import { chapterLabel } from "../narrative/chapter-numbering";
+import { Fragment } from "react";
 import type { SelectionIdentity } from "../domain/selection";
+import type { NarrativeEntity } from "../narrative/model";
+import { NarrativeText } from "./NarrativeText";
 import type {
   DatePoint,
   DatePointChange,
@@ -20,12 +23,17 @@ export interface DatePointCardData {
  * The date card (ADR-0044): chapters, events and changed entities at one date
  * point, with previous/next date points. Modelled on the chapter card.
  */
+const emptyEntities: ReadonlyMap<string, NarrativeEntity> = new Map();
+const emptyFallbacks: ReadonlyMap<string, readonly string[]> = new Map();
+
 export function DatePointCard({
   data,
   headingId,
   onSelect,
   onChapterSelect,
   onStep,
+  entities = emptyEntities,
+  inlineLinkFallbacks = emptyFallbacks,
 }: {
   data: DatePointCardData;
   headingId: string;
@@ -34,6 +42,8 @@ export function DatePointCard({
   onChapterSelect: (chapter: string) => void;
   /** Previous/next date point. */
   onStep: (point: DatePoint) => void;
+  entities?: ReadonlyMap<string, NarrativeEntity>;
+  inlineLinkFallbacks?: ReadonlyMap<string, readonly string[]>;
 }) {
   const numbering = useChapterNumbering();
   const { point, previous, next, chapters, events, changes } = data;
@@ -124,7 +134,7 @@ export function DatePointCard({
 
       <section className="inspector-section">
         <h3>
-          Events at this date
+          Important events
           {events.length > 0 && (
             <>
               {" "}
@@ -156,7 +166,7 @@ export function DatePointCard({
 
       <section className="inspector-section">
         <h3>
-          Changed at this date
+          Other events
           {changes.length > 0 && (
             <>
               {" "}
@@ -184,8 +194,17 @@ export function DatePointCard({
                   <span>{change.name}</span>
                 )}
                 <span className="date-point-change-summary muted">
-                  {" · "}
-                  {change.summaries.join(" · ")}
+                  {change.summaries.map((summary, index) => (
+                    <Fragment key={index}>
+                      {" · "}
+                      <NarrativeText
+                        text={summary}
+                        entities={entities}
+                        onSelect={onSelect}
+                        fallbackLabels={inlineLinkFallbacks}
+                      />
+                    </Fragment>
+                  ))}
                 </span>
               </li>
             ))}

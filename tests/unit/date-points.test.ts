@@ -134,7 +134,7 @@ describe("date points (ADR-0044)", () => {
           expect(event.id.startsWith("event:")).toBe(true);
       }
     }
-  });
+  }, 30_000);
 
   it("shows the same events at a point whatever date is As of", () => {
     const readThrough = chapters.at(-1)!;

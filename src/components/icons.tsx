@@ -90,7 +90,7 @@ export function EyeIcon() {
   );
 }
 
-/** Calendar mark for the As-of picker's Story dates tab. */
+/** Calendar mark for the As-of picker's Timeline tab. */
 export function CalendarGlyph() {
   return (
     <svg className="calendar-glyph" viewBox="0 0 24 24" aria-hidden="true">

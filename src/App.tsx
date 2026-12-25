@@ -1679,7 +1679,7 @@ function AppShell() {
       openInspectorSheet("half");
     }
   };
-  // A phone Story dates row is a date point: it moves As of to the point
+  // A phone Timeline row is a date point: it moves As of to the point
   // without opening its card. A day already inside the point is kept.
   const selectDatePoint = (date: string) => {
     if (
@@ -2162,6 +2162,8 @@ function AppShell() {
             narrativeItem={selectedNarrativeItem}
             chapterDetail={selectedChapterDetail}
             datePoint={selectedDatePoint}
+            datePoints={applicationProjection.datePoints}
+            onDatePointSelect={(point) => openDatePoint(point, true)}
             onDatePointStep={(point) => openDatePoint(point, true)}
             world={narrativeWorld}
             systems={mapProjection.contextSystems}
@@ -2243,6 +2245,7 @@ function AppShell() {
           snap={sheetSnap}
           onSnapChange={setSheetSnap}
           onKeyDown={containPanelFocus}
+          scrollResetKey={selection ? JSON.stringify(selection) : ""}
           header={
             <>
               {/* Matches ObjectInspector: history shows for a selection.
@@ -2289,6 +2292,8 @@ function AppShell() {
             narrativeItem={selectedNarrativeItem}
             chapterDetail={selectedChapterDetail}
             datePoint={selectedDatePoint}
+            datePoints={applicationProjection.datePoints}
+            onDatePointSelect={(point) => openDatePoint(point, true)}
             onDatePointStep={(point) => openDatePoint(point, true)}
             world={narrativeWorld}
             systems={mapProjection.contextSystems}

@@ -923,10 +923,10 @@ describe("atlas shell", () => {
       within(inspector).getByRole("heading", { name: /Chapters at this date/ }),
     ).toBeInTheDocument();
     expect(
-      within(inspector).getByRole("heading", { name: /Events at this date/ }),
+      within(inspector).getByRole("heading", { name: /Important events/ }),
     ).toBeInTheDocument();
     expect(
-      within(inspector).getByRole("heading", { name: /Changed at this date/ }),
+      within(inspector).getByRole("heading", { name: /Other events/ }),
     ).toBeInTheDocument();
     // The date card joins Back/Forward, unlike the old Date context.
     expect(
@@ -1964,12 +1964,12 @@ describe("atlas shell", () => {
     await user.click(screen.getByRole("button", { name: "Menu" }));
     expectSlimMenu();
     await user.keyboard("{Escape}");
-    // Date mode now comes from the As-of picker's Story dates tab.
+    // Date mode now comes from the As-of picker's Timeline tab.
     await user.click(
       screen.getByRole("button", { name: "As of Chapter 1.2. Change" }),
     );
     const picker = screen.getByRole("dialog", { name: "As of" });
-    await user.click(within(picker).getByRole("tab", { name: "Story dates" }));
+    await user.click(within(picker).getByRole("tab", { name: "Timeline" }));
     await user.click(within(picker).getAllByRole("radio")[0]!);
     expect(
       screen.getByRole("button", { name: /^As of .*\d{4}\. Change$/ }),
@@ -3590,7 +3590,7 @@ describe("compact As-of pill and picker (BOB-20261202-XXR0DP)", () => {
       within(sheet)
         .getAllByRole("tab")
         .map((tab) => tab.textContent),
-    ).toEqual(["Book 1", "Story dates"]);
+    ).toEqual(["Book 1", "Timeline"]);
     expect(within(sheet).getByRole("tab", { name: "Book 1" })).toHaveAttribute(
       "aria-selected",
       "true",
@@ -3624,7 +3624,7 @@ describe("compact As-of pill and picker (BOB-20261202-XXR0DP)", () => {
       within(sheet)
         .getAllByRole("tab")
         .map((tab) => tab.textContent),
-    ).toEqual(["Book 1", "Book 2", "Story dates"]);
+    ).toEqual(["Book 1", "Book 2", "Timeline"]);
     expect(
       within(sheet)
         .getAllByRole("radio")
@@ -3693,12 +3693,12 @@ describe("compact As-of pill and picker (BOB-20261202-XXR0DP)", () => {
     expect(
       within(sheet).getByRole("button", { name: "Pre-book zero state" }),
     ).toHaveAttribute("aria-pressed", "true");
-    // The zero view has no card to inspect and no Story dates.
+    // The zero view has no card to inspect and no Timeline.
     expect(
       within(sheet).queryByRole("button", { name: /^Inspect/ }),
     ).not.toBeInTheDocument();
     expect(
-      within(sheet).queryByRole("tab", { name: "Story dates" }),
+      within(sheet).queryByRole("tab", { name: "Timeline" }),
     ).not.toBeInTheDocument();
   });
 
@@ -3708,9 +3708,9 @@ describe("compact As-of pill and picker (BOB-20261202-XXR0DP)", () => {
     const user = userEvent.setup();
     render(<App />);
     const sheet = await openPicker(user);
-    await user.click(within(sheet).getByRole("tab", { name: "Story dates" }));
+    await user.click(within(sheet).getByRole("tab", { name: "Timeline" }));
     expect(
-      within(sheet).getByRole("tab", { name: "Story dates" }),
+      within(sheet).getByRole("tab", { name: "Timeline" }),
     ).toHaveAttribute("aria-selected", "true");
     const rows = within(sheet).getAllByRole("radio");
     expect(rows.length).toBeGreaterThan(0);

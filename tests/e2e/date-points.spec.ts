@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { NEWEST_RELEASE_NOTES_VERSION } from "../../src/release-notes";
 
 // ADR-0044: Date mode is a track of evenly spaced date points, each with a
-// date card; the phone As-of picker's Story dates rows are the same points.
+// date card; the phone As-of picker's Timeline rows are the same points.
 // Assertions use dates, labels and counts only.
 
 const PROGRESS_KEY = "bobiverse.app-state.v2";
@@ -255,12 +255,12 @@ test.describe("desktop date points", () => {
     await withEvents.click();
     const card = inspector(page);
     const events = card.locator("section", {
-      has: page.getByRole("heading", { name: /Events at this date/ }),
+      has: page.getByRole("heading", { name: /Important events/ }),
     });
     const eventLink = events.locator("button.link-button").first();
     await expect(eventLink).toBeVisible();
     const changes = card.locator("section", {
-      has: page.getByRole("heading", { name: /Changed at this date/ }),
+      has: page.getByRole("heading", { name: /Other events/ }),
     });
     await expect(changes).toBeVisible();
     await eventLink.click();
@@ -273,14 +273,14 @@ test.describe("desktop date points", () => {
 test.describe("phone date points", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("Story dates rows are date points, and Inspect opens the date card", async ({
+  test("Timeline rows are date points, and Inspect opens the date card", async ({
     page,
   }) => {
     await seed(page, "1.27", "1.12");
     await page.goto("/");
     await page.getByTestId("as-of-pill").click();
     const picker = page.getByRole("dialog", { name: "As of" });
-    await picker.getByRole("tab", { name: "Story dates" }).click();
+    await picker.getByRole("tab", { name: "Timeline" }).click();
     const rows = picker.getByRole("radio");
     await expect(
       picker.getByRole("radio", { name: "2016, year only" }),
@@ -309,5 +309,121 @@ test.describe("phone date points", () => {
     // The phone card takes part in history: Back closes it.
     await page.goBack();
     await expect(card.getByText("Date point", { exact: true })).toHaveCount(0);
+  });
+});
+
+test.describe("date links in info boxes and UI-level date card link audit", () => {
+  test("desktop: date links in entity and event cards open the date card with Back/Forward, and Other events links resolve", async ({
+    page,
+  }) => {
+    await seed(page, "1.30", "1.30", "date", "2133-07-15");
+    await page.goto("/");
+
+    // Open Bob from the object browser and click a date link inside his card.
+    const browser = page.getByRole("complementary", { name: "Object browser" });
+    await browser
+      .getByRole("button", { name: /^Bob\b/ })
+      .first()
+      .click();
+    const card = inspector(page);
+    await expect(
+      card.getByRole("heading", { level: 2, name: "Bob" }),
+    ).toBeVisible();
+    const dateBtn = card
+      .locator("button.link-button", { hasText: /2133|2016/ })
+      .first();
+    await expect(dateBtn).toBeVisible();
+    await dateBtn.click();
+    await expect(card.getByText("Date point", { exact: true })).toBeVisible();
+    await expect(
+      card.getByRole("heading", { name: /Important events/ }),
+    ).toBeVisible();
+    await expect(
+      card.getByRole("heading", { name: /Other events/ }),
+    ).toBeVisible();
+
+    // Back returns to Bob; Forward returns to the date card.
+    await card.getByRole("button", { name: "Back" }).click();
+    await expect(
+      card.getByRole("heading", { level: 2, name: "Bob" }),
+    ).toBeVisible();
+    await card.getByRole("button", { name: "Forward" }).click();
+    await expect(card.getByText("Date point", { exact: true })).toBeVisible();
+
+    // Verify every Other events link on July 2133 (with As of on a day inside the month) resolves.
+    await track(page)
+      .getByRole("button", { name: /^July 2133\b/ })
+      .click();
+    await expect(
+      card.getByRole("heading", { level: 2, name: "July 2133" }),
+    ).toBeVisible();
+    const otherSection = card.locator("section", {
+      has: page.getByRole("heading", { name: /Other events/ }),
+    });
+    const otherLinks = otherSection.locator("button.link-button");
+    const count = await otherLinks.count();
+    expect(count).toBeGreaterThan(0);
+    for (let i = 0; i < count; i += 1) {
+      await otherLinks.nth(i).click();
+      await expect(card.locator(".date-point-details")).toHaveCount(0);
+      await expect(card.locator(".empty-details")).toHaveCount(0);
+      await expect(card.locator("h2").first()).toBeVisible();
+      await card.getByRole("button", { name: "Back" }).click();
+      await expect(
+        card.getByRole("heading", { level: 2, name: "July 2133" }),
+      ).toBeVisible();
+    }
+  });
+
+  test("phone 390x844: date links in the phone sheet and Other events links on date cards resolve", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seed(page, "1.30", "1.30", "date", "2133-07-15");
+    await page.goto("/");
+
+    // Open As of -> Timeline -> July 2133 -> Inspect
+    await page.getByTestId("as-of-pill").click();
+    const picker = page.getByRole("dialog", { name: "As of" });
+    await picker.getByRole("tab", { name: "Timeline" }).click();
+    await picker.getByRole("button", { name: "Inspect July 2133" }).click();
+    const sheet = page.getByRole("dialog", { name: "Selected object" });
+    await expect(
+      sheet.getByRole("heading", { level: 2, name: "July 2133" }),
+    ).toBeVisible();
+
+    const otherSection = sheet.locator("section", {
+      has: page.getByRole("heading", { name: /Other events/ }),
+    });
+    const otherLinks = otherSection.locator("button.link-button");
+    const count = await otherLinks.count();
+    expect(count).toBeGreaterThan(0);
+    for (let i = 0; i < Math.min(count, 5); i += 1) {
+      await otherLinks.nth(i).scrollIntoViewIfNeeded();
+      await otherLinks.nth(i).click();
+      await expect(sheet.locator(".date-point-details")).toHaveCount(0);
+      await expect(sheet.locator(".empty-details")).toHaveCount(0);
+      await expect(sheet.locator("h2").first()).toBeVisible();
+      await sheet.getByRole("button", { name: "Back" }).click();
+      await expect(
+        sheet.getByRole("heading", { level: 2, name: "July 2133" }),
+      ).toBeVisible();
+    }
+
+    // Open Bob from Other events and click a date link inside Bob's phone sheet card.
+    await otherLinks.filter({ hasText: /^Bob$/ }).first().click();
+    await expect(
+      sheet.getByRole("heading", { level: 2, name: "Bob" }),
+    ).toBeVisible();
+    const dateBtn = sheet
+      .locator("button.link-button", { hasText: /2133|2016/ })
+      .first();
+    await dateBtn.scrollIntoViewIfNeeded();
+    await dateBtn.click();
+    await expect(sheet.locator(".date-point-details")).toBeVisible();
+    await sheet.getByRole("button", { name: "Back" }).click();
+    await expect(
+      sheet.getByRole("heading", { level: 2, name: "Bob" }),
+    ).toBeVisible();
   });
 });

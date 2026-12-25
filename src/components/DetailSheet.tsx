@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -45,6 +46,7 @@ export function DetailSheet({
   snap,
   onSnapChange,
   onKeyDown,
+  scrollResetKey,
   header,
   children,
 }: {
@@ -53,11 +55,16 @@ export function DetailSheet({
   snap: SheetSnap;
   onSnapChange: (snap: SheetSnap) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void;
+  scrollResetKey?: string;
   header: ReactNode;
   children: ReactNode;
 }) {
   const drag = useRef<DragState | null>(null);
   const sheet = sheetRef;
+  const body = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (body.current) body.current.scrollTop = 0;
+  }, [scrollResetKey]);
   const suppressClick = useRef(false);
   const [dragHeight, setDragHeight] = useState<number | null>(null);
 
@@ -152,7 +159,9 @@ export function DetailSheet({
         </button>
         <div className="compact-panel-header sheet-header">{header}</div>
       </div>
-      <div className="sheet-body">{children}</div>
+      <div ref={body} className="sheet-body">
+        {children}
+      </div>
     </div>
   );
 }

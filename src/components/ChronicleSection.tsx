@@ -7,7 +7,9 @@ import type {
 } from "../narrative/chronicle";
 import { disambiguatedEntityLabel } from "../narrative/entity-label";
 import type { NarrativeChapterSummary } from "../narrative/progress";
-import { formatNarrativeDate, type NarrativeEntity } from "../narrative/model";
+import type { NarrativeEntity } from "../narrative/model";
+import type { DatePoint } from "../narrative/date-points";
+import { DateLink } from "./DateLink";
 import { ChapterLink } from "./ObjectInspector";
 import { chapterLabel } from "../narrative/chapter-numbering";
 import { useChapterNumbering } from "./ChapterNumberingContext";
@@ -30,6 +32,8 @@ export function ChronicleSection({
   chapters,
   prose,
   isJourneyAvailable = () => false,
+  datePoints,
+  onDatePointSelect,
 }: {
   chronicle: ChronicleView;
   currentName: string;
@@ -43,6 +47,8 @@ export function ChronicleSection({
   prose: (value: string) => ReactNode;
   /** ADR-0038: arrival and departure entries link to a visible journey. */
   isJourneyAvailable?: (id: string) => boolean;
+  datePoints?: readonly DatePoint[];
+  onDatePointSelect?: (point: DatePoint) => void;
 }) {
   const numbering = useChapterNumbering();
   if (chronicle.earlier.length === 0 && chronicle.later.length === 0)
@@ -94,7 +100,11 @@ export function ChronicleSection({
               chapters={chapters}
             />
             {" · "}
-            {formatNarrativeDate(item.date ?? "")}
+            <DateLink
+              date={item.date ?? ""}
+              datePoints={datePoints}
+              onDatePointSelect={onDatePointSelect}
+            />
             {item.datedByChapter && " (chapter date)"}
           </>
         ) : (

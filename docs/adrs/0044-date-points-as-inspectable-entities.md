@@ -109,7 +109,7 @@ mock-ups (Option A). Adopt **Option A**, with these rules, as decided by Maciej:
 5. **Labels and scrolling:** every point keeps its label. The track snaps its
    scroll so that no label is clipped at an edge. Dates after Read through stay
    hidden, not shown as locked.
-6. **Phones:** the As-of picker's **Story dates** rows become these date points.
+6. **Phones:** the As-of picker's **Timeline** (formerly Story dates) rows become these date points.
    Tapping a row sets As of; **Inspect ›** opens the date card.
 7. **Book 4 labels:** the existing rules stay.
 
@@ -162,10 +162,10 @@ Modelled on the chapter card, with previous and next
 - **Chapters at this date:** links to the read chapters whose header date or
   latest date falls on this date point, in reading order. These use the shared
   chapter labels (see §6).
-- **Events at this date:** the events dated at this point, each opening its event
+- **Important events** (initially "Events at this date"): the events dated at this point, each opening its event
   card. Undated events appear at their revealing chapter's date (rule (c)), marked
   "dated by chapter" as in the Chronicle (`../design/chronicle.md:89-91`).
-- **Also known at this date (optional):** other activity at the point (introductions,
+- **Other events** (initially "Changed at this date"): other activity at the point (introductions,
   state changes), reusing the Chronicle's entry kinds, so the card does not invent
   a second notion of "what happened".
 - **Previous / next date point** in story order, stopping at the first and last

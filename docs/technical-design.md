@@ -719,7 +719,7 @@ the CSS viewport, the BOB-003 map-first browser and inspector panels remain in u
 The compact layout has no `TimelineDock`: the map's **As of** pill opens
 `AsOfPicker`, a modal dialog (bottom sheet in portrait, right-hand drawer when the
 viewport is at most 500px tall) over the same shared projection state. It lists one
-tab per unlocked book plus **Story dates**, renders rows only up to **Read
+tab per unlocked book plus **Timeline**, renders rows only up to **Read
 through**, offers **Latest read** and **Pre-book zero state** jumps and an
 **Inspect ›** action, and never raises **Read through** itself; its footer
 **Change** opens the existing Read-through picker and confirmation. It provides a
@@ -799,8 +799,11 @@ card (ADR-0030). It stays eligible while its point is known up to Read through,
 in either mode, so Back returns to it after a chapter link from the card. The
 mode toggle to Chapter mode closes an open date card. In Date mode the status
 line, the compact As-of pill and the picker header name the date point, so a day
-As of shows its month. On compact layouts the As-of picker's Story dates rows are
-date points; a row sets As of and **Inspect ›** opens the date card.
+As of shows its month. On compact layouts the As-of picker's Timeline rows are
+date points; a row sets As of and **Inspect ›** opens the date card. Dates shown
+inside info boxes (entity, event, chapter, and journey cards) link to their date
+card when at or before Read through; date cards group links under **Chapters at
+this date**, **Important events**, and **Other events**.
 
 ## 11. Visual language
 

@@ -6,10 +6,11 @@ import { formatDistance } from "../domain/units";
 import type { Journey } from "../narrative/journeys";
 import { disambiguatedEntityLabel } from "../narrative/entity-label";
 import {
-  formatNarrativeDate,
   type CharacterTravelStop,
   type NarrativeEntity,
 } from "../narrative/model";
+import type { DatePoint } from "../narrative/date-points";
+import { DateLink } from "./DateLink";
 import type { NarrativeChapterSummary } from "../narrative/progress";
 import { travelRouteNote } from "../narrative/travel-route-copy";
 import { ChapterLink } from "./ObjectInspector";
@@ -31,6 +32,8 @@ export function JourneyCard({
   onChapterSelect,
   readThroughChapter,
   chapters,
+  datePoints,
+  onDatePointSelect,
 }: {
   journey: Journey;
   entities: ReadonlyMap<string, NarrativeEntity>;
@@ -44,6 +47,8 @@ export function JourneyCard({
   onChapterSelect: (chapter: string) => void;
   readThroughChapter: string | null;
   chapters: readonly NarrativeChapterSummary[];
+  datePoints?: readonly DatePoint[];
+  onDatePointSelect?: (point: DatePoint) => void;
 }) {
   const { leg } = journey;
   const systemById = new Map(systems.map((system) => [system.id, system]));
@@ -170,20 +175,32 @@ export function JourneyCard({
             <span className="journey-stop">
               Last seen{at(journey.departure)} ·{" "}
               {chapterLink(journey.departure.source_chapter)} ·{" "}
-              {formatNarrativeDate(journey.departure.effective_date)}
+              <DateLink
+                date={journey.departure.effective_date}
+                datePoints={datePoints}
+                onDatePointSelect={onDatePointSelect}
+              />
             </span>
           )}
           <span className="journey-stop">
             {leg.in_transit ? (
               <>
                 In transit since {chapterLink(leg.arrival.source_chapter)} ·{" "}
-                {formatNarrativeDate(leg.arrival.effective_date)}
+                <DateLink
+                  date={leg.arrival.effective_date}
+                  datePoints={datePoints}
+                  onDatePointSelect={onDatePointSelect}
+                />
               </>
             ) : (
               <>
                 Arrived{at(leg.arrival)} ·{" "}
                 {chapterLink(leg.arrival.source_chapter)} ·{" "}
-                {formatNarrativeDate(leg.arrival.effective_date)}
+                <DateLink
+                  date={leg.arrival.effective_date}
+                  datePoints={datePoints}
+                  onDatePointSelect={onDatePointSelect}
+                />
               </>
             )}
           </span>
@@ -207,7 +224,11 @@ export function JourneyCard({
                 <span className="relationship-context">
                   {chapterLink(group.leg.arrival.source_chapter)}
                   {" · "}
-                  {formatNarrativeDate(group.leg.arrival.effective_date)}
+                  <DateLink
+                    date={group.leg.arrival.effective_date}
+                    datePoints={datePoints}
+                    onDatePointSelect={onDatePointSelect}
+                  />
                   {" · "}
                   <button
                     type="button"

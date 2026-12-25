@@ -132,7 +132,7 @@ interface AsOfPickerProps {
   onChapter: (chapter: string) => void;
   /** Pre-book zero state: the zero view; Read through is unchanged. */
   onZeroState: () => void;
-  /** A Story dates row: moves only the viewed story date. */
+  /** A Timeline row: moves only the viewed story date. */
   onDate: (date: string) => void;
   /** Inspect ›: opens the viewed chapter's (or date's) card. */
   onInspect: () => void;
@@ -173,7 +173,7 @@ export function AsOfPicker({
       chapters: bookChapters,
     }));
   }, [unlocked]);
-  // Story dates follow the Date mode rule: none in the zero view.
+  // Timeline rows follow the Date mode rule: none in the zero view.
   const datesAvailable =
     progress.viewChapter !== null && meaningfulDates.length > 0;
   const tabs = [
@@ -187,7 +187,7 @@ export function AsOfPicker({
         ? chapterBook(view.chapter)
         : (books[books.length - 1]?.book ?? DATES_TAB),
   );
-  // ADR-0044: Story dates rows are date points; a day As of marks its month.
+  // ADR-0044: Timeline rows are date points; a day As of marks its month.
   const datePoints = useMemo(
     () =>
       deriveDatePoints(
@@ -446,7 +446,7 @@ export function AsOfPicker({
               >
                 {tab === DATES_TAB ? <CalendarGlyph /> : <BookGlyph />}
                 <span className="chapter-picker-tab-title">
-                  {tab === DATES_TAB ? "Story dates" : `Book ${tab}`}
+                  {tab === DATES_TAB ? "Timeline" : `Book ${tab}`}
                 </span>
               </button>
             ))}

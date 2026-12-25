@@ -84,7 +84,7 @@ test("portrait 390x844: the pill opens a bottom sheet of unlocked chapters and r
   expect(box.y).toBeGreaterThan(100);
   await expect(picker.getByRole("heading", { name: "As of" })).toBeVisible();
   await expect(picker.getByText("Chapter 1.12 · 17 August 2133")).toBeVisible();
-  await expect(picker.getByRole("tab")).toHaveText(["Book 1", "Story dates"]);
+  await expect(picker.getByRole("tab")).toHaveText(["Book 1", "Timeline"]);
   const rows = picker.getByRole("radio");
   await expect(rows).toHaveCount(27);
   await expect(
@@ -150,7 +150,7 @@ test("portrait 390x844: the pill opens a bottom sheet of unlocked chapters and r
   await expect(sheet(page)).toHaveCount(0);
 });
 
-test("portrait 390x844: Story dates is a vertical list and Inspect › opens the card", async ({
+test("portrait 390x844: Timeline is a vertical list and Inspect › opens the card", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -166,7 +166,7 @@ test("portrait 390x844: Story dates is a vertical list and Inspect › opens the
   await expect(card).toHaveCount(0);
 
   picker = await openSheet(page);
-  await picker.getByRole("tab", { name: "Story dates" }).click();
+  await picker.getByRole("tab", { name: "Timeline" }).click();
   await expect(picker.locator(".date-axis")).toHaveCount(0);
   await expect(picker.locator(".as-of-year").first()).toBeVisible();
   const date = picker.getByRole("radio", {
@@ -189,9 +189,10 @@ test("portrait 390x844: Story dates is a vertical list and Inspect › opens the
   });
   picker = await openSheet(page);
   await expect(picker.getByText("Story date · August 2133")).toBeVisible();
-  await expect(
-    picker.getByRole("tab", { name: "Story dates" }),
-  ).toHaveAttribute("aria-selected", "true");
+  await expect(picker.getByRole("tab", { name: "Timeline" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await picker.getByRole("button", { name: "Inspect August 2133" }).click();
   await expect(card.getByText("Date point", { exact: true })).toBeVisible();
   await expect(

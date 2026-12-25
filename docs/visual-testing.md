@@ -468,7 +468,7 @@ with Back/Forward controls, and Back returns to the previously selected object.
 Follow a chapter link on the card, then go Back: the date card returns. Open a
 date card and switch to **Chapter mode**: the card closes. Reload with a date
 card open: like other cards, it is restored from this tab's browser history. At a
-CSS viewport of **720 × 700**, open the **As of** pill, pick a **Story dates**
+CSS viewport of **720 × 700**, open the **As of** pill, pick a **Timeline**
 row (a date point), then tap **Inspect ›**: the compact sheet shows the date
 card.
 
@@ -778,7 +778,7 @@ screen, and on desktop (about 1440×900):
   label without a chevron. It hides while its picker or the menu is open.
 - Tapping it opens a bottom sheet (portrait) or right-hand drawer (landscape):
   header with the current chapter or date and **Inspect ›**, tabs per unlocked
-  book and **Story dates**, **Latest read** and **Pre-book zero state** jumps,
+  book and **Timeline**, **Latest read** and **Pre-book zero state** jumps,
   rows only up to Read through, and a footer "Read through · Book X · Ch Y" with
   **Change**. Nothing in it can raise Read through.
 - Tapping a row applies it and closes the picker with no card; focus returns to

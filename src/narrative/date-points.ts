@@ -1,6 +1,6 @@
 /**
  * Date points (ADR-0044, accepted 2026-12-24): discrete story dates on the
- * Date-mode track and in the phone As-of picker's Story dates tab, each with a
+ * Date-mode track and in the phone As-of picker's Timeline tab, each with a
  * date card. A date point is a derived view, never a stored record.
  *
  * - A point is a calendar month, or a year for a year-only date. Day-precision
