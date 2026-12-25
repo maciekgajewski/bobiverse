@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import os
 import shutil
+import signal
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -121,15 +122,41 @@ def step_timeout(name: str) -> int:
     return E2E_STEP_TIMEOUT_S if name in E2E_STEPS else STEP_TIMEOUT_S
 
 
+# Seconds a timed-out step's process group gets after SIGTERM before SIGKILL.
+KILL_GRACE_S = 5
+
+
+def kill_process_group(proc: subprocess.Popen[bytes]) -> None:
+    """Stop a timed-out step together with its descendants (xvfb-run, Playwright, browsers, web server)."""
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        proc.wait(timeout=KILL_GRACE_S)
+    except subprocess.TimeoutExpired:
+        pass
+    # The leader may exit on SIGTERM while descendants ignore it, so always SIGKILL the group.
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    proc.wait()
+
+
 def run_logged(command: list[str], cwd: Path, log_path: Path, timeout: int = STEP_TIMEOUT_S) -> int:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("w", encoding="utf-8") as log:
+        # Own session, so a timeout can kill the whole process tree instead of only the direct child.
+        proc = subprocess.Popen(command, cwd=cwd, stdout=log, stderr=subprocess.STDOUT,
+                                env=command_env(cwd), start_new_session=True)
         try:
-            return subprocess.run(command, cwd=cwd, stdout=log, stderr=subprocess.STDOUT,
-                                  check=False, env=command_env(cwd), timeout=timeout).returncode
+            proc.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
+            kill_process_group(proc)
             log.write(f"timeout after {timeout}s\n")
             return 1
+        return proc.returncode
 
 
 def failure_excerpt(path: Path) -> list[str]:
