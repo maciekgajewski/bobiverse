@@ -41,6 +41,10 @@ ordered chain of **animation points** drives playback. This replaces
 quiet-stretch compression and the continuous story-time clock as the core
 mechanic. The ADR is restructured around it.
 
+Fifth revision, 25 December 2026: the manager settled the remaining open items
+(handle snapping, extra kinds, speed constants). Each is marked "settled by the
+manager, Maciej may override".
+
 What exists today (master `ea687d3`):
 
 - **Date points** (ADR-0044, accepted): the Date-mode track and the phone As-of
@@ -183,19 +187,17 @@ ordered chain of **animation points** drives playback.
 | `star_destruction` | the finale event, tagged `star_destruction` | star explosion |
 | `lane_opening` | derived: a travel corridor's first known leg, at that leg's arrival | the lane draws in |
 
-**Other map-visible candidate kinds**, listed for Maciej's review, not proposed
-for the first build:
+**In-transit position**: a journey still under way at Read through is not a
+point, because its arrival is not known (see §5).
 
-- **Course change** (2 in the corpus): a ship turns mid-journey. It is visible on
-  the map, but it can be drawn as part of the glide along the ADR-0037 path
-  without its own point.
-- **In-transit position**: a journey still under way at Read through. It is not a
-  point, because its arrival is not known (see §5).
+**Possible later kinds** (settled by the manager, Maciej may override: no extra
+kinds for now):
+
+- **Course change** (2 in the corpus): a ship turns mid-journey. It stays inside
+  the glide, drawn along the ADR-0037 path, without its own point.
 - **Location status changes** that change a system marker, such as a settlement
-  appearing or a place being abandoned. They are visible, but they are state
-  changes rather than motion; they can appear as the marker changing when the
-  playhead passes, without a point.
-- **Introductions of new systems or characters** on the map. Visible, but static.
+  appearing or a place being abandoned: excluded.
+- **Introductions of new systems or characters** on the map: excluded.
 
 **Not animation points:** static story beats, such as conversations, characters
 playing games, and entire storylines that happen in one place without map-visible
@@ -316,18 +318,18 @@ that date. A departure is never placed after its own arrival; if derivation puts
 it later, it moves to just before the arrival.
 
 **Speed constants per drive generation** (settled by the manager, Maciej may
-override). **All values below are assumptions to be confirmed**, not extracted
-facts:
+override). The per-generation constants are confirmed from the text in task 1.
+**Until then, the placeholder 0.75 c applies.** The values below are placeholders, not extracted facts:
 
 | Drive generation | Proposed cruise speed | Basis | Status |
 |---|---|---|---|
-| Default (generation not identified) | 0.75 c | Placeholder | Assumption to be confirmed |
-| Earlier generation | 0.75 c | Placeholder | Assumption to be confirmed |
-| Later generation | 0.75 c | Placeholder | Assumption to be confirmed |
+| Default (generation not identified) | 0.75 c | Placeholder | Applies until task 1 confirms |
+| Earlier generation | 0.75 c | Placeholder | Applies until task 1 confirms |
+| Later generation | 0.75 c | Placeholder | Applies until task 1 confirms |
 
 The generation rows are placeholders too: the extraction task lists the drive
-generations the text distinguishes and proposes a value for each, with the
-chapter of any stated speed. A stated speed always overrides the constant. The
+generations the text distinguishes and confirms a value for each from the text,
+with the chapter of any stated speed. A stated speed always overrides the constant. The
 constants live in one documented table in the generator, so a confirmed value
 changes in one place.
 
@@ -441,8 +443,9 @@ Follow the mock-ups `01`–`07b`:
 
 Decided by Maciej:
 
-1. **Range handles snap to date points.** See §2b: the animation-point chain may
-   affect this, and it is flagged for Maciej.
+1. **Range handles snap to date points.** Settled by the manager, Maciej may
+   override: this stays, mapped onto the animation-point chain as proposed in
+   §2b.
 2. ~~**Quiet stretches are compressed.**~~ Superseded in the fourth revision by
    the animation-point chain: playback visits only animation points, so dates
    without map-visible events are passed over without taking time. Kept here as a
@@ -545,7 +548,8 @@ Other proposed details, from the mock-ups, for review:
 
 The range, IN/OUT and the date-card actions map onto positions in the chain.
 
-**Proposal: handles snap to date points** (Maciej's earlier decision 1 stays), and
+**Settled: handles snap to date points** (settled by the manager, Maciej may
+override; Maciej's earlier decision 1 stays), and
 each handle position maps to the chain:
 
 - **IN** at a date point starts at the first animation point linked to that date
@@ -569,10 +573,9 @@ Alternative: snap to animation points. The handles would rest only where
 something animates, which matches what plays, but dates without animation points
 could not be chosen, and the date-card actions would need a mapping anyway.
 
-**Flag for Maciej:** his earlier "range handles snap to date points" decision may
-be affected by the animation-point chain. This ADR proposes keeping it, with the
-mapping above. If he prefers snapping to animation points, rules 4–8 still work
-through the same mapping, but the handle positions change.
+Maciej's earlier "range handles snap to date points" decision could have been
+affected by the animation-point chain. It is kept, with the mapping above
+(settled by the manager, Maciej may override).
 
 ### 3. Date-card actions
 
@@ -780,7 +783,7 @@ The later answers add more differences from the mock-ups:
    and `03` counts date points ("7 date points · about 8 s at 1×", "4 of 7").
    With the animation-point chain, playback advances per animation point, so the
    readout counts animation points in the range, and quiet date points take no
-   time. The range band still spans date points (proposed, §2b).
+   time. The range band still spans date points (§2b).
 
 ## Consequences
 
@@ -841,20 +844,25 @@ Each is settled by the manager, Maciej may override:
   (rule 20).
 - (d) Speeds per drive generation: the Extractor records any stated cruise speed
   (paraphrased, with the chapter); otherwise a documented ADR constant per
-  generation applies. The constant values are assumptions to be confirmed
-  (rule 21).
+  generation applies. The per-generation constants are confirmed from the text
+  in task 1; the placeholder 0.75 c applies until then (rule 21).
+
+## Settled by the manager (fifth revision)
+
+Each is settled by the manager, Maciej may override:
+
+- Range handles snap to date points, mapped onto the chain as proposed (§2b).
+  This keeps Maciej's earlier decision.
+- No extra kinds for now. Course changes stay inside the glide; location status
+  changes and introductions are excluded (see "Possible later kinds").
+- The per-generation speed constants are confirmed from the text in task 1. The
+  placeholder 0.75 c applies until then.
 
 ## Open questions for Maciej
 
-1. **Handle snapping:** keep snapping to date points, mapped to the chain
-   (proposed, §2b), or snap to animation points? His earlier decision may be
-   affected.
-2. **Other candidate kinds:** should course changes, location status changes or
-   introductions become animation points, or stay part of glides and marker
-   changes (proposed)?
-3. Maciej will read this ADR before approving the build, and may override the
-   defaults settled by the manager (11–14 and 18–21). The per-generation speed
-   constants are assumptions to be confirmed.
+No design question is open. Maciej will read this ADR before approving the
+build, and may override the defaults settled by the manager (11–14 and 18–21,
+plus the fifth-revision items).
 
 ## Follow-up
 
@@ -869,7 +877,7 @@ day), M (one to two days), L (several days).
 
 | # | Task | Depends on | Size | Acceptance criteria |
 |---|---|---|---|---|
-| 1 | **Extraction fields**: optional event `animation_kind` (battle, destruction, arrival, departure, star destruction); optional `journey_timing` on arrival appearances storing explicit timing only; stated cruise speeds and drive generation; list of drive generations with proposed constants; schema, validation, extraction contract; Extractor authors and Maciej reviews the data | Build approved by Maciej | L | Schema accepts only valid values; departure not after arrival; counts of tagged events, explicit timings and stated speeds reported; no prose copied |
+| 1 | **Extraction fields**: optional event `animation_kind` (battle, destruction, arrival, departure, star destruction); optional `journey_timing` on arrival appearances storing explicit timing only; stated cruise speeds and drive generation; list of drive generations with constants confirmed from the text; schema, validation, extraction contract; Extractor authors and Maciej reviews the data | Build approved by Maciej | L | Schema accepts only valid values; departure not after arrival; counts of tagged events, explicit timings and stated speeds reported; no prose copied |
 | 2 | **Animation-point generator**: derive departures, arrivals and lane openings, compute missing departure timing (speed constants table, bracketing, fallback), order the chain, write `src/data/animation-points.json`; schema and validation in `validate_data.py` | 1 | L | Deterministic output; ordering and tie-breaks; kind filtering; departure/arrival pairing; every date point exists; method recorded per departure; stale-file check fails on drift |
 | 3 | **Chain playback engine**: runtime ceiling filter, IN/OUT mapping from date points to chain positions, transitions between animation points, glide progress along the chain, playback state (idle, playing, paused, ended), speed, As of follows and stays at OUT | 2 | L | Unit tests for ceiling filtering (including departures whose arrival is past Read through and later timing), range mapping, glide progress with intermediate points, date-card action rules 4–8 and 18 |
 | 4 | **Desktop transport bar and range tool** on the date track | 3 | L | No chapter-order switch; handles snap as decided in §2b and cannot pass Read through; keyboard operable; readouts count only animation points in range; component tests and desktop e2e |

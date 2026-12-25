@@ -66,5 +66,6 @@ deploy or implementation is authorized by this task.
 
 ## Known risks or unresolved decisions
 
-- The open questions listed at the end of the ADR, including the proposed
-  no-range Play default.
+- No design question is open after the fifth revision. Maciej will read the ADR
+  before approving the build and may override the defaults settled by the
+  manager.
