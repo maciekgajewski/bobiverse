@@ -27,6 +27,7 @@
     "narrative:validate": "tsx scripts/narrative-cli.ts validate && ./.venv/bin/python scripts/candidate_entities.py validate",
     "narrative:manifest": "tsx scripts/narrative-cli.ts manifest",
     "narrative:generate": "tsx scripts/narrative-cli.ts generate",
+    "animation:generate": "./.venv/bin/python scripts/generate_animation_points.py",
     "narrative:genealogy": "./.venv/bin/python scripts/check_bob_genealogy.py --strict",
     "pretest": "npm run narrative:manifest",
     "test:e2e": "npm run narrative:manifest && xvfb-run -a playwright test",

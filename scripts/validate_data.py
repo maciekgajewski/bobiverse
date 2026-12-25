@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import subprocess
 import csv
 import io
 import math
@@ -1989,6 +1990,17 @@ def main() -> None:
         anchor_ids,
     )
     print(f"Validated {len(read_json(GENERATED_PATH)['systems'])} reconciled systems and six pinned astronomy sources")
+    animation_schema = ROOT / "data" / "schema" / "animation-points.schema.json"
+    animation_path = ROOT / "src" / "data" / "animation-points.json"
+    if animation_path.exists():
+        validate_schema(read_json(animation_path), animation_schema, "Animation points")
+    check = subprocess.run(
+        [str(ROOT / ".venv" / "bin" / "python"), str(ROOT / "scripts" / "generate_animation_points.py"), "--check"],
+        cwd=ROOT,
+        check=False,
+    )
+    if check.returncode:
+        raise ValueError("Animation points are stale or invalid; run npm run animation:generate.")
 
 
 if __name__ == "__main__":

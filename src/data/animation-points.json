@@ -1,0 +1,2810 @@
+{
+  "version": 1,
+  "points": [
+    {
+      "id": "departure:character:spike@2.4#1",
+      "kind": "departure",
+      "date_point": "2016",
+      "story_date": "2129-01",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.4"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:delta-eridani", "location:eta-cassiopeiae"],
+      "journey": "character:spike@2.4#1",
+      "pair": "arrival:character:spike@2.4#1",
+      "known_from": "2.4",
+      "arrival_known_from": "2.4"
+    },
+    {
+      "id": "departure:character:bob-replicant@1.14#0",
+      "kind": "departure",
+      "date_point": "2016",
+      "story_date": "2130-08",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.14"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:solar-system", "location:epsilon-eridani"],
+      "journey": "character:bob-replicant@1.14#0",
+      "pair": "arrival:character:bob-replicant@1.14#0",
+      "known_from": "1.14",
+      "arrival_known_from": "1.14"
+    },
+    {
+      "id": "departure:character:mario@1.57#0",
+      "kind": "departure",
+      "date_point": "2133-08",
+      "story_date": "2138-05",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.57"
+      },
+      "entities": ["character:mario"],
+      "locations": ["location:epsilon-eridani", "location:beta-hydri"],
+      "journey": "character:mario@1.57#0",
+      "pair": "arrival:character:mario@1.57#0",
+      "known_from": "1.57",
+      "arrival_known_from": "1.57"
+    },
+    {
+      "id": "departure:character:bob-replicant@1.27#0",
+      "kind": "departure",
+      "date_point": "2133-08",
+      "story_date": "2139-09",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.27"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:epsilon-eridani", "location:delta-eridani"],
+      "journey": "character:bob-replicant@1.27#0",
+      "pair": "arrival:character:bob-replicant@1.27#0",
+      "known_from": "1.27",
+      "arrival_known_from": "1.27"
+    },
+    {
+      "id": "departure:character:spike@2.1#2",
+      "kind": "departure",
+      "date_point": "2133-08",
+      "story_date": "2141-07",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.1"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:epsilon-eridani", "location:delta-eridani"],
+      "journey": "character:spike@2.1#2",
+      "pair": "arrival:character:spike@2.1#2",
+      "known_from": "2.1",
+      "arrival_known_from": "2.1"
+    },
+    {
+      "id": "departure:character:homer@1.21#1",
+      "kind": "departure",
+      "date_point": "2133-08",
+      "story_date": "2143-01",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.21"
+      },
+      "entities": ["character:homer"],
+      "locations": ["location:epsilon-eridani", "location:solar-system"],
+      "journey": "character:homer@1.21#1",
+      "pair": "arrival:character:homer@1.21#1",
+      "known_from": "1.21",
+      "arrival_known_from": "1.21"
+    },
+    {
+      "id": "departure:character:riker@1.21#0",
+      "kind": "departure",
+      "date_point": "2133-08",
+      "story_date": "2143-01",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.21"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:epsilon-eridani", "location:solar-system"],
+      "journey": "character:riker@1.21#0",
+      "pair": "arrival:character:riker@1.21#0",
+      "known_from": "1.21",
+      "arrival_known_from": "1.21"
+    },
+    {
+      "id": "departure:character:milo@1.19#0",
+      "kind": "departure",
+      "date_point": "2133-08",
+      "story_date": "2144-01",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.19"
+      },
+      "entities": ["character:milo"],
+      "locations": ["location:epsilon-eridani", "location:omicron2-eridani"],
+      "journey": "character:milo@1.19#0",
+      "pair": "arrival:character:milo@1.19#0",
+      "known_from": "1.19",
+      "arrival_known_from": "1.19"
+    },
+    {
+      "id": "lane_opening:location:solar-system--location:epsilon-eridani",
+      "kind": "lane_opening",
+      "date_point": "2144-08",
+      "story_date": "2144-08",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.14"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:solar-system", "location:epsilon-eridani"],
+      "journey": "character:bob-replicant@1.14#0",
+      "corridor": "location:solar-system--location:epsilon-eridani",
+      "known_from": "1.14",
+      "arrival_known_from": "1.14"
+    },
+    {
+      "id": "arrival:character:bob-replicant@1.14#0",
+      "kind": "arrival",
+      "date_point": "2144-08",
+      "story_date": "2144-08",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.14"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:solar-system", "location:epsilon-eridani"],
+      "journey": "character:bob-replicant@1.14#0",
+      "pair": "departure:character:bob-replicant@1.14#0",
+      "known_from": "1.14"
+    },
+    {
+      "id": "departure:character:mulder@2.4#0",
+      "kind": "departure",
+      "date_point": "2144-09",
+      "story_date": "2144-10",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.4"
+      },
+      "entities": ["character:mulder"],
+      "locations": ["location:epsilon-eridani", "location:eta-cassiopeiae"],
+      "journey": "character:mulder@2.4#0",
+      "pair": "arrival:character:mulder@2.4#0",
+      "known_from": "2.4",
+      "arrival_known_from": "2.4"
+    },
+    {
+      "id": "departure:character:spike@2.12#4",
+      "kind": "departure",
+      "date_point": "2144-09",
+      "story_date": "2145-05",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.12"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:eta-cassiopeiae", "location:epsilon-eridani"],
+      "journey": "character:spike@2.12#4",
+      "pair": "arrival:character:spike@2.12#4",
+      "known_from": "2.12",
+      "arrival_known_from": "2.12"
+    },
+    {
+      "id": "departure:character:bob-replicant@2.12#2",
+      "kind": "departure",
+      "date_point": "2145-09",
+      "story_date": "2145-10",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.12"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:delta-eridani", "location:epsilon-eridani"],
+      "journey": "character:bob-replicant@2.12#2",
+      "pair": "arrival:character:bob-replicant@2.12#2",
+      "known_from": "2.12",
+      "arrival_known_from": "2.12"
+    },
+    {
+      "id": "departure:character:marvin@2.12#3",
+      "kind": "departure",
+      "date_point": "2145-09",
+      "story_date": "2145-10",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.12"
+      },
+      "entities": ["character:marvin"],
+      "locations": ["location:delta-eridani", "location:epsilon-eridani"],
+      "journey": "character:marvin@2.12#3",
+      "pair": "arrival:character:marvin@2.12#3",
+      "known_from": "2.12",
+      "arrival_known_from": "2.12"
+    },
+    {
+      "id": "departure:character:bob-replicant@2.17#0",
+      "kind": "departure",
+      "date_point": "2145-09",
+      "story_date": "2145-10",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.17"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:epsilon-eridani", "location:delta-eridani"],
+      "journey": "character:bob-replicant@2.17#0",
+      "pair": "arrival:character:bob-replicant@2.17#0",
+      "known_from": "2.17",
+      "arrival_known_from": "2.17"
+    },
+    {
+      "id": "departure:character:marvin@2.17#1",
+      "kind": "departure",
+      "date_point": "2145-09",
+      "story_date": "2145-10",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.17"
+      },
+      "entities": ["character:marvin"],
+      "locations": ["location:epsilon-eridani", "location:delta-eridani"],
+      "journey": "character:marvin@2.17#1",
+      "pair": "arrival:character:marvin@2.17#1",
+      "known_from": "2.17",
+      "arrival_known_from": "2.17"
+    },
+    {
+      "id": "departure:character:linus@1.40#0",
+      "kind": "departure",
+      "date_point": "2145-12",
+      "story_date": "2146-06",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.40"
+      },
+      "entities": ["character:linus"],
+      "locations": ["location:epsilon-eridani", "location:epsilon-indi"],
+      "journey": "character:linus@1.40#0",
+      "pair": "arrival:character:linus@1.40#0",
+      "known_from": "1.40",
+      "arrival_known_from": "1.40"
+    },
+    {
+      "id": "departure:character:calvin@1.28#0",
+      "kind": "departure",
+      "date_point": "2145-12",
+      "story_date": "2147-02",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.28"
+      },
+      "entities": ["character:calvin"],
+      "locations": ["location:epsilon-eridani", "location:alpha-centauri"],
+      "journey": "character:calvin@1.28#0",
+      "pair": "arrival:character:calvin@1.28#0",
+      "known_from": "1.28",
+      "arrival_known_from": "1.28"
+    },
+    {
+      "id": "departure:character:goku@1.28#1",
+      "kind": "departure",
+      "date_point": "2145-12",
+      "story_date": "2147-02",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.28"
+      },
+      "entities": ["character:goku"],
+      "locations": ["location:epsilon-eridani", "location:alpha-centauri"],
+      "journey": "character:goku@1.28#1",
+      "pair": "arrival:character:goku@1.28#1",
+      "known_from": "1.28",
+      "arrival_known_from": "1.28"
+    },
+    {
+      "id": "departure:character:milo@1.46#0",
+      "kind": "departure",
+      "date_point": "2145-12",
+      "story_date": "2149-08",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.46"
+      },
+      "entities": ["character:milo"],
+      "locations": ["location:omicron2-eridani", "location:82-eridani"],
+      "journey": "character:milo@1.46#0",
+      "pair": "arrival:character:milo@1.46#0",
+      "known_from": "1.46",
+      "arrival_known_from": "1.46"
+    },
+    {
+      "id": "lane_opening:location:omicron2-eridani--location:epsilon-eridani",
+      "kind": "lane_opening",
+      "date_point": "2152-07",
+      "story_date": "2152-07",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.19"
+      },
+      "entities": ["character:milo"],
+      "locations": ["location:omicron2-eridani", "location:epsilon-eridani"],
+      "journey": "character:milo@1.19#0",
+      "corridor": "location:omicron2-eridani--location:epsilon-eridani",
+      "known_from": "1.19",
+      "arrival_known_from": "1.19"
+    },
+    {
+      "id": "arrival:character:milo@1.19#0",
+      "kind": "arrival",
+      "date_point": "2152-07",
+      "story_date": "2152-07",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.19"
+      },
+      "entities": ["character:milo"],
+      "locations": ["location:epsilon-eridani", "location:omicron2-eridani"],
+      "journey": "character:milo@1.19#0",
+      "pair": "departure:character:milo@1.19#0",
+      "known_from": "1.19"
+    },
+    {
+      "id": "departure:character:spike@2.27#2",
+      "kind": "departure",
+      "date_point": "2152-07",
+      "story_date": "2152-08",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.27"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:epsilon-eridani", "location:delta-eridani"],
+      "journey": "character:spike@2.27#2",
+      "pair": "arrival:character:spike@2.27#2",
+      "known_from": "2.27",
+      "arrival_known_from": "2.27"
+    },
+    {
+      "id": "departure:character:spike@2.49#3",
+      "kind": "departure",
+      "date_point": "2153-02",
+      "story_date": "2153-06",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.49"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:delta-eridani", "location:eta-cassiopeiae"],
+      "journey": "character:spike@2.49#3",
+      "pair": "arrival:character:spike@2.49#3",
+      "known_from": "2.49",
+      "arrival_known_from": "2.49"
+    },
+    {
+      "id": "departure:character:riker@2.40#0",
+      "kind": "departure",
+      "date_point": "2153-02",
+      "story_date": "2156-04",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.40"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:riker@2.40#0",
+      "pair": "arrival:character:riker@2.40#0",
+      "known_from": "2.40",
+      "arrival_known_from": "2.40"
+    },
+    {
+      "id": "departure:character:riker@2.43#0",
+      "kind": "departure",
+      "date_point": "2153-02",
+      "story_date": "2156-05",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.43"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:omicron2-eridani", "location:solar-system"],
+      "journey": "character:riker@2.43#0",
+      "pair": "arrival:character:riker@2.43#0",
+      "known_from": "2.43",
+      "arrival_known_from": "2.43"
+    },
+    {
+      "id": "departure:character:hungry@2.39#3",
+      "kind": "departure",
+      "date_point": "2153-02",
+      "story_date": "2156-11",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.39"
+      },
+      "entities": ["character:hungry"],
+      "locations": ["location:gliese-54", "location:epsilon-eridani"],
+      "journey": "character:hungry@2.39#3",
+      "pair": "arrival:character:hungry@2.39#3",
+      "known_from": "2.39",
+      "arrival_known_from": "2.39"
+    },
+    {
+      "id": "arrival:character:homer@1.21#1",
+      "kind": "arrival",
+      "date_point": "2157-01",
+      "story_date": "2157-01",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.21"
+      },
+      "entities": ["character:homer"],
+      "locations": ["location:epsilon-eridani", "location:solar-system"],
+      "journey": "character:homer@1.21#1",
+      "pair": "departure:character:homer@1.21#1",
+      "known_from": "1.21"
+    },
+    {
+      "id": "arrival:character:riker@1.21#0",
+      "kind": "arrival",
+      "date_point": "2157-01",
+      "story_date": "2157-01",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.21"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:epsilon-eridani", "location:solar-system"],
+      "journey": "character:riker@1.21#0",
+      "pair": "departure:character:riker@1.21#0",
+      "known_from": "1.21"
+    },
+    {
+      "id": "departure:character:henry-roberts@2.32#2",
+      "kind": "departure",
+      "date_point": "2158-11",
+      "story_date": "2159-07",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.32"
+      },
+      "entities": ["character:henry-roberts"],
+      "locations": ["location:epsilon-indi", "location:epsilon-eridani"],
+      "journey": "character:henry-roberts@2.32#2",
+      "pair": "arrival:character:henry-roberts@2.32#2",
+      "known_from": "2.32",
+      "arrival_known_from": "2.32"
+    },
+    {
+      "id": "departure:character:linus@2.32#1",
+      "kind": "departure",
+      "date_point": "2158-11",
+      "story_date": "2159-07",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.32"
+      },
+      "entities": ["character:linus"],
+      "locations": ["location:epsilon-indi", "location:epsilon-eridani"],
+      "journey": "character:linus@2.32#1",
+      "pair": "arrival:character:linus@2.32#1",
+      "known_from": "2.32",
+      "arrival_known_from": "2.32"
+    },
+    {
+      "id": "lane_opening:location:alpha-centauri--location:epsilon-eridani",
+      "kind": "lane_opening",
+      "date_point": "2163-11",
+      "story_date": "2163-11",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.28"
+      },
+      "entities": ["character:calvin"],
+      "locations": ["location:alpha-centauri", "location:epsilon-eridani"],
+      "journey": "character:calvin@1.28#0",
+      "corridor": "location:alpha-centauri--location:epsilon-eridani",
+      "known_from": "1.28",
+      "arrival_known_from": "1.28"
+    },
+    {
+      "id": "arrival:character:calvin@1.28#0",
+      "kind": "arrival",
+      "date_point": "2163-11",
+      "story_date": "2163-11",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.28"
+      },
+      "entities": ["character:calvin"],
+      "locations": ["location:epsilon-eridani", "location:alpha-centauri"],
+      "journey": "character:calvin@1.28#0",
+      "pair": "departure:character:calvin@1.28#0",
+      "known_from": "1.28"
+    },
+    {
+      "id": "arrival:character:goku@1.28#1",
+      "kind": "arrival",
+      "date_point": "2163-11",
+      "story_date": "2163-11",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.28"
+      },
+      "entities": ["character:goku"],
+      "locations": ["location:epsilon-eridani", "location:alpha-centauri"],
+      "journey": "character:goku@1.28#1",
+      "pair": "departure:character:goku@1.28#1",
+      "known_from": "1.28"
+    },
+    {
+      "id": "lane_opening:location:delta-eridani--location:epsilon-eridani",
+      "kind": "lane_opening",
+      "date_point": "2165-04",
+      "story_date": "2165-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.27"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:delta-eridani", "location:epsilon-eridani"],
+      "journey": "character:bob-replicant@1.27#0",
+      "corridor": "location:delta-eridani--location:epsilon-eridani",
+      "known_from": "1.27",
+      "arrival_known_from": "1.27"
+    },
+    {
+      "id": "lane_opening:location:epsilon-eridani--location:epsilon-indi",
+      "kind": "lane_opening",
+      "date_point": "2165-04",
+      "story_date": "2165-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.40"
+      },
+      "entities": ["character:linus"],
+      "locations": ["location:epsilon-eridani", "location:epsilon-indi"],
+      "journey": "character:linus@1.40#0",
+      "corridor": "location:epsilon-eridani--location:epsilon-indi",
+      "known_from": "1.40",
+      "arrival_known_from": "1.40"
+    },
+    {
+      "id": "arrival:character:bob-replicant@1.27#0",
+      "kind": "arrival",
+      "date_point": "2165-04",
+      "story_date": "2165-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.27"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:epsilon-eridani", "location:delta-eridani"],
+      "journey": "character:bob-replicant@1.27#0",
+      "pair": "departure:character:bob-replicant@1.27#0",
+      "known_from": "1.27"
+    },
+    {
+      "id": "arrival:character:linus@1.40#0",
+      "kind": "arrival",
+      "date_point": "2165-04",
+      "story_date": "2165-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.40"
+      },
+      "entities": ["character:linus"],
+      "locations": ["location:epsilon-eridani", "location:epsilon-indi"],
+      "journey": "character:linus@1.40#0",
+      "pair": "departure:character:linus@1.40#0",
+      "known_from": "1.40"
+    },
+    {
+      "id": "lane_opening:location:omicron2-eridani--location:82-eridani",
+      "kind": "lane_opening",
+      "date_point": "2165-08",
+      "story_date": "2165-08",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.46"
+      },
+      "entities": ["character:milo"],
+      "locations": ["location:omicron2-eridani", "location:82-eridani"],
+      "journey": "character:milo@1.46#0",
+      "corridor": "location:omicron2-eridani--location:82-eridani",
+      "known_from": "1.46",
+      "arrival_known_from": "1.46"
+    },
+    {
+      "id": "arrival:character:milo@1.46#0",
+      "kind": "arrival",
+      "date_point": "2165-08",
+      "story_date": "2165-08",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.46"
+      },
+      "entities": ["character:milo"],
+      "locations": ["location:omicron2-eridani", "location:82-eridani"],
+      "journey": "character:milo@1.46#0",
+      "pair": "departure:character:milo@1.46#0",
+      "known_from": "1.46"
+    },
+    {
+      "id": "departure:character:george-butterworth@1.61#3",
+      "kind": "departure",
+      "date_point": "2166-07",
+      "story_date": "2166-11",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.61"
+      },
+      "entities": ["character:george-butterworth"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:george-butterworth@1.61#3",
+      "pair": "arrival:character:george-butterworth@1.61#3",
+      "known_from": "1.61",
+      "arrival_known_from": "1.61"
+    },
+    {
+      "id": "departure:character:howard@1.61#0",
+      "kind": "departure",
+      "date_point": "2166-07",
+      "story_date": "2166-11",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.61"
+      },
+      "entities": ["character:howard"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:howard@1.61#0",
+      "pair": "arrival:character:howard@1.61#0",
+      "known_from": "1.61",
+      "arrival_known_from": "1.61"
+    },
+    {
+      "id": "arrival:character:spike@2.1#2",
+      "kind": "arrival",
+      "date_point": "2167-02",
+      "story_date": "2167-02",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.1"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:epsilon-eridani", "location:delta-eridani"],
+      "journey": "character:spike@2.1#2",
+      "pair": "departure:character:spike@2.1#2",
+      "known_from": "2.1"
+    },
+    {
+      "id": "departure:character:cranston@2.8#3",
+      "kind": "departure",
+      "date_point": "2167-03",
+      "story_date": "2167-06",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.8"
+      },
+      "entities": ["character:cranston"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:cranston@2.8#3",
+      "pair": "arrival:character:cranston@2.8#3",
+      "known_from": "2.8",
+      "arrival_known_from": "2.8"
+    },
+    {
+      "id": "departure:character:gudmund-valter@2.8#2",
+      "kind": "departure",
+      "date_point": "2167-03",
+      "story_date": "2167-06",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.8"
+      },
+      "entities": ["character:gudmund-valter"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:gudmund-valter@2.8#2",
+      "pair": "arrival:character:gudmund-valter@2.8#2",
+      "known_from": "2.8",
+      "arrival_known_from": "2.8"
+    },
+    {
+      "id": "departure:character:mario@2.10#0",
+      "kind": "departure",
+      "date_point": "2167-03",
+      "story_date": "2167-11",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.10"
+      },
+      "entities": ["character:mario"],
+      "locations": ["location:beta-hydri", "location:zeta-tucanae"],
+      "journey": "character:mario@2.10#0",
+      "pair": "arrival:character:mario@2.10#0",
+      "known_from": "2.10",
+      "arrival_known_from": "2.10"
+    },
+    {
+      "id": "departure:character:julia-hendricks@2.20#3",
+      "kind": "departure",
+      "date_point": "2167-03",
+      "story_date": "2167-12",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.20"
+      },
+      "entities": ["character:julia-hendricks"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:julia-hendricks@2.20#3",
+      "pair": "arrival:character:julia-hendricks@2.20#3",
+      "known_from": "2.20",
+      "arrival_known_from": "2.20"
+    },
+    {
+      "id": "departure:character:justin-hendricks@2.20#4",
+      "kind": "departure",
+      "date_point": "2167-03",
+      "story_date": "2167-12",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.20"
+      },
+      "entities": ["character:justin-hendricks"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:justin-hendricks@2.20#4",
+      "pair": "arrival:character:justin-hendricks@2.20#4",
+      "known_from": "2.20",
+      "arrival_known_from": "2.20"
+    },
+    {
+      "id": "departure:character:riker@2.20#2",
+      "kind": "departure",
+      "date_point": "2167-03",
+      "story_date": "2167-12",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.20"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:riker@2.20#2",
+      "pair": "arrival:character:riker@2.20#2",
+      "known_from": "2.20",
+      "arrival_known_from": "2.20"
+    },
+    {
+      "id": "departure:character:luke@2.27#1",
+      "kind": "departure",
+      "date_point": "2168-01",
+      "story_date": "2168-02",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.27"
+      },
+      "entities": ["character:luke"],
+      "locations": ["location:delta-eridani", "location:kappa-ceti"],
+      "journey": "character:luke@2.27#1",
+      "pair": "arrival:character:luke@2.27#1",
+      "known_from": "2.27",
+      "arrival_known_from": "2.27"
+    },
+    {
+      "id": "departure:character:riker@2.46#1",
+      "kind": "departure",
+      "date_point": "2168-01",
+      "story_date": "2168-04",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.46"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:omicron2-eridani", "location:solar-system"],
+      "journey": "character:riker@2.46#1",
+      "pair": "arrival:character:riker@2.46#1",
+      "known_from": "2.46",
+      "arrival_known_from": "2.46"
+    },
+    {
+      "id": "departure:character:bill@1.60#10",
+      "kind": "departure",
+      "date_point": "2168-01",
+      "story_date": "2168-09",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "1.60"
+      },
+      "entities": ["character:bill"],
+      "locations": ["location:epsilon-eridani", "location:82-eridani"],
+      "journey": "character:bill@1.60#10",
+      "pair": "arrival:character:bill@1.60#10",
+      "known_from": "1.60",
+      "arrival_known_from": "1.60"
+    },
+    {
+      "id": "departure:character:bill@2.34#0",
+      "kind": "departure",
+      "date_point": "2168-01",
+      "story_date": "2168-11",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.34"
+      },
+      "entities": ["character:bill"],
+      "locations": ["location:82-eridani", "location:epsilon-eridani"],
+      "journey": "character:bill@2.34#0",
+      "pair": "arrival:character:bill@2.34#0",
+      "known_from": "2.34",
+      "arrival_known_from": "2.34"
+    },
+    {
+      "id": "lane_opening:location:beta-hydri--location:epsilon-eridani",
+      "kind": "lane_opening",
+      "date_point": "2169-08",
+      "story_date": "2169-08",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.57"
+      },
+      "entities": ["character:mario"],
+      "locations": ["location:beta-hydri", "location:epsilon-eridani"],
+      "journey": "character:mario@1.57#0",
+      "corridor": "location:beta-hydri--location:epsilon-eridani",
+      "known_from": "1.57",
+      "arrival_known_from": "1.57"
+    },
+    {
+      "id": "arrival:character:mario@1.57#0",
+      "kind": "arrival",
+      "date_point": "2169-08",
+      "story_date": "2169-08",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.57"
+      },
+      "entities": ["character:mario"],
+      "locations": ["location:epsilon-eridani", "location:beta-hydri"],
+      "journey": "character:mario@1.57#0",
+      "pair": "departure:character:mario@1.57#0",
+      "known_from": "1.57"
+    },
+    {
+      "id": "lane_opening:location:eta-cassiopeiae--location:delta-eridani",
+      "kind": "lane_opening",
+      "date_point": "2170-10",
+      "story_date": "2170-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.4"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:eta-cassiopeiae", "location:delta-eridani"],
+      "journey": "character:spike@2.4#1",
+      "corridor": "location:eta-cassiopeiae--location:delta-eridani",
+      "known_from": "2.4",
+      "arrival_known_from": "2.4"
+    },
+    {
+      "id": "lane_opening:location:eta-cassiopeiae--location:epsilon-eridani",
+      "kind": "lane_opening",
+      "date_point": "2170-10",
+      "story_date": "2170-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.4"
+      },
+      "entities": ["character:mulder"],
+      "locations": ["location:eta-cassiopeiae", "location:epsilon-eridani"],
+      "journey": "character:mulder@2.4#0",
+      "corridor": "location:eta-cassiopeiae--location:epsilon-eridani",
+      "known_from": "2.4",
+      "arrival_known_from": "2.4"
+    },
+    {
+      "id": "arrival:character:mulder@2.4#0",
+      "kind": "arrival",
+      "date_point": "2170-10",
+      "story_date": "2170-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.4"
+      },
+      "entities": ["character:mulder"],
+      "locations": ["location:epsilon-eridani", "location:eta-cassiopeiae"],
+      "journey": "character:mulder@2.4#0",
+      "pair": "departure:character:mulder@2.4#0",
+      "known_from": "2.4"
+    },
+    {
+      "id": "arrival:character:spike@2.4#1",
+      "kind": "arrival",
+      "date_point": "2170-10",
+      "story_date": "2170-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.4"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:delta-eridani", "location:eta-cassiopeiae"],
+      "journey": "character:spike@2.4#1",
+      "pair": "departure:character:spike@2.4#1",
+      "known_from": "2.4"
+    },
+    {
+      "id": "arrival:character:bob-replicant@2.12#2",
+      "kind": "arrival",
+      "date_point": "2171-05",
+      "story_date": "2171-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.12"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:delta-eridani", "location:epsilon-eridani"],
+      "journey": "character:bob-replicant@2.12#2",
+      "pair": "departure:character:bob-replicant@2.12#2",
+      "known_from": "2.12"
+    },
+    {
+      "id": "arrival:character:marvin@2.12#3",
+      "kind": "arrival",
+      "date_point": "2171-05",
+      "story_date": "2171-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.12"
+      },
+      "entities": ["character:marvin"],
+      "locations": ["location:delta-eridani", "location:epsilon-eridani"],
+      "journey": "character:marvin@2.12#3",
+      "pair": "departure:character:marvin@2.12#3",
+      "known_from": "2.12"
+    },
+    {
+      "id": "arrival:character:spike@2.12#4",
+      "kind": "arrival",
+      "date_point": "2171-05",
+      "story_date": "2171-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.12"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:eta-cassiopeiae", "location:epsilon-eridani"],
+      "journey": "character:spike@2.12#4",
+      "pair": "departure:character:spike@2.12#4",
+      "known_from": "2.12"
+    },
+    {
+      "id": "arrival:character:bob-replicant@2.17#0",
+      "kind": "arrival",
+      "date_point": "2171-05",
+      "story_date": "2171-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.17"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:epsilon-eridani", "location:delta-eridani"],
+      "journey": "character:bob-replicant@2.17#0",
+      "pair": "departure:character:bob-replicant@2.17#0",
+      "known_from": "2.17"
+    },
+    {
+      "id": "arrival:character:marvin@2.17#1",
+      "kind": "arrival",
+      "date_point": "2171-05",
+      "story_date": "2171-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.17"
+      },
+      "entities": ["character:marvin"],
+      "locations": ["location:epsilon-eridani", "location:delta-eridani"],
+      "journey": "character:marvin@2.17#1",
+      "pair": "departure:character:marvin@2.17#1",
+      "known_from": "2.17"
+    },
+    {
+      "id": "departure:character:mario@2.13#0",
+      "kind": "departure",
+      "date_point": "2175-12",
+      "story_date": "2176-04",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.13"
+      },
+      "entities": ["character:mario"],
+      "locations": ["location:zeta-tucanae", "location:gliese-54"],
+      "journey": "character:mario@2.13#0",
+      "pair": "arrival:character:mario@2.13#0",
+      "known_from": "2.13",
+      "arrival_known_from": "2.13"
+    },
+    {
+      "id": "lane_opening:location:beta-hydri--location:zeta-tucanae",
+      "kind": "lane_opening",
+      "date_point": "2176-11",
+      "story_date": "2176-11",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.10"
+      },
+      "entities": ["character:mario"],
+      "locations": ["location:beta-hydri", "location:zeta-tucanae"],
+      "journey": "character:mario@2.10#0",
+      "corridor": "location:beta-hydri--location:zeta-tucanae",
+      "known_from": "2.10",
+      "arrival_known_from": "2.10"
+    },
+    {
+      "id": "arrival:character:mario@2.10#0",
+      "kind": "arrival",
+      "date_point": "2176-11",
+      "story_date": "2176-11",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.10"
+      },
+      "entities": ["character:mario"],
+      "locations": ["location:beta-hydri", "location:zeta-tucanae"],
+      "journey": "character:mario@2.10#0",
+      "pair": "departure:character:mario@2.10#0",
+      "known_from": "2.10"
+    },
+    {
+      "id": "arrival:character:riker@2.40#0",
+      "kind": "arrival",
+      "date_point": "2178-02",
+      "story_date": "2178-02",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.40"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:riker@2.40#0",
+      "pair": "departure:character:riker@2.40#0",
+      "known_from": "2.40"
+    },
+    {
+      "id": "lane_opening:location:kappa-ceti--location:delta-eridani",
+      "kind": "lane_opening",
+      "date_point": "2178-03",
+      "story_date": "2178-03",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.27"
+      },
+      "entities": ["character:luke"],
+      "locations": ["location:kappa-ceti", "location:delta-eridani"],
+      "journey": "character:luke@2.27#1",
+      "corridor": "location:kappa-ceti--location:delta-eridani",
+      "known_from": "2.27",
+      "arrival_known_from": "2.27"
+    },
+    {
+      "id": "arrival:character:luke@2.27#1",
+      "kind": "arrival",
+      "date_point": "2178-03",
+      "story_date": "2178-03",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.27"
+      },
+      "entities": ["character:luke"],
+      "locations": ["location:delta-eridani", "location:kappa-ceti"],
+      "journey": "character:luke@2.27#1",
+      "pair": "departure:character:luke@2.27#1",
+      "known_from": "2.27"
+    },
+    {
+      "id": "arrival:character:spike@2.27#2",
+      "kind": "arrival",
+      "date_point": "2178-03",
+      "story_date": "2178-03",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.27"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:epsilon-eridani", "location:delta-eridani"],
+      "journey": "character:spike@2.27#2",
+      "pair": "departure:character:spike@2.27#2",
+      "known_from": "2.27"
+    },
+    {
+      "id": "arrival:character:riker@2.43#0",
+      "kind": "arrival",
+      "date_point": "2178-03",
+      "story_date": "2178-03",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.43"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:omicron2-eridani", "location:solar-system"],
+      "journey": "character:riker@2.43#0",
+      "pair": "departure:character:riker@2.43#0",
+      "known_from": "2.43"
+    },
+    {
+      "id": "arrival:character:henry-roberts@2.32#2",
+      "kind": "arrival",
+      "date_point": "2178-05",
+      "story_date": "2178-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.32"
+      },
+      "entities": ["character:henry-roberts"],
+      "locations": ["location:epsilon-indi", "location:epsilon-eridani"],
+      "journey": "character:henry-roberts@2.32#2",
+      "pair": "departure:character:henry-roberts@2.32#2",
+      "known_from": "2.32"
+    },
+    {
+      "id": "arrival:character:linus@2.32#1",
+      "kind": "arrival",
+      "date_point": "2178-05",
+      "story_date": "2178-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.32"
+      },
+      "entities": ["character:linus"],
+      "locations": ["location:epsilon-indi", "location:epsilon-eridani"],
+      "journey": "character:linus@2.32#1",
+      "pair": "departure:character:linus@2.32#1",
+      "known_from": "2.32"
+    },
+    {
+      "id": "departure:character:loki@2.50#0",
+      "kind": "departure",
+      "date_point": "2178-05",
+      "story_date": "2179-04",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.50"
+      },
+      "entities": ["character:loki"],
+      "locations": ["location:epsilon-eridani", "location:82-eridani"],
+      "journey": "character:loki@2.50#0",
+      "pair": "arrival:character:loki@2.50#0",
+      "known_from": "2.50",
+      "arrival_known_from": "2.50"
+    },
+    {
+      "id": "departure:character:bashful@2.30#0",
+      "kind": "departure",
+      "date_point": "2178-05",
+      "story_date": "2179-05",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.30"
+      },
+      "entities": ["character:bashful"],
+      "locations": ["location:gliese-54", "location:gliese-877"],
+      "journey": "character:bashful@2.30#0",
+      "pair": "arrival:character:bashful@2.30#0",
+      "known_from": "2.30",
+      "arrival_known_from": "2.30"
+    },
+    {
+      "id": "lane_opening:location:gliese-54--location:zeta-tucanae",
+      "kind": "lane_opening",
+      "date_point": "2180-05",
+      "story_date": "2180-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.13"
+      },
+      "entities": ["character:mario"],
+      "locations": ["location:gliese-54", "location:zeta-tucanae"],
+      "journey": "character:mario@2.13#0",
+      "corridor": "location:gliese-54--location:zeta-tucanae",
+      "known_from": "2.13",
+      "arrival_known_from": "2.13"
+    },
+    {
+      "id": "arrival:character:mario@2.13#0",
+      "kind": "arrival",
+      "date_point": "2180-05",
+      "story_date": "2180-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.13"
+      },
+      "entities": ["character:mario"],
+      "locations": ["location:zeta-tucanae", "location:gliese-54"],
+      "journey": "character:mario@2.13#0",
+      "pair": "departure:character:mario@2.13#0",
+      "known_from": "2.13"
+    },
+    {
+      "id": "lane_opening:location:82-eridani--location:epsilon-eridani",
+      "kind": "lane_opening",
+      "date_point": "2185-04",
+      "story_date": "2185-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.60"
+      },
+      "entities": ["character:bill"],
+      "locations": ["location:82-eridani", "location:epsilon-eridani"],
+      "journey": "character:bill@1.60#10",
+      "corridor": "location:82-eridani--location:epsilon-eridani",
+      "known_from": "1.60",
+      "arrival_known_from": "1.60"
+    },
+    {
+      "id": "arrival:character:bill@1.60#10",
+      "kind": "arrival",
+      "date_point": "2185-04",
+      "story_date": "2185-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.60"
+      },
+      "entities": ["character:bill"],
+      "locations": ["location:epsilon-eridani", "location:82-eridani"],
+      "journey": "character:bill@1.60#10",
+      "pair": "departure:character:bill@1.60#10",
+      "known_from": "1.60"
+    },
+    {
+      "id": "arrival:character:bill@2.34#0",
+      "kind": "arrival",
+      "date_point": "2185-06",
+      "story_date": "2185-06",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.34"
+      },
+      "entities": ["character:bill"],
+      "locations": ["location:82-eridani", "location:epsilon-eridani"],
+      "journey": "character:bill@2.34#0",
+      "pair": "departure:character:bill@2.34#0",
+      "known_from": "2.34"
+    },
+    {
+      "id": "lane_opening:location:gliese-54--location:gliese-877",
+      "kind": "lane_opening",
+      "date_point": "2187-11",
+      "story_date": "2187-11",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.30"
+      },
+      "entities": ["character:bashful"],
+      "locations": ["location:gliese-54", "location:gliese-877"],
+      "journey": "character:bashful@2.30#0",
+      "corridor": "location:gliese-54--location:gliese-877",
+      "known_from": "2.30",
+      "arrival_known_from": "2.30"
+    },
+    {
+      "id": "arrival:character:bashful@2.30#0",
+      "kind": "arrival",
+      "date_point": "2187-11",
+      "story_date": "2187-11",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.30"
+      },
+      "entities": ["character:bashful"],
+      "locations": ["location:gliese-54", "location:gliese-877"],
+      "journey": "character:bashful@2.30#0",
+      "pair": "departure:character:bashful@2.30#0",
+      "known_from": "2.30"
+    },
+    {
+      "id": "lane_opening:location:gliese-54--location:epsilon-eridani",
+      "kind": "lane_opening",
+      "date_point": "2188-08",
+      "story_date": "2188-08",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.39"
+      },
+      "entities": ["character:hungry"],
+      "locations": ["location:gliese-54", "location:epsilon-eridani"],
+      "journey": "character:hungry@2.39#3",
+      "corridor": "location:gliese-54--location:epsilon-eridani",
+      "known_from": "2.39",
+      "arrival_known_from": "2.39"
+    },
+    {
+      "id": "arrival:character:hungry@2.39#3",
+      "kind": "arrival",
+      "date_point": "2188-08",
+      "story_date": "2188-08",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.39"
+      },
+      "entities": ["character:hungry"],
+      "locations": ["location:gliese-54", "location:epsilon-eridani"],
+      "journey": "character:hungry@2.39#3",
+      "pair": "departure:character:hungry@2.39#3",
+      "known_from": "2.39"
+    },
+    {
+      "id": "lane_opening:location:solar-system--location:omicron2-eridani",
+      "kind": "lane_opening",
+      "date_point": "2188-09",
+      "story_date": "2188-09",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.61"
+      },
+      "entities": ["character:george-butterworth"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:george-butterworth@1.61#3",
+      "corridor": "location:solar-system--location:omicron2-eridani",
+      "known_from": "1.61",
+      "arrival_known_from": "1.61"
+    },
+    {
+      "id": "arrival:character:george-butterworth@1.61#3",
+      "kind": "arrival",
+      "date_point": "2188-09",
+      "story_date": "2188-09",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.61"
+      },
+      "entities": ["character:george-butterworth"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:george-butterworth@1.61#3",
+      "pair": "departure:character:george-butterworth@1.61#3",
+      "known_from": "1.61"
+    },
+    {
+      "id": "arrival:character:howard@1.61#0",
+      "kind": "arrival",
+      "date_point": "2188-09",
+      "story_date": "2188-09",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "1.61"
+      },
+      "entities": ["character:howard"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:howard@1.61#0",
+      "pair": "departure:character:howard@1.61#0",
+      "known_from": "1.61"
+    },
+    {
+      "id": "departure:character:spike@3.12#4",
+      "kind": "departure",
+      "date_point": "2188-09",
+      "story_date": "2188-10",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.12"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:eta-cassiopeiae", "location:omicron2-eridani"],
+      "journey": "character:spike@3.12#4",
+      "pair": "arrival:character:spike@3.12#4",
+      "known_from": "3.12",
+      "arrival_known_from": "3.12"
+    },
+    {
+      "id": "arrival:character:cranston@2.8#3",
+      "kind": "arrival",
+      "date_point": "2189-04",
+      "story_date": "2189-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.8"
+      },
+      "entities": ["character:cranston"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:cranston@2.8#3",
+      "pair": "departure:character:cranston@2.8#3",
+      "known_from": "2.8"
+    },
+    {
+      "id": "arrival:character:gudmund-valter@2.8#2",
+      "kind": "arrival",
+      "date_point": "2189-04",
+      "story_date": "2189-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.8"
+      },
+      "entities": ["character:gudmund-valter"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:gudmund-valter@2.8#2",
+      "pair": "departure:character:gudmund-valter@2.8#2",
+      "known_from": "2.8"
+    },
+    {
+      "id": "departure:character:jacques@2.63#0",
+      "kind": "departure",
+      "date_point": "2189-09",
+      "story_date": "2189-09",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.63"
+      },
+      "entities": ["character:jacques"],
+      "locations": ["location:gliese-54", "location:delta-pavonis"],
+      "journey": "character:jacques@2.63#0",
+      "pair": "arrival:character:jacques@2.63#0",
+      "known_from": "2.63",
+      "arrival_known_from": "2.63"
+    },
+    {
+      "id": "arrival:character:julia-hendricks@2.20#3",
+      "kind": "arrival",
+      "date_point": "2189-10",
+      "story_date": "2189-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.20"
+      },
+      "entities": ["character:julia-hendricks"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:julia-hendricks@2.20#3",
+      "pair": "departure:character:julia-hendricks@2.20#3",
+      "known_from": "2.20"
+    },
+    {
+      "id": "arrival:character:justin-hendricks@2.20#4",
+      "kind": "arrival",
+      "date_point": "2189-10",
+      "story_date": "2189-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.20"
+      },
+      "entities": ["character:justin-hendricks"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:justin-hendricks@2.20#4",
+      "pair": "departure:character:justin-hendricks@2.20#4",
+      "known_from": "2.20"
+    },
+    {
+      "id": "arrival:character:riker@2.20#2",
+      "kind": "arrival",
+      "date_point": "2189-10",
+      "story_date": "2189-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.20"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:solar-system", "location:omicron2-eridani"],
+      "journey": "character:riker@2.20#2",
+      "pair": "departure:character:riker@2.20#2",
+      "known_from": "2.20"
+    },
+    {
+      "id": "arrival:character:riker@2.46#1",
+      "kind": "arrival",
+      "date_point": "2190-02",
+      "story_date": "2190-02",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.46"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:omicron2-eridani", "location:solar-system"],
+      "journey": "character:riker@2.46#1",
+      "pair": "departure:character:riker@2.46#1",
+      "known_from": "2.46"
+    },
+    {
+      "id": "departure:character:claude@2.60#0",
+      "kind": "departure",
+      "date_point": "2190-04",
+      "story_date": "2190-04",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.60"
+      },
+      "entities": ["character:claude"],
+      "locations": ["location:gliese-54", "location:gamma-pavonis"],
+      "journey": "character:claude@2.60#0",
+      "pair": "arrival:character:claude@2.60#0",
+      "known_from": "2.60",
+      "arrival_known_from": "2.60"
+    },
+    {
+      "id": "arrival:character:spike@2.49#3",
+      "kind": "arrival",
+      "date_point": "2195-03",
+      "story_date": "2195-03",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.49"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:delta-eridani", "location:eta-cassiopeiae"],
+      "journey": "character:spike@2.49#3",
+      "pair": "departure:character:spike@2.49#3",
+      "known_from": "2.49"
+    },
+    {
+      "id": "arrival:character:loki@2.50#0",
+      "kind": "arrival",
+      "date_point": "2195-11",
+      "story_date": "2195-11",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.50"
+      },
+      "entities": ["character:loki"],
+      "locations": ["location:epsilon-eridani", "location:82-eridani"],
+      "journey": "character:loki@2.50#0",
+      "pair": "departure:character:loki@2.50#0",
+      "known_from": "2.50"
+    },
+    {
+      "id": "departure:character:howard@2.67#0",
+      "kind": "departure",
+      "date_point": "2198-07",
+      "story_date": "2198-12",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "2.67"
+      },
+      "entities": ["character:howard"],
+      "locations": ["location:omicron2-eridani", "location:hip-14101"],
+      "journey": "character:howard@2.67#0",
+      "pair": "arrival:character:howard@2.67#0",
+      "known_from": "2.67",
+      "arrival_known_from": "2.67"
+    },
+    {
+      "id": "lane_opening:location:gliese-54--location:gamma-pavonis",
+      "kind": "lane_opening",
+      "date_point": "2205-05",
+      "story_date": "2205-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.60"
+      },
+      "entities": ["character:claude"],
+      "locations": ["location:gliese-54", "location:gamma-pavonis"],
+      "journey": "character:claude@2.60#0",
+      "corridor": "location:gliese-54--location:gamma-pavonis",
+      "known_from": "2.60",
+      "arrival_known_from": "2.60"
+    },
+    {
+      "id": "arrival:character:claude@2.60#0",
+      "kind": "arrival",
+      "date_point": "2205-05",
+      "story_date": "2205-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.60"
+      },
+      "entities": ["character:claude"],
+      "locations": ["location:gliese-54", "location:gamma-pavonis"],
+      "journey": "character:claude@2.60#0",
+      "pair": "departure:character:claude@2.60#0",
+      "known_from": "2.60"
+    },
+    {
+      "id": "departure:character:spike@3.50#2",
+      "kind": "departure",
+      "date_point": "2205-09",
+      "story_date": "2207-01",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.50"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:omicron2-eridani", "location:delta-eridani"],
+      "journey": "character:spike@3.50#2",
+      "pair": "arrival:character:spike@3.50#2",
+      "known_from": "3.50",
+      "arrival_known_from": "3.50"
+    },
+    {
+      "id": "lane_opening:location:gliese-54--location:delta-pavonis",
+      "kind": "lane_opening",
+      "date_point": "2207-02",
+      "story_date": "2207-02",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.63"
+      },
+      "entities": ["character:jacques"],
+      "locations": ["location:gliese-54", "location:delta-pavonis"],
+      "journey": "character:jacques@2.63#0",
+      "corridor": "location:gliese-54--location:delta-pavonis",
+      "known_from": "2.63",
+      "arrival_known_from": "2.63"
+    },
+    {
+      "id": "arrival:character:jacques@2.63#0",
+      "kind": "arrival",
+      "date_point": "2207-02",
+      "story_date": "2207-02",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.63"
+      },
+      "entities": ["character:jacques"],
+      "locations": ["location:gliese-54", "location:delta-pavonis"],
+      "journey": "character:jacques@2.63#0",
+      "pair": "departure:character:jacques@2.63#0",
+      "known_from": "2.63"
+    },
+    {
+      "id": "lane_opening:location:omicron2-eridani--location:hip-14101",
+      "kind": "lane_opening",
+      "date_point": "2210-12",
+      "story_date": "2210-12",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.67"
+      },
+      "entities": ["character:howard"],
+      "locations": ["location:omicron2-eridani", "location:hip-14101"],
+      "journey": "character:howard@2.67#0",
+      "corridor": "location:omicron2-eridani--location:hip-14101",
+      "known_from": "2.67",
+      "arrival_known_from": "2.67"
+    },
+    {
+      "id": "arrival:character:howard@2.67#0",
+      "kind": "arrival",
+      "date_point": "2210-12",
+      "story_date": "2210-12",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "2.67"
+      },
+      "entities": ["character:howard"],
+      "locations": ["location:omicron2-eridani", "location:hip-14101"],
+      "journey": "character:howard@2.67#0",
+      "pair": "departure:character:howard@2.67#0",
+      "known_from": "2.67"
+    },
+    {
+      "id": "departure:character:jacques@3.45#0",
+      "kind": "departure",
+      "date_point": "2213-06",
+      "story_date": "2213-08",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.45"
+      },
+      "entities": ["character:jacques"],
+      "locations": ["location:delta-pavonis", "location:hip-84051"],
+      "journey": "character:jacques@3.45#0",
+      "pair": "arrival:character:jacques@3.45#0",
+      "known_from": "3.45",
+      "arrival_known_from": "3.45"
+    },
+    {
+      "id": "departure:character:bridget@3.62#1",
+      "kind": "departure",
+      "date_point": "2216-01",
+      "story_date": "2216-02",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.62"
+      },
+      "entities": ["character:bridget"],
+      "locations": ["location:hip-14101", "location:epsilon-indi"],
+      "journey": "character:bridget@3.62#1",
+      "pair": "arrival:character:bridget@3.62#1",
+      "known_from": "3.62",
+      "arrival_known_from": "3.62"
+    },
+    {
+      "id": "departure:character:howard@3.62#0",
+      "kind": "departure",
+      "date_point": "2216-01",
+      "story_date": "2216-02",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.62"
+      },
+      "entities": ["character:howard"],
+      "locations": ["location:hip-14101", "location:epsilon-indi"],
+      "journey": "character:howard@3.62#0",
+      "pair": "arrival:character:howard@3.62#0",
+      "known_from": "3.62",
+      "arrival_known_from": "3.62"
+    },
+    {
+      "id": "departure:character:daedalus@3.70#1",
+      "kind": "departure",
+      "date_point": "2218-05",
+      "story_date": "2218-08",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.70"
+      },
+      "entities": ["character:daedalus"],
+      "locations": ["location:epsilon-eridani", "location:gliese-877"],
+      "journey": "character:daedalus@3.70#1",
+      "pair": "arrival:character:daedalus@3.70#1",
+      "known_from": "3.70",
+      "arrival_known_from": "3.70"
+    },
+    {
+      "id": "departure:character:icarus@3.70#0",
+      "kind": "departure",
+      "date_point": "2218-05",
+      "story_date": "2218-08",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.70"
+      },
+      "entities": ["character:icarus"],
+      "locations": ["location:epsilon-eridani", "location:gliese-877"],
+      "journey": "character:icarus@3.70#0",
+      "pair": "arrival:character:icarus@3.70#0",
+      "known_from": "3.70",
+      "arrival_known_from": "3.70"
+    },
+    {
+      "id": "lane_opening:location:omicron2-eridani--location:eta-cassiopeiae",
+      "kind": "lane_opening",
+      "date_point": "2218-10",
+      "story_date": "2218-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.12"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:omicron2-eridani", "location:eta-cassiopeiae"],
+      "journey": "character:spike@3.12#4",
+      "corridor": "location:omicron2-eridani--location:eta-cassiopeiae",
+      "known_from": "3.12",
+      "arrival_known_from": "3.12"
+    },
+    {
+      "id": "arrival:character:spike@3.12#4",
+      "kind": "arrival",
+      "date_point": "2218-10",
+      "story_date": "2218-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.12"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:eta-cassiopeiae", "location:omicron2-eridani"],
+      "journey": "character:spike@3.12#4",
+      "pair": "departure:character:spike@3.12#4",
+      "known_from": "3.12"
+    },
+    {
+      "id": "departure:character:da-hazjiar-los@3.48#3",
+      "kind": "departure",
+      "date_point": "2221-06",
+      "story_date": "2222-10",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.48"
+      },
+      "entities": ["character:da-hazjiar-los"],
+      "locations": ["location:delta-pavonis", "location:hip-84051"],
+      "journey": "character:da-hazjiar-los@3.48#3",
+      "pair": "arrival:character:da-hazjiar-los@3.48#3",
+      "known_from": "3.48",
+      "arrival_known_from": "3.48"
+    },
+    {
+      "id": "departure:character:ferb@3.48#2",
+      "kind": "departure",
+      "date_point": "2221-06",
+      "story_date": "2222-10",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.48"
+      },
+      "entities": ["character:ferb"],
+      "locations": ["location:delta-pavonis", "location:hip-84051"],
+      "journey": "character:ferb@3.48#2",
+      "pair": "arrival:character:ferb@3.48#2",
+      "known_from": "3.48",
+      "arrival_known_from": "3.48"
+    },
+    {
+      "id": "departure:character:phineas@3.48#1",
+      "kind": "departure",
+      "date_point": "2221-06",
+      "story_date": "2222-10",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.48"
+      },
+      "entities": ["character:phineas"],
+      "locations": ["location:delta-pavonis", "location:hip-84051"],
+      "journey": "character:phineas@3.48#1",
+      "pair": "arrival:character:phineas@3.48#1",
+      "known_from": "3.48",
+      "arrival_known_from": "3.48"
+    },
+    {
+      "id": "departure:character:bob-replicant@3.76#0",
+      "kind": "departure",
+      "date_point": "2224-03",
+      "story_date": "2224-03",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.76"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:delta-eridani", "location:solar-system"],
+      "journey": "character:bob-replicant@3.76#0",
+      "pair": "arrival:character:bob-replicant@3.76#0",
+      "known_from": "3.76",
+      "arrival_known_from": "3.76"
+    },
+    {
+      "id": "lane_opening:location:omicron2-eridani--location:delta-eridani",
+      "kind": "lane_opening",
+      "date_point": "2225-04",
+      "story_date": "2225-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.50"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:omicron2-eridani", "location:delta-eridani"],
+      "journey": "character:spike@3.50#2",
+      "corridor": "location:omicron2-eridani--location:delta-eridani",
+      "known_from": "3.50",
+      "arrival_known_from": "3.50"
+    },
+    {
+      "id": "arrival:character:spike@3.50#2",
+      "kind": "arrival",
+      "date_point": "2225-04",
+      "story_date": "2225-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.50"
+      },
+      "entities": ["character:spike"],
+      "locations": ["location:omicron2-eridani", "location:delta-eridani"],
+      "journey": "character:spike@3.50#2",
+      "pair": "departure:character:spike@3.50#2",
+      "known_from": "3.50"
+    },
+    {
+      "id": "departure:character:herschel@3.58#0",
+      "kind": "departure",
+      "date_point": "2230-08",
+      "story_date": "2230-09",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.58"
+      },
+      "entities": ["character:herschel"],
+      "locations": ["location:delta-pavonis", "location:solar-system"],
+      "journey": "character:herschel@3.58#0",
+      "pair": "arrival:character:herschel@3.58#0",
+      "known_from": "3.58",
+      "arrival_known_from": "3.58"
+    },
+    {
+      "id": "departure:character:neil@3.58#1",
+      "kind": "departure",
+      "date_point": "2230-08",
+      "story_date": "2230-09",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "3.58"
+      },
+      "entities": ["character:neil"],
+      "locations": ["location:delta-pavonis", "location:solar-system"],
+      "journey": "character:neil@3.58#1",
+      "pair": "arrival:character:neil@3.58#1",
+      "known_from": "3.58",
+      "arrival_known_from": "3.58"
+    },
+    {
+      "id": "lane_opening:location:hip-14101--location:epsilon-indi",
+      "kind": "lane_opening",
+      "date_point": "2244-02",
+      "story_date": "2244-02",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.62"
+      },
+      "entities": ["character:bridget"],
+      "locations": ["location:hip-14101", "location:epsilon-indi"],
+      "journey": "character:bridget@3.62#1",
+      "corridor": "location:hip-14101--location:epsilon-indi",
+      "known_from": "3.62",
+      "arrival_known_from": "3.62"
+    },
+    {
+      "id": "arrival:character:bridget@3.62#1",
+      "kind": "arrival",
+      "date_point": "2244-02",
+      "story_date": "2244-02",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.62"
+      },
+      "entities": ["character:bridget"],
+      "locations": ["location:hip-14101", "location:epsilon-indi"],
+      "journey": "character:bridget@3.62#1",
+      "pair": "departure:character:bridget@3.62#1",
+      "known_from": "3.62"
+    },
+    {
+      "id": "arrival:character:howard@3.62#0",
+      "kind": "arrival",
+      "date_point": "2244-02",
+      "story_date": "2244-02",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.62"
+      },
+      "entities": ["character:howard"],
+      "locations": ["location:hip-14101", "location:epsilon-indi"],
+      "journey": "character:howard@3.62#0",
+      "pair": "departure:character:howard@3.62#0",
+      "known_from": "3.62"
+    },
+    {
+      "id": "lane_opening:location:hip-84051--location:delta-pavonis",
+      "kind": "lane_opening",
+      "date_point": "2247-05",
+      "story_date": "2247-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.45"
+      },
+      "entities": ["character:jacques"],
+      "locations": ["location:hip-84051", "location:delta-pavonis"],
+      "journey": "character:jacques@3.45#0",
+      "corridor": "location:hip-84051--location:delta-pavonis",
+      "known_from": "3.45",
+      "arrival_known_from": "3.45"
+    },
+    {
+      "id": "arrival:character:jacques@3.45#0",
+      "kind": "arrival",
+      "date_point": "2247-05",
+      "story_date": "2247-05",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.45"
+      },
+      "entities": ["character:jacques"],
+      "locations": ["location:delta-pavonis", "location:hip-84051"],
+      "journey": "character:jacques@3.45#0",
+      "pair": "departure:character:jacques@3.45#0",
+      "known_from": "3.45"
+    },
+    {
+      "id": "arrival:character:da-hazjiar-los@3.48#3",
+      "kind": "arrival",
+      "date_point": "2256-07",
+      "story_date": "2256-07",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.48"
+      },
+      "entities": ["character:da-hazjiar-los"],
+      "locations": ["location:delta-pavonis", "location:hip-84051"],
+      "journey": "character:da-hazjiar-los@3.48#3",
+      "pair": "departure:character:da-hazjiar-los@3.48#3",
+      "known_from": "3.48"
+    },
+    {
+      "id": "arrival:character:ferb@3.48#2",
+      "kind": "arrival",
+      "date_point": "2256-07",
+      "story_date": "2256-07",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.48"
+      },
+      "entities": ["character:ferb"],
+      "locations": ["location:delta-pavonis", "location:hip-84051"],
+      "journey": "character:ferb@3.48#2",
+      "pair": "departure:character:ferb@3.48#2",
+      "known_from": "3.48"
+    },
+    {
+      "id": "arrival:character:phineas@3.48#1",
+      "kind": "arrival",
+      "date_point": "2256-07",
+      "story_date": "2256-07",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.48"
+      },
+      "entities": ["character:phineas"],
+      "locations": ["location:delta-pavonis", "location:hip-84051"],
+      "journey": "character:phineas@3.48#1",
+      "pair": "departure:character:phineas@3.48#1",
+      "known_from": "3.48"
+    },
+    {
+      "id": "lane_opening:location:solar-system--location:delta-pavonis",
+      "kind": "lane_opening",
+      "date_point": "2257-04",
+      "story_date": "2257-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.58"
+      },
+      "entities": ["character:herschel"],
+      "locations": ["location:solar-system", "location:delta-pavonis"],
+      "journey": "character:herschel@3.58#0",
+      "corridor": "location:solar-system--location:delta-pavonis",
+      "known_from": "3.58",
+      "arrival_known_from": "3.58"
+    },
+    {
+      "id": "lane_opening:location:gliese-877--location:epsilon-eridani",
+      "kind": "lane_opening",
+      "date_point": "2257-04",
+      "story_date": "2257-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.70"
+      },
+      "entities": ["character:daedalus"],
+      "locations": ["location:gliese-877", "location:epsilon-eridani"],
+      "journey": "character:daedalus@3.70#1",
+      "corridor": "location:gliese-877--location:epsilon-eridani",
+      "known_from": "3.70",
+      "arrival_known_from": "3.70"
+    },
+    {
+      "id": "arrival:character:herschel@3.58#0",
+      "kind": "arrival",
+      "date_point": "2257-04",
+      "story_date": "2257-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.58"
+      },
+      "entities": ["character:herschel"],
+      "locations": ["location:delta-pavonis", "location:solar-system"],
+      "journey": "character:herschel@3.58#0",
+      "pair": "departure:character:herschel@3.58#0",
+      "known_from": "3.58"
+    },
+    {
+      "id": "arrival:character:neil@3.58#1",
+      "kind": "arrival",
+      "date_point": "2257-04",
+      "story_date": "2257-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.58"
+      },
+      "entities": ["character:neil"],
+      "locations": ["location:delta-pavonis", "location:solar-system"],
+      "journey": "character:neil@3.58#1",
+      "pair": "departure:character:neil@3.58#1",
+      "known_from": "3.58"
+    },
+    {
+      "id": "arrival:character:daedalus@3.70#1",
+      "kind": "arrival",
+      "date_point": "2257-04",
+      "story_date": "2257-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.70"
+      },
+      "entities": ["character:daedalus"],
+      "locations": ["location:epsilon-eridani", "location:gliese-877"],
+      "journey": "character:daedalus@3.70#1",
+      "pair": "departure:character:daedalus@3.70#1",
+      "known_from": "3.70"
+    },
+    {
+      "id": "arrival:character:icarus@3.70#0",
+      "kind": "arrival",
+      "date_point": "2257-04",
+      "story_date": "2257-04",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.70"
+      },
+      "entities": ["character:icarus"],
+      "locations": ["location:epsilon-eridani", "location:gliese-877"],
+      "journey": "character:icarus@3.70#0",
+      "pair": "departure:character:icarus@3.70#0",
+      "known_from": "3.70"
+    },
+    {
+      "id": "lane_opening:location:solar-system--location:delta-eridani",
+      "kind": "lane_opening",
+      "date_point": "2263-10",
+      "story_date": "2263-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.76"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:solar-system", "location:delta-eridani"],
+      "journey": "character:bob-replicant@3.76#0",
+      "corridor": "location:solar-system--location:delta-eridani",
+      "known_from": "3.76",
+      "arrival_known_from": "3.76"
+    },
+    {
+      "id": "arrival:character:bob-replicant@3.76#0",
+      "kind": "arrival",
+      "date_point": "2263-10",
+      "story_date": "2263-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "3.76"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:delta-eridani", "location:solar-system"],
+      "journey": "character:bob-replicant@3.76#0",
+      "pair": "departure:character:bob-replicant@3.76#0",
+      "known_from": "3.76"
+    },
+    {
+      "id": "departure:character:bridget@4.66#1",
+      "kind": "departure",
+      "date_point": "2263-10",
+      "story_date": "2267-02",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "4.66"
+      },
+      "entities": ["character:bridget"],
+      "locations": ["location:epsilon-indi", "location:eta-leporis"],
+      "journey": "character:bridget@4.66#1",
+      "pair": "arrival:character:bridget@4.66#1",
+      "known_from": "4.66",
+      "arrival_known_from": "4.66"
+    },
+    {
+      "id": "departure:character:herschel@4.4#0",
+      "kind": "departure",
+      "date_point": "2263-10",
+      "story_date": "2277-03",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "4.4"
+      },
+      "entities": ["character:herschel"],
+      "locations": ["location:solar-system", "location:hip-84051"],
+      "journey": "character:herschel@4.4#0",
+      "pair": "arrival:character:herschel@4.4#0",
+      "known_from": "4.4",
+      "arrival_known_from": "4.4"
+    },
+    {
+      "id": "departure:character:neil@4.4#1",
+      "kind": "departure",
+      "date_point": "2263-10",
+      "story_date": "2277-03",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "4.4"
+      },
+      "entities": ["character:neil"],
+      "locations": ["location:solar-system", "location:hip-84051"],
+      "journey": "character:neil@4.4#1",
+      "pair": "arrival:character:neil@4.4#1",
+      "known_from": "4.4",
+      "arrival_known_from": "4.4"
+    },
+    {
+      "id": "departure:character:gandalf@4.51#1",
+      "kind": "departure",
+      "date_point": "2263-10",
+      "story_date": "2280-05",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "4.51"
+      },
+      "entities": ["character:gandalf"],
+      "locations": ["location:eta-leporis", "location:epsilon-eridani"],
+      "journey": "character:gandalf@4.51#1",
+      "pair": "arrival:character:gandalf@4.51#1",
+      "known_from": "4.51",
+      "arrival_known_from": "4.51"
+    },
+    {
+      "id": "departure:character:riker@4.60#1",
+      "kind": "departure",
+      "date_point": "2263-10",
+      "story_date": "2280-06",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "4.60"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:eta-leporis", "location:epsilon-eridani"],
+      "journey": "character:riker@4.60#1",
+      "pair": "arrival:character:riker@4.60#1",
+      "known_from": "4.60",
+      "arrival_known_from": "4.60"
+    },
+    {
+      "id": "departure:character:riker@4.64#5",
+      "kind": "departure",
+      "date_point": "2263-10",
+      "story_date": "2280-06",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "4.64"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:epsilon-eridani", "location:eta-leporis"],
+      "journey": "character:riker@4.64#5",
+      "pair": "arrival:character:riker@4.64#5",
+      "known_from": "4.64",
+      "arrival_known_from": "4.64"
+    },
+    {
+      "id": "departure:character:riker@4.65#2",
+      "kind": "departure",
+      "date_point": "2263-10",
+      "story_date": "2280-06",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "4.65"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:eta-leporis", "location:epsilon-eridani"],
+      "journey": "character:riker@4.65#2",
+      "pair": "arrival:character:riker@4.65#2",
+      "known_from": "4.65",
+      "arrival_known_from": "4.65"
+    },
+    {
+      "id": "departure:character:riker@4.66#4",
+      "kind": "departure",
+      "date_point": "2263-10",
+      "story_date": "2280-07",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "4.66"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:epsilon-eridani", "location:eta-leporis"],
+      "journey": "character:riker@4.66#4",
+      "pair": "arrival:character:riker@4.66#4",
+      "known_from": "4.66",
+      "arrival_known_from": "4.66"
+    },
+    {
+      "id": "departure:character:riker@4.57#2",
+      "kind": "departure",
+      "date_point": "2263-10",
+      "story_date": "2284-12",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "4.57"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:82-eridani", "location:eta-leporis"],
+      "journey": "character:riker@4.57#2",
+      "pair": "arrival:character:riker@4.57#2",
+      "known_from": "4.57",
+      "arrival_known_from": "4.57"
+    },
+    {
+      "id": "departure:character:steven-gilligan@4.66#2",
+      "kind": "departure",
+      "date_point": "2263-10",
+      "story_date": "2288-05",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "4.66"
+      },
+      "entities": ["character:steven-gilligan"],
+      "locations": ["location:omicron2-eridani", "location:eta-leporis"],
+      "journey": "character:steven-gilligan@4.66#2",
+      "pair": "arrival:character:steven-gilligan@4.66#2",
+      "known_from": "4.66",
+      "arrival_known_from": "4.66"
+    },
+    {
+      "id": "departure:character:bob-replicant@4.3#0",
+      "kind": "departure",
+      "date_point": "2263-10",
+      "story_date": "2288-10",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "4.3"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:delta-eridani", "location:eta-leporis"],
+      "journey": "character:bob-replicant@4.3#0",
+      "pair": "arrival:character:bob-replicant@4.3#0",
+      "known_from": "4.3",
+      "arrival_known_from": "4.3"
+    },
+    {
+      "id": "departure:character:riker@4.3#2",
+      "kind": "departure",
+      "date_point": "2296-01",
+      "story_date": "2305-05",
+      "timing": {
+        "precision": "month",
+        "source": "derived-from-speed",
+        "chapter": "4.3"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:solar-system", "location:82-eridani"],
+      "journey": "character:riker@4.3#2",
+      "pair": "arrival:character:riker@4.3#2",
+      "known_from": "4.3",
+      "arrival_known_from": "4.3"
+    },
+    {
+      "id": "lane_opening:location:eta-leporis--location:delta-eridani",
+      "kind": "lane_opening",
+      "date_point": "2331-09",
+      "story_date": "2331-09",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.3"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:eta-leporis", "location:delta-eridani"],
+      "journey": "character:bob-replicant@4.3#0",
+      "corridor": "location:eta-leporis--location:delta-eridani",
+      "known_from": "4.3",
+      "arrival_known_from": "4.3"
+    },
+    {
+      "id": "lane_opening:location:solar-system--location:82-eridani",
+      "kind": "lane_opening",
+      "date_point": "2331-09",
+      "story_date": "2331-09",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.3"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:solar-system", "location:82-eridani"],
+      "journey": "character:riker@4.3#2",
+      "corridor": "location:solar-system--location:82-eridani",
+      "known_from": "4.3",
+      "arrival_known_from": "4.3"
+    },
+    {
+      "id": "arrival:character:bob-replicant@4.3#0",
+      "kind": "arrival",
+      "date_point": "2331-09",
+      "story_date": "2331-09",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.3"
+      },
+      "entities": ["character:bob-replicant"],
+      "locations": ["location:delta-eridani", "location:eta-leporis"],
+      "journey": "character:bob-replicant@4.3#0",
+      "pair": "departure:character:bob-replicant@4.3#0",
+      "known_from": "4.3"
+    },
+    {
+      "id": "arrival:character:riker@4.3#2",
+      "kind": "arrival",
+      "date_point": "2331-09",
+      "story_date": "2331-09",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.3"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:solar-system", "location:82-eridani"],
+      "journey": "character:riker@4.3#2",
+      "pair": "departure:character:riker@4.3#2",
+      "known_from": "4.3"
+    },
+    {
+      "id": "lane_opening:location:solar-system--location:hip-84051",
+      "kind": "lane_opening",
+      "date_point": "2332-10",
+      "story_date": "2332-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.4"
+      },
+      "entities": ["character:herschel"],
+      "locations": ["location:solar-system", "location:hip-84051"],
+      "journey": "character:herschel@4.4#0",
+      "corridor": "location:solar-system--location:hip-84051",
+      "known_from": "4.4",
+      "arrival_known_from": "4.4"
+    },
+    {
+      "id": "arrival:character:herschel@4.4#0",
+      "kind": "arrival",
+      "date_point": "2332-10",
+      "story_date": "2332-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.4"
+      },
+      "entities": ["character:herschel"],
+      "locations": ["location:solar-system", "location:hip-84051"],
+      "journey": "character:herschel@4.4#0",
+      "pair": "departure:character:herschel@4.4#0",
+      "known_from": "4.4"
+    },
+    {
+      "id": "arrival:character:neil@4.4#1",
+      "kind": "arrival",
+      "date_point": "2332-10",
+      "story_date": "2332-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.4"
+      },
+      "entities": ["character:neil"],
+      "locations": ["location:solar-system", "location:hip-84051"],
+      "journey": "character:neil@4.4#1",
+      "pair": "departure:character:neil@4.4#1",
+      "known_from": "4.4"
+    },
+    {
+      "id": "lane_opening:location:eta-leporis--location:epsilon-eridani",
+      "kind": "lane_opening",
+      "date_point": "2334-08",
+      "story_date": "2334-08",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.51"
+      },
+      "entities": ["character:gandalf"],
+      "locations": ["location:eta-leporis", "location:epsilon-eridani"],
+      "journey": "character:gandalf@4.51#1",
+      "corridor": "location:eta-leporis--location:epsilon-eridani",
+      "known_from": "4.51",
+      "arrival_known_from": "4.51"
+    },
+    {
+      "id": "arrival:character:gandalf@4.51#1",
+      "kind": "arrival",
+      "date_point": "2334-08",
+      "story_date": "2334-08",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.51"
+      },
+      "entities": ["character:gandalf"],
+      "locations": ["location:eta-leporis", "location:epsilon-eridani"],
+      "journey": "character:gandalf@4.51#1",
+      "pair": "departure:character:gandalf@4.51#1",
+      "known_from": "4.51"
+    },
+    {
+      "id": "lane_opening:location:eta-leporis--location:82-eridani",
+      "kind": "lane_opening",
+      "date_point": "2334-09",
+      "story_date": "2334-09",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.57"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:eta-leporis", "location:82-eridani"],
+      "journey": "character:riker@4.57#2",
+      "corridor": "location:eta-leporis--location:82-eridani",
+      "known_from": "4.57",
+      "arrival_known_from": "4.57"
+    },
+    {
+      "id": "arrival:character:riker@4.57#2",
+      "kind": "arrival",
+      "date_point": "2334-09",
+      "story_date": "2334-09",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.57"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:82-eridani", "location:eta-leporis"],
+      "journey": "character:riker@4.57#2",
+      "pair": "departure:character:riker@4.57#2",
+      "known_from": "4.57"
+    },
+    {
+      "id": "arrival:character:riker@4.60#1",
+      "kind": "arrival",
+      "date_point": "2334-09",
+      "story_date": "2334-09",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.60"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:eta-leporis", "location:epsilon-eridani"],
+      "journey": "character:riker@4.60#1",
+      "pair": "departure:character:riker@4.60#1",
+      "known_from": "4.60"
+    },
+    {
+      "id": "arrival:character:riker@4.64#5",
+      "kind": "arrival",
+      "date_point": "2334-09",
+      "story_date": "2334-09",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.64"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:epsilon-eridani", "location:eta-leporis"],
+      "journey": "character:riker@4.64#5",
+      "pair": "departure:character:riker@4.64#5",
+      "known_from": "4.64"
+    },
+    {
+      "id": "arrival:character:riker@4.65#2",
+      "kind": "arrival",
+      "date_point": "2334-09",
+      "story_date": "2334-09",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.65"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:eta-leporis", "location:epsilon-eridani"],
+      "journey": "character:riker@4.65#2",
+      "pair": "departure:character:riker@4.65#2",
+      "known_from": "4.65"
+    },
+    {
+      "id": "lane_opening:location:eta-leporis--location:epsilon-indi",
+      "kind": "lane_opening",
+      "date_point": "2334-10",
+      "story_date": "2334-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.66"
+      },
+      "entities": ["character:bridget"],
+      "locations": ["location:eta-leporis", "location:epsilon-indi"],
+      "journey": "character:bridget@4.66#1",
+      "corridor": "location:eta-leporis--location:epsilon-indi",
+      "known_from": "4.66",
+      "arrival_known_from": "4.66"
+    },
+    {
+      "id": "lane_opening:location:eta-leporis--location:omicron2-eridani",
+      "kind": "lane_opening",
+      "date_point": "2334-10",
+      "story_date": "2334-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.66"
+      },
+      "entities": ["character:steven-gilligan"],
+      "locations": ["location:eta-leporis", "location:omicron2-eridani"],
+      "journey": "character:steven-gilligan@4.66#2",
+      "corridor": "location:eta-leporis--location:omicron2-eridani",
+      "known_from": "4.66",
+      "arrival_known_from": "4.66"
+    },
+    {
+      "id": "arrival:character:bridget@4.66#1",
+      "kind": "arrival",
+      "date_point": "2334-10",
+      "story_date": "2334-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.66"
+      },
+      "entities": ["character:bridget"],
+      "locations": ["location:epsilon-indi", "location:eta-leporis"],
+      "journey": "character:bridget@4.66#1",
+      "pair": "departure:character:bridget@4.66#1",
+      "known_from": "4.66"
+    },
+    {
+      "id": "arrival:character:riker@4.66#4",
+      "kind": "arrival",
+      "date_point": "2334-10",
+      "story_date": "2334-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.66"
+      },
+      "entities": ["character:riker"],
+      "locations": ["location:epsilon-eridani", "location:eta-leporis"],
+      "journey": "character:riker@4.66#4",
+      "pair": "departure:character:riker@4.66#4",
+      "known_from": "4.66"
+    },
+    {
+      "id": "arrival:character:steven-gilligan@4.66#2",
+      "kind": "arrival",
+      "date_point": "2334-10",
+      "story_date": "2334-10",
+      "timing": {
+        "precision": "month",
+        "source": "authored",
+        "chapter": "4.66"
+      },
+      "entities": ["character:steven-gilligan"],
+      "locations": ["location:omicron2-eridani", "location:eta-leporis"],
+      "journey": "character:steven-gilligan@4.66#2",
+      "pair": "departure:character:steven-gilligan@4.66#2",
+      "known_from": "4.66"
+    }
+  ]
+}
