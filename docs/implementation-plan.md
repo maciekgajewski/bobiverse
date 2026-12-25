@@ -193,7 +193,8 @@ Planned work:
 - Add the book/chapter timeline and selected-chapter persistence in localStorage.
 - Keep `furthestChapterRead`, `viewChapter`, and requested story date separate. Add
   explicit **Read through** progress, reading-order Chapter mode, and meaningful-date
-  Date mode with a linear calendar-year axis.
+  Date mode (a linear calendar-year axis at first; since ADR-0044, an evenly
+  spaced track of date points with a date card).
 - Keep the four desktop surfaces simultaneous at `>= 1200px`; below that breakpoint,
   including 200% desktop zoom, retain the map-first compact browser and inspector
   panels and expose the shared timeline/progress controls through a focus-contained
@@ -284,7 +285,9 @@ Exit criteria:
 - Timeline, map, and details use the same visibility result.
 - Browser ordering, map activity, and inspector recency use the same generated
   activity result.
-- Story-date spacing and interstellar geometry both remain linear and truthful.
+- Interstellar geometry remains linear and truthful. Story-date spacing was
+  linear too until ADR-0044 replaced the Date-mode axis with evenly spaced date
+  points.
 - Desktop zoom reflow keeps browser, map, inspector, timeline/progress, and
   attribution reachable without horizontal page scrolling.
 - Original book text is absent from the repository and built assets.

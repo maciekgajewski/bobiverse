@@ -35,6 +35,15 @@ export function asOfView(progress: ReaderProgress): AsOfView {
 }
 
 /**
+ * ADR-0044: in Date mode the pill and picker header name the date point, so
+ * a day As of shows its month ("August 2133", not "17 August 2133").
+ */
+function monthOfDay(date: string): string {
+  const match = /^([0-9]{4}-[0-9]{2})-[0-9]{2}(.*)$/.exec(date);
+  return match ? `${match[1]}${match[2]}` : date;
+}
+
+/**
  * Pill value: "Chapter 1.12" (never the title), an abbreviated story date in
  * Date mode ("17 Aug 2133"), or "Pre-book" in the zero view.
  */
@@ -46,7 +55,7 @@ export function asOfPillValue(
   return view.kind === "chapter"
     ? chapterLabel(numbering, view.chapter)
     : view.kind === "date"
-      ? formatNarrativeDateShort(view.date)
+      ? formatNarrativeDateShort(monthOfDay(view.date))
       : "Pre-book";
 }
 
@@ -59,7 +68,7 @@ export function asOfPickerSubtitle(
   return view.kind === "chapter"
     ? `${chapterLabel(numbering, view.chapter)} · ${formatNarrativeDate(view.date)}`
     : view.kind === "date"
-      ? `Story date · ${formatNarrativeDate(view.date)}`
+      ? `Story date · ${formatNarrativeDate(monthOfDay(view.date))}`
       : PRE_BOOK_LABEL;
 }
 

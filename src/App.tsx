@@ -59,6 +59,16 @@ import {
   GALACTIC_STARFIELD_UI_CREDIT,
 } from "./domain/galactic-starfield";
 import type { SelectionIdentity } from "./domain/selection";
+import {
+  changesAtDatePoint,
+  chaptersAtDatePoint,
+  datePointForDate,
+  datePointKey,
+  deriveDatePoints,
+  eventsAtDatePoint,
+  type DatePoint,
+} from "./narrative/date-points";
+import type { DatePointCardData } from "./components/DatePointCard";
 import type { SheetSnap } from "./domain/sheet-snap";
 import type { StellarSystem } from "./domain/types";
 import { DISPLAY_DISTANCE_UNIT } from "./domain/units";
@@ -125,6 +135,8 @@ type NarrativeMapProjection = ReturnType<typeof projectNarrativeMap>;
 interface ApplicationProjection {
   progress: ReaderProgress;
   dateOptions: readonly MeaningfulNarrativeDate[];
+  /** ADR-0044: date points up to Read through, in story order. */
+  datePoints: readonly DatePoint[];
   world: NarrativeWorld;
   chapterDetail: NarrativeChapterDetail | null;
   map: NarrativeMapProjection;
@@ -279,6 +291,7 @@ function projectReaderProgress(
     readThroughOptions.map(({ date }) => date),
   );
   const dateOptions = progress.viewChapter ? readThroughOptions : [];
+  const datePoints = deriveDatePoints(dateOptions);
   const world = generateNarrativeWorld(
     narrativeCorpus,
     !progress.viewChapter
@@ -308,6 +321,7 @@ function projectReaderProgress(
   return {
     progress,
     dateOptions,
+    datePoints,
     world,
     chapterDetail,
     map: projectNarrativeMap(
@@ -345,6 +359,7 @@ function loadInitialProjection(
     return {
       progress: preliminary,
       dateOptions: [],
+      datePoints: [],
       world: EMPTY_NARRATIVE_WORLD,
       chapterDetail: null,
       map: emptyMapProjection(),
@@ -368,7 +383,7 @@ function isSelectionEligibleInProjection(
   candidate: SelectionIdentity,
   projection: Pick<
     ApplicationProjection,
-    "progress" | "world" | "chapterDetail" | "map"
+    "progress" | "world" | "chapterDetail" | "map" | "datePoints"
   >,
 ): boolean {
   if (candidate.kind === "chapter")
@@ -378,6 +393,12 @@ function isSelectionEligibleInProjection(
       projection.chapterDetail?.chapter === candidate.id
     );
   if (candidate.kind === "component") return false;
+  // ADR-0044: a date card stays open while its point is known up to Read
+  // through, whatever date is As of and in either mode, so Back returns to
+  // it after a chapter link from the card (which moves to Chapter mode).
+  // Switching to Chapter mode with the mode toggle closes it explicitly.
+  if (candidate.kind === "date")
+    return projection.datePoints.some((point) => point.key === candidate.id);
   // ADR-0038: a journey exists exactly while its leg is in the projected
   // travel histories (both ceilings).
   if (candidate.kind === "travel")
@@ -570,7 +591,6 @@ function AppShell() {
     chapterPickerOpen ||
     (asOfPickerOpen && compactLayout);
   const focusAfterCommit = useFocusAfterCommit(shellInert);
-  const [dateContext, setDateContext] = useState<string | null>(null);
   const [mapScale, setMapScale] = useState<MapScale>({
     label: `1 ${DISPLAY_DISTANCE_UNIT}`,
     pixelWidth: 50,
@@ -591,10 +611,55 @@ function AppShell() {
     [meaningfulDateOptions],
   );
   const narrativeWorld = applicationProjection.world;
-  const activeDateContext =
-    progress.mode === "date" && dateContext === progress.displayDate
-      ? dateContext
-      : null;
+  // ADR-0044: event counts under the date points, and the open date card.
+  const datePointEventCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    if (!narrativeCorpus) return counts;
+    for (const point of applicationProjection.datePoints)
+      counts.set(
+        point.key,
+        eventsAtDatePoint(
+          narrativeCorpus,
+          narrativeWorld,
+          progress.furthestChapterRead,
+          point,
+        ).length,
+      );
+    return counts;
+  }, [
+    applicationProjection.datePoints,
+    narrativeWorld,
+    progress.furthestChapterRead,
+  ]);
+  const selectedDatePoint: DatePointCardData | null = (() => {
+    if (selection?.kind !== "date" || !narrativeCorpus) return null;
+    const points = applicationProjection.datePoints;
+    const index = points.findIndex((point) => point.key === selection.id);
+    if (index < 0) return null;
+    const point = points[index]!;
+    return {
+      point,
+      previous: points[index - 1] ?? null,
+      next: points[index + 1] ?? null,
+      chapters: chaptersAtDatePoint(
+        narrativeCorpus,
+        progress.furthestChapterRead,
+        point,
+      ),
+      events: eventsAtDatePoint(
+        narrativeCorpus,
+        narrativeWorld,
+        progress.furthestChapterRead,
+        point,
+      ),
+      changes: changesAtDatePoint(
+        narrativeCorpus,
+        narrativeWorld,
+        progress.furthestChapterRead,
+        point,
+      ),
+    };
+  })();
   const selectedChapterDetail =
     selection?.kind === "chapter" &&
     applicationProjection.chapterDetail?.chapter === selection.id
@@ -660,7 +725,12 @@ function AppShell() {
     progress.viewChapter && progress.displayDate
       ? progress.mode === "chapter"
         ? `As of ${chapterLabel(narrativeChapterNumbering, progress.viewChapter)}`
-        : `As of ${formatNarrativeDate(progress.displayDate)}`
+        : `As of ${formatNarrativeDate(
+            datePointForDate(
+              applicationProjection.datePoints,
+              progress.displayDate,
+            )?.key ?? progress.displayDate,
+          )}`
       : "Pre-book zero state";
   const selectedNarrativeItem =
     selection?.kind === "narrative"
@@ -1120,7 +1190,9 @@ function AppShell() {
                 )?.name ??
                 narrativeItemBeforeExistence(narrativeWorld, nextSelection.id)
                   ?.name)
-              : chapterLabel(narrativeChapterNumbering, nextSelection.id);
+              : nextSelection.kind === "date"
+                ? formatNarrativeDate(nextSelection.id)
+                : chapterLabel(narrativeChapterNumbering, nextSelection.id);
     return String(name ?? "Object");
   };
   const enterSystemMode = (entry: SystemViewEntry) => {
@@ -1169,7 +1241,6 @@ function AppShell() {
     nextSelection: SelectionIdentity,
     openSnap: SheetSnap = "half",
   ) => {
-    setDateContext(null);
     setSelection(nextSelection);
     setSelectionStatus(`${selectionName(nextSelection) || "Object"} selected.`);
     if (
@@ -1227,6 +1298,7 @@ function AppShell() {
       setApplicationProjection({
         progress: next,
         dateOptions: [],
+        datePoints: [],
         world: EMPTY_NARRATIVE_WORLD,
         chapterDetail: null,
         map: emptyMapProjection(),
@@ -1345,7 +1417,6 @@ function AppShell() {
     if (mobilePanel && mobilePanel !== "inspector") setMobilePanel(null);
     const target = stackFromState(state);
     if (target.index < 0) {
-      setDateContext(null);
       setInspectorHistory(EMPTY_INSPECTOR_HISTORY);
       if (mobilePanel) setMobilePanel(null);
       if (selection) {
@@ -1369,7 +1440,6 @@ function AppShell() {
     )
       return;
     setInspectorHistory({ entries, index: target.index });
-    setDateContext(null);
     setSelection(nextSelection);
     setSelectionStatus(
       `${selectionName(nextSelection) || "Object"} restored from inspector history.`,
@@ -1406,7 +1476,6 @@ function AppShell() {
       return;
     }
     setInspectorHistory((current) => ({ ...current, index: nextIndex }));
-    setDateContext(null);
     setSelection(nextSelection);
     setSelectionStatus(
       `${selectionName(nextSelection) || "Object"} restored from inspector history.`,
@@ -1580,16 +1649,49 @@ function AppShell() {
       `${chapterLabel(narrativeChapterNumbering, chapter)} selected.`,
     );
   };
-  const selectDate = (date: string, showContext = false) => {
-    setDateContext(showContext ? date : null);
-    updateProgress(selectDisplayDate(progress, date, meaningfulDates));
+  // ADR-0044: opens a date point's card. Opening sets As of to the point
+  // (its latest known date) unless As of is already a date inside it, so a
+  // day chosen earlier stays the soft ceiling while the month point shows.
+  // `step` pushes the card onto the open card's history (previous/next).
+  const openDatePoint = (point: DatePoint, step = false) => {
+    const inside =
+      progress.mode === "date" &&
+      progress.displayDate !== null &&
+      datePointForDate(applicationProjection.datePoints, progress.displayDate)
+        ?.key === point.key;
+    const next = inside
+      ? progress
+      : selectDisplayDate(progress, point.ceilingDate, meaningfulDates);
+    const dateSelection: SelectionIdentity = { kind: "date", id: point.key };
+    if (step && selection) {
+      if (next === progress) selectInspectorRelationship(dateSelection);
+      else updateProgress(next, dateSelection, { pushSelection: true });
+    } else if (selection && !sameSelection(selection, dateSelection)) {
+      updateProgress(next, dateSelection, { pushSelection: true });
+    } else {
+      updateProgress(next, dateSelection);
+    }
+    setSelectionStatus(`${point.label} selected.`);
     if (
-      showContext &&
       typeof window.matchMedia === "function" &&
       window.matchMedia("(max-width: 1199px)").matches
     ) {
       openInspectorSheet("half");
     }
+  };
+  // A phone Story dates row is a date point: it moves As of to the point
+  // without opening its card. A day already inside the point is kept.
+  const selectDatePoint = (date: string) => {
+    if (
+      progress.mode === "date" &&
+      progress.displayDate &&
+      datePointKey(progress.displayDate) === datePointKey(date)
+    )
+      return;
+    selectDate(date);
+  };
+  const selectDate = (date: string) => {
+    updateProgress(selectDisplayDate(progress, date, meaningfulDates));
   };
   const toggleBrowserGroup = (group: keyof ReaderProgress["browserGroups"]) =>
     setApplicationProjection((current) => ({
@@ -1604,7 +1706,6 @@ function AppShell() {
     }));
   const confirmPendingReadThrough = () => {
     if (pendingReadThrough === null) return;
-    setDateContext(null);
     updateProgress(
       pendingReadThrough === ""
         ? returnToZeroState(progress)
@@ -1619,8 +1720,22 @@ function AppShell() {
     setPendingReadThrough(null);
   };
   const returnToChapterMode = () => {
-    setDateContext(null);
     if (!progress.viewChapter) return;
+    // The mode toggle closes an open date card, so plain Chapter mode is
+    // unchanged (ADR-0044 decision, 24 December 2026).
+    if (selection?.kind === "date") {
+      bumpHistoryGen();
+      if (mobilePanel === "inspector") setMobilePanel(null);
+      updateProgress(
+        selectKnowledgeChapter(
+          { ...progress, mode: "chapter" },
+          progress.viewChapter,
+          narrativeChapters,
+        ),
+        null,
+      );
+      return;
+    }
     updateProgress(
       selectKnowledgeChapter(
         { ...progress, mode: "chapter" },
@@ -1631,8 +1746,8 @@ function AppShell() {
   };
   // The compact As-of picker only moves the soft ceiling: a chapter row and
   // Latest read go through `selectKnowledge`, Pre-book through
-  // `returnToZeroKnowledge` and a story date through `selectDate` without a
-  // Date context, so none of them writes Read through or opens a card. Each
+  // `returnToZeroKnowledge` and a story date through `selectDate`, so none of
+  // them writes Read through or opens a card. Each
   // closes the sheet and returns focus to the pill (BOB-20261202-XXR0DP).
   const asOfPickerShown = asOfPickerOpen && compactLayout;
   const closeAsOfPicker = useCallback(() => {
@@ -1643,14 +1758,20 @@ function AppShell() {
     apply();
     closeAsOfPicker();
   };
-  // Inspect › opens today's chapter card (or the Date context card) at half
+  // Inspect › opens today's chapter card (or the date card) at half
   // snap, as the badge link did; the sheet closes without moving focus to
   // the pill, because the card takes it.
   const inspectAsOf = () => {
     setAsOfPickerOpen(false);
     if (!progress.viewChapter || !progress.displayDate) return;
-    if (progress.mode === "date") selectDate(progress.displayDate, true);
-    else selectTimelineChapter(progress.viewChapter);
+    if (progress.mode === "date") {
+      const point = datePointForDate(
+        applicationProjection.datePoints,
+        progress.displayDate,
+      );
+      if (point) openDatePoint(point);
+      return;
+    } else selectTimelineChapter(progress.viewChapter);
   };
   // Footer Change opens the existing Read through picker, whose choice still
   // goes through the shared confirmation.
@@ -1884,7 +2005,6 @@ function AppShell() {
                   }}
                   onDeselect={() => {
                     if (systemMode) return;
-                    setDateContext(null);
                     setSelection(null);
                     setInspectorHistory(EMPTY_INSPECTOR_HISTORY);
                     setSelectionStatus("Selection cleared.");
@@ -2041,15 +2161,8 @@ function AppShell() {
             selection={selection}
             narrativeItem={selectedNarrativeItem}
             chapterDetail={selectedChapterDetail}
-            dateContext={
-              activeDateContext
-                ? {
-                    date: activeDateContext,
-                    sourceChapters:
-                      meaningfulDateSources.get(activeDateContext) ?? [],
-                  }
-                : null
-            }
+            datePoint={selectedDatePoint}
+            onDatePointStep={(point) => openDatePoint(point, true)}
             world={narrativeWorld}
             systems={mapProjection.contextSystems}
             knownAstronomySystemIds={mapProjection.knownSystemIds}
@@ -2116,6 +2229,9 @@ function AppShell() {
         onKnowledgeChapter={selectKnowledge}
         onChapterTimeline={selectTimelineChapter}
         onDate={selectDate}
+        datePoints={applicationProjection.datePoints}
+        datePointEventCounts={datePointEventCounts}
+        onOpenDatePoint={(point) => openDatePoint(point)}
         onChapterMode={returnToChapterMode}
         onZoom={zoomTimeline}
         onPan={panTimeline}
@@ -2129,11 +2245,11 @@ function AppShell() {
           onKeyDown={containPanelFocus}
           header={
             <>
-              {/* Matches ObjectInspector: history shows for a selection,
-                  never for a Date context. DOM order follows the visual
+              {/* Matches ObjectInspector: history shows for a selection.
+                  DOM order follows the visual
                   order (history, trail, X); the sheet itself takes
                   initial focus, not the X. */}
-              {selection && !activeDateContext && (
+              {selection && (
                 <>
                   <InspectorHistoryControls
                     canGoBack={inspectorHistory.index > 0}
@@ -2172,15 +2288,8 @@ function AppShell() {
             selection={selection}
             narrativeItem={selectedNarrativeItem}
             chapterDetail={selectedChapterDetail}
-            dateContext={
-              activeDateContext
-                ? {
-                    date: activeDateContext,
-                    sourceChapters:
-                      meaningfulDateSources.get(activeDateContext) ?? [],
-                  }
-                : null
-            }
+            datePoint={selectedDatePoint}
+            onDatePointStep={(point) => openDatePoint(point, true)}
             world={narrativeWorld}
             systems={mapProjection.contextSystems}
             knownAstronomySystemIds={mapProjection.knownSystemIds}
@@ -2270,7 +2379,7 @@ function AppShell() {
                   <SearchIcon />
                   Search
                 </button>
-                {(selection || activeDateContext) && (
+                {selection && (
                   <button
                     type="button"
                     className="button menu-row inspect-command"
@@ -2351,7 +2460,7 @@ function AppShell() {
           meaningfulDateSources={meaningfulDateSources}
           onChapter={(chapter) => pickAsOf(() => selectKnowledge(chapter))}
           onZeroState={() => pickAsOf(returnToZeroKnowledge)}
-          onDate={(date) => pickAsOf(() => selectDate(date))}
+          onDate={(date) => pickAsOf(() => selectDatePoint(date))}
           onInspect={inspectAsOf}
           onChangeReadThrough={changeReadThroughFromAsOf}
           onClose={closeAsOfPicker}

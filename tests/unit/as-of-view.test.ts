@@ -47,7 +47,7 @@ describe("As-of view helpers (BOB-20261202-XXR0DP)", () => {
   it("names the viewed chapter, never its title, a short date or Pre-book", () => {
     expect(asOfPillValue(progress({}))).toBe("Chapter 1.12");
     expect(asOfPillValue(progress({ viewChapter: "1.2" }))).toBe("Chapter 1.2");
-    expect(asOfPillValue(progress({ mode: "date" }))).toBe("17 Aug 2133");
+    expect(asOfPillValue(progress({ mode: "date" }))).toBe("Aug 2133");
     expect(
       asOfPillValue(progress({ viewChapter: null, displayDate: null })),
     ).toBe("Pre-book");
@@ -69,7 +69,7 @@ describe("As-of view helpers (BOB-20261202-XXR0DP)", () => {
       "Chapter 1.12 · 17 August 2133",
     );
     expect(asOfPickerSubtitle(progress({ mode: "date" }))).toBe(
-      "Story date · 17 August 2133",
+      "Story date · August 2133",
     );
     expect(
       asOfPickerSubtitle(progress({ viewChapter: null, displayDate: null })),

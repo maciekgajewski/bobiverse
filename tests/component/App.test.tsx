@@ -894,112 +894,101 @@ describe("atlas shell", () => {
     );
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(640);
   };
-  const dateDot = (date: string, sources: string) =>
-    screen.getByRole("button", {
-      name: `Story state 1 of 1 · ${date} · revealed in ${sources}`,
-    });
+  const datePoint = (label: string) =>
+    within(screen.getByRole("group", { name: "Story date points" })).getByRole(
+      "button",
+      { name: new RegExp(`^${label}(,|$)`) },
+    );
+  const inspectorPanel = () =>
+    screen.getByRole("complementary", { name: "Object inspector" });
 
-  it("replaces details with the exact Date context without changing non-empty inspector history or progress", async () => {
+  it("opens a date card from a date point and adds it to inspector history (ADR-0044)", async () => {
     seedDateProgress();
     const user = userEvent.setup();
     render(<App />);
-    const inspector = screen.getByRole("complementary", {
-      name: "Object inspector",
-    });
+    const inspector = inspectorPanel();
     await user.click(
       screen.getByRole("button", { name: /^Solar System(?:Active)?$/ }),
     );
     await user.click(within(inspector).getByRole("button", { name: "Sol" }));
-    await user.click(within(inspector).getByRole("button", { name: "Back" }));
-    expect(
-      within(inspector).getByRole("heading", { name: "Solar System" }),
-    ).toBeInTheDocument();
-    expect(
-      within(inspector).getByRole("button", { name: "Forward" }),
-    ).toBeEnabled();
 
-    await user.click(dateDot("24 June 2133", "Chapter 1.2"));
-    expect(within(inspector).getByText("Date context")).toBeInTheDocument();
+    // Day dates are grouped into their month point.
+    expect(datePoint("June 2133")).toHaveAttribute("aria-current", "true");
+    await user.click(datePoint("June 2133"));
+    expect(within(inspector).getByText("Date point")).toBeInTheDocument();
     expect(
-      within(inspector).getByRole("heading", {
-        name: "24 June 2133",
-      }),
+      within(inspector).getByRole("heading", { name: "June 2133" }),
     ).toBeInTheDocument();
     expect(
-      within(inspector).getByText("Chapter 1.2", { exact: true }),
+      within(inspector).getByRole("heading", { name: /Chapters at this date/ }),
     ).toBeInTheDocument();
     expect(
-      within(inspector).getByRole("heading", { name: "Activity at this date" }),
+      within(inspector).getByRole("heading", { name: /Events at this date/ }),
     ).toBeInTheDocument();
     expect(
-      within(inspector).queryByRole("navigation", {
-        name: "Inspector history",
-      }),
-    ).not.toBeInTheDocument();
-    expect(dockReadThrough()).toHaveValue("1.2");
-
-    // Dismiss without selecting an object: both the current entry and the
-    // existing forward branch must survive, not merely an empty history.
-    await user.click(screen.getByRole("button", { name: "Date mode" }));
-    expect(
-      within(inspector).getByRole("heading", { name: "Solar System" }),
+      within(inspector).getByRole("heading", { name: /Changed at this date/ }),
     ).toBeInTheDocument();
+    // The date card joins Back/Forward, unlike the old Date context.
     expect(
       within(inspector).getByRole("button", { name: "Back" }),
-    ).toBeDisabled();
-    expect(
-      within(inspector).getByRole("button", { name: "Forward" }),
     ).toBeEnabled();
+    await user.click(within(inspector).getByRole("button", { name: "Back" }));
+    expect(
+      within(inspector).getByRole("heading", { name: "Sol" }),
+    ).toBeInTheDocument();
     await user.click(
       within(inspector).getByRole("button", { name: "Forward" }),
     );
     expect(
-      within(inspector).getByRole("heading", { name: "Sol" }),
+      within(inspector).getByRole("heading", { name: "June 2133" }),
     ).toBeInTheDocument();
-    expect(
-      within(inspector).getByRole("button", { name: "Forward" }),
-    ).toBeDisabled();
-    await user.click(within(inspector).getByRole("button", { name: "Back" }));
 
-    await user.click(dateDot("2016", "Chapters 1.1, 1.2"));
+    // Previous/next steps to another date point and sets As of to it.
+    await user.click(
+      within(inspector).getByRole("button", { name: /^Previous date point/ }),
+    );
     expect(
       within(inspector).getByRole("heading", { name: "2016" }),
     ).toBeInTheDocument();
-    expect(
-      within(inspector).getByText("Chapter 1.1 · Chapter 1.2", { exact: true }),
-    ).toBeInTheDocument();
-    expect(
-      within(inspector).queryByRole("heading", {
-        name: "24 June 2133",
-      }),
-    ).not.toBeInTheDocument();
+    expect(datePoint("2016")).toHaveAttribute("aria-current", "true");
     expect(
       JSON.parse(window.localStorage.getItem("bobiverse.app-state.v2")!),
     ).toMatchObject({
       furthestChapterRead: "1.2",
-      viewChapter: "1.2",
       displayDate: "2016",
       mode: "date",
     });
-    await user.click(
-      screen.getByRole("button", { name: /^Solar System(?:Active)?$/ }),
-    );
+    await user.click(within(inspector).getByRole("button", { name: "Back" }));
     expect(
-      within(inspector).queryByText("Date context"),
-    ).not.toBeInTheDocument();
-    expect(
-      within(inspector).getByRole("heading", { name: "Solar System" }),
+      within(inspector).getByRole("heading", { name: "June 2133" }),
     ).toBeInTheDocument();
-    expect(
-      within(inspector).getByRole("button", { name: "Back" }),
-    ).toBeDisabled();
-    expect(
-      within(inspector).getByRole("button", { name: "Forward" }),
-    ).toBeDisabled();
     expect(dockReadThrough()).toHaveValue("1.2");
   });
 
-  it("opens and reopens standalone Date context in the compact inspector", async () => {
+  it("keeps a date card reachable with Back after a chapter link from it", async () => {
+    seedDateProgress();
+    const user = userEvent.setup();
+    render(<App />);
+    const inspector = inspectorPanel();
+    await user.click(datePoint("June 2133"));
+    const chapterLink = within(inspector)
+      .getByRole("heading", { name: /Chapters at this date/ })
+      .closest("section")!
+      .querySelector<HTMLButtonElement>("button.link-button");
+    expect(chapterLink).not.toBeNull();
+    await user.click(chapterLink!);
+    expect(
+      screen.getByRole("button", { name: "Chapter mode" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(within(inspector).queryByText("Date point")).not.toBeInTheDocument();
+    await user.click(within(inspector).getByRole("button", { name: "Back" }));
+    expect(within(inspector).getByText("Date point")).toBeInTheDocument();
+    expect(
+      within(inspector).getByRole("heading", { name: "June 2133" }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the date card from the compact As-of picker", async () => {
     seedDateProgress();
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: query === "(max-width: 1199px)",
@@ -1013,52 +1002,37 @@ describe("atlas shell", () => {
     }));
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole("button", { name: "Menu" }));
-    expect(
-      screen.queryByRole("button", { name: "Inspect selection" }),
-    ).not.toBeInTheDocument();
-    // The menu has no timeline panel any more: the As-of picker's Inspect ›
-    // opens the Date context card (BOB-20261202-XXR0DP).
-    await user.click(screen.getByRole("button", { name: "Close" }));
+    // A day As of shows its month point on the pill.
     await user.click(
-      screen.getByRole("button", { name: "As of 24 Jun 2133. Change" }),
+      screen.getByRole("button", { name: "As of Jun 2133. Change" }),
     );
-    await user.click(
-      within(screen.getByRole("dialog", { name: "As of" })).getByRole(
-        "button",
-        { name: "Inspect 24 June 2133" },
-      ),
-    );
+    const picker = screen.getByRole("dialog", { name: "As of" });
     expect(
-      screen.queryByRole("dialog", { name: "As of" }),
-    ).not.toBeInTheDocument();
+      within(picker).getByRole("radio", { name: "June 2133, includes days" }),
+    ).toHaveAttribute("aria-checked", "true");
+    await user.click(
+      within(picker).getByRole("button", { name: "Inspect June 2133" }),
+    );
     const inspector = await screen.findByRole("dialog", {
       name: "Selected object",
     });
-    expect(within(inspector).getByText("Date context")).toBeInTheDocument();
+    expect(within(inspector).getByText("Date point")).toBeInTheDocument();
     expect(
-      within(inspector).getByRole("heading", {
-        name: "24 June 2133",
-      }),
+      within(inspector).getByRole("heading", { name: "June 2133" }),
     ).toBeInTheDocument();
-    expect(
-      within(inspector).queryByRole("navigation", {
-        name: "Inspector history",
-      }),
-    ).not.toBeInTheDocument();
     await user.keyboard("{Escape}");
     const menu = screen.getByRole("button", { name: "Menu" });
     await waitFor(() => expect(menu).toHaveFocus());
+    // Escape fully dismisses the card, like any other card, so there is no
+    // selection left to inspect.
     await user.click(menu);
-    await user.click(screen.getByRole("button", { name: "Inspect selection" }));
     expect(
-      within(screen.getByRole("dialog", { name: "Selected object" })).getByText(
-        "Date context",
-      ),
-    ).toBeInTheDocument();
+      screen.queryByRole("button", { name: "Inspect selection" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Date point")).not.toBeInTheDocument();
   });
 
-  it("clears Date context and retained selection/history when the map deselects", async () => {
+  it("clears a date card and retained selection/history when the map deselects", async () => {
     seedDateProgress();
     dateContextMapHarness.stubStarMap = true;
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((
@@ -1070,50 +1044,37 @@ describe("atlas shell", () => {
     const user = userEvent.setup();
     render(<App />);
     await screen.findByTestId("star-map-deselect");
-    const inspector = screen.getByRole("complementary", {
-      name: "Object inspector",
-    });
+    const inspector = inspectorPanel();
     await user.click(
       screen.getByRole("button", { name: /^Solar System(?:Active)?$/ }),
     );
     await user.click(within(inspector).getByRole("button", { name: "Sol" }));
-    expect(
-      within(inspector).getByRole("button", { name: "Back" }),
-    ).toBeEnabled();
-    await user.click(dateDot("24 June 2133", "Chapter 1.2"));
-    expect(within(inspector).getByText("Date context")).toBeInTheDocument();
+    await user.click(datePoint("June 2133"));
+    expect(within(inspector).getByText("Date point")).toBeInTheDocument();
     await user.click(screen.getByTestId("star-map-deselect"));
-    expect(
-      within(inspector).queryByText("Date context"),
-    ).not.toBeInTheDocument();
+    expect(within(inspector).queryByText("Date point")).not.toBeInTheDocument();
     expect(
       within(inspector).getByText(
         "Select a map marker or browser item to inspect its reader-safe details.",
       ),
     ).toBeInTheDocument();
-    expect(
-      within(inspector).queryByRole("navigation", {
-        name: "Inspector history",
-      }),
-    ).not.toBeInTheDocument();
     await user.click(
       screen.getByRole("button", { name: /^Solar System(?:Active)?$/ }),
     );
     expect(
       within(inspector).getByRole("button", { name: "Back" }),
     ).toBeDisabled();
-    expect(
-      within(inspector).getByRole("button", { name: "Forward" }),
-    ).toBeDisabled();
     expect(dockReadThrough()).toHaveValue("1.2");
   });
 
-  it("does not persist active Date context on reload or resurrect it after Date-mode exit", async () => {
+  it("restores an open date card on reload like other cards, and the mode toggle closes it", async () => {
     seedDateProgress();
     const user = userEvent.setup();
     const view = render(<App />);
-    await user.click(dateDot("2016", "Chapters 1.1, 1.2"));
-    expect(screen.getByRole("heading", { name: "2016" })).toBeInTheDocument();
+    await user.click(datePoint("2016"));
+    expect(
+      within(inspectorPanel()).getByRole("heading", { name: "2016" }),
+    ).toBeInTheDocument();
     expect(
       JSON.parse(window.localStorage.getItem("bobiverse.app-state.v2")!),
     ).toMatchObject({
@@ -1122,44 +1083,28 @@ describe("atlas shell", () => {
       displayDate: "2016",
       mode: "date",
     });
-    // Reload while the Date context is still active, not after dismissing it.
     view.unmount();
     render(<App />);
     expect(screen.getByRole("button", { name: "Date mode" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    expect(dateDot("2016", "Chapters 1.1, 1.2")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(screen.queryByText("Date context")).not.toBeInTheDocument();
-    await user.click(dateDot("2016", "Chapters 1.1, 1.2"));
-    expect(screen.getByText("Date context")).toBeInTheDocument();
+    expect(datePoint("2016")).toHaveAttribute("aria-current", "true");
+    // Like a chapter card, the open card is restored from this tab's browser
+    // history entry on reload (ADR-0030).
+    expect(screen.getByText("Date point")).toBeInTheDocument();
+
+    await user.click(datePoint("2016"));
+    expect(screen.getByText("Date point")).toBeInTheDocument();
+    // The mode toggle closes an open date card, so Chapter mode is unchanged.
     await user.click(screen.getByRole("button", { name: "Chapter mode" }));
-    expect(screen.queryByText("Date context")).not.toBeInTheDocument();
+    expect(screen.queryByText("Date point")).not.toBeInTheDocument();
     expect(
       JSON.parse(window.localStorage.getItem("bobiverse.app-state.v2")!),
-    ).toMatchObject({
-      furthestChapterRead: "1.2",
-      viewChapter: "1.2",
-      displayDate: "2133-06-24",
-      mode: "chapter",
-    });
+    ).toMatchObject({ mode: "chapter" });
     await user.click(screen.getByRole("button", { name: "Date mode" }));
-    expect(screen.queryByText("Date context")).not.toBeInTheDocument();
-    await user.click(dateDot("24 June 2133", "Chapter 1.2"));
-    await user.click(screen.getByRole("button", { name: "Chapter mode" }));
-    await user.click(screen.getByRole("button", { name: "Date mode" }));
-    expect(dateDot("24 June 2133", "Chapter 1.2")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(screen.queryByText("Date context")).not.toBeInTheDocument();
+    expect(screen.queryByText("Date point")).not.toBeInTheDocument();
     expect(dockReadThrough()).toHaveValue("1.2");
-    // Local observation (piotr, isolated vitest, Book 3 through 3.70): 1.1s.
-    // Two App mounts plus Date-mode transitions scale with the corpus; 15s
-    // leaves headroom under load through about 3.76. Assertions unchanged.
   }, 15_000);
 
   it("generates at most one world for zero-state and date-mode transitions", async () => {
@@ -3775,7 +3720,9 @@ describe("compact As-of pill and picker (BOB-20261202-XXR0DP)", () => {
       );
     }
     expect(sheet.querySelector(".date-axis")).toBeNull();
-    const june = within(sheet).getByRole("radio", { name: "24 June 2133" });
+    const june = within(sheet).getByRole("radio", {
+      name: "June 2133, includes days",
+    });
     await user.click(june);
     expect(
       screen.queryByRole("dialog", { name: "As of" }),
@@ -3783,17 +3730,15 @@ describe("compact As-of pill and picker (BOB-20261202-XXR0DP)", () => {
     expect(
       screen.queryByRole("dialog", { name: "Selected object" }),
     ).not.toBeInTheDocument();
-    expect(pill()).toHaveAccessibleName("As of 24 Jun 2133. Change");
+    expect(pill()).toHaveAccessibleName("As of Jun 2133. Change");
     expect(stored()).toMatchObject({
       furthestChapterRead: "1.2",
       mode: "date",
     });
     const reopened = await openPicker(user);
+    expect(within(reopened).getByText("Story date · June 2133")).toBeVisible();
     expect(
-      within(reopened).getByText("Story date · 24 June 2133"),
-    ).toBeVisible();
-    expect(
-      within(reopened).getByRole("radio", { name: "24 June 2133" }),
+      within(reopened).getByRole("radio", { name: "June 2133, includes days" }),
     ).toHaveAttribute("aria-checked", "true");
   });
 

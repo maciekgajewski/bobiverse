@@ -325,7 +325,12 @@ export function focusSystemIdForSelection(
 ): string | null {
   if (!selection) return null;
   // A chapter or a journey (ADR-0038) never moves the camera.
-  if (selection.kind === "chapter" || selection.kind === "travel") return null;
+  if (
+    selection.kind === "chapter" ||
+    selection.kind === "travel" ||
+    selection.kind === "date"
+  )
+    return null;
   if (selection.kind === "astronomy")
     return contextSystemIds.has(selection.id) ? selection.id : null;
 
@@ -350,7 +355,12 @@ export function isSelectionEligibleForMap(
 ): boolean {
   if (!selection) return true;
   // Journeys resolve against travel histories (App, ADR-0038).
-  if (selection.kind === "chapter" || selection.kind === "travel") return false;
+  if (
+    selection.kind === "chapter" ||
+    selection.kind === "travel" ||
+    selection.kind === "date"
+  )
+    return false;
   if (selection.kind === "astronomy") return contextSystemIds.has(selection.id);
   return world.entities.some((entity) => entity.id === selection.id);
 }
