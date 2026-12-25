@@ -3348,6 +3348,275 @@ export function inlineLinkDisplayTextResolver(
     );
 }
 
+/** ADR-0045 playback extraction fields: semantic checks for `journey_timing`. */
+export const playbackAnimationKinds = [
+  "battle",
+  "destruction",
+  "arrival",
+  "star_destruction",
+] as const;
+
+// Double quotes, guillemets and typographic single quotes. ASCII apostrophes
+// are left to the contract rule, so possessives and abbreviations pass.
+const quoteCharacters = /["“”„«»‘‚]/;
+
+const DAYS_PER_UNIT: Record<string, number> = {
+  days: 1,
+  months: 30.436875,
+  years: 365.2425,
+};
+
+/** A day number (UTC days since the epoch) moved by whole calendar months. */
+function addCalendarMonths(day: number, months: number): number {
+  const date = new Date(day * 86400000);
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+  const dayOfMonth = date.getUTCDate();
+  const target = new Date(Date.UTC(year, month + months, 1));
+  const lastDay = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  return (
+    Date.UTC(
+      target.getUTCFullYear(),
+      target.getUTCMonth(),
+      Math.min(dayOfMonth, lastDay),
+    ) / 86400000
+  );
+}
+
+/** The departure range moved forward by a calendar duration. */
+function shiftByDuration(day: number, value: number, unit: string): number {
+  if (unit === "days") return day + value;
+  if (Number.isInteger(value)) {
+    if (unit === "months") return addCalendarMonths(day, value);
+    if (unit === "years") return addCalendarMonths(day, value * 12);
+  }
+  return day + value * (DAYS_PER_UNIT[unit] ?? 1);
+}
+
+/**
+ * ADR-0045: arrival appearances of travel legs, keyed
+ * `chapter\u0000appearance index`. An appearance's arrival-leg status uses only
+ * chapters up to and including its own chapter, with no soft ceiling earlier
+ * than the arrival, so prefix corpora agree with the full corpus. Each needed
+ * chapter prefix is derived once, with the same leg derivation as the travel
+ * histories.
+ */
+export function travelLegArrivalKeys(
+  corpus: NarrativeCorpus,
+  throughChapters: Iterable<string>,
+): Set<string> {
+  const keys = new Set<string>();
+  const ordered = [...corpus.chapters].sort((left, right) =>
+    compareNarrativeChapters(chapterId(left), chapterId(right)),
+  );
+  for (const through of new Set(throughChapters)) {
+    const prefix = ordered.filter(
+      (chapter) => compareNarrativeChapters(chapterId(chapter), through) <= 0,
+    );
+    if (!prefix.some((chapter) => chapterId(chapter) === through)) continue;
+    const prepared = prepareNarrativeCorpus(
+      { ...corpus, chapters: prefix },
+      { skipSemantics: true },
+    );
+    const world = generateNarrativeWorld(prepared, {
+      readThrough: through,
+      softCeiling: "9999",
+    });
+    for (const stops of projectCharacterTravelHistories(
+      prepared,
+      world,
+    ).values()) {
+      for (const leg of characterTravelLegCandidates(stops)) {
+        if (leg.in_transit || leg.arrival.source_chapter !== through) continue;
+        keys.add(`${through}\u0000${leg.arrival.appearance_index}`);
+      }
+    }
+  }
+  return keys;
+}
+
+function assertJourneyTiming(
+  appearance: NarrativeRecord,
+  chapter: NarrativeRecord,
+  pointer: string,
+  chapterIds: ReadonlySet<string>,
+): void {
+  const timing = appearance.journey_timing;
+  if (timing === undefined) return;
+  const id = chapterId(chapter);
+  const fail = (suffix: string, message: string): never => {
+    throw chapterSemanticError(id, `${pointer}${suffix}`, message);
+  };
+  if (!isPlainRecord(timing)) fail("", "journey_timing must be an object.");
+  const record = timing as NarrativeRecord;
+  const source = record.source_chapter;
+  if (typeof source !== "string" || !chapterIds.has(source))
+    fail(
+      "/source_chapter",
+      `source_chapter ${String(source)} is not a chapter in the corpus.`,
+    );
+  if (typeof record.note === "string" && quoteCharacters.test(record.note))
+    fail("/note", "note must be a paraphrase without quotation marks.");
+  if (
+    typeof source === "string" &&
+    chapterIds.has(source) &&
+    compareNarrativeChapters(source, id) > 0
+  )
+    fail(
+      "/source_chapter",
+      `source_chapter ${source} is after the arrival chapter ${id}.`,
+    );
+  for (const end of ["departure", "arrival"] as const) {
+    const date = record[`${end}_date`];
+    const precision = record[`${end}_precision`];
+    if (date === undefined && precision !== undefined)
+      fail(`/${end}_precision`, `${end}_precision needs ${end}_date.`);
+    if (typeof date === "string") {
+      if (precision === undefined)
+        fail(`/${end}_precision`, `${end}_date needs ${end}_precision.`);
+      if (precision !== parseNarrativeDate(date).precision)
+        fail(
+          `/${end}_precision`,
+          `${end}_precision ${String(precision)} does not match ${end}_date ${date}.`,
+        );
+    }
+  }
+  if (record.duration === undefined) {
+    for (const key of ["duration_precision", "duration_frame"])
+      if (record[key] !== undefined) fail(`/${key}`, `${key} needs duration.`);
+  } else {
+    for (const key of ["duration_precision", "duration_frame"])
+      if (record[key] === undefined) fail(`/${key}`, `duration needs ${key}.`);
+    if (isPlainRecord(record.duration)) {
+      const { value, unit } = record.duration;
+      const years =
+        typeof value === "number"
+          ? unit === "years"
+            ? value
+            : unit === "months"
+              ? value / 12
+              : value / 365.2425
+          : 0;
+      if (years > 10000)
+        fail("/duration", "duration must not exceed 10000 years.");
+    }
+  }
+  const arrival =
+    typeof record.arrival_date === "string"
+      ? record.arrival_date
+      : chapterDate(chapter);
+  if (typeof record.departure_date === "string") {
+    const order = compareNarrativeDates(record.departure_date, arrival);
+    const after =
+      order === null
+        ? narrativeDateRange(record.departure_date).start >
+          narrativeDateRange(arrival).end
+        : order > 0;
+    if (after)
+      fail(
+        "/departure_date",
+        `departure_date ${record.departure_date} is after the arrival ${arrival}.`,
+      );
+  }
+  if (
+    record.duration_frame === "calendar" &&
+    typeof record.departure_date === "string" &&
+    isPlainRecord(record.duration)
+  ) {
+    const departureRange = narrativeDateRange(record.departure_date);
+    const arrivalRange = narrativeDateRange(arrival);
+    const duration = record.duration;
+    const unit = String(duration.unit);
+    if (typeof duration.value === "number") {
+      // Calendar arithmetic on the actual endpoints: the departure range
+      // moved forward by the duration, compared with the arrival range.
+      const expectedStart = shiftByDuration(
+        departureRange.start,
+        duration.value,
+        unit,
+      );
+      const expectedEnd = shiftByDuration(
+        departureRange.end,
+        duration.value,
+        unit,
+      );
+      // Approximate: the precision tolerance plus 10% of the stated duration.
+      const slack =
+        record.duration_precision === "approximate"
+          ? 0.1 * duration.value * (DAYS_PER_UNIT[unit] ?? 1)
+          : 0;
+      if (
+        expectedEnd < arrivalRange.start - slack ||
+        expectedStart > arrivalRange.end + slack
+      )
+        fail(
+          "/duration",
+          `duration ${duration.value} ${String(duration.unit)} does not match the time from ${record.departure_date} to ${arrival}.`,
+        );
+    }
+  }
+}
+
+/** ADR-0045 task 1: counts of authored playback extraction fields. */
+export function countPlaybackExtractionFields(corpus: NarrativeCorpus): {
+  taggedEvents: Record<(typeof playbackAnimationKinds)[number], number>;
+  explicitTimings: number;
+  statedSpeeds: number;
+} {
+  const taggedEvents = Object.fromEntries(
+    playbackAnimationKinds.map((kind) => [kind, 0]),
+  ) as Record<(typeof playbackAnimationKinds)[number], number>;
+  const current = new Map<string, unknown>();
+  let explicitTimings = 0;
+  let statedSpeeds = 0;
+  let legArrivals: Set<string> | undefined;
+  const zero = corpus.zeroState as NarrativeRecord;
+  const records = (chapter: NarrativeRecord, key: string) =>
+    ((chapter[key] as unknown[] | undefined) ?? []).filter(isPlainRecord);
+  for (const entity of ((zero.entities as unknown[] | undefined) ?? []).filter(
+    isPlainRecord,
+  ))
+    if (typeof entity.id === "string" && entity.id.startsWith("event:"))
+      current.set(entity.id, entity.animation_kind);
+  for (const chapter of corpus.chapters) {
+    for (const record of records(chapter, "introducing"))
+      if (
+        typeof record.id === "string" &&
+        record.id.startsWith("event:") &&
+        !current.has(record.id)
+      )
+        current.set(record.id, record.animation_kind);
+    for (const record of records(chapter, "updates"))
+      if (
+        typeof record.entity_id === "string" &&
+        record.entity_id.startsWith("event:") &&
+        "animation_kind" in record
+      )
+        current.set(record.entity_id, record.animation_kind ?? undefined);
+    const chapterKey = chapterId(chapter);
+    for (const appearance of records(chapter, "appearances")) {
+      const timing = appearance.journey_timing;
+      if (!isPlainRecord(timing)) continue;
+      legArrivals ??= travelLegArrivalKeys(corpus, timedChapters(corpus));
+      const appearanceIndex = (
+        (chapter.appearances as unknown[] | undefined) ?? []
+      ).indexOf(appearance);
+      if (!legArrivals.has(`${chapterKey}\u0000${appearanceIndex}`)) continue;
+      explicitTimings += 1;
+      if (typeof timing.cruise_speed_c === "number") statedSpeeds += 1;
+    }
+  }
+  for (const kind of current.values())
+    if (
+      typeof kind === "string" &&
+      (playbackAnimationKinds as readonly string[]).includes(kind)
+    )
+      taggedEvents[kind as (typeof playbackAnimationKinds)[number]] += 1;
+  return { taggedEvents, explicitTimings, statedSpeeds };
+}
+
 function validateNarrativeCorpusSemantics(
   corpus: NarrativeCorpus,
   options: { skipProjectedLocationConstraints?: boolean } = {},
@@ -3506,6 +3775,9 @@ function validateNarrativeCorpusSemantics(
   // by label or by the target's name in that chapter), not as raw markup.
   const summaryNameHistory = buildNameHistory(zeroStateEntities, chapters);
   const chapterIds = new Set<string>();
+  const allChapterIds = new Set(
+    corpus.chapters.map((entry) => chapterId(entry)),
+  );
   // ADR-0037: each location's kind and transit journey, in reading order.
   const travelLocations = new Map<string, TravelLocationTrack>();
   const appearedCharacterIds = new Set<string>();
@@ -3776,6 +4048,12 @@ function validateNarrativeCorpusSemantics(
         availableAfterIntroductions,
         travelLocations,
       );
+      assertJourneyTiming(
+        appearance,
+        chapter,
+        `/appearances/${appearanceIndex}/journey_timing`,
+        allChapterIds,
+      );
     }
     const structuralMentionTargets = new Set<string>([
       ...introducedThisChapter,
@@ -3951,6 +4229,45 @@ function validateNarrativeCorpusSemantics(
     )
       throw new Error(
         `Asset ${String(asset.id)} with role ${String(asset.role)} must be an SVG.`,
+      );
+  }
+  assertJourneyTimingArrivals(corpus);
+}
+
+/** ADR-0045: `journey_timing` only on the arrival appearance of a travel leg. */
+/** Chapters that carry at least one `journey_timing`. */
+function timedChapters(corpus: NarrativeCorpus): string[] {
+  return corpus.chapters
+    .filter((chapter) =>
+      ((chapter.appearances as unknown[] | undefined) ?? []).some(
+        (appearance) =>
+          isPlainRecord(appearance) && appearance.journey_timing !== undefined,
+      ),
+    )
+    .map((chapter) => chapterId(chapter));
+}
+
+function assertJourneyTimingArrivals(corpus: NarrativeCorpus): void {
+  const timed: { chapter: string; index: number }[] = [];
+  for (const chapter of corpus.chapters) {
+    for (const [index, appearance] of (
+      (chapter.appearances as unknown[] | undefined) ?? []
+    ).entries()) {
+      if (isPlainRecord(appearance) && appearance.journey_timing !== undefined)
+        timed.push({ chapter: chapterId(chapter), index });
+    }
+  }
+  if (timed.length === 0) return;
+  const arrivals = travelLegArrivalKeys(
+    corpus,
+    timed.map((entry) => entry.chapter),
+  );
+  for (const { chapter, index } of timed) {
+    if (!arrivals.has(`${chapter}\u0000${index}`))
+      throw chapterSemanticError(
+        chapter,
+        `/appearances/${index}/journey_timing`,
+        "journey_timing is only allowed on the arrival appearance of a travel leg.",
       );
   }
 }

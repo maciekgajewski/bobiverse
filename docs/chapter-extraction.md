@@ -456,6 +456,87 @@ them there, without inventing an earlier appearance. Only on the character's
 earliest appearance, only when the source states the origin, and never equal
 to the appearance's location. `narrative:validate` checks it.
 
+### Playback animation fields (ADR-0045)
+
+Elapsed-time playback animates map-visible story events. Two optional fields
+support it. Author them only from what the chapter states, with sealed evidence
+like any other claim, and list them in the chapter's extraction-check summary.
+No chapter carries them until the playback extraction pass authors them.
+
+**Event `animation_kind`.** On an `event` introduction, or on an `event_update`
+in the chapter that reveals the kind (an update may set `null` to clear it):
+
+- `battle`: the event is a battle, attack or armed clash that happens at a
+  place. It bursts around its star system.
+- `destruction`: the event destroys something at a place, such as a ship,
+  station or settlement, without destroying the star itself.
+- `star_destruction`: the event destroys a star. Reserved for the finale.
+- `arrival`: the event is itself an arrival that the derived travel legs do not
+  already capture. Ordinary travel stays with the legs; do not tag it twice.
+
+There is no `departure` kind. Departure points are derived, like
+`lane_opening`: from `journey_timing` on the arrival appearance of the leg, or
+otherwise from the previous sighting at the origin or the speed derivation.
+
+Do not tag static story beats: conversations, games, and storylines that stay
+in one place without map-visible movement. Do not tag course changes, location
+status changes or introductions. Do not tag an event with no location that can
+resolve to a star system. Never infer a kind from an event's name alone.
+
+**Appearance `journey_timing`.** Legs are derived and keyed by their arrival
+appearance (ADR-0038), so the timing goes only on that arrival appearance, never
+on a first appearance or a stop that is not a leg arrival. Arrival-leg status
+is judged from the chapters up to and including the arrival's own chapter. If
+later chapters reclassify the leg, the generator drops the explicit timing for
+that leg, falls back to derived timing, and logs a warning. Store only
+timing the text states explicitly (`timing_method: "explicit"`); departure
+times that the text does not give are derived at build time. Read the arrival
+chapter, the chapter of the previous sighting at the origin, and chapters
+between them that describe the trip.
+
+- `departure_date` with `departure_precision`, and `arrival_date` with
+  `arrival_precision`: corpus dates (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`). The
+  precision is `day`, `month` or `year` and must match the date. Record the
+  precision the source supports, never more. Give `arrival_date` only when the
+  text dates the arrival differently from the appearance. The departure must
+  not be after the arrival, including by ordering suffix. When both dates and a
+  calendar-frame duration are given, they must agree. The check adds the
+  duration to the departure with calendar arithmetic and allows the coarser
+  date precision involved; an `approximate` duration also allows 10% of the
+  stated duration. If stated dates and the duration disagree, the validator
+  errors. Flag that as a source contradiction in the extraction-check summary
+  and do not pick a value.
+- `duration`: `{ "value": <positive number>, "unit": "days" | "months" |
+  "years" }`, with `duration_precision` (`exact` or `approximate`) and
+  `duration_frame` (`calendar` for Earth/calendar time, `ship` for time
+  experienced on board). If the frame is unclear, omit the duration and flag it
+  in the extraction-check summary. Never guess `calendar`.
+- `cruise_speed_c`: a cruise speed the text states for this leg, as a fraction
+  of light speed greater than 0 and less than 1.
+- `drive_generation`: the drive generation of the travelling ship, when the
+  text identifies it, as a short lowercase slug.
+- `source_chapter`: one chapter per timing object, the latest chapter that
+  states any of its fields. It must exist and must not be after the arrival
+  appearance's chapter. Timing first stated after the arrival is not authored;
+  the generator's derived fallback covers that leg.
+- `note`: optional, at most 200 characters, a paraphrase in original wording.
+  Never copy book text. No quoting in any form, including single-quote
+  quotation. Ordinary apostrophes, as in possessives, are fine.
+- `timing_method`: always `"explicit"`.
+
+At least one of `departure_date`, `arrival_date`, `duration`,
+`cruise_speed_c` or `drive_generation` is required.
+
+**Speed constants per drive generation.** The playback extraction pass lists
+the drive generations the text distinguishes and confirms a cruise speed for
+each from the text, with the chapter of any stated speed. Until then the
+placeholder 0.75 c applies to every generation. The constants live in one table
+in the animation-point generator (ADR-0045 task 2), not in chapter data. A
+stated speed always overrides the constant.
+
+`npm run narrative:validate` checks these fields and reports the counts of
+tagged events by kind, explicit journey timings and stated leg cruise speeds.
+
 ### System surveys
 
 Beginning with Chapter `1.16`, a source-described system survey overrides ordinary

@@ -181,9 +181,82 @@
         "notable_journey": {
           "const": true,
           "description": "PDM-33: the leg arriving at this appearance is a hand-picked notable journey, drawn in the Bob exploration map layer even when it is not a first arrival. Works for straight and ADR-0037 routed legs alike; omit rather than false."
-        }
+        },
+        "journey_timing": { "$ref": "#/$defs/journey_timing" }
       },
       "additionalProperties": false
+    },
+    "animation_kind": {
+      "enum": ["battle", "destruction", "arrival", "star_destruction"],
+      "description": "ADR-0045: optional animation kind of a map-visible event. battle and destruction burst at the event star system; star_destruction is the finale star explosion; arrival tags an event that is itself an arrival not captured by the derived travel legs. Departure points are derived, never tagged. Omit for static story beats."
+    },
+    "journey_timing": {
+      "type": "object",
+      "description": "ADR-0045: optional explicit journey timing on the arrival appearance that keys a travel leg. Only explicit timing is stored; derived timing is computed at build time. Never copied book text.",
+      "required": ["source_chapter", "timing_method"],
+      "properties": {
+        "departure_date": { "$ref": "#/$defs/date" },
+        "departure_precision": {
+          "enum": ["day", "month", "year"],
+          "description": "Must match the precision of departure_date."
+        },
+        "arrival_date": {
+          "$ref": "#/$defs/date",
+          "description": "Only when the text dates the arrival differently from the appearance."
+        },
+        "arrival_precision": {
+          "enum": ["day", "month", "year"],
+          "description": "Must match the precision of arrival_date."
+        },
+        "duration": {
+          "type": "object",
+          "required": ["value", "unit"],
+          "properties": {
+            "value": { "type": "number", "exclusiveMinimum": 0 },
+            "unit": { "enum": ["days", "months", "years"] }
+          },
+          "additionalProperties": false
+        },
+        "duration_precision": { "enum": ["exact", "approximate"] },
+        "duration_frame": {
+          "enum": ["calendar", "ship"],
+          "description": "Which frame a stated duration uses: calendar (Earth) time or time experienced on board."
+        },
+        "source_chapter": {
+          "$ref": "#/$defs/chapter",
+          "description": "Chapter the timing comes from."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Optional short paraphrased note; never a quote."
+        },
+        "cruise_speed_c": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1,
+          "description": "Cruise speed stated for this leg, as a fraction of light speed."
+        },
+        "drive_generation": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 40,
+          "description": "Drive generation of the travelling ship, when the text identifies it, as a short lowercase slug."
+        },
+        "timing_method": {
+          "const": "explicit",
+          "description": "Stored timing is explicit only."
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        { "required": ["departure_date"] },
+        { "required": ["arrival_date"] },
+        { "required": ["duration"] },
+        { "required": ["cruise_speed_c"] },
+        { "required": ["drive_generation"] }
+      ]
     },
     "travel_route": {
       "type": "object",
@@ -658,7 +731,8 @@
           "type": "array",
           "items": { "$ref": "#/$defs/character_id" },
           "uniqueItems": true
-        }
+        },
+        "animation_kind": { "$ref": "#/$defs/animation_kind" }
       },
       "additionalProperties": false
     },
@@ -689,6 +763,9 @@
           "type": ["array", "null"],
           "items": { "$ref": "#/$defs/character_id" },
           "uniqueItems": true
+        },
+        "animation_kind": {
+          "anyOf": [{ "$ref": "#/$defs/animation_kind" }, { "type": "null" }]
         }
       },
       "anyOf": [
@@ -698,7 +775,8 @@
         { "required": ["picture_id"] },
         { "required": ["date"] },
         { "required": ["description"] },
-        { "required": ["participant_ids"] }
+        { "required": ["participant_ids"] },
+        { "required": ["animation_kind"] }
       ],
       "additionalProperties": false
     },

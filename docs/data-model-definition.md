@@ -1933,6 +1933,17 @@ location, that it differs from the appearance's location, that it is on the
 character's earliest appearance only, and that both ends lie in different
 mapped star systems at that chapter's moment. It adds no activity or mention.
 
+An appearance that is the arrival of a travel leg may carry an optional
+`journey_timing` object (ADR-0045) with explicit timing stated in the text:
+`departure_date` and `departure_precision`, `arrival_date` and
+`arrival_precision`, `duration` (`value` plus `unit`: `days`, `months` or
+`years`) with `duration_precision` (`exact` or `approximate`) and
+`duration_frame` (`calendar` or `ship`), `cruise_speed_c`, `drive_generation`,
+`source_chapter`, a paraphrased `note`, and `timing_method`, which is always
+`explicit`. Derived timing is computed at build time, never stored. See
+[the extraction contract](chapter-extraction.md) §Playback animation fields
+(ADR-0045).
+
 An event is a first-class `event:` entity introduced in a chapter. Its complete
 contract is defined below. The enclosing chapter supplies its reveal chapter, so the
 event does not repeat that value.
@@ -2413,6 +2424,7 @@ canonical `event:` ID and a nonempty reader-visible `name`.
 | `date`            | optional `date`                                | Story-time occurrence date; when absent, it is dated as in `design-principles.md`.                                           |
 | `description`     | optional nonempty string                       | Original reader-visible summary; it must not copy book text.                                                                 |
 | `participant_ids` | optional array of unique `character_id` values | Named character participants. Omission asserts no participant information; `[]` states that no named character participates. |
+| `animation_kind`  | optional enum: `battle`, `destruction`, `arrival`, `star_destruction` | ADR-0045 playback kind of a map-visible event; omitted for static story beats. An `event_update` may set or clear it (`null`). |
 
 The `event_update` schema permits every event field except `id`; optional fields may be
 supplied with `null` to clear their prior values. A supplied list replaces the complete
