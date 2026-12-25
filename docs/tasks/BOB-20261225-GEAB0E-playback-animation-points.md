@@ -172,10 +172,9 @@ during playback or an As of change.
   and runs through `npm run test:animation-prefix-full`
   (`vitest.prefix.config.ts`), which `npm run validate` calls after
   `npm run test`. The full file also asserts that
-  `validate` still calls it, so removing that step fails the gate. Note:
-  `scripts/land_and_verify.py` and CI run `npm test`, not `npm run validate`,
-  so they run the sample unless `npm run test:animation-prefix-full` is added
-  there.
+  `validate` still calls it, so removing that step fails the gate. `scripts/land_and_verify.py` runs
+  `npm run test:animation-prefix-full` after the unit tests and before e2e,
+  logged to `animation-prefix-full.log`. CI stays on the sample.
 - Master is not merged yet; BE-36 is still landing.
 
 ## Delta review follow-up

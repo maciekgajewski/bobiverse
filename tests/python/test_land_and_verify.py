@@ -66,6 +66,13 @@ class LandAndVerifyTest(unittest.TestCase):
             rc = land.main(args)
         return rc, (out / "summary.txt").read_text(encoding="utf-8"), out
 
+    def test_full_prefix_check_runs_after_unit_tests(self) -> None:
+        names = [name for name, _ in land.FAST_CHECKS]
+        self.assertIn("animation-prefix-full", names)
+        self.assertEqual(names.index("animation-prefix-full"), names.index("test") + 1)
+        command = dict(land.FAST_CHECKS)["animation-prefix-full"]
+        self.assertEqual(command, ["npm", "run", "test:animation-prefix-full"])
+
     def test_preconditions_success_on_clean_clone(self) -> None:
         args = land.parse_args(["--branch", "review", "--repo", str(self.repo), "--out", str(self.root / "out-preconditions"), "--dry-run"])
         landing, passed = land.land(args)
