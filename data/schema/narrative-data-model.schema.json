@@ -187,14 +187,8 @@
       "additionalProperties": false
     },
     "animation_kind": {
-      "enum": [
-        "battle",
-        "destruction",
-        "arrival",
-        "departure",
-        "star_destruction"
-      ],
-      "description": "ADR-0045: optional animation kind of a map-visible event. battle and destruction burst at the event star system; star_destruction is the finale star explosion; arrival and departure tag an event that is itself an arrival or departure. Omit for static story beats."
+      "enum": ["battle", "destruction", "arrival", "star_destruction"],
+      "description": "ADR-0045: optional animation kind of a map-visible event. battle and destruction burst at the event star system; star_destruction is the finale star explosion; arrival tags an event that is itself an arrival not captured by the derived travel legs. Departure points are derived, never tagged. Omit for static story beats."
     },
     "journey_timing": {
       "type": "object",

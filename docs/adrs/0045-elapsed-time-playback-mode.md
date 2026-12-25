@@ -194,6 +194,11 @@ ordered chain of **animation points** drives playback.
 | `star_destruction` | the finale event, tagged `star_destruction` | star explosion |
 | `lane_opening` | derived: a travel corridor's first known leg, at that leg's arrival | the lane draws in |
 
+The departure point is derived, not tagged: it comes from `journey_timing` on
+the arrival appearance of the leg, or otherwise from the previous sighting or
+the speed derivation, like `lane_opening`. The event `animation_kind` values are
+`battle`, `destruction`, `arrival` and `star_destruction`.
+
 **In-transit position**: a journey still under way at Read through is not a
 point, because its arrival is not known (see §5).
 

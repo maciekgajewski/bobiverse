@@ -45,7 +45,7 @@ class PlaybackExtractionSchemaTest(unittest.TestCase):
         self.assertNotEqual(list(validator(definition).iter_errors(value)), [])
 
     def test_animation_kinds(self) -> None:
-        for kind in ["battle", "destruction", "arrival", "departure", "star_destruction"]:
+        for kind in ["battle", "destruction", "arrival", "star_destruction"]:
             self.assertValid(
                 "event", {"id": "event:fixture", "name": "Fixture", "animation_kind": kind}
             )
@@ -60,6 +60,10 @@ class PlaybackExtractionSchemaTest(unittest.TestCase):
         self.assertInvalid(
             "event",
             {"id": "event:fixture", "name": "Fixture", "animation_kind": "lane_opening"},
+        )
+        self.assertInvalid(
+            "event",
+            {"id": "event:fixture", "name": "Fixture", "animation_kind": "departure"},
         )
 
     def test_valid_journey_timing(self) -> None:

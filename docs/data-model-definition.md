@@ -2424,7 +2424,7 @@ canonical `event:` ID and a nonempty reader-visible `name`.
 | `date`            | optional `date`                                | Story-time occurrence date; when absent, it is dated as in `design-principles.md`.                                           |
 | `description`     | optional nonempty string                       | Original reader-visible summary; it must not copy book text.                                                                 |
 | `participant_ids` | optional array of unique `character_id` values | Named character participants. Omission asserts no participant information; `[]` states that no named character participates. |
-| `animation_kind`  | optional enum: `battle`, `destruction`, `arrival`, `departure`, `star_destruction` | ADR-0045 playback kind of a map-visible event; omitted for static story beats. An `event_update` may set or clear it (`null`). |
+| `animation_kind`  | optional enum: `battle`, `destruction`, `arrival`, `star_destruction` | ADR-0045 playback kind of a map-visible event; omitted for static story beats. An `event_update` may set or clear it (`null`). |
 
 The `event_update` schema permits every event field except `id`; optional fields may be
 supplied with `null` to clear their prior values. A supplied list replaces the complete

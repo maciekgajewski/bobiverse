@@ -66,8 +66,8 @@ landing or deploy is authorized by this task.
 
 ## Known risks or unresolved decisions
 
-- ADR-0045 lists `arrival` and `departure` among the event kinds; they are kept
-  for events that legs do not capture.
+- Review of `cf7281f`: `departure` is dropped from `animation_kind`; departure
+  points are derived, not tagged.
 - `duration_frame` is added because the ADR requires recording which frame a
   stated duration uses.
 - The drive generations and their confirmed speeds come from the later

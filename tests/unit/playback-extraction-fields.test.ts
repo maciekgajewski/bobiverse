@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  countPlaybackExtractionFields,
   playbackAnimationKinds,
   validateNarrativeCorpus,
   type NarrativeCorpus,
@@ -59,12 +60,12 @@ describe("journey_timing validation", () => {
     expect(() => validateNarrativeCorpus(withTiming(valid))).not.toThrow();
   });
 
-  it("accepts a speed-only record and timing from a later chapter", () => {
+  it("accepts a speed-only record stated in an earlier chapter", () => {
     expect(() =>
       validateNarrativeCorpus(
         withTiming({
           cruise_speed_c: 0.75,
-          source_chapter: "1.5",
+          source_chapter: "1.2",
           timing_method: "explicit",
         }),
       ),
@@ -164,7 +165,6 @@ describe("animation_kind validation", () => {
       "battle",
       "destruction",
       "arrival",
-      "departure",
       "star_destruction",
     ]);
   });
@@ -182,10 +182,147 @@ describe("animation_kind validation", () => {
     ).not.toThrow();
   });
 
+  it("rejects departure, which is derived and never tagged", () => {
+    expect(() => validateNarrativeCorpus(withEvent("departure"))).toThrow();
+    expect(() =>
+      validateNarrativeCorpus(withEvent("battle", "departure")),
+    ).toThrow();
+  });
+
   it("rejects an unknown kind", () => {
     expect(() => validateNarrativeCorpus(withEvent("conversation"))).toThrow();
     expect(() =>
       validateNarrativeCorpus(withEvent("battle", "lane_opening")),
     ).toThrow();
+  });
+});
+
+describe("review fixes for playback extraction fields", () => {
+  it("rejects timing whose source chapter is after the arrival chapter", () => {
+    expect(() =>
+      validateNarrativeCorpus(withTiming({ ...valid, source_chapter: "1.5" })),
+    ).toThrow(/source_chapter 1\.5 is after the arrival chapter 1\.3/);
+  });
+
+  it("rejects journey_timing on an appearance that is not a leg arrival", () => {
+    const corpus = corpusWithBobs();
+    const first = (corpus.chapters[0]!.appearances as Record_[]).find(
+      (entry) => entry.character_id === BOB_A,
+    )!;
+    first.journey_timing = {
+      cruise_speed_c: 0.5,
+      source_chapter: "1.1",
+      timing_method: "explicit",
+    };
+    expect(() => validateNarrativeCorpus(corpus)).toThrow(
+      /only allowed on the arrival appearance of a travel leg/,
+    );
+  });
+
+  it("compares ordering suffixes when departure and arrival share a day", () => {
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({
+          departure_date: "2202-04-03.2",
+          departure_precision: "day",
+          arrival_date: "2202-04-03.1",
+          arrival_precision: "day",
+          source_chapter: "1.3",
+          timing_method: "explicit",
+        }),
+      ),
+    ).toThrow(/is after the arrival 2202-04-03\.1/);
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({
+          departure_date: "2202-04-03.1",
+          departure_precision: "day",
+          arrival_date: "2202-04-03.2",
+          arrival_precision: "day",
+          source_chapter: "1.3",
+          timing_method: "explicit",
+        }),
+      ),
+    ).not.toThrow();
+  });
+
+  it("checks a calendar duration against the stated dates", () => {
+    const dates = {
+      departure_date: "2201-01",
+      departure_precision: "month",
+      arrival_date: "2201-02",
+      arrival_precision: "month",
+      duration_precision: "exact",
+      duration_frame: "calendar",
+      source_chapter: "1.3",
+      timing_method: "explicit",
+    };
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({ ...dates, duration: { value: 30, unit: "years" } }),
+      ),
+    ).toThrow(/does not match the time from 2201-01 to 2201-02/);
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({ ...dates, duration: { value: 1, unit: "months" } }),
+      ),
+    ).not.toThrow();
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({
+          ...dates,
+          duration: { value: 30, unit: "years" },
+          duration_frame: "ship",
+        }),
+      ),
+    ).not.toThrow();
+  });
+
+  it("accepts apostrophes but rejects single-quote quotation in notes", () => {
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({ ...valid, note: "The ship's trip, stated roughly." }),
+      ),
+    ).not.toThrow();
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({ ...valid, note: "Called 'fast' in the source." }),
+      ),
+    ).toThrow(/paraphrase without quotation marks/);
+  });
+
+  it("counts tagged events, explicit timings and stated speeds", () => {
+    const corpus = withTiming(valid);
+    const first = corpus.chapters[0]!;
+    (first.introducing as Record_[]).push(
+      {
+        id: "event:fixture-clash",
+        name: "Fixture clash",
+        location_id: "location:alpha",
+        animation_kind: "battle",
+      },
+      {
+        id: "event:fixture-loss",
+        name: "Fixture loss",
+        location_id: "location:beta",
+        animation_kind: "destruction",
+      },
+    );
+    ((corpus.chapters[3]!.updates as Record_[] | undefined) ??= []).push({
+      entity_id: "event:fixture-loss",
+      animation_kind: "star_destruction",
+    });
+    expect(countPlaybackExtractionFields(corpus)).toEqual({
+      taggedEvents: {
+        battle: 1,
+        destruction: 0,
+        arrival: 0,
+        star_destruction: 1,
+      },
+      explicitTimings: 1,
+      statedSpeeds: 1,
+    });
+    const zero = countPlaybackExtractionFields(corpusWithBobs());
+    expect(zero.explicitTimings).toBe(0);
   });
 });
