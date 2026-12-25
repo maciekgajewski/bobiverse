@@ -16,6 +16,7 @@ import {
   changesAtDatePoint,
   chaptersAtDatePoint,
   datePointForDate,
+  datePointForDateLink,
   datePointKey,
   deriveDatePoints,
   eventsAtDatePoint,
@@ -347,5 +348,38 @@ describe("nearestUnclippedScroll (ADR-0044 label snapping)", () => {
       expect(target).toBeGreaterThanOrEqual(0);
       expect(target).toBeLessThanOrEqual(1500);
     }
+  });
+});
+
+describe("date links for year-only dates", () => {
+  it("links a year-only date that is not itself a point to the earliest visible point in that year", () => {
+    const last = chapters[chapters.length - 1];
+    const points = pointsAt(last);
+    for (const year of ["2133", "2145"]) {
+      expect(datePointForDate(points, year)).toBeNull();
+      const inYear = points.filter((point) => point.year === year);
+      expect(inYear.length).toBeGreaterThan(0);
+      expect(datePointForDateLink(points, year)?.key).toBe(inYear[0].key);
+    }
+  });
+
+  it("keeps a year-only date plain when its year has no visible point", () => {
+    const before = chapters.find(
+      (chapter) => !pointsAt(chapter).some((point) => point.year === "2145"),
+    );
+    expect(before).toBeDefined();
+    expect(datePointForDateLink(pointsAt(before!), "2145")).toBeNull();
+  });
+
+  it("keeps the exact point for dates that are points, and for day dates their month", () => {
+    const points = pointsAt(chapters[chapters.length - 1]);
+    expect(datePointForDateLink(points, "2016")?.key).toBe(
+      datePointForDate(points, "2016")?.key,
+    );
+    const month = points.find((point) => point.key.includes("-"));
+    expect(month).toBeDefined();
+    expect(datePointForDateLink(points, month!.key + "-15")?.key).toBe(
+      month!.key,
+    );
   });
 });

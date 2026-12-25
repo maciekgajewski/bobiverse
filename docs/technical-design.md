@@ -797,7 +797,7 @@ update. It has previous and next date points.
 A date selection joins inspector history and browser Back/Forward like a chapter
 card (ADR-0030). It stays eligible while its point is known up to Read through,
 in either mode, so Back returns to it after a chapter link from the card. The
-mode toggle to Chapter mode closes an open date card. In Date mode the status
+mode toggle to Chapter mode closes an open date card. A date link in an info box switches to Date mode and appends the date card; each history entry records the view it was shown in, and Back and Forward restore the card together with that view, so Back from a date link returns to a chapter card in Chapter mode. In Date mode the status
 line, the compact As-of pill and the picker header name the date point, so a day
 As of shows its month. On compact layouts the As-of picker's Timeline rows are
 date points; a row sets As of and **Inspect ›** opens the date card. Dates shown

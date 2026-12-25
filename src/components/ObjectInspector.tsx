@@ -53,7 +53,7 @@ import { ENABLE_ENTER_SYSTEM } from "../features";
 import { ChapterStepper } from "./ChapterStepper";
 import { DatePointCard, type DatePointCardData } from "./DatePointCard";
 import { DateLink } from "./DateLink";
-import { datePointForDate, type DatePoint } from "../narrative/date-points";
+import { datePointForDateLink, type DatePoint } from "../narrative/date-points";
 import { useChapterNumbering } from "./ChapterNumberingContext";
 import { bookChapterLabel, chapterLabel } from "../narrative/chapter-numbering";
 
@@ -98,10 +98,17 @@ function CurrentStateDetail({
   state,
   asOf,
   prose,
+  asOfDate = null,
+  datePoints,
+  onDatePointSelect,
 }: {
   state: string | null;
   asOf: string | null;
   prose: (value: unknown) => ReactNode;
+  /** Date mode: the raw As-of story date, linked to its date card. */
+  asOfDate?: string | null;
+  datePoints?: readonly DatePoint[];
+  onDatePointSelect?: (point: DatePoint) => void;
 }) {
   if (!asOf)
     return state ? <Detail label="Current state">{prose(state)}</Detail> : null;
@@ -112,7 +119,18 @@ function CurrentStateDetail({
       ) : (
         <span className="no-known-state">No known state</span>
       )}
-      <span className="relationship-context">as of {asOf}</span>
+      <span className="relationship-context">
+        as of{" "}
+        {asOfDate ? (
+          <DateLink
+            date={asOfDate}
+            datePoints={datePoints}
+            onDatePointSelect={onDatePointSelect}
+          />
+        ) : (
+          asOf
+        )}
+      </span>
     </Detail>
   );
 }
@@ -332,6 +350,7 @@ function NarrativeDetails({
   isJourneyAvailable,
   datePoints,
   onDatePointSelect,
+  dateModeAsOf = null,
 }: {
   item: NarrativeBrowserItem;
   world: NarrativeWorld;
@@ -352,6 +371,8 @@ function NarrativeDetails({
   isJourneyAvailable: (id: string) => boolean;
   datePoints?: readonly DatePoint[];
   onDatePointSelect?: (point: DatePoint) => void;
+  /** Date mode only: the raw As-of story date for the Current state line. */
+  dateModeAsOf?: string | null;
 }) {
   const numbering = useChapterNumbering();
   const { entity } = item;
@@ -582,6 +603,9 @@ function NarrativeDetails({
                 state={stringValue(entity.current_state)}
                 asOf={asOf}
                 prose={prose}
+                asOfDate={dateModeAsOf}
+                datePoints={datePoints}
+                onDatePointSelect={onDatePointSelect}
               />
             </dl>
           )}
@@ -863,6 +887,9 @@ function NarrativeDetails({
               state={stringValue(entity.current_state ?? entity.state)}
               asOf={asOf}
               prose={prose}
+              asOfDate={dateModeAsOf}
+              datePoints={datePoints}
+              onDatePointSelect={onDatePointSelect}
             />
           </dl>
         )}
@@ -1019,7 +1046,7 @@ function ChapterContext({
 }) {
   const datePoint =
     datePoints && onDatePointSelect
-      ? datePointForDate(datePoints, detail.date)
+      ? datePointForDateLink(datePoints, detail.date)
       : null;
   return (
     <div className="chapter-context" aria-label="Chapter context">
@@ -1211,6 +1238,7 @@ export function ObjectInspector({
   datePoint = null,
   datePoints,
   onDatePointSelect,
+  dateModeAsOf = null,
   onDatePointStep = () => undefined,
   world,
   systems,
@@ -1250,6 +1278,8 @@ export function ObjectInspector({
   datePoints?: readonly DatePoint[];
   /** A date link inside a card: opens that date card as one history step. */
   onDatePointSelect?: (point: DatePoint) => void;
+  /** Date mode only: the raw As-of story date for the Current state line. */
+  dateModeAsOf?: string | null;
   /** Previous/next date point on the date card: one history step. */
   onDatePointStep?: (point: DatePoint) => void;
   world: NarrativeWorld;
@@ -1376,6 +1406,7 @@ export function ObjectInspector({
           isJourneyAvailable={isJourneyAvailable}
           datePoints={datePoints}
           onDatePointSelect={onDatePointSelect}
+          dateModeAsOf={dateModeAsOf}
         />
         {enteredSystem && (
           <ComponentChooser

@@ -145,6 +145,31 @@ interface ApplicationProjection {
 interface InspectorHistory {
   entries: readonly SelectionIdentity[];
   index: number;
+  /**
+   * The view (mode, viewed chapter, As of) each entry was shown in, aligned
+   * with entries. Back/Forward restore it, so a date link that switches from
+   * Chapter mode to Date mode keeps the originating card and Back returns to
+   * it in Chapter mode. Absent after a reload, which restores the stack
+   * without views.
+   */
+  views?: readonly HistoryView[];
+}
+interface HistoryView {
+  mode: ReaderProgress["mode"];
+  viewChapter: string | null;
+  displayDate: string | null;
+}
+const historyViewOf = (progress: ReaderProgress): HistoryView => ({
+  mode: progress.mode,
+  viewChapter: progress.viewChapter,
+  displayDate: progress.displayDate,
+});
+function sameHistoryView(left: HistoryView, right: HistoryView): boolean {
+  return (
+    left.mode === right.mode &&
+    left.viewChapter === right.viewChapter &&
+    left.displayDate === right.displayDate
+  );
 }
 const EMPTY_INSPECTOR_HISTORY: InspectorHistory = {
   entries: [],
@@ -217,8 +242,15 @@ function sameSelection(
   );
 }
 
-function rootInspectorHistory(selection: SelectionIdentity): InspectorHistory {
-  return { entries: [selection], index: 0 };
+function rootInspectorHistory(
+  selection: SelectionIdentity,
+  view?: HistoryView,
+): InspectorHistory {
+  return {
+    entries: [selection],
+    index: 0,
+    ...(view ? { views: [view] } : {}),
+  };
 }
 
 /**
@@ -235,6 +267,10 @@ function pushInspectorHistory(
   current: SelectionIdentity | null,
   next: SelectionIdentity,
   isEligible: (candidate: SelectionIdentity) => boolean,
+  keepInHistory: (
+    candidate: SelectionIdentity,
+    index: number,
+  ) => boolean = isEligible,
 ): { history: InspectorHistory; rewritten: boolean } {
   const top = history.entries[history.index];
   const prefix =
@@ -245,18 +281,35 @@ function pushInspectorHistory(
         : [];
   // Pruning can leave two visits to the same card side by side (Jacques,
   // Mario, Chapter 2.59, Mario -> Jacques, Mario, Mario); keep one.
-  const base = prefix
-    .filter(isEligible)
-    .filter(
-      (entry, index, eligible) =>
-        index === 0 || !sameSelection(eligible[index - 1]!, entry),
-    );
+  const kept: { entry: SelectionIdentity; index: number }[] = [];
+  prefix.forEach((entry, index) => {
+    if (!keepInHistory(entry, index)) return;
+    const last = kept.at(-1);
+    if (last && sameSelection(last.entry, entry)) return;
+    kept.push({ entry, index });
+  });
+  const base = kept.map(({ entry }) => entry);
+  const keptIndices = kept.map(({ index }) => index);
   const rewritten = base.length !== prefix.length;
   const last = base.at(-1);
+  const keptViews = history.views
+    ? keptIndices.map((index) => history.views![index]!)
+    : undefined;
   if (last && sameSelection(last, next))
-    return { history: { entries: base, index: base.length - 1 }, rewritten };
+    return {
+      history: {
+        entries: base,
+        index: base.length - 1,
+        ...(keptViews ? { views: keptViews } : {}),
+      },
+      rewritten,
+    };
   return {
-    history: { entries: [...base, next], index: base.length },
+    history: {
+      entries: [...base, next],
+      index: base.length,
+      ...(keptViews ? { views: keptViews } : {}),
+    },
     rewritten,
   };
 }
@@ -420,6 +473,30 @@ function isSelectionEligibleInProjection(
     projection.world,
     new Set(projection.map.contextSystems.map((system) => system.id)),
   );
+}
+
+// A history entry can be returned to when it is eligible now, or when it is
+// eligible in the view it was shown in (a chapter card left behind by a date
+// link that switched to Date mode, or a journey not visible at the new As of).
+function isHistoryEntryRestorable(
+  candidate: SelectionIdentity,
+  index: number,
+  history: InspectorHistory,
+  projection: ApplicationProjection,
+  systems: readonly StellarSystem[],
+): boolean {
+  if (isSelectionEligibleInProjection(candidate, projection)) return true;
+  const view = history.views?.[index];
+  if (!view || sameHistoryView(view, historyViewOf(projection.progress)))
+    return false;
+  try {
+    return isSelectionEligibleInProjection(
+      candidate,
+      projectReaderProgress({ ...projection.progress, ...view }, systems),
+    );
+  } catch {
+    return false;
+  }
 }
 
 interface HistoryBoot {
@@ -1269,20 +1346,34 @@ function AppShell() {
     showSelection(nextSelection, openSnap);
   };
   const selectInspectorRelationship = (nextSelection: SelectionIdentity) => {
+    const view = historyViewOf(progress);
     setInspectorHistory((current) => {
       const currentEntry = current.entries[current.index];
-      const base =
-        selection && currentEntry && sameSelection(currentEntry, selection)
-          ? current.entries.slice(0, current.index + 1)
+      const fromTop =
+        !!selection && !!currentEntry && sameSelection(currentEntry, selection);
+      const base = fromTop
+        ? current.entries.slice(0, current.index + 1)
+        : selection
+          ? [selection]
+          : [];
+      const baseViews = current.views
+        ? fromTop
+          ? current.views.slice(0, current.index + 1)
           : selection
-            ? [selection]
-            : [];
+            ? [current.views[current.index] ?? view]
+            : []
+        : undefined;
       const previous = base.at(-1);
       if (previous && sameSelection(previous, nextSelection))
-        return { entries: base, index: base.length - 1 };
+        return {
+          entries: base,
+          index: base.length - 1,
+          ...(baseViews ? { views: baseViews } : {}),
+        };
       return {
         entries: [...base, nextSelection],
         index: base.length,
+        ...(baseViews ? { views: [...baseViews, view] } : {}),
       };
     });
     showSelection(nextSelection);
@@ -1396,13 +1487,38 @@ function AppShell() {
   }, [desiredHistory, historySync, systemMode]);
   const isLiveHistoryState = (state: AppHistoryState) =>
     state.gen === historyGen &&
-    stackFromState(state).entries.every((entry) =>
-      isSelectionEligibleInProjection(entry, applicationProjection),
+    stackFromState(state).entries.every(
+      (entry, index) =>
+        sameSelection(entry, inspectorHistory.entries[index] ?? entry) &&
+        isHistoryEntryRestorable(
+          entry,
+          index,
+          inspectorHistory,
+          applicationProjection,
+          systems,
+        ),
     );
   // Shows a live browser entry: the card stack at its index (or no card) and
   // its dialog, if any. Menu, Search, Timeline, the read-through
   // confirmation and the astronomy notice are not in history; they close as
   // a side effect.
+  // Back/Forward land on a card in the view it was shown in.
+  const restoreHistoryView = (index: number) => {
+    // Only steps to or from a date card restore the stored view; other
+    // Back/Forward steps leave reader progress unchanged, as before.
+    const from = inspectorHistory.entries[inspectorHistory.index];
+    const to = inspectorHistory.entries[index];
+    if (from?.kind !== "date" && to?.kind !== "date") return;
+    const view = inspectorHistory.views?.[index];
+    if (!view || sameHistoryView(view, historyViewOf(progress))) return;
+    try {
+      setApplicationProjection(
+        projectReaderProgress({ ...progress, ...view }, systems),
+      );
+    } catch {
+      // Keep the current view if the stored one no longer projects.
+    }
+  };
   const showHistoryState = (state: AppHistoryState) => {
     setAstronomyNoticeOpen(false);
     setPendingReadThrough(null);
@@ -1439,7 +1555,12 @@ function AppShell() {
       sameSelection(selection, nextSelection)
     )
       return;
-    setInspectorHistory({ entries, index: target.index });
+    setInspectorHistory({
+      entries,
+      index: target.index,
+      views: inspectorHistory.views,
+    });
+    restoreHistoryView(target.index);
     setSelection(nextSelection);
     setSelectionStatus(
       `${selectionName(nextSelection) || "Object"} restored from inspector history.`,
@@ -1476,6 +1597,7 @@ function AppShell() {
       return;
     }
     setInspectorHistory((current) => ({ ...current, index: nextIndex }));
+    restoreHistoryView(nextIndex);
     setSelection(nextSelection);
     setSelectionStatus(
       `${selectionName(nextSelection) || "Object"} restored from inspector history.`,
@@ -1537,9 +1659,43 @@ function AppShell() {
           selection,
           nextSelection,
           isEligible,
+          // Only a date link keeps cards that the new view no longer
+          // allows (a chapter card, a journey); other pushes prune as before.
+          nextSelection.kind === "date"
+            ? (entry, index) =>
+                isHistoryEntryRestorable(
+                  entry,
+                  index,
+                  inspectorHistory,
+                  applicationProjection,
+                  systems,
+                )
+            : isEligible,
         );
         if (pushed.rewritten) bumpHistoryGen();
-        setInspectorHistory(pushed.history);
+        const pushedHistory = pushed.history;
+        const before = historyViewOf(progress);
+        const after = historyViewOf(projected.progress);
+        // Record the view each entry is shown in: earlier entries keep
+        // theirs (the originating card keeps the view it was left in), and
+        // the new top takes the new view.
+        const views = pushedHistory.entries.map((_, index) =>
+          index === pushedHistory.index
+            ? after
+            : (pushedHistory.views?.[index] ??
+              inspectorHistory.views?.[index] ??
+              before),
+        );
+        if (
+          selection &&
+          pushedHistory.index > 0 &&
+          sameSelection(
+            pushedHistory.entries[pushedHistory.index - 1]!,
+            selection,
+          )
+        )
+          views[pushedHistory.index - 1] = before;
+        setInspectorHistory({ ...pushedHistory, views });
       } else if (requestedSelection !== undefined) {
         setInspectorHistory(
           nextSelection
@@ -1549,7 +1705,19 @@ function AppShell() {
       } else if (nextSelection) {
         const retained = inspectorHistory.entries
           .map((entry, originalIndex) => ({ entry, originalIndex }))
-          .filter(({ entry }) => isEligible(entry));
+          .filter(
+            ({ entry, originalIndex }) =>
+              isEligible(entry) ||
+              (nextSelection.kind === "date" &&
+                originalIndex !== inspectorHistory.index &&
+                isHistoryEntryRestorable(
+                  entry,
+                  originalIndex,
+                  inspectorHistory,
+                  projected,
+                  systems,
+                )),
+          );
         let retainedIndex = retained.findIndex(
           ({ originalIndex }) => originalIndex === inspectorHistory.index,
         );
@@ -1565,13 +1733,25 @@ function AppShell() {
             }
           }
         }
-        const nextHistory =
+        const nextHistory: InspectorHistory =
           retainedIndex >= 0
             ? {
                 entries: retained.map(({ entry }) => entry),
                 index: retainedIndex,
+                ...(inspectorHistory.views
+                  ? {
+                      views: retained.map(({ originalIndex }, index) =>
+                        index === retainedIndex
+                          ? historyViewOf(projected.progress)
+                          : inspectorHistory.views![originalIndex]!,
+                      ),
+                    }
+                  : {}),
               }
-            : rootInspectorHistory(nextSelection);
+            : {
+                ...rootInspectorHistory(nextSelection),
+                views: [historyViewOf(projected.progress)],
+              };
         // Dropped entries are a rewrite, not a step.
         if (!sameInspectorStack(nextHistory, inspectorHistory))
           bumpHistoryGen();
@@ -2164,6 +2344,9 @@ function AppShell() {
             datePoint={selectedDatePoint}
             datePoints={applicationProjection.datePoints}
             onDatePointSelect={(point) => openDatePoint(point, true)}
+            dateModeAsOf={
+              progress.mode === "date" ? progress.displayDate : null
+            }
             onDatePointStep={(point) => openDatePoint(point, true)}
             world={narrativeWorld}
             systems={mapProjection.contextSystems}
@@ -2294,6 +2477,9 @@ function AppShell() {
             datePoint={selectedDatePoint}
             datePoints={applicationProjection.datePoints}
             onDatePointSelect={(point) => openDatePoint(point, true)}
+            dateModeAsOf={
+              progress.mode === "date" ? progress.displayDate : null
+            }
             onDatePointStep={(point) => openDatePoint(point, true)}
             world={narrativeWorld}
             systems={mapProjection.contextSystems}

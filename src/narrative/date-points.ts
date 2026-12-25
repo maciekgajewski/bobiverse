@@ -119,6 +119,30 @@ export function deriveDatePoints(
   });
 }
 
+/**
+ * The date point a date shown in a card links to. A date on a point links to
+ * that point. A year-only date that is not itself a point (for example a
+ * birth year such as 2133 or 2145) links to the earliest point in that year
+ * visible at the current Read through; it stays plain when that year has no
+ * visible point.
+ */
+export function datePointForDateLink(
+  points: readonly DatePoint[],
+  date: string | null,
+): DatePoint | null {
+  const exact = datePointForDate(points, date);
+  if (exact || !date) return exact;
+  let parsed;
+  try {
+    parsed = parseNarrativeDate(date);
+  } catch {
+    return null;
+  }
+  if (parsed.precision !== "year") return null;
+  const year = String(parsed.year);
+  return points.find((point) => point.year === year) ?? null;
+}
+
 export function datePointForDate(
   points: readonly DatePoint[],
   date: string | null,

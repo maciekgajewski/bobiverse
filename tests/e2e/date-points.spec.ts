@@ -364,10 +364,12 @@ test.describe("date links in info boxes and UI-level date card link audit", () =
     const count = await otherLinks.count();
     expect(count).toBeGreaterThan(0);
     for (let i = 0; i < count; i += 1) {
-      await otherLinks.nth(i).click();
+      const link = otherLinks.nth(i);
+      const expected = (await link.innerText()).trim();
+      await link.click();
       await expect(card.locator(".date-point-details")).toHaveCount(0);
       await expect(card.locator(".empty-details")).toHaveCount(0);
-      await expect(card.locator("h2").first()).toBeVisible();
+      await expect(card.locator("h2").first()).toHaveText(expected);
       await card.getByRole("button", { name: "Back" }).click();
       await expect(
         card.getByRole("heading", { level: 2, name: "July 2133" }),
@@ -399,11 +401,13 @@ test.describe("date links in info boxes and UI-level date card link audit", () =
     const count = await otherLinks.count();
     expect(count).toBeGreaterThan(0);
     for (let i = 0; i < Math.min(count, 5); i += 1) {
-      await otherLinks.nth(i).scrollIntoViewIfNeeded();
-      await otherLinks.nth(i).click();
+      const link = otherLinks.nth(i);
+      await link.scrollIntoViewIfNeeded();
+      const expected = (await link.innerText()).trim();
+      await link.click();
       await expect(sheet.locator(".date-point-details")).toHaveCount(0);
       await expect(sheet.locator(".empty-details")).toHaveCount(0);
-      await expect(sheet.locator("h2").first()).toBeVisible();
+      await expect(sheet.locator("h2").first()).toHaveText(expected);
       await sheet.getByRole("button", { name: "Back" }).click();
       await expect(
         sheet.getByRole("heading", { level: 2, name: "July 2133" }),
@@ -425,5 +429,188 @@ test.describe("date links in info boxes and UI-level date card link audit", () =
     await expect(
       sheet.getByRole("heading", { level: 2, name: "Bob" }),
     ).toBeVisible();
+  });
+});
+
+// Maciej's phone screenshot: Read through 3.76, April 2205, the Other events
+// rows Bill, Mario, Bart and Alpha Centauri showed raw inline markup.
+async function checkApril2205Summaries(
+  page: Page,
+  card: ReturnType<typeof inspector>,
+) {
+  const summaries = card.locator(".date-point-change-summary");
+  expect(await summaries.count()).toBeGreaterThanOrEqual(4);
+  for (const text of await summaries.allInnerTexts()) {
+    expect(text).not.toContain("[[");
+  }
+  const section = card.locator("section", {
+    has: page.getByRole("heading", { name: /Other events/ }),
+  });
+  for (const row of ["Bill", "Mario", "Bart", "Alpha Centauri"]) {
+    await expect(
+      section.locator("li > button.link-button:not(.inline-entity-link)", {
+        hasText: new RegExp("^" + row + "$"),
+      }),
+    ).toHaveCount(1);
+  }
+  const refs = section.locator("button.inline-entity-link");
+  const ids = await refs.evaluateAll((buttons) =>
+    buttons.map((button) => button.getAttribute("data-entity-id")),
+  );
+  for (const id of [
+    "species:others",
+    "location:alpha-centauri",
+    "character:bill",
+    "character:claude",
+    "technology:replicant-matrix",
+  ]) {
+    expect(ids, id).toContain(id);
+  }
+  const count = await refs.count();
+  for (let i = 0; i < count; i += 1) {
+    const link = refs.nth(i);
+    await link.scrollIntoViewIfNeeded();
+    const expected = (await link.innerText()).trim();
+    await link.click();
+    await expect(card.locator(".date-point-details")).toHaveCount(0);
+    await expect(card.locator(".empty-details")).toHaveCount(0);
+    await expect(card.locator("h2").first()).toHaveText(expected);
+    await card.getByRole("button", { name: "Back" }).click();
+    await expect(
+      card.getByRole("heading", { level: 2, name: "April 2205" }),
+    ).toBeVisible();
+  }
+}
+
+test.describe("April 2205 summaries at Read through 3.76", () => {
+  test("desktop: summaries show no raw markup and every inline ref opens its card", async ({
+    page,
+  }) => {
+    // Each inline ref is opened and checked; allow for load under parallel runs.
+    test.setTimeout(90_000);
+    await seed(page, "3.76", "3.76", "date", "2205-04");
+    await page.goto("/");
+    const card = inspector(page);
+    const heading = card.getByRole("heading", { level: 2, name: "April 2205" });
+    await expect(point(page, "April 2205")).toBeVisible();
+    await point(page, "April 2205").click();
+    await expect(heading).toBeVisible({ timeout: 15_000 });
+    await checkApril2205Summaries(page, card);
+  });
+
+  test("phone 390x844: summaries show no raw markup and every inline ref opens its card", async ({
+    page,
+  }) => {
+    // Each inline ref is opened and checked; allow for load under parallel runs.
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seed(page, "3.76", "3.76", "date", "2205-04");
+    await page.goto("/");
+    await page.getByTestId("as-of-pill").click();
+    const picker = page.getByRole("dialog", { name: "As of" });
+    await picker.getByRole("tab", { name: "Timeline" }).click();
+    await picker.getByRole("button", { name: "Inspect April 2205" }).click();
+    const sheet = page.getByRole("dialog", { name: "Selected object" });
+    await expect(
+      sheet.getByRole("heading", { level: 2, name: "April 2205" }),
+    ).toBeVisible();
+    await checkApril2205Summaries(page, sheet);
+  });
+});
+
+test.describe("date link history across modes", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("chapter card, then a date link, then Back returns to the chapter card in Chapter mode", async ({
+    page,
+  }) => {
+    await seed(page, "1.30", "1.1");
+    await page.goto("/");
+    await page.locator('button[data-chapter="1.1"]').click();
+    const card = inspector(page);
+    const chapterHeading = card.getByRole("heading", { level: 2 }).first();
+    await expect(chapterHeading).toBeVisible();
+    const chapterTitle = (await chapterHeading.innerText()).trim();
+
+    await card
+      .locator("button", { hasText: /^2016$/ })
+      .first()
+      .click();
+    await expect(card.getByText("Date point", { exact: true })).toBeVisible();
+    await expect(
+      card.getByRole("heading", { level: 2, name: "2016" }),
+    ).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "date" });
+    await expect(card.getByRole("button", { name: "Back" })).toBeEnabled();
+
+    await card.getByRole("button", { name: "Back" }).click();
+    await expect(
+      card.getByRole("heading", { level: 2, name: chapterTitle }),
+    ).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "chapter" });
+    await expect(
+      page.getByRole("button", { name: "Chapter mode" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    await card.getByRole("button", { name: "Forward" }).click();
+    await expect(
+      card.getByRole("heading", { level: 2, name: "2016" }),
+    ).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "date" });
+
+    // Browser Back and Forward restore the same cards and modes.
+    await page.goBack();
+    await expect(
+      card.getByRole("heading", { level: 2, name: chapterTitle }),
+    ).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "chapter" });
+    await page.goForward();
+    await expect(
+      card.getByRole("heading", { level: 2, name: "2016" }),
+    ).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "date" });
+  });
+
+  test("journey card in Chapter mode, then a date link, then Back returns to the journey card in Chapter mode", async ({
+    page,
+  }) => {
+    await seed(page, "1.30", "1.30");
+    await page.goto("/");
+    const browser = page.getByRole("complementary", {
+      name: "Object browser",
+    });
+    await browser
+      .getByRole("button", { name: /^Bob\b/ })
+      .first()
+      .click();
+    const card = inspector(page);
+    await expect(
+      card.getByRole("heading", { level: 2, name: "Bob" }),
+    ).toBeVisible();
+    const travel = card.getByRole("button", { name: /^Travel history/ });
+    if ((await travel.getAttribute("aria-expanded")) !== "true")
+      await travel.click();
+    await card.locator("button.journey-link").first().click();
+    const journeyHeading = card.getByRole("heading", { level: 2 }).first();
+    await expect(journeyHeading).toContainText("→");
+    const journeyTitle = (await journeyHeading.innerText()).trim();
+
+    await card
+      .locator("button.link-button")
+      .filter({ hasText: /\d{4}/ })
+      .first()
+      .click();
+    await expect(card.getByText("Date point", { exact: true })).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "date" });
+
+    await card.getByRole("button", { name: "Back" }).click();
+    await expect(
+      card.getByRole("heading", { level: 2, name: journeyTitle }),
+    ).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "chapter" });
+
+    await card.getByRole("button", { name: "Forward" }).click();
+    await expect(card.getByText("Date point", { exact: true })).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "date" });
   });
 });

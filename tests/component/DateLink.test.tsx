@@ -77,4 +77,35 @@ describe("DateLink", () => {
     expect(screen.getByText("1980")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
+
+  it("links a year-only date that is not itself a point to the earliest visible point in that year", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(
+      <div>
+        <span>
+          <DateLink
+            date="2133"
+            datePoints={points}
+            onDatePointSelect={onSelect}
+          />
+        </span>
+        <span>
+          <DateLink
+            date="2145"
+            datePoints={points}
+            onDatePointSelect={onSelect}
+          />
+        </span>
+      </div>,
+    );
+    // 2133 has month points (July, August) but no year-only point.
+    await user.click(screen.getByRole("button", { name: "2133" }));
+    expect(onSelect).toHaveBeenLastCalledWith(
+      expect.objectContaining({ key: "2133-07" }),
+    );
+    // 2145 has no visible point, so it stays plain text.
+    expect(screen.getByText("2145")).toBeInTheDocument();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+  });
 });

@@ -119,6 +119,16 @@ Back returns to the date card after a chapter link from it, which moves to
 Chapter mode. Switching to Chapter mode with the mode toggle closes an open date
 card, so plain Chapter mode is unchanged.
 
+Review follow-up: a date link in an info box opens the date card in Date mode and
+adds a Back/Forward step. Each history entry records the view it was shown in, so
+Back restores the originating card together with its mode, viewed chapter and As of,
+even when that card (a chapter card, or a journey not visible at the new As of)
+would not be eligible in Date mode. Forward restores the date card in Date mode.
+Only steps to or from a date card restore the stored view; other Back/Forward
+steps leave reader progress unchanged, as before, so a chapter link that rewinds
+the view still prunes cards the rewound view no longer allows.
+These recorded views are kept in memory only and are not restored after a reload.
+
 Where the proposal differed: §1 recommended each day as its own point (decision
 2 groups days into months); §3 listed events first and other activity as
 optional (decision 3 adds changed entities).

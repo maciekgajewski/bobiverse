@@ -53,7 +53,22 @@ PR, or deploy is authorized by this task.
   - Real phone-viewport Chromium (`390x844`, touch enabled) walkthrough on
     `13c47ae` via As-of -> Story dates -> Inspect -> clicking "Changed at this
     date" links across early, mid, and final date points also resolved every
-    link cleanly. The failure Maciej saw on his phone could not be reproduced.
+    link cleanly. The failure Maciej saw on his phone could not be reproduced
+    as a link that failed to open; his later screenshot showed what it was (below).
+  - **Confirmed root cause (Maciej's phone screenshot):** at Read through 3.76
+    on the April 2205 date card, the Changed section rows Bill, Mario, Bart and
+    Alpha Centauri showed raw inline markup: [[species:others|Others]],
+    [[location:alpha-centauri]], [[character:bill]], [[character:claude]] and
+    [[technology:replicant-matrix|replicant matrix]]. The "broken links" were
+    these raw references: the summaries were rendered as plain text instead of
+    through NarrativeText. The entity links of the rows themselves resolved.
+    The NarrativeText rendering fixes it.
+  - Coverage added in the review round: the audit asserts that no rendered
+    Other events summary shows "[[" at any Read through (and at sampled
+    day-inside-month ceilings), and checks this exact April 2205 case at Read
+    through 3.76, including that each inline ref resolves. Desktop and phone
+    e2e open April 2205 at Read through 3.76, assert no summary shows "[[",
+    and click every inline ref, checking the opened card's heading.
   - Fixed `DatePointCard.tsx` rendering `change.summaries` as raw plain text instead of through `<NarrativeText>`, which left inline `[[entity:id]]` references inside state-change summaries unparsed and unclickable (e.g. `[[technology:von-neumann-probe]]` under July 2133 -> Other events -> Bob).
   - Hardened the phone detail sheet (`DetailSheet.tsx`) to reset `.sheet-body`
     `scrollTop = 0` whenever the selected card changes so tapping a link near
@@ -66,6 +81,50 @@ PR, or deploy is authorized by this task.
   events and changes from chapters up to Read through"` in
   `tests/unit/date-points.test.ts` to `30_000` ms (matching its neighbour test)
   without reducing corpus coverage.
+
+## Review fixes (independent review of e680826)
+
+- **Date links that switch mode keep Back.** Each inspector history entry now
+  records the view it was shown in (mode, viewed chapter, As of). When a date
+  link opens a date card, earlier entries stay in history if they can be
+  restored in their own view, even if the new Date-mode view would not allow
+  them: a chapter card (only eligible in Chapter mode) and a journey that is
+  not visible at the new As of. Back and Forward, including the browser
+  buttons, restore the card together with the view it was shown in. This
+  applies to every date-link origin: chapter cards, entity and event cards,
+  journey cards, and the Chronicle. Side effect: Back from a chapter card that
+  was opened through a chapter link on a date card now also returns to Date
+  mode, which makes both directions consistent. The recorded views live in
+  memory only; after a reload the stack is restored as before, without views.
+  Only steps to or from a date card restore the stored view. Other Back/Forward
+  steps leave reader progress unchanged, and pushes other than a date card still
+  prune entries the new view no longer allows, so existing chapter-link pruning
+  (for example a journey card whose own chapter link rewinds the view) is unchanged.
+- **Current state "as of" line.** In Date mode the date under Current state is
+  a date link (day dates open their month point). In Chapter mode the line
+  names the chapter and stays plain text.
+- **Year-only dates.** A year-only date that is not itself a point but whose
+  year has visible month points (for example birth years 2133 and 2145) links
+  to the earliest date point in that year visible at the current Read through.
+  It stays plain only when that year has no visible point. Chapter card dates
+  use the same rule.
+- **Firefox date-point click bug (`DatePointTrack.tsx`).** While verifying the
+  April 2205 desktop e2e test in Firefox, clicking a date point button after
+  `settle()` had nudged the track off a snap point (setting
+  `scrollSnapType = "none"` ) was silently dropped. Root cause: `resumeSnap` was
+  attached to `pointerdown` (and `touchstart`) on the viewport, so pressing a
+  button re-enabled `scroll-snap-type: x mandatory` between `pointerdown` and
+  `pointerup`; Firefox immediately snapped the track sideways, landing
+  `pointerup` on a neighbouring button and firing `click` on the `<ol>` instead
+  of the button. Fix: only resume snapping on `pointerdown` when
+  `event.target === box` (scrollbar drag), and use `touchmove` instead of
+  `touchstart` for touch scrolling. Added a component regression test in
+  `tests/component/DatePointTrack.test.tsx` and verified with Firefox
+  `--repeat-each=5` on `tests/e2e/date-points.spec.ts`.
+- **Audit gaps.** The corpus audit also checks inline [[entity:id]] references
+  inside Other events summaries and requires every reference that renders as a
+  link to resolve. The desktop and phone e2e link checks compare the opened
+  card's heading with the clicked link's text.
 
 ## Binding references
 
@@ -100,6 +159,22 @@ PR, or deploy is authorized by this task.
    of the opened entity card and Back returns to the date card.
 7. Inside an entity card in the phone sheet, tap a date link. Confirm the date
    card opens in the sheet and Back returns to the entity card.
+
+### Review fixes
+8. In **Chapter mode**, open the Book 1 Chapter 1 card and click **2016**. The
+   2016 date card opens in Date mode and **Back** is enabled. Click Back: the
+   chapter card returns and the view is back in Chapter mode. Forward returns
+   to 2016 in Date mode.
+9. In Chapter mode, open a journey card (Bob, Travel history, Journey) and
+   click one of its dates. Back returns to the journey card in Chapter mode.
+10. In Date mode, open an entity card and look under **Current state**: the
+    "as of <date>" date is a link that opens its date card. In Chapter mode it
+    reads "as of Chapter X" and is plain text.
+11. Find a character whose birth date is a year such as **2145** while that
+    year has month points. The birth year is a link to the earliest point in
+    that year.
+12. Open a journey card, follow one of its chapter links that rewinds the view,
+    then Back: the earlier card returns and the rewound view stays as it was.
 
 ## Review readiness
 
