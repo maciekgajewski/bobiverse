@@ -48,7 +48,20 @@
     {
       "character_id": "character:linus",
       "role": "lead",
-      "location_id": "location:epsilon-indi"
+      "location_id": "location:epsilon-indi",
+      "journey_timing": {
+        "departure_date": "2150-09",
+        "departure_precision": "month",
+        "duration": {
+          "value": 14.5,
+          "unit": "years"
+        },
+        "duration_precision": "approximate",
+        "duration_frame": "calendar",
+        "source_chapter": "1.40",
+        "note": "Stated trip length is 14.5 calendar years; aboard, dilation left a bit more than three years.",
+        "timing_method": "explicit"
+      }
     },
     {
       "character_id": "character:henry-roberts",

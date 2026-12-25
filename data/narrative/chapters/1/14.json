@@ -8,7 +8,20 @@
     {
       "character_id": "character:bob-replicant",
       "role": "lead",
-      "location_id": "location:epsilon-eridani"
+      "location_id": "location:epsilon-eridani",
+      "journey_timing": {
+        "departure_date": "2133-08-17",
+        "departure_precision": "day",
+        "duration": {
+          "value": 11.5,
+          "unit": "years"
+        },
+        "duration_precision": "approximate",
+        "duration_frame": "calendar",
+        "source_chapter": "1.13",
+        "note": "Predicted duration is slightly short of 11.5 calendar years, versus about three years aboard.",
+        "timing_method": "explicit"
+      }
     }
   ],
   "mentions": [

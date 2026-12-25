@@ -33,7 +33,8 @@
       "id": "event:gl19-4-die-off",
       "name": "Die-off on GL19-4",
       "location_id": "location:gl19-4",
-      "description": "A planet-wide extinction in which a radiation surge comparable to a gamma-ray burst killed all life on [[location:gl19-4]] at once, gut flora included, leaving standing dead forests but almost no animal carcasses. [[character:mario]] dates it fifty to a hundred years before his 2169 visit and suspects that aliens killed the planet's life, mined the system and collected the carcasses, making it a first contact the other Bobs must hear about."
+      "description": "A planet-wide extinction in which a radiation surge comparable to a gamma-ray burst killed all life on [[location:gl19-4]] at once, gut flora included, leaving standing dead forests but almost no animal carcasses. [[character:mario]] dates it fifty to a hundred years before his 2169 visit and suspects that aliens killed the planet's life, mined the system and collected the carcasses, making it a first contact the other Bobs must hear about.",
+      "animation_kind": "destruction"
     }
   ],
   "updates": [
@@ -66,7 +67,14 @@
   "appearances": [
     {
       "character_id": "character:mario",
-      "role": "lead"
+      "role": "lead",
+      "journey_timing": {
+        "departure_date": "2145-09",
+        "departure_precision": "month",
+        "source_chapter": "1.18",
+        "note": "The dated scene of leaving Epsilon Eridani is the departure for Beta Hydri.",
+        "timing_method": "explicit"
+      }
     }
   ],
   "mentions": [

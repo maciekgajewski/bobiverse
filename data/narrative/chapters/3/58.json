@@ -30,12 +30,38 @@
     {
       "character_id": "character:herschel",
       "role": "lead",
-      "location_id": "location:sol"
+      "location_id": "location:sol",
+      "journey_timing": {
+        "departure_date": "2227-10",
+        "departure_precision": "month",
+        "duration": {
+          "value": 3.6,
+          "unit": "years"
+        },
+        "duration_precision": "exact",
+        "duration_frame": "ship",
+        "source_chapter": "3.33",
+        "note": "Planned subjective trip time is 3.6 years, so the duration is ship time.",
+        "timing_method": "explicit"
+      }
     },
     {
       "character_id": "character:neil",
       "role": "other",
-      "location_id": "location:sol"
+      "location_id": "location:sol",
+      "journey_timing": {
+        "departure_date": "2227-10",
+        "departure_precision": "month",
+        "duration": {
+          "value": 3.6,
+          "unit": "years"
+        },
+        "duration_precision": "exact",
+        "duration_frame": "ship",
+        "source_chapter": "3.33",
+        "note": "Planned subjective trip time is 3.6 years, so the duration is ship time.",
+        "timing_method": "explicit"
+      }
     },
     {
       "character_id": "character:riker",

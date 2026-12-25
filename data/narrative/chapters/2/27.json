@@ -45,6 +45,13 @@
       "location_id": "location:kappa-ceti",
       "route": {
         "transit_location_id": "location:luke-transit-to-kappa-ceti"
+      },
+      "journey_timing": {
+        "departure_date": "2165-10",
+        "departure_precision": "month",
+        "source_chapter": "1.39",
+        "note": "The dated scene of leaving Delta Eridani is the departure for Kappa Ceti.",
+        "timing_method": "explicit"
       }
     },
     {

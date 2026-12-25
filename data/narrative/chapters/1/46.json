@@ -66,7 +66,14 @@
     {
       "character_id": "character:milo",
       "role": "lead",
-      "location_id": "location:82-eridani"
+      "location_id": "location:82-eridani",
+      "journey_timing": {
+        "departure_date": "2153-02",
+        "departure_precision": "month",
+        "source_chapter": "1.23",
+        "note": "The dated scene of leaving Omicron2 Eridani is the departure for 82 Eridani.",
+        "timing_method": "explicit"
+      }
     }
   ],
   "mentions": [

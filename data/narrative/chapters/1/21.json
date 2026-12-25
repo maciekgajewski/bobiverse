@@ -30,12 +30,26 @@
     {
       "character_id": "character:riker",
       "role": "lead",
-      "location_id": "location:sol"
+      "location_id": "location:sol",
+      "journey_timing": {
+        "departure_date": "2145-12",
+        "departure_precision": "month",
+        "source_chapter": "1.20",
+        "note": "The dated scene of leaving Epsilon Eridani is the departure for Sol.",
+        "timing_method": "explicit"
+      }
     },
     {
       "character_id": "character:homer",
       "role": "other",
-      "location_id": "location:sol"
+      "location_id": "location:sol",
+      "journey_timing": {
+        "departure_date": "2145-12",
+        "departure_precision": "month",
+        "source_chapter": "1.20",
+        "note": "The dated scene of leaving Epsilon Eridani is the departure for Sol.",
+        "timing_method": "explicit"
+      }
     }
   ],
   "mentions": [

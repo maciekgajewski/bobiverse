@@ -15,7 +15,8 @@
         "character:bob-replicant",
         "character:marvin",
         "character:arnold"
-      ]
+      ],
+      "animation_kind": "battle"
     }
   ],
   "updates": [

@@ -59,7 +59,8 @@
         "character:owen",
         "character:katsu-ito",
         "character:christie-campbell"
-      ]
+      ],
+      "animation_kind": "arrival"
     }
   ],
   "updates": [

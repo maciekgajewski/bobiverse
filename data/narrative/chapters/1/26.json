@@ -20,7 +20,8 @@
       "id": "event:solar-system-war",
       "name": "Solar-system war",
       "location_id": "location:sol",
-      "description": "A system-wide war that grew from strategic conflict in space into nuclear attacks and attacks on civilian targets. The attempted destruction of [[vessel:heaven-1]] became its tipping point. Retaliation led to abandoned stations and colonies, recalled personnel, destroyed transports, and a Brazilian campaign against civilians that killed billions."
+      "description": "A system-wide war that grew from strategic conflict in space into nuclear attacks and attacks on civilian targets. The attempted destruction of [[vessel:heaven-1]] became its tipping point. Retaliation led to abandoned stations and colonies, recalled personnel, destroyed transports, and a Brazilian campaign against civilians that killed billions.",
+      "animation_kind": "battle"
     }
   ],
   "updates": [

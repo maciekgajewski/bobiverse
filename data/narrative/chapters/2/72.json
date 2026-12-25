@@ -28,7 +28,8 @@
         "character:bill",
         "character:andrew",
         "character:jacques"
-      ]
+      ],
+      "animation_kind": "battle"
     },
     {
       "id": "technology:h-bomb",
