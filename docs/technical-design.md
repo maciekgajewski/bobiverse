@@ -810,7 +810,7 @@ animates the known story on the map in chronological order. Date points stay the
 chronological chain; a parallel ordered chain of **animation points** drives
 playback. A point is a departure, arrival, battle, destruction, the finale star
 destruction, or a lane opening (a corridor's first known leg). One chain, derived at runtime from the Read-through corpus
-with no As of cut and memoized per Read through, covers only that Read through:
+with no As of cut and memoized per Read through, covers only that Read through. It is built at idle on desktop and only on first demand (Play or a date-card Play action) on coarse-pointer or phone devices:
 nothing past it is animated, counted or hinted at, and a departure is kept only
 if its arrival is known. Missing departure times come from explicit timing, a
 per-generation cruise-speed constant, bracketing dates, or a fallback, in that

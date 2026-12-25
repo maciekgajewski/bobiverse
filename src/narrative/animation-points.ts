@@ -159,6 +159,11 @@ function pointOrderKey(key: string): string {
   return key.length === 4 ? `${key}-00` : key;
 }
 
+function dayToDay(day: number): string {
+  const date = new Date(Math.round(day) * 86400000);
+  return dayToMonth(day) + "-" + String(date.getUTCDate()).padStart(2, "0");
+}
+
 function dayToMonth(day: number): string {
   const date = new Date(Math.round(day) * 86400000);
   return `${String(date.getUTCFullYear()).padStart(4, "0")}-${String(
@@ -237,6 +242,37 @@ function legsOf(
     }
   }
   return entries;
+}
+
+/**
+ * Cheap domain check for explicit journey timing at the current Read through.
+ * The timing applies only while the leg's start is consistent with it: the
+ * previous sighting at the origin is not after the departure date, and the
+ * leg's origin is where the character was last sighted before that departure.
+ * A later chapter that re-originates the leg fails this check.
+ */
+function explicitTimingConsistent(
+  stops: readonly CharacterTravelStop[],
+  leg: CharacterTravelLeg,
+  departureDate: string,
+  authoredDeparture: boolean,
+): boolean {
+  const previous = previousSighting(stops, leg);
+  // Only an authored departure is checked against the previous sighting: a
+  // speed-derived departure may fall before it (ADR-0045, bracketing dates).
+  if (
+    authoredDeparture &&
+    previous &&
+    compareStoryDates(previous.effective_date, departureDate) > 0
+  )
+    return false;
+  const arrivalIndex = stops.indexOf(leg.arrival);
+  for (let index = arrivalIndex - 1; index >= 0; index -= 1) {
+    const stop = stops[index]!;
+    if (compareStoryDates(stop.effective_date, departureDate) < 0)
+      return stop.astronomy_system_id === leg.from_astronomy_system_id;
+  }
+  return true;
 }
 
 function previousSighting(
@@ -601,7 +637,7 @@ export function buildAnimationChain(
   for (const entry of legs) {
     const { leg, journey } = entry;
     const arrivalChapter = leg.arrival.source_chapter;
-    const timing = timings.get(journey);
+    let timing = timings.get(journey);
     const speed = chooseSpeed(timing, generationSpeeds);
     let arrivalDate = leg.arrival.effective_date;
     let arrivalExplicit = false;
@@ -623,7 +659,12 @@ export function buildAnimationChain(
         !Number.isInteger(timing.duration.value)
           ? anchor + days
           : addDuration(anchor, timing.duration.value, timing.duration.unit);
-      arrivalDate = dayToMonth(end);
+      arrivalDate =
+        precisionOf(timing.departure_date) === "day" &&
+        timing.duration.unit === "days" &&
+        timing.duration_frame !== "ship"
+          ? dayToDay(end)
+          : dayToMonth(end);
       arrivalExplicit = true;
       arrivalTimingChapter = timing.source_chapter;
     }
@@ -712,6 +753,62 @@ export function buildAnimationChain(
     } else {
       method = "fallback";
       departureDate = null;
+    }
+    if (
+      timing &&
+      departureDate !== null &&
+      !explicitTimingConsistent(
+        entry.stops,
+        leg,
+        departureDate,
+        method === "explicit",
+      )
+    ) {
+      warnings.push(
+        "Journey " +
+          journey +
+          ": the leg start at this Read through is inconsistent with its explicit journey_timing; using derived timing.",
+      );
+      timing = undefined;
+      if (arrivalExplicit) {
+        arrivalDate = leg.arrival.effective_date;
+        arrivalExplicit = false;
+        arrivalTimingChapter = arrivalChapter;
+        arrivalPoint.story_date = arrivalDate;
+        arrivalPoint.date_point = containingOrPrevious(arrivalDate);
+        arrivalPoint.timing = {
+          precision: precisionOf(arrivalDate),
+          source: "authored",
+          chapter: arrivalChapter,
+        };
+        arrivalByJourney.set(journey, {
+          date: arrivalDate,
+          explicit: false,
+          chapter: arrivalChapter,
+        });
+      }
+      const derivedSpeed = chooseSpeed(undefined, generationSpeeds);
+      if (derivedSpeed.speed !== null && distance !== null) {
+        method = "derived-from-speed";
+        const years = distance / derivedSpeed.speed;
+        const anchor = narrativeDateRange(arrivalDate).start;
+        departureDate = dayToMonth(anchor - years * DAYS_PER_YEAR);
+        departurePrecision = "month";
+        timingChapter = arrivalChapter;
+      } else if (previous) {
+        method = "derived-from-bracketing-dates";
+        departureDate = previous.effective_date;
+        departurePrecision = precisionOf(departureDate);
+        timingChapter = arrivalChapter;
+      } else if (launchOrigin) {
+        method = "fallback";
+        departureDate = arrivalDate;
+        departurePrecision = precisionOf(arrivalDate);
+        timingChapter = arrivalChapter;
+      } else {
+        method = "fallback";
+        departureDate = null;
+      }
     }
     departures[method] += 1;
 
@@ -968,10 +1065,26 @@ export class AnimationChainStore {
 }
 
 /**
+ * True on coarse-pointer or phone devices, using the same
+ * `(pointer: coarse)` check as the map. Injectable for tests.
+ */
+export function isCoarsePointerDevice(
+  media: {
+    matchMedia?: (query: string) => { matches: boolean };
+  } = globalThis as never,
+): boolean {
+  if (typeof media.matchMedia !== "function") return false;
+  return media.matchMedia("(pointer: coarse)").matches;
+}
+
+/**
  * Starts `build` in `requestIdleCallback` when available, otherwise on a
  * timeout, so the first map paint is not blocked. Returns a cancel function.
  * A synchronous demand (Play or a date card) should call the store directly
  * and cancel this schedule.
+ *
+ * On coarse-pointer or phone devices the idle build is skipped. The chain is
+ * then built only on first demand, behind the store's `preparing` state.
  */
 export function scheduleAnimationChainBuild(
   build: () => void,
@@ -981,7 +1094,10 @@ export function scheduleAnimationChainBuild(
     setTimeout?: (callback: () => void, ms: number) => number;
     clearTimeout?: (handle: number) => void;
   } = globalThis as never,
+  device: { coarsePointer?: boolean } = {},
 ): () => void {
+  const coarse = device.coarsePointer ?? isCoarsePointerDevice();
+  if (coarse) return () => undefined;
   let done = false;
   const run = () => {
     if (done) return;

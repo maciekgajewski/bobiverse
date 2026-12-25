@@ -6,9 +6,10 @@ Last updated: 2026-12-25
 
 ## Objective and user-visible outcome
 
-Build the ADR-0045 animation-point generator. It derives the ordered chain of
-departures, arrivals, lane openings and tagged events and writes the committed
-`src/data/animation-points.json`. No visible change in the app.
+Build the ADR-0045 animation-point chain. It derives the ordered chain of
+departures, arrivals, lane openings and tagged events at runtime from the
+Read-through corpus, with no As of cut, memoized per Read through. No visible
+change in the app.
 
 ## Authorization
 
@@ -26,11 +27,10 @@ No landing or deploy is authorized by this task.
 
 ## Scope
 
-- Generator that reuses the TypeScript leg derivation and writes
-  `src/data/animation-points.json`.
-- Schema `data/schema/animation-points.schema.json`.
-- `npm run animation:generate` and a stale-file check in
-  `scripts/validate_data.py`.
+- Runtime chain builder that reuses the TypeScript world and travel-history
+  derivation, scoped to Read through with soft ceiling 9999.
+- Memoization per Read through, and idle or first-demand scheduling.
+- No committed chain file, schema, generator scripts or stale-file check.
 - Speed-constants table with the 0.75 c placeholder marked.
 - Tests for determinism, ordering, timing methods, pairing, date points and
   ceiling fields.
@@ -43,23 +43,24 @@ No landing or deploy is authorized by this task.
 
 ## Acceptance criteria
 
-1. The committed file is deterministic and ordered as the ADR specifies.
+1. The runtime chain is deterministic and ordered as the ADR specifies.
 2. Every departure is paired with its arrival and precedes it; fallback legs
    without a departure have an arrival only.
 3. Every `date_point` is a derived date point.
 4. Departure timing records explicit, derived-from-speed,
    derived-from-bracketing-dates or fallback.
-5. Explicit `journey_timing` is used only when the leg is the same in the
-   full corpus as at the arrival chapter; otherwise it is dropped and a warning
-   is logged.
-6. `npm run validate` fails when the committed file is stale.
+5. Explicit `journey_timing` is used only when the leg's start at Read through
+   is consistent with it; otherwise it is dropped and a warning is logged.
+6. `npm run validate` runs the unit tests, including the sampled prefix-stability
+   check, and then the full 281-chapter prefix-stability check.
 7. `python3 scripts/tasks.py check` and `git diff --check` pass.
 
 ## Validation
 
 - `npm run validate`
-- `npm run animation:generate`
+- `npm run test:animation-prefix-full`
 - `python3 scripts/tasks.py check`
+- `git diff --check`
 - `git diff --check`
 
 ## Decisions
@@ -128,7 +129,11 @@ not prefix-stable. The manager chose option 1.
   `story_date` at its precision. The date-point link is used only for As of.
 - **Task 4.** The transport's "preparing" state UI belongs to task 4. This task
   only exposes the `preparing` / `ready` state.
-- **Task 9.** If the phone-profile perf check shows jank from the idle build,
+  Task 4 also wires the schedule: on coarse-pointer or phone devices the idle
+  build is skipped, and Play or a date-card Play action calls `demand()`. The
+  date card can show its Play buttons without the chain.
+- **Task 9.** Phones no longer run the idle build (delta review of `66e9ea6`).
+  If the phone-profile perf check shows jank from the build on first demand,
   the build moves to a Worker then, not now.
 
 ## Budget
@@ -148,3 +153,48 @@ minimum of 7 runs after one warm-up, real corpus:
 
 The build runs once per Read-through change, at idle or on first demand, never
 during playback or an As of change.
+
+## Delta review of `66e9ea6`
+
+- **Idle build.** Desktop keeps the idle build. On coarse-pointer or phone
+  devices, `scheduleAnimationChainBuild` skips it. The device check is
+  `isCoarsePointerDevice`, which uses `(pointer: coarse)`, the same check as
+  `isCoarsePointer` in `MapScene.tsx`, and can be injected in tests. On those
+  devices the chain is built only on first demand (Play or a date-card Play
+  action), behind the store's `preparing` state. No Worker and no chunking.
+  The UI wiring stays in task 4.
+- **Schema.** Deleted the unused `data/schema/animation-points.schema.json`.
+  The historical "Proposed file" paragraph and task table in ADR-0045 still
+  name it as the original proposal.
+- **Prefix stability.** Fast `npm test` checks a fixed sample: the first and
+  last chapter of each book, plus 1.19, 2.13, 2.16, 2.20, 2.30 and 2.31. The
+  full 281-chapter check lives in `tests/prefix/`, outside the vitest include,
+  and runs through `npm run test:animation-prefix-full`
+  (`vitest.prefix.config.ts`), which `npm run validate` calls after
+  `npm run test`. The full file also asserts that
+  `validate` still calls it, so removing that step fails the gate. Note:
+  `scripts/land_and_verify.py` and CI run `npm test`, not `npm run validate`,
+  so they run the sample unless `npm run test:animation-prefix-full` is added
+  there.
+- Master is not merged yet; BE-36 is still landing.
+
+## Delta review follow-up
+
+- **P2-1.** A reclassified leg kept its explicit timing, because the prefix
+  comparison went away with the generated file. `explicitTimingConsistent` is a
+  cheap check on the stops already derived for this Read through. The leg's
+  origin must be where the character was last sighted before the departure. An
+  authored departure must also not fall before the previous sighting at the
+  origin. A speed-derived departure may fall before that sighting, as ADR-0045
+  allows, so that part of the check applies only to authored departures.
+  Otherwise the explicit timing is dropped, the arrival returns to its authored
+  date, the departure is derived, and a warning is logged. No histories are
+  re-derived. On the real corpus at Read through 4.67 the check drops nothing.
+- **P2-2.** A day-precise departure plus a duration in calendar days now gives a
+  day-precise arrival. The explicit departure day is kept, and the departure
+  stays before its arrival.
+- **P3.** Scope, acceptance criteria 1, 5 and 6, and the validation section now
+  describe the runtime chain.
+- **Test timeouts.** `App.test.tsx` timeouts at 5000 ms are getting frequent
+  under load (22, then 4 failures in the reviewer's loaded runs). This branch
+  does not cause them. Task 9 will look at it if it keeps happening.

@@ -5,6 +5,7 @@ import {
   formatAnimationPointCoverage,
   AnimationChainStore,
   buildAnimationChain,
+  isCoarsePointerDevice,
   scheduleAnimationChainBuild,
   serializeAnimationPoints,
   type PositionPc,
@@ -21,8 +22,6 @@ import {
   type Record_,
 } from "../fixtures/bob-exploration";
 import { narrativeCorpus } from "../../src/narrative/runtime";
-import { nearbySystems } from "../../src/domain/data";
-import type { NarrativeCorpus } from "../../src/narrative/model";
 
 const positions = new Map<string, PositionPc>([
   ["sol", { x: 0, y: 0, z: 0 }],
@@ -56,6 +55,8 @@ const arrivalOf = (
     (entry) => entry.character_id === character,
   )!;
 };
+
+import { expectPrefixStable } from "./animation-points-prefix";
 
 describe("animation-point generator", () => {
   it("is deterministic and byte-identical across runs", () => {
@@ -333,40 +334,29 @@ describe("animation-point generator", () => {
   });
 
   it(
-    "is prefix-stable for every chapter on the real corpus",
-    { timeout: 600_000 },
+    "is prefix-stable on a fixed sample of real chapters",
+    { timeout: 120_000 },
     () => {
       const corpus = narrativeCorpus!;
-      const realPositions = new Map<string, PositionPc>(
-        (nearbySystems?.systems ?? []).map((system) => [
-          system.id,
-          {
-            x: system.position_pc.xg,
-            y: system.position_pc.yg,
-            z: system.position_pc.zg,
-          },
-        ]),
-      );
       const chapters = corpus.chapters
         .map((chapter) => String(chapter.chapter))
         .sort(compareNarrativeChapters);
-      expect(chapters.length).toBeGreaterThan(0);
+      const books = new Map<string, string[]>();
       for (const chapter of chapters) {
-        const prefix: NarrativeCorpus = {
-          ...corpus,
-          chapters: corpus.chapters.filter(
-            (item) =>
-              compareNarrativeChapters(String(item.chapter), chapter) <= 0,
-          ),
-        };
-        const fromFull = buildAnimationChain(corpus, chapter, {
-          positions: realPositions,
-        });
-        const fromPrefix = buildAnimationChain(prefix, chapter, {
-          positions: realPositions,
-        });
-        expect(fromFull.document, chapter).toEqual(fromPrefix.document);
+        const book = chapter.split(".")[0]!;
+        books.set(book, [...(books.get(book) ?? []), chapter]);
       }
+      const sample = new Set<string>();
+      for (const list of books.values()) {
+        sample.add(list[0]!);
+        sample.add(list.at(-1)!);
+      }
+      for (const chapter of ["1.19", "2.13", "2.16", "2.20", "2.30", "2.31"])
+        sample.add(chapter);
+      for (const chapter of sample) expect(chapters).toContain(chapter);
+      expect(sample.size).toBeGreaterThanOrEqual(8);
+      for (const chapter of [...sample].sort(compareNarrativeChapters))
+        expectPrefixStable(corpus, chapter);
     },
   );
 
@@ -456,28 +446,157 @@ describe("animation-point generator", () => {
   it("schedules the build on idle and falls back to a timer", () => {
     const calls: string[] = [];
     let idle: (() => void) | undefined;
-    const cancel = scheduleAnimationChainBuild(() => calls.push("idle"), {
-      requestIdleCallback: (callback) => {
-        idle = callback;
-        return 1;
+    const cancel = scheduleAnimationChainBuild(
+      () => calls.push("idle"),
+      {
+        requestIdleCallback: (callback) => {
+          idle = callback;
+          return 1;
+        },
+        cancelIdleCallback: () => undefined,
       },
-      cancelIdleCallback: () => undefined,
-    });
+      { coarsePointer: false },
+    );
     expect(calls).toEqual([]);
     idle?.();
     expect(calls).toEqual(["idle"]);
     cancel();
 
     let timer: (() => void) | undefined;
-    scheduleAnimationChainBuild(() => calls.push("timer"), {
-      setTimeout: (callback) => {
-        timer = callback;
-        return 2;
+    scheduleAnimationChainBuild(
+      () => calls.push("timer"),
+      {
+        setTimeout: (callback) => {
+          timer = callback;
+          return 2;
+        },
+        clearTimeout: () => undefined,
       },
-      clearTimeout: () => undefined,
-    });
+      { coarsePointer: false },
+    );
     expect(calls).toEqual(["idle"]);
     timer?.();
     expect(calls).toEqual(["idle", "timer"]);
+  });
+
+  it("keeps the idle build on fine-pointer desktop devices", () => {
+    const fine = isCoarsePointerDevice({
+      matchMedia: (query) => ({ matches: query !== "(pointer: coarse)" }),
+    });
+    expect(fine).toBe(false);
+    const calls: string[] = [];
+    let idle: (() => void) | undefined;
+    scheduleAnimationChainBuild(
+      () => calls.push("built"),
+      {
+        requestIdleCallback: (callback) => {
+          idle = callback;
+          return 1;
+        },
+      },
+      { coarsePointer: fine },
+    );
+    idle?.();
+    expect(calls).toEqual(["built"]);
+  });
+
+  it("skips the idle build on coarse-pointer or phone devices until first demand", () => {
+    const coarse = isCoarsePointerDevice({
+      matchMedia: (query) => ({ matches: query === "(pointer: coarse)" }),
+    });
+    expect(coarse).toBe(true);
+    let scheduled = 0;
+    const calls: string[] = [];
+    const cancel = scheduleAnimationChainBuild(
+      () => calls.push("built"),
+      {
+        requestIdleCallback: (callback) => {
+          scheduled += 1;
+          callback();
+          return 1;
+        },
+        setTimeout: (callback) => {
+          scheduled += 1;
+          callback();
+          return 2;
+        },
+      },
+      { coarsePointer: coarse },
+    );
+    cancel();
+    expect(scheduled).toBe(0);
+    expect(calls).toEqual([]);
+
+    const store = new AnimationChainStore(corpusWithBobs(), { positions });
+    expect(store.status("1.7")).toBe("preparing");
+    store.demand("1.7");
+    expect(store.status("1.7")).toBe("ready");
+    expect(store.buildCount).toBe(1);
+  });
+
+  it("drops explicit timing at a later Read through that re-originates the leg", () => {
+    const corpus = corpusWithBobs();
+    arrivalOf(corpus, "1.3", BOB_A).journey_timing = {
+      departure_date: "2201-06",
+      departure_precision: "month",
+      source_chapter: "1.3",
+      timing_method: "explicit",
+    };
+    corpus.chapters.push({
+      chapter: "1.8",
+      title: "Fixture later reveal",
+      summary: "A fictional later chapter reveals an earlier stop.",
+      date: "2201-06",
+      location_id: "location:delta",
+      appearances: [{ character_id: BOB_A, role: "lead" }],
+    });
+    const before = buildAnimationChain(corpus, "1.7", { positions });
+    const kept = before.document.points.find(
+      (point) => point.id === "departure:character:fixture-bob-a@1.3#0",
+    );
+    expect(kept?.timing.source).toBe("explicit");
+    expect(kept?.story_date).toBe("2201-06");
+
+    const after = buildAnimationChain(corpus, "1.8", { positions });
+    const dropped = after.document.points.find(
+      (point) => point.id === "departure:character:fixture-bob-a@1.3#0",
+    );
+    expect(dropped?.timing.source).toBe("derived-from-speed");
+    expect(dropped?.story_date).not.toBe("2201-06");
+    expect(dropped?.locations[0]).toBe("location:delta");
+    expect(
+      after.warnings.some(
+        (warning) =>
+          warning.includes("character:fixture-bob-a@1.3#0") &&
+          warning.includes("inconsistent"),
+      ),
+    ).toBe(true);
+  });
+
+  it("keeps day precision for a day departure plus a duration in days", () => {
+    const corpus = corpusWithBobs();
+    arrivalOf(corpus, "1.3", BOB_A).journey_timing = {
+      departure_date: "2201-06-10",
+      departure_precision: "day",
+      duration: { value: 5, unit: "days" },
+      duration_precision: "exact",
+      duration_frame: "calendar",
+      source_chapter: "1.3",
+      timing_method: "explicit",
+    };
+    const { document } = buildAnimationChain(corpus, "1.7", { positions });
+    const departure = document.points.find(
+      (point) => point.id === "departure:character:fixture-bob-a@1.3#0",
+    )!;
+    const arrival = document.points.find(
+      (point) => point.id === "arrival:character:fixture-bob-a@1.3#0",
+    )!;
+    expect(departure.story_date).toBe("2201-06-10");
+    expect(departure.timing.precision).toBe("day");
+    expect(arrival.story_date).toBe("2201-06-15");
+    expect(arrival.timing.precision).toBe("day");
+    expect(document.points.indexOf(departure)).toBeLessThan(
+      document.points.indexOf(arrival),
+    );
   });
 });

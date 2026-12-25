@@ -382,7 +382,7 @@ counts per method.
   proves awkward, port the leg derivation with a parity test against the
   TypeScript output.
 
-- **Runtime derivation (settled by the manager):** the chain is derived at runtime from the Read-through corpus with no As of cut, memoized per Read through, and built at idle or on first use. Behaviour is unchanged. The committed `src/data/animation-points.json`, its freshness check, the Python wrapper and `npm run animation:generate` are dropped.
+- **Runtime derivation (settled by the manager):** the chain is derived at runtime from the Read-through corpus with no As of cut, memoized per Read through, and built at idle or on first use. Behaviour is unchanged. On desktop (fine pointer) the build runs at idle after the first map paint. On coarse-pointer or phone devices, detected with `(pointer: coarse)` as the map does, the idle build is skipped and the chain is built only on first demand (Play or a date-card Play action), behind the `preparing` state. The date card can show its Play buttons without the chain. There is no Worker and no chunking. The unused `data/schema/animation-points.schema.json` is deleted. The committed `src/data/animation-points.json`, its freshness check, the Python wrapper and `npm run animation:generate` are dropped.
 
 **Schema sketch:**
 
