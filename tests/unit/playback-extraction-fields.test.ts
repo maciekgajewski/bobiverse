@@ -278,6 +278,32 @@ describe("review fixes for playback extraction fields", () => {
     ).not.toThrow();
   });
 
+  it("accepts the typographic apostrophe in notes", () => {
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({
+          ...valid,
+          note: "The crew\u2019s estimate, in \u201995.",
+        }),
+      ),
+    ).not.toThrow();
+  });
+
+  it("rejects a duration over 10000 years", () => {
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({
+          cruise_speed_c: 0.5,
+          duration: { value: 1000000, unit: "years" },
+          duration_precision: "exact",
+          duration_frame: "calendar",
+          source_chapter: "1.3",
+          timing_method: "explicit",
+        }),
+      ),
+    ).toThrow(/duration must not exceed 10000 years/);
+  });
+
   it("accepts ASCII apostrophes and rejects typographic quotes in notes", () => {
     expect(() =>
       validateNarrativeCorpus(

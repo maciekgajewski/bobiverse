@@ -3358,7 +3358,7 @@ export const playbackAnimationKinds = [
 
 // Double quotes, guillemets and typographic single quotes. ASCII apostrophes
 // are left to the contract rule, so possessives and abbreviations pass.
-const quoteCharacters = /["“”„«»‘’‚]/;
+const quoteCharacters = /["“”„«»‘‚]/;
 
 const DAYS_PER_UNIT: Record<string, number> = {
   days: 1,
@@ -3489,6 +3489,19 @@ function assertJourneyTiming(
   } else {
     for (const key of ["duration_precision", "duration_frame"])
       if (record[key] === undefined) fail(`/${key}`, `duration needs ${key}.`);
+    if (isPlainRecord(record.duration)) {
+      const { value, unit } = record.duration;
+      const years =
+        typeof value === "number"
+          ? unit === "years"
+            ? value
+            : unit === "months"
+              ? value / 12
+              : value / 365.2425
+          : 0;
+      if (years > 10000)
+        fail("/duration", "duration must not exceed 10000 years.");
+    }
   }
   const arrival =
     typeof record.arrival_date === "string"

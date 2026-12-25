@@ -488,7 +488,7 @@ appearance (ADR-0038), so the timing goes only on that arrival appearance, never
 on a first appearance or a stop that is not a leg arrival. Arrival-leg status
 is judged from the chapters up to and including the arrival's own chapter. If
 later chapters reclassify the leg, the generator drops the explicit timing for
-that leg and derives it instead. Store only
+that leg, falls back to derived timing, and logs a warning. Store only
 timing the text states explicitly (`timing_method: "explicit"`); departure
 times that the text does not give are derived at build time. Read the arrival
 chapter, the chapter of the previous sighting at the origin, and chapters

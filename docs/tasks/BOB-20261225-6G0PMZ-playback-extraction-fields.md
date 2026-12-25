@@ -1,6 +1,6 @@
 # BOB-20261225-6G0PMZ: playback extraction fields (ADR-0045 task 1)
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-25
 
@@ -79,3 +79,13 @@ landing or deploy is authorized by this task.
   in the full corpus as at the arrival's own chapter. If later data reclassifies
   the leg, it drops the explicit timing for that leg, falls back to derived
   timing, and logs a warning.
+
+## Log
+
+- Delta review #2 of `bf93f83` was clean. Three small P3 fixes followed: allow
+  the typographic apostrophe ’ in notes, reject durations over 10000 years, and
+  add the task-2 warning line to the extraction contract.
+- Deliberately skipped: extra month-end slack (at most 3 days) in the duration
+  check, and replacing the "9999" soft-ceiling sentinel used by the prefix leg
+  check.
+- Marked Done for landing, following the earlier date-card links precedent.
