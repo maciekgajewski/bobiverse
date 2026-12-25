@@ -28,7 +28,8 @@
       "id": "event:zeta-tucanae-genocide",
       "name": "Genocide at Zeta Tucanae",
       "location_id": "location:zeta-tucanae",
-      "description": "A worldwide slaughter on the habitable-zone planet of [[location:zeta-tucanae]], in which [[species:others|the Others]] took apart cities and infrastructure, killed [[species:zeta-tucanae-sentients|billions of sentient beings]], and collected the bodies. [[character:mario]] recognized the same pattern he had found in the records of [[location:gl19-4]]."
+      "description": "A worldwide slaughter on the habitable-zone planet of [[location:zeta-tucanae]], in which [[species:others|the Others]] took apart cities and infrastructure, killed [[species:zeta-tucanae-sentients|billions of sentient beings]], and collected the bodies. [[character:mario]] recognized the same pattern he had found in the records of [[location:gl19-4]].",
+      "animation_kind": "destruction"
     }
   ],
   "updates": [
@@ -40,7 +41,18 @@
   "appearances": [
     {
       "character_id": "character:mario",
-      "role": "lead"
+      "role": "lead",
+      "journey_timing": {
+        "duration": {
+          "value": 7,
+          "unit": "years"
+        },
+        "duration_precision": "exact",
+        "duration_frame": "calendar",
+        "source_chapter": "2.10",
+        "note": "The voyage from Beta Hydri lasted seven calendar years, and about three years of ship time.",
+        "timing_method": "explicit"
+      }
     }
   ],
   "mentions": [

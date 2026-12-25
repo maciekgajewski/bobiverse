@@ -44,7 +44,8 @@
         "character:surly",
         "character:hank",
         "character:ernesto-medeiros"
-      ]
+      ],
+      "animation_kind": "battle"
     },
     {
       "id": "character:jeffrey",
