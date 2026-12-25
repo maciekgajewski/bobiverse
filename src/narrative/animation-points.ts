@@ -1,14 +1,16 @@
 /**
- * ADR-0045 task 2: build-time animation-point generator.
+ * ADR-0045 task 2: animation-point chain.
  *
  * Derives the ordered chain of animation points (departures, arrivals, lane
  * openings and tagged battle, destruction and star-destruction events) from the
  * authored narrative corpus, reusing the TypeScript travel-leg derivation
  * (`projectCharacterTravelHistories`, `characterTravelLegCandidates`).
- * The output is committed as `src/data/animation-points.json`.
+ * The chain is derived at runtime from the Read-through corpus with no As of
+ * cut, memoized per Read through (ADR-0045, settled by the manager).
  *
- * The file holds the full chain over the whole corpus. Filtering to Read
- * through is a runtime concern (ADR-0045 task 3) and is not done here.
+ * `buildAnimationChain` scopes the corpus to chapters at or before Read
+ * through, then reuses the existing world and travel-history derivation with
+ * no As of cut (soft ceiling 9999). Playback and As of never enter the build.
  */
 import {
   characterTravelLegCandidates,
@@ -192,6 +194,16 @@ function subtractDuration(day: number, value: number, unit: string): number {
   return day - value * (unit === "months" ? DAYS_PER_MONTH : DAYS_PER_YEAR);
 }
 
+/** Moves a day forwards by a duration, mirroring `subtractDuration`. */
+function addDuration(day: number, value: number, unit: string): number {
+  if (unit === "days") return day + value;
+  if (Number.isInteger(value)) {
+    if (unit === "months") return addCalendarMonths(day, value);
+    if (unit === "years") return addCalendarMonths(day, value * 12);
+  }
+  return day + value * (unit === "months" ? DAYS_PER_MONTH : DAYS_PER_YEAR);
+}
+
 function durationDays(value: number, unit: string): number {
   if (unit === "days") return value;
   if (unit === "months") return value * DAYS_PER_MONTH;
@@ -205,11 +217,10 @@ interface LegEntry {
   journey: string;
 }
 
-function legsOf(corpus: PreparedNarrativeCorpus, through: string): LegEntry[] {
-  const world = generateNarrativeWorld(corpus, {
-    readThrough: through,
-    softCeiling: "9999",
-  });
+function legsOf(
+  corpus: PreparedNarrativeCorpus,
+  world: ReturnType<typeof generateNarrativeWorld>,
+): LegEntry[] {
   const entries: LegEntry[] = [];
   for (const [characterId, stops] of projectCharacterTravelHistories(
     corpus,
@@ -321,59 +332,37 @@ function authoredTimings(corpus: NarrativeCorpus): Map<string, JourneyTiming> {
   return timings;
 }
 
-function legSignature(entry: LegEntry | undefined): string | null {
-  if (!entry) return null;
-  return `${entry.leg.from_astronomy_system_id}>${entry.leg.to_astronomy_system_id}`;
-}
-
-/**
- * Task-1 note: explicit timing applies only when the leg is the same in the
- * full corpus as at the arrival's own chapter. Compares the leg arriving at
- * the same appearance in the prefix through that chapter with the full corpus.
- */
-function timingStillApplies(
-  corpus: NarrativeCorpus,
-  entry: LegEntry,
-  prefixCache: Map<string, Map<string, LegEntry>>,
-): boolean {
-  const through = entry.leg.arrival.source_chapter;
-  let prefix = prefixCache.get(through);
-  if (!prefix) {
-    const chapters = orderedChapters(corpus).filter(
-      (chapter) => compareNarrativeChapters(chapterIdOf(chapter), through) <= 0,
-    );
-    const prepared = prepareNarrativeCorpus(
-      { ...corpus, chapters },
-      { skipSemantics: true },
-    );
-    prefix = new Map(
-      legsOf(prepared, through).map((leg) => [leg.journey, leg] as const),
-    );
-    prefixCache.set(through, prefix);
-  }
-  const before = legSignature(prefix.get(entry.journey));
-  return before !== null && before === legSignature(entry);
-}
-
 interface SpeedChoice {
   speed: number | null;
   stated: boolean;
+  /** Chapter that stated the speed, when one did. */
+  chapter: string | null;
 }
 
 function chooseSpeed(
   timing: JourneyTiming | undefined,
-  generationSpeeds: ReadonlyMap<string, number>,
+  generationSpeeds: ReadonlyMap<string, { speed: number; chapter: string }>,
 ): SpeedChoice {
   if (typeof timing?.cruise_speed_c === "number")
-    return { speed: timing.cruise_speed_c, stated: true };
+    return {
+      speed: timing.cruise_speed_c,
+      stated: true,
+      chapter: timing.source_chapter,
+    };
   const generation = timing?.drive_generation;
   if (generation !== undefined) {
     const stated = generationSpeeds.get(generation);
-    if (stated !== undefined) return { speed: stated, stated: true };
+    if (stated !== undefined)
+      return { speed: stated.speed, stated: true, chapter: stated.chapter };
     const constant = DRIVE_SPEED_CONSTANTS_C[generation];
-    if (constant !== undefined) return { speed: constant, stated: false };
+    if (constant !== undefined)
+      return { speed: constant, stated: false, chapter: null };
   }
-  return { speed: DRIVE_SPEED_CONSTANTS_C.default ?? null, stated: false };
+  return {
+    speed: DRIVE_SPEED_CONSTANTS_C.default ?? null,
+    stated: false,
+    chapter: null,
+  };
 }
 
 function legDistanceLy(
@@ -414,6 +403,9 @@ interface EventRecord {
   kind: string | null;
   kindChapter: string;
   date: string | null;
+  dateChapter: string;
+  locationChapter: string;
+  participantsChapter: string;
   locationId: string | null;
   participants: string[];
 }
@@ -434,6 +426,9 @@ function collectEvents(corpus: NarrativeCorpus): EventRecord[] {
             : null,
         kindChapter: chapterId,
         date: typeof record.date === "string" ? record.date : null,
+        dateChapter: chapterId,
+        locationChapter: chapterId,
+        participantsChapter: chapterId,
         locationId:
           typeof record.location_id === "string" ? record.location_id : null,
         participants: Array.isArray(record.participant_ids)
@@ -454,30 +449,78 @@ function collectEvents(corpus: NarrativeCorpus): EventRecord[] {
             : null;
         event.kindChapter = chapterId;
       }
-      if ("date" in update)
+      if ("date" in update) {
         event.date = typeof update.date === "string" ? update.date : null;
-      if ("location_id" in update)
+        event.dateChapter = chapterId;
+      }
+      if ("location_id" in update) {
         event.locationId =
           typeof update.location_id === "string" ? update.location_id : null;
-      if ("participant_ids" in update)
+        event.locationChapter = chapterId;
+      }
+      if ("participant_ids" in update) {
         event.participants = Array.isArray(update.participant_ids)
           ? update.participant_ids.filter(
               (id): id is string => typeof id === "string",
             )
           : [];
+        event.participantsChapter = chapterId;
+      }
     }
   }
   return [...events.values()];
 }
 
-export function generateAnimationPoints(
+const emptyCoverage = (): AnimationPointCoverage => ({
+  legs: 0,
+  departures: {
+    explicit: 0,
+    "derived-from-speed": 0,
+    "derived-from-bracketing-dates": 0,
+    fallback: 0,
+  },
+  arrivals: 0,
+  laneOpenings: 0,
+  events: { battle: 0, destruction: 0, arrival: 0, star_destruction: 0 },
+  points: 0,
+});
+
+/**
+ * Builds the animation-point chain for one Read through.
+ *
+ * Chapters after `readThrough` are dropped first, so later chapters cannot
+ * change the chain. The remaining corpus is projected with the existing world
+ * and travel-history code and a soft ceiling of 9999, so the chain does not
+ * depend on As of.
+ */
+export function buildAnimationChain(
   corpus: NarrativeCorpus,
+  readThrough: string | null,
   options: GenerateAnimationPointsOptions,
 ): AnimationPointsResult {
   const warnings: string[] = [];
-  const prepared = prepareNarrativeCorpus(corpus, { skipSemantics: true });
-  const chapters = orderedChapters(corpus);
-  const last = chapterIdOf(chapters.at(-1)!);
+  if (readThrough === null)
+    return {
+      document: { version: 1, points: [] },
+      coverage: emptyCoverage(),
+      warnings,
+    };
+  const scoped: NarrativeCorpus = {
+    ...corpus,
+    chapters: corpus.chapters.filter(
+      (chapter) =>
+        compareNarrativeChapters(chapterIdOf(chapter), readThrough) <= 0,
+    ),
+  };
+  const chapters = orderedChapters(scoped);
+  if (chapters.length === 0)
+    return {
+      document: { version: 1, points: [] },
+      coverage: emptyCoverage(),
+      warnings,
+    };
+  const prepared = prepareNarrativeCorpus(scoped, { skipSemantics: true });
+  const last = readThrough;
   const chapterDates = new Map(
     chapters.map((chapter) => [chapterIdOf(chapter), String(chapter.date)]),
   );
@@ -501,21 +544,19 @@ export function generateAnimationPoints(
       else break;
     }
     if (best) return best;
+    if (datePoints.length === 0) return key;
     warnings.push(
       `No date point at or before ${date}; using the first date point.`,
     );
     return datePoints[0]!.key;
   };
-  const containing = (date: string, what: string): string => {
-    const key = datePointKey(date);
-    if (!pointKeys.has(key))
-      throw new Error(`${what} date ${date} has no date point (${key}).`);
-    return key;
-  };
-
-  const legs = legsOf(prepared, last);
-  const timings = authoredTimings(corpus);
-  const prefixCache = new Map<string, Map<string, LegEntry>>();
+  const legs = legsOf(prepared, fullWorld);
+  const timings = new Map(
+    [...authoredTimings(scoped)].filter(
+      ([, timing]) =>
+        compareNarrativeChapters(timing.source_chapter, readThrough) <= 0,
+    ),
+  );
 
   // Speeds stated for a drive generation: the latest source chapter wins.
   const generationSpeeds = new Map<
@@ -538,9 +579,6 @@ export function generateAnimationPoints(
         chapter: timing.source_chapter,
       });
   }
-  const generationSpeedValues = new Map(
-    [...generationSpeeds].map(([key, value]) => [key, value.speed] as const),
-  );
 
   const points: AnimationPoint[] = [];
   const departures: Record<DepartureTimingMethod, number> = {
@@ -555,23 +593,40 @@ export function generateAnimationPoints(
     arrivalPoint?: AnimationPoint;
   }
   const placedDepartures: Placed[] = [];
+  const arrivalByJourney = new Map<
+    string,
+    { date: string; explicit: boolean; chapter: string }
+  >();
 
   for (const entry of legs) {
     const { leg, journey } = entry;
     const arrivalChapter = leg.arrival.source_chapter;
-    const authored = timings.get(journey);
-    let timing = authored;
-    if (authored && !timingStillApplies(corpus, entry, prefixCache)) {
-      warnings.push(
-        `Journey ${journey}: later chapters reclassify the leg; dropping its explicit journey_timing and using derived timing.`,
-      );
-      timing = undefined;
+    const timing = timings.get(journey);
+    const speed = chooseSpeed(timing, generationSpeeds);
+    let arrivalDate = leg.arrival.effective_date;
+    let arrivalExplicit = false;
+    let arrivalTimingChapter = arrivalChapter;
+    if (typeof timing?.arrival_date === "string") {
+      arrivalDate = timing.arrival_date;
+      arrivalExplicit = true;
+      arrivalTimingChapter = timing.source_chapter;
+    } else if (
+      typeof timing?.departure_date === "string" &&
+      timing.duration !== undefined
+    ) {
+      let days = durationDays(timing.duration.value, timing.duration.unit);
+      if (timing.duration_frame === "ship" && speed.speed)
+        days = days / Math.sqrt(1 - speed.speed * speed.speed);
+      const anchor = narrativeDateRange(timing.departure_date).start;
+      const end =
+        timing.duration_frame === "ship" ||
+        !Number.isInteger(timing.duration.value)
+          ? anchor + days
+          : addDuration(anchor, timing.duration.value, timing.duration.unit);
+      arrivalDate = dayToMonth(end);
+      arrivalExplicit = true;
+      arrivalTimingChapter = timing.source_chapter;
     }
-    const arrivalDate =
-      typeof timing?.arrival_date === "string"
-        ? timing.arrival_date
-        : leg.arrival.effective_date;
-    const arrivalExplicit = typeof timing?.arrival_date === "string";
     const previous = previousSighting(entry.stops, leg);
     const launchOrigin = typeof leg.arrival.origin_location_id === "string";
 
@@ -587,12 +642,12 @@ export function generateAnimationPoints(
     const arrivalPoint: AnimationPoint = {
       id: `arrival:${journey}`,
       kind: "arrival",
-      date_point: containing(arrivalDate, `Arrival ${journey}`),
+      date_point: containingOrPrevious(arrivalDate),
       story_date: arrivalDate,
       timing: {
         precision: precisionOf(arrivalDate),
         source: arrivalExplicit ? "explicit" : "authored",
-        chapter: arrivalExplicit ? timing!.source_chapter : arrivalChapter,
+        chapter: arrivalTimingChapter,
       },
       entities: [entry.characterId],
       locations: [originLocation, destinationLocation],
@@ -600,13 +655,17 @@ export function generateAnimationPoints(
       known_from: arrivalChapter,
     };
     points.push(arrivalPoint);
+    arrivalByJourney.set(journey, {
+      date: arrivalDate,
+      explicit: arrivalExplicit,
+      chapter: arrivalTimingChapter,
+    });
 
     // Departure timing, in priority order.
     let method: DepartureTimingMethod;
     let departureDate: string | null;
     let departurePrecision: Precision = "month";
     let timingChapter = arrivalChapter;
-    const speed = chooseSpeed(timing, generationSpeedValues);
     const distance = legDistanceLy(entry, options.positions);
     const hasExplicitDates =
       typeof timing?.departure_date === "string" ||
@@ -641,6 +700,7 @@ export function generateAnimationPoints(
       const anchor = narrativeDateRange(arrivalDate).start;
       departureDate = dayToMonth(anchor - years * DAYS_PER_YEAR);
       departurePrecision = "month";
+      if (speed.stated && speed.chapter) timingChapter = speed.chapter;
     } else if (previous) {
       method = "derived-from-bracketing-dates";
       departureDate = previous.effective_date;
@@ -701,7 +761,8 @@ export function generateAnimationPoints(
     if (order < 0) firstByCorridor.set(key, entry);
   }
   for (const entry of firstByCorridor.values()) {
-    const arrivalDate = entry.leg.arrival.effective_date;
+    const placedArrival = arrivalByJourney.get(entry.journey);
+    const arrivalDate = placedArrival?.date ?? entry.leg.arrival.effective_date;
     const corridor = corridorId(locations, entry.leg);
     const ends = [
       entry.leg.from_astronomy_system_id,
@@ -718,12 +779,12 @@ export function generateAnimationPoints(
     points.push({
       id: `lane_opening:${corridor}`,
       kind: "lane_opening",
-      date_point: containing(arrivalDate, `Lane opening ${corridor}`),
+      date_point: containingOrPrevious(arrivalDate),
       story_date: arrivalDate,
       timing: {
         precision: precisionOf(arrivalDate),
-        source: "authored",
-        chapter: entry.leg.arrival.source_chapter,
+        source: placedArrival?.explicit ? "explicit" : "authored",
+        chapter: placedArrival?.chapter ?? entry.leg.arrival.source_chapter,
       },
       entities: [entry.characterId],
       locations: ends,
@@ -741,7 +802,7 @@ export function generateAnimationPoints(
     arrival: 0,
     star_destruction: 0,
   };
-  for (const event of collectEvents(corpus)) {
+  for (const event of collectEvents(scoped)) {
     if (event.kind === null) continue;
     if (!(event.kind in eventCounts)) continue;
     const kind = event.kind as keyof typeof eventCounts;
@@ -752,19 +813,24 @@ export function generateAnimationPoints(
     points.push({
       id: `${kind}:${event.id}`,
       kind,
-      date_point: containing(date, `Event ${event.id}`),
+      date_point: containingOrPrevious(date),
       story_date: date,
       timing: {
         precision: precisionOf(date),
         source: "authored",
-        chapter: event.introducedIn,
+        chapter: event.date !== null ? event.dateChapter : event.introducedIn,
       },
       entities: [event.id, ...event.participants],
       locations: [system],
-      known_from:
-        compareNarrativeChapters(event.kindChapter, event.introducedIn) > 0
-          ? event.kindChapter
-          : event.introducedIn,
+      known_from: [
+        event.introducedIn,
+        event.kindChapter,
+        event.dateChapter,
+        event.locationChapter,
+        event.participantsChapter,
+      ].reduce((latest, chapter) =>
+        compareNarrativeChapters(chapter, latest) > 0 ? chapter : latest,
+      ),
     });
   }
 
@@ -864,4 +930,74 @@ export function formatAnimationPointCoverage(
     `departure timing ${methods}; arrivals ${coverage.arrivals}; ` +
     `lane openings ${coverage.laneOpenings}; tagged events ${events}.`
   );
+}
+
+export type AnimationChainStatus = "preparing" | "ready";
+
+/**
+ * Memoizes the chain on Read through only. Playback and As of changes never
+ * rebuild it. The store is bound to one corpus and one position table.
+ */
+export class AnimationChainStore {
+  private readonly cache = new Map<string, AnimationPointsResult>();
+  private builds = 0;
+
+  constructor(
+    private readonly corpus: NarrativeCorpus,
+    private readonly options: GenerateAnimationPointsOptions,
+  ) {}
+
+  get buildCount(): number {
+    return this.builds;
+  }
+
+  status(readThrough: string | null): AnimationChainStatus {
+    return this.cache.has(readThrough ?? "") ? "ready" : "preparing";
+  }
+
+  /** Returns the memoized chain, building it synchronously on first demand. */
+  demand(readThrough: string | null): AnimationPointsResult {
+    const key = readThrough ?? "";
+    const hit = this.cache.get(key);
+    if (hit) return hit;
+    const built = buildAnimationChain(this.corpus, readThrough, this.options);
+    this.builds += 1;
+    this.cache.set(key, built);
+    return built;
+  }
+}
+
+/**
+ * Starts `build` in `requestIdleCallback` when available, otherwise on a
+ * timeout, so the first map paint is not blocked. Returns a cancel function.
+ * A synchronous demand (Play or a date card) should call the store directly
+ * and cancel this schedule.
+ */
+export function scheduleAnimationChainBuild(
+  build: () => void,
+  schedule: {
+    requestIdleCallback?: (callback: () => void) => number;
+    cancelIdleCallback?: (handle: number) => void;
+    setTimeout?: (callback: () => void, ms: number) => number;
+    clearTimeout?: (handle: number) => void;
+  } = globalThis as never,
+): () => void {
+  let done = false;
+  const run = () => {
+    if (done) return;
+    done = true;
+    build();
+  };
+  if (typeof schedule.requestIdleCallback === "function") {
+    const handle = schedule.requestIdleCallback(run);
+    return () => {
+      done = true;
+      schedule.cancelIdleCallback?.(handle);
+    };
+  }
+  const timer = (schedule.setTimeout ?? setTimeout)(run, 1);
+  return () => {
+    done = true;
+    (schedule.clearTimeout ?? clearTimeout)(timer as never);
+  };
 }

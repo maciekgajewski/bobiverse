@@ -291,6 +291,7 @@ derived dates per leg.
      about 25 years.
    - Departure = arrival − `T`, unless the departure is explicit; then arrival =
      departure + `T`.
+   - Judgement call (c), recorded: a derived departure is the arrival range start minus distance/speed.
    - Non-straight routes (ADR-0037, 3 legs) use the drawn path length as an
      approximation only if it is longer; otherwise the straight-line distance.
    - **Speed choice:** a speed stated for the leg wins; otherwise a speed stated
@@ -380,6 +381,8 @@ counts per method.
   derivation and writing in Python, so there is one leg implementation. If that
   proves awkward, port the leg derivation with a parity test against the
   TypeScript output.
+
+- **Runtime derivation (settled by the manager):** the chain is derived at runtime from the Read-through corpus with no As of cut, memoized per Read through, and built at idle or on first use. Behaviour is unchanged. The committed `src/data/animation-points.json`, its freshness check, the Python wrapper and `npm run animation:generate` are dropped.
 
 **Schema sketch:**
 

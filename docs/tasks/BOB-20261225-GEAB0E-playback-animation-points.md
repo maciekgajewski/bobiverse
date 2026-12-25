@@ -102,3 +102,49 @@ difference in grouping, not a data bug.
   `AboutDialog.tsx` and `ChapterNumberingContext.tsx`.
 - Added a test that a later chapter reclassifying a leg drops its explicit
   timing, falls back to derived timing and logs a warning.
+
+## Rework: runtime chain (manager option 1)
+
+The review of `3eb92dd` found that one chain generated from the full corpus is
+not prefix-stable. The manager chose option 1.
+
+- The chain is derived at runtime by `buildAnimationChain`. It drops chapters
+  after Read through, then reuses the existing world and travel-history code
+  with no As of cut (soft ceiling 9999). There is no second leg derivation.
+- `AnimationChainStore` memoizes the chain on Read through only. Playback and
+  As of changes never rebuild it.
+- `scheduleAnimationChainBuild` starts the build in `requestIdleCallback`, with
+  a timer fallback, after the first map paint. A first demand (Play or a date
+  card) builds it synchronously instead. The store exposes `preparing` and
+  `ready`. App is not wired yet, so there is no visible change.
+- Dropped: `src/data/animation-points.json`, its freshness check in
+  `validate_data.py`, `scripts/generate_animation_points.py`,
+  `scripts/generate-animation-points.ts` and `npm run animation:generate`.
+
+## Notes for later tasks
+
+- **Task 3.** Two pre-story departures link to the 2016 date point, because the
+  date points jump from 2016 to 2133. The info card shows the point's own
+  `story_date` at its precision. The date-point link is used only for As of.
+- **Task 4.** The transport's "preparing" state UI belongs to task 4. This task
+  only exposes the `preparing` / `ready` state.
+- **Task 9.** If the phone-profile perf check shows jank from the idle build,
+  the build moves to a Worker then, not now.
+
+## Budget
+
+No main-thread task over 50 ms during playback or As of changes, plus one idle
+build per Read-through change. Playback and As of changes only read the
+memoized chain, so they do no chain work.
+
+Measured idle-build time on piotr (AMD Ryzen 5 5600, load average about 10),
+minimum of 7 runs after one warm-up, real corpus:
+
+- Read through 4.67 (full corpus, 281 chapters): 415 ms desktop. Phone estimate
+  at 4-6x: about 1.7-2.5 s.
+- Read through 2.20: 72 ms desktop. Phone estimate at 4-6x: about 0.3-0.4 s.
+- A memoized read of an already built chain: under 0.01 ms, and the build count
+  stays 1.
+
+The build runs once per Read-through change, at idle or on first demand, never
+during playback or an As of change.
