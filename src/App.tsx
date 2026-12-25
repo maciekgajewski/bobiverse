@@ -242,15 +242,8 @@ function sameSelection(
   );
 }
 
-function rootInspectorHistory(
-  selection: SelectionIdentity,
-  view?: HistoryView,
-): InspectorHistory {
-  return {
-    entries: [selection],
-    index: 0,
-    ...(view ? { views: [view] } : {}),
-  };
+function rootInspectorHistory(selection: SelectionIdentity): InspectorHistory {
+  return { entries: [selection], index: 0 };
 }
 
 /**
@@ -1504,11 +1497,18 @@ function AppShell() {
   // a side effect.
   // Back/Forward land on a card in the view it was shown in.
   const restoreHistoryView = (index: number) => {
-    // Only steps to or from a date card restore the stored view; other
-    // Back/Forward steps leave reader progress unchanged, as before.
-    const from = inspectorHistory.entries[inspectorHistory.index];
-    const to = inspectorHistory.entries[index];
-    if (from?.kind !== "date" && to?.kind !== "date") return;
+    // Only steps that start on, end on or jump over a date card restore the
+    // stored view (browser history.go can skip entries); other Back/Forward
+    // steps leave reader progress unchanged, as before.
+    const fromIndex = inspectorHistory.index;
+    let crossesDate = false;
+    for (
+      let cursor = Math.max(Math.min(fromIndex, index), 0);
+      cursor <= Math.max(fromIndex, index);
+      cursor += 1
+    )
+      if (inspectorHistory.entries[cursor]?.kind === "date") crossesDate = true;
+    if (!crossesDate) return;
     const view = inspectorHistory.views?.[index];
     if (!view || sameHistoryView(view, historyViewOf(progress))) return;
     try {
@@ -1533,7 +1533,8 @@ function AppShell() {
     if (mobilePanel && mobilePanel !== "inspector") setMobilePanel(null);
     const target = stackFromState(state);
     if (target.index < 0) {
-      setInspectorHistory(EMPTY_INSPECTOR_HISTORY);
+      // Keep the stack and its recorded views for the Forward entries.
+      setInspectorHistory({ ...inspectorHistory, index: -1 });
       if (mobilePanel) setMobilePanel(null);
       if (selection) {
         setSelection(null);
@@ -1682,9 +1683,7 @@ function AppShell() {
         const views = pushedHistory.entries.map((_, index) =>
           index === pushedHistory.index
             ? after
-            : (pushedHistory.views?.[index] ??
-              inspectorHistory.views?.[index] ??
-              before),
+            : (pushedHistory.views?.[index] ?? before),
         );
         if (
           selection &&

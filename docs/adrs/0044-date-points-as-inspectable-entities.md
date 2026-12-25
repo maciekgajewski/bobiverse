@@ -124,7 +124,8 @@ adds a Back/Forward step. Each history entry records the view it was shown in, s
 Back restores the originating card together with its mode, viewed chapter and As of,
 even when that card (a chapter card, or a journey not visible at the new As of)
 would not be eligible in Date mode. Forward restores the date card in Date mode.
-Only steps to or from a date card restore the stored view; other Back/Forward
+Only steps that start on, end on or jump over a date card restore the stored
+view (a browser jump such as history.go(-2) can skip the date card); other Back/Forward
 steps leave reader progress unchanged, as before, so a chapter link that rewinds
 the view still prunes cards the rewound view no longer allows.
 These recorded views are kept in memory only and are not restored after a reload.

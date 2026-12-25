@@ -613,4 +613,97 @@ test.describe("date link history across modes", () => {
     await expect(card.getByText("Date point", { exact: true })).toBeVisible();
     expect(await stored(page)).toMatchObject({ mode: "date" });
   });
+
+  test("browser Back to the empty map, then Forward twice, reopens the 2016 date card in Date mode", async ({
+    page,
+  }) => {
+    await seed(page, "1.30", "1.1");
+    await page.goto("/");
+    await page.locator('button[data-chapter="1.1"]').click();
+    const card = inspector(page);
+    const chapterHeading = card.getByRole("heading", { level: 2 }).first();
+    await expect(chapterHeading).toBeVisible();
+    const chapterTitle = (await chapterHeading.innerText()).trim();
+
+    await card
+      .locator("button", { hasText: /^2016$/ })
+      .first()
+      .click();
+    await expect(
+      card.getByRole("heading", { level: 2, name: "2016" }),
+    ).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "date" });
+
+    await page.goBack();
+    await expect(
+      card.getByRole("heading", { level: 2, name: chapterTitle }),
+    ).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "chapter" });
+
+    await page.goBack();
+    await expect(card.getByText(/Select a map marker/)).toBeVisible();
+
+    await page.goForward();
+    await expect(
+      card.getByRole("heading", { level: 2, name: chapterTitle }),
+    ).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "chapter" });
+
+    await page.goForward();
+    await expect(
+      card.getByRole("heading", { level: 2, name: "2016" }),
+    ).toBeVisible();
+    await expect(card.getByText("Date point", { exact: true })).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "date" });
+  });
+
+  test("chapter card, date link, entity link, then history.go(-2) returns to the chapter card in Chapter mode", async ({
+    page,
+  }) => {
+    await seed(page, "1.30", "1.1");
+    await page.goto("/");
+    await page.locator('button[data-chapter="1.1"]').click();
+    const card = inspector(page);
+    const chapterHeading = card.getByRole("heading", { level: 2 }).first();
+    await expect(chapterHeading).toBeVisible();
+    const chapterTitle = (await chapterHeading.innerText()).trim();
+
+    await card
+      .locator("button", { hasText: /^2016$/ })
+      .first()
+      .click();
+    await expect(
+      card.getByRole("heading", { level: 2, name: "2016" }),
+    ).toBeVisible();
+
+    await card
+      .locator("section.inspector-section")
+      .filter({
+        has: page.getByRole("heading", {
+          name: /Important events|Other events/,
+        }),
+      })
+      .locator("button.link-button")
+      .first()
+      .click();
+    const entityHeading = card.getByRole("heading", { level: 2 }).first();
+    await expect(entityHeading).not.toHaveText("2016");
+    const entityTitle = (await entityHeading.innerText()).trim();
+    expect(await stored(page)).toMatchObject({ mode: "date" });
+
+    await page.evaluate(() => history.go(-2));
+    await expect(
+      card.getByRole("heading", { level: 2, name: chapterTitle }),
+    ).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "chapter" });
+    await expect(
+      page.getByRole("button", { name: "Chapter mode" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    await page.evaluate(() => history.go(2));
+    await expect(
+      card.getByRole("heading", { level: 2, name: entityTitle }),
+    ).toBeVisible();
+    expect(await stored(page)).toMatchObject({ mode: "date" });
+  });
 });
