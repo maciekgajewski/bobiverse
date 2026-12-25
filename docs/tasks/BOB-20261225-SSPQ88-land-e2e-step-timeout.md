@@ -1,6 +1,6 @@
 # BOB-20261225-SSPQ88: give the landing e2e steps a 3600s timeout
 
-Status: In progress
+Status: Done
 Phase: 2 (tooling)
 Last updated: 2026-12-25
 
@@ -57,3 +57,17 @@ None beyond this task file.
 
 A landing with `--e2e` can now take up to about an hour longer in the worst
 case if an e2e step hangs until its limit.
+
+## Log
+
+- Review of `f9652c7` was approved with no P1 or P2 findings; the Piotr
+  Developer Manager approved landing it as it is on 25 December 2026.
+- Two P3 follow-ups are deferred to a small branch after BE-36 lands: kill the
+  whole process group on a step timeout (`start_new_session=True` plus
+  `os.killpg`), and assert the `timeout` kwarg passed to `subprocess.run` in
+  `test_timeout_log_reports_the_actual_limit`.
+- Validation before landing: `.venv/bin/python -m unittest
+  tests.python.test_land_and_verify` ran 31 tests, OK; `python3
+  scripts/tasks.py check`, `git diff --check` and `python3 -m py_compile
+  scripts/land_and_verify.py` all passed. No e2e: tooling-only change.
+- Marked Done for landing, following the earlier playback task 1 precedent.
