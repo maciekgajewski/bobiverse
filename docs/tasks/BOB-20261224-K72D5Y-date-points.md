@@ -1,8 +1,8 @@
 # BOB-20261224-K72D5Y: build the date-point timeline and date card
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
-Last updated: 2026-12-24
+Last updated: 2026-12-25
 
 ## Objective and user-visible outcome
 
@@ -110,3 +110,10 @@ Recorded from the independent review of this branch. These are not fixes in this
 - A reload on the phone does not reopen the detail sheet. This affects every card type.
 - Focus returns to Menu after As-of Inspect.
 - Long state summaries on the date card can reach 650 characters.
+
+Optional P3 follow-ups from the re-review, not fixed in this change:
+
+- In `date-point-scroll.ts`, the snapping fallback returns the original scroll even when that clips a label. Synthetic case: labels `[[0,10],[14.6,60],[70,113.4],[118,124]]`, viewport 100, max scroll 24. It returns 0, but 14 is safe. Fix: intersect the safe ranges for both edges.
+- Extend the spoiler test's marker check to the event and entity names that the card displays.
+
+The re-review of `31c9fa5` was clean. Marked Done for landing. No deploy.
