@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { DatePointCard } from "../../src/components/DatePointCard";
 import { narrativeCorpus } from "../../src/narrative/runtime";
 import {
   changesAtDatePoint,
   chaptersAtDatePoint,
   deriveDatePoints,
   eventsAtDatePoint,
+  type DatePoint,
 } from "../../src/narrative/date-points";
+import type { DatePointCardData } from "../../src/components/DatePointCard";
 import {
   buildNarrativeBrowserGroups,
   narrativeItemBeforeExistence,
@@ -17,8 +22,8 @@ import {
   generateNarrativeWorld,
   meaningfulNarrativeDateOptions,
   narrativeEntitiesBeforeExistence,
+  preparedInlineLinkFallbackLabels,
   preparedNarrativeChapters,
-  type NarrativeEntity,
   type NarrativeWorld,
 } from "../../src/narrative/model";
 
@@ -87,31 +92,81 @@ function checkInlineSummaryLinks(
   return rendered;
 }
 
+function dateCardData(
+  points: readonly DatePoint[],
+  index: number,
+  world: NarrativeWorld,
+  readThrough: string,
+): DatePointCardData {
+  const point = points[index]!;
+  return {
+    point,
+    previous: points[index - 1] ?? null,
+    next: points[index + 1] ?? null,
+    chapters: chaptersAtDatePoint(corpus, readThrough, point),
+    events: eventsAtDatePoint(corpus, world, readThrough, point),
+    changes: changesAtDatePoint(corpus, world, readThrough, point),
+  };
+}
+
+const inlineLinkFallbacks = preparedInlineLinkFallbackLabels(corpus);
+
 /**
- * The text a summary shows on the card, as NarrativeText renders it: parsed
- * segments with each link replaced by its label (explicit label, else the
- * target's name, else its slug as words). Unparsed text is shown as written.
+ * The text of the real rendered date card (DatePointCard with the props
+ * ObjectInspector passes it), read from the DOM so entities are decoded.
  */
-function renderedSummary(
-  summary: string,
-  cardEntities: ReadonlyMap<string, NarrativeEntity>,
+function renderedDateCardText(
+  data: DatePointCardData,
+  world: NarrativeWorld,
 ): string {
-  const parsed = parseInlineLinks(summary);
-  if (!parsed.ok) return summary;
-  return parsed.segments
-    .map((segment) => {
-      if (segment.kind === "text") return segment.text;
-      const target = cardEntities.get(segment.target);
-      return (
-        segment.label ??
-        (target
-          ? String(target.name)
-          : segment.target
-              .slice(segment.target.indexOf(":") + 1)
-              .replaceAll("-", " "))
-      );
-    })
-    .join("");
+  const html = renderToStaticMarkup(
+    createElement(DatePointCard, {
+      data,
+      headingId: "audit-heading",
+      onSelect: noop,
+      onChapterSelect: noop,
+      onStep: noop,
+      entities: cardEntitiesOf(world),
+      inlineLinkFallbacks,
+    }),
+  );
+  const host = document.createElement("div");
+  host.innerHTML = html;
+  return host.textContent ?? "";
+}
+const noop = () => undefined;
+
+/** Fails when the rendered date card still shows raw inline markup. */
+function checkNoRawMarkup(
+  data: DatePointCardData,
+  world: NarrativeWorld,
+  where: string,
+  failures: string[],
+): void {
+  for (const change of data.changes) {
+    for (const summary of change.summaries) {
+      if (!parseInlineLinks(summary).ok) {
+        failures.push(
+          where + " " + change.entityId + " summary does not parse",
+        );
+      }
+    }
+  }
+  // Raw markup can only reach the card through a summary that contains
+  // "[[" (or does not parse), or through an event or change name, which
+  // the card shows as written, so only those cards need rendering.
+  const mayShowRaw =
+    data.events.some((event) => event.name.includes("[[")) ||
+    data.changes.some(
+      (change) =>
+        change.name.includes("[[") ||
+        change.summaries.some(
+          (summary) => summary.includes("[[") || !parseInlineLinks(summary).ok,
+        ),
+    );
+  if (mayShowRaw && renderedDateCardText(data, world).includes("[[")) {
+    failures.push(where + " rendered date card shows raw [[ markup");
+  }
 }
 
 function cardEntitiesOf(world: NarrativeWorld) {
@@ -120,26 +175,6 @@ function cardEntitiesOf(world: NarrativeWorld) {
       (entity) => [entity.id, entity],
     ),
   );
-}
-
-/** Fails when a rendered summary still shows raw inline markup. */
-function checkNoRawMarkup(
-  world: NarrativeWorld,
-  change: { entityId: string; summaries: readonly string[] },
-  where: string,
-  failures: string[],
-): void {
-  const entities = cardEntitiesOf(world);
-  for (const summary of change.summaries) {
-    if (!parseInlineLinks(summary).ok) {
-      failures.push(where + " " + change.entityId + " summary does not parse");
-    }
-    if (renderedSummary(summary, entities).includes("[[")) {
-      failures.push(
-        where + " " + change.entityId + " rendered summary shows raw [[ markup",
-      );
-    }
-  }
 }
 
 /**
@@ -178,9 +213,16 @@ describe("date card links audit", () => {
         ),
       );
 
-      for (const point of points) {
+      for (const [pointIndex, point] of points.entries()) {
         cardsChecked += 1;
-        for (const chapter of chaptersAtDatePoint(corpus, readThrough, point)) {
+        const data = dateCardData(points, pointIndex, world, readThrough);
+        checkNoRawMarkup(
+          data,
+          world,
+          `[${readThrough} @ ${point.key}]`,
+          failures,
+        );
+        for (const chapter of data.chapters) {
           linksChecked += 1;
           if (!readSet.has(chapter)) {
             failures.push(
@@ -188,12 +230,7 @@ describe("date card links audit", () => {
             );
           }
         }
-        for (const event of eventsAtDatePoint(
-          corpus,
-          world,
-          readThrough,
-          point,
-        )) {
+        for (const event of data.events) {
           linksChecked += 1;
           const resolvable =
             browserIds.has(event.id) ||
@@ -205,12 +242,7 @@ describe("date card links audit", () => {
             );
           }
         }
-        for (const change of changesAtDatePoint(
-          corpus,
-          world,
-          readThrough,
-          point,
-        )) {
+        for (const change of data.changes) {
           linksChecked += 1;
           if (!change.linkable) {
             failures.push(
@@ -233,12 +265,6 @@ describe("date card links audit", () => {
             `[${readThrough} @ ${point.key}]`,
             failures,
           );
-          checkNoRawMarkup(
-            world,
-            change,
-            `[${readThrough} @ ${point.key}]`,
-            failures,
-          );
         }
       }
     }
@@ -247,7 +273,7 @@ describe("date card links audit", () => {
     expect(linksChecked).toBeGreaterThan(50_000);
     expect(inlineLinksRendered).toBeGreaterThan(0);
     expect(failures).toEqual([]);
-  }, 120_000);
+  }, 240_000);
 
   it("resolves every Other event link when As of is a day inside a month point", () => {
     const failures: string[] = [];
@@ -258,7 +284,7 @@ describe("date card links audit", () => {
       const points = deriveDatePoints(options).filter(
         (point) => point.dates.length > 1,
       );
-      for (const point of points) {
+      for (const [pointIndex, point] of points.entries()) {
         for (const ceilingDate of point.dates) {
           const world = generateNarrativeWorld(corpus, {
             readThrough,
@@ -269,12 +295,14 @@ describe("date card links audit", () => {
               group.items.map((item) => item.entity.id),
             ),
           );
-          for (const change of changesAtDatePoint(
-            corpus,
+          const data = dateCardData(points, pointIndex, world, readThrough);
+          checkNoRawMarkup(
+            data,
             world,
-            readThrough,
-            point,
-          )) {
+            `[${readThrough} @ ${point.key} ceiling=${ceilingDate}]`,
+            failures,
+          );
+          for (const change of data.changes) {
             const resolvable =
               change.linkable &&
               (browserIds.has(change.entityId) ||
@@ -286,12 +314,6 @@ describe("date card links audit", () => {
               );
             }
             inlineLinksRendered += checkInlineSummaryLinks(
-              world,
-              change,
-              `[${readThrough} @ ${point.key} ceiling=${ceilingDate}]`,
-              failures,
-            );
-            checkNoRawMarkup(
               world,
               change,
               `[${readThrough} @ ${point.key} ceiling=${ceilingDate}]`,
@@ -328,8 +350,13 @@ describe("date card links audit", () => {
     const entities = cardEntitiesOf(world);
     const failures: string[] = [];
     const refs: string[] = [];
+    checkNoRawMarkup(
+      dateCardData(points, points.indexOf(point!), world, readThrough),
+      world,
+      "[3.76 @ April 2205]",
+      failures,
+    );
     for (const change of changes) {
-      checkNoRawMarkup(world, change, "[3.76 @ April 2205]", failures);
       checkInlineSummaryLinks(world, change, "[3.76 @ April 2205]", failures);
       for (const summary of change.summaries) {
         const parsed = parseInlineLinks(summary);
