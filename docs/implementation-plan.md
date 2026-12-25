@@ -195,6 +195,12 @@ Planned work:
   explicit **Read through** progress, reading-order Chapter mode, and meaningful-date
   Date mode (a linear calendar-year axis at first; since ADR-0044, an evenly
   spaced track of date points with a date card).
+- Later milestone, elapsed-time playback (ADR-0045, accepted), in nine ordered
+  tasks, each its own branch with tests: extraction fields for animation kinds and
+  journey timing; animation-point generator; chain playback engine; desktop
+  transport bar and range tool; phone Play/Pause replay; date-card **Play from
+  here** / **Play to here**; map animation layers; reduced motion, info card,
+  history and As of; spoiler audit, performance and full e2e.
 - Keep the four desktop surfaces simultaneous at `>= 1200px`; below that breakpoint,
   including 200% desktop zoom, retain the map-first compact browser and inspector
   panels and expose the shared timeline/progress controls through a focus-contained

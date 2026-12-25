@@ -911,9 +911,11 @@ plus the fifth-revision items).
 
 ## Follow-up
 
-If accepted: the ordered tasks below, each one branch with tests; updates to
-`../technical-design.md` and `../design-principles.md` §2.6; extraction contract
-changes in `../chapter-extraction.md` for event kinds and journey timing.
+Accepted on 2026-12-25. `../technical-design.md`, `../design-principles.md`
+§2.6 and `../implementation-plan.md` now describe the playback mode. Remaining:
+the ordered tasks below, each one branch with tests, and the extraction
+contract changes in `../chapter-extraction.md` for event kinds and journey
+timing (task 1).
 
 ## Task breakdown (ordered)
 

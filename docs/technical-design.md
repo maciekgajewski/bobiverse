@@ -805,6 +805,28 @@ inside info boxes (entity, event, chapter, and journey cards) link to their date
 card when at or before Read through; date cards group links under **Chapters at
 this date**, **Important events**, and **Other events**.
 
+**Elapsed-time playback (ADR-0045, accepted, not yet built).** A playback mode
+animates the known story on the map in chronological order. Date points stay the
+chronological chain; a parallel ordered chain of **animation points** drives
+playback. A point is a departure, arrival, battle, destruction, the finale star
+destruction, or a lane opening (a corridor's first known leg). One generated
+chain (`src/data/animation-points.json`) is filtered at runtime to Read through:
+nothing past it is animated, counted or hinted at, and a departure is kept only
+if its arrival is known. Missing departure times come from explicit timing, a
+per-generation cruise-speed constant, bracketing dates, or a fallback, in that
+order. Ships glide from departure to arrival across the chain.
+
+Desktop gets a transport bar (Play/Pause/Replay, step, 1× 2× 4×) and a range
+tool on the date track whose IN/OUT handles snap to date points, mapped onto the
+chain. Phones get a Play/Pause pill at 1×; the top status chip is also a
+Pause/Play toggle that stays visible above the date-card sheet. Date cards offer
+**Play from here** and **Play to here**, which start playback at once. During
+playback the soft ceiling and As of follow the date point linked to the current
+animation point, and the info card (desktop inspector, phone peek sheet) shows
+that date card. At the end As of stays at OUT. Playback adds no history entries;
+Back stops playback first. With `prefers-reduced-motion`, playback is one still
+frame per animation point.
+
 ## 11. Visual language
 
 The visual direction is an original strategic-space interface: dark layered space,

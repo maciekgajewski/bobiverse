@@ -82,6 +82,10 @@ knowledge up to the hard ceiling.
   each listing the read chapters, the events and the changed entities at that
   date known up to the hard ceiling. A date point is a month (day dates join
   their month) or a year for a year-only date (ADR-0044, built).
+- **Elapsed-time playback**, which animates the known story on the map in
+  chronological order, point by point along a chain of map-visible animation
+  points, never past Read through. Desktop has a transport bar and a range tool;
+  phones have Play/Pause (ADR-0045, accepted, not yet built).
 
 ## 3. Rules
 
