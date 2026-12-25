@@ -3348,6 +3348,127 @@ export function inlineLinkDisplayTextResolver(
     );
 }
 
+/** ADR-0045 playback extraction fields: semantic checks for `journey_timing`. */
+export const playbackAnimationKinds = [
+  "battle",
+  "destruction",
+  "arrival",
+  "departure",
+  "star_destruction",
+] as const;
+
+const quoteCharacters = /["“”„«»]/;
+
+function assertJourneyTiming(
+  appearance: NarrativeRecord,
+  chapter: NarrativeRecord,
+  pointer: string,
+  chapterIds: ReadonlySet<string>,
+): void {
+  const timing = appearance.journey_timing;
+  if (timing === undefined) return;
+  const id = chapterId(chapter);
+  const fail = (suffix: string, message: string): never => {
+    throw chapterSemanticError(id, `${pointer}${suffix}`, message);
+  };
+  if (!isPlainRecord(timing)) fail("", "journey_timing must be an object.");
+  const record = timing as NarrativeRecord;
+  const source = record.source_chapter;
+  if (typeof source !== "string" || !chapterIds.has(source))
+    fail(
+      "/source_chapter",
+      `source_chapter ${String(source)} is not a chapter in the corpus.`,
+    );
+  if (typeof record.note === "string" && quoteCharacters.test(record.note))
+    fail("/note", "note must be a paraphrase without quotation marks.");
+  for (const end of ["departure", "arrival"] as const) {
+    const date = record[`${end}_date`];
+    const precision = record[`${end}_precision`];
+    if (date === undefined && precision !== undefined)
+      fail(`/${end}_precision`, `${end}_precision needs ${end}_date.`);
+    if (typeof date === "string") {
+      if (precision === undefined)
+        fail(`/${end}_precision`, `${end}_date needs ${end}_precision.`);
+      if (precision !== parseNarrativeDate(date).precision)
+        fail(
+          `/${end}_precision`,
+          `${end}_precision ${String(precision)} does not match ${end}_date ${date}.`,
+        );
+    }
+  }
+  if (record.duration === undefined) {
+    for (const key of ["duration_precision", "duration_frame"])
+      if (record[key] !== undefined) fail(`/${key}`, `${key} needs duration.`);
+  } else {
+    for (const key of ["duration_precision", "duration_frame"])
+      if (record[key] === undefined) fail(`/${key}`, `duration needs ${key}.`);
+  }
+  const arrival =
+    typeof record.arrival_date === "string"
+      ? record.arrival_date
+      : chapterDate(chapter);
+  if (
+    typeof record.departure_date === "string" &&
+    narrativeDateRange(record.departure_date).start >
+      narrativeDateRange(arrival).end
+  )
+    fail(
+      "/departure_date",
+      `departure_date ${record.departure_date} is after the arrival ${arrival}.`,
+    );
+}
+
+/** ADR-0045 task 1: counts of authored playback extraction fields. */
+export function countPlaybackExtractionFields(corpus: NarrativeCorpus): {
+  taggedEvents: Record<(typeof playbackAnimationKinds)[number], number>;
+  explicitTimings: number;
+  statedSpeeds: number;
+} {
+  const taggedEvents = Object.fromEntries(
+    playbackAnimationKinds.map((kind) => [kind, 0]),
+  ) as Record<(typeof playbackAnimationKinds)[number], number>;
+  const current = new Map<string, unknown>();
+  let explicitTimings = 0;
+  let statedSpeeds = 0;
+  const zero = corpus.zeroState as NarrativeRecord;
+  const records = (chapter: NarrativeRecord, key: string) =>
+    ((chapter[key] as unknown[] | undefined) ?? []).filter(isPlainRecord);
+  for (const entity of ((zero.entities as unknown[] | undefined) ?? []).filter(
+    isPlainRecord,
+  ))
+    if (entity.entity_type === "event" && typeof entity.id === "string")
+      current.set(entity.id, entity.animation_kind);
+  for (const chapter of corpus.chapters) {
+    for (const record of records(chapter, "introducing"))
+      if (
+        typeof record.id === "string" &&
+        record.id.startsWith("event:") &&
+        !current.has(record.id)
+      )
+        current.set(record.id, record.animation_kind);
+    for (const record of records(chapter, "updates"))
+      if (
+        typeof record.entity_id === "string" &&
+        record.entity_id.startsWith("event:") &&
+        "animation_kind" in record
+      )
+        current.set(record.entity_id, record.animation_kind ?? undefined);
+    for (const appearance of records(chapter, "appearances")) {
+      const timing = appearance.journey_timing;
+      if (!isPlainRecord(timing)) continue;
+      explicitTimings += 1;
+      if (typeof timing.cruise_speed_c === "number") statedSpeeds += 1;
+    }
+  }
+  for (const kind of current.values())
+    if (
+      typeof kind === "string" &&
+      (playbackAnimationKinds as readonly string[]).includes(kind)
+    )
+      taggedEvents[kind as (typeof playbackAnimationKinds)[number]] += 1;
+  return { taggedEvents, explicitTimings, statedSpeeds };
+}
+
 function validateNarrativeCorpusSemantics(
   corpus: NarrativeCorpus,
   options: { skipProjectedLocationConstraints?: boolean } = {},
@@ -3506,6 +3627,9 @@ function validateNarrativeCorpusSemantics(
   // by label or by the target's name in that chapter), not as raw markup.
   const summaryNameHistory = buildNameHistory(zeroStateEntities, chapters);
   const chapterIds = new Set<string>();
+  const allChapterIds = new Set(
+    corpus.chapters.map((entry) => chapterId(entry)),
+  );
   // ADR-0037: each location's kind and transit journey, in reading order.
   const travelLocations = new Map<string, TravelLocationTrack>();
   const appearedCharacterIds = new Set<string>();
@@ -3775,6 +3899,12 @@ function validateNarrativeCorpusSemantics(
         defaultLocationId,
         availableAfterIntroductions,
         travelLocations,
+      );
+      assertJourneyTiming(
+        appearance,
+        chapter,
+        `/appearances/${appearanceIndex}/journey_timing`,
+        allChapterIds,
       );
     }
     const structuralMentionTargets = new Set<string>([

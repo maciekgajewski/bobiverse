@@ -10,6 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { nearbySystems } from "../src/domain/data";
 import {
+  countPlaybackExtractionFields,
   generateNarrativeWorld,
   inlineLinkDisplayTextResolver,
   NarrativeStructureValidationError,
@@ -548,6 +549,13 @@ async function main(): Promise<void> {
     }
     console.log(
       `Narrative corpus is valid: zero state and ${loaded.corpus.chapters.length} chapter source file(s).`,
+    );
+    const playback = countPlaybackExtractionFields(loaded.corpus);
+    const tagged = Object.entries(playback.taggedEvents)
+      .map(([kind, count]) => `${kind} ${count}`)
+      .join(", ");
+    console.log(
+      `Playback extraction fields: tagged events ${tagged}; explicit journey timings ${playback.explicitTimings}; stated leg cruise speeds ${playback.statedSpeeds}.`,
     );
     return;
   }
