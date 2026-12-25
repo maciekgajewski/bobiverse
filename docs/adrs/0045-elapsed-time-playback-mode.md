@@ -7,7 +7,9 @@ Date: 2026-12-25
 
 Maciej asked on 25 December 2026 (relayed by the Piotr Developer Manager at 09:08):
 add an "elapsed time" playback mode. **Play** animates story events on the map in
-chronological order, stepped by date point or by chapter:
+chronological order, by date point. (The request also mentioned stepping by
+chapter; Maciej later decided that playback runs only in chronological order,
+never in chapter order.)
 
 - battles as explosions around a star;
 - arrivals and movements as ships travelling along lanes, in the Stellaris style
@@ -23,6 +25,11 @@ by this ADR.
 Revision, 25 December 2026: Maciej answered two of the open questions, and the
 manager settled four defaults unless Maciej objects. Both are recorded as decided
 below. Maciej will read this ADR before approving the build.
+
+Second revision, 25 December 2026: Maciej asked for smooth animation with a
+departure and arrival time for every journey as far as possible, for playback in
+chronological order only, for the info card to follow the date being played, and
+for a plain explanation of reduced motion. These are recorded below.
 
 What exists today (master `ea687d3`):
 
@@ -70,7 +77,7 @@ referenced by path and not copied.
 
 | File | Shows |
 |---|---|
-| `01-desktop-idle-play-and-range-tool.png` | Desktop transport bar (Play, Range, By date / By chapter, 1× 2× 4×), dashed bracket hints, playhead at As of, Read-through ceiling marker |
+| `01-desktop-idle-play-and-range-tool.png` | Desktop transport bar (Play, Range, a By date / By chapter switch that is no longer proposed, 1× 2× 4×), dashed bracket hints, playhead at As of, Read-through ceiling marker |
 | `02-desktop-range-selected.png` | Range with IN/OUT handles, highlight, point count and estimated duration |
 | `03-desktop-mid-playback.png` | Playing: battle burst, ship moving along a lane with a trail, new lane drawing in, "Now" list |
 | `04-desktop-end-of-range-replay.png` | Paused at OUT, **Replay range**, settled state |
@@ -103,13 +110,16 @@ Read through 4.67 unless stated otherwise.
 | Event location | `location_id` resolved up the location tree to its star system | 29 of 30 resolve to a star system; 1 has no location | Where a burst or marker is drawn |
 | Character appearances | `appearance` (`character_id`, `role`, `location_id`, optional `route`, `origin_location_id`, `notable_journey`) | 997 appearances, 860 with a location, 4 with `route`, 1 with `origin_location_id`, 2 `notable_journey` | Movements and arrivals |
 | Derived travel legs | `projectCharacterTravelHistories`, `characterTravelLegCandidates` | 68 legs (51 by Bobs, 17 by other characters) for 35 characters; 55 drawn after corridor collapsing; 33 distinct corridors; 3 non-straight (ADR-0037); 0 in transit at the end | Ships travelling along lanes |
-| Departure timing | none: a leg is dated by its **arrival** stop; the previous stop at the origin is "the data dates the previous appearance, not the departure itself" (ADR-0038) | 67 of 68 legs have such a previous stop; the other 1 has a launch origin (`origin_location_id`) but no earlier stop | Start of an in-transit glide (approximate) |
-| Trip window in date points (arrival point minus previous-stop point) | derived | 6 legs within one point, 7 over 1 point, the rest spread up to 44 points | Whether a trip spans several steps |
+| Arrival dates | a leg is dated by its **arrival** stop (`effective_date`) | all 68 legs have an arrival date, all month precision | Arrival time of every journey |
+| Departure timing | none stored: the previous stop at the origin is "the data dates the previous appearance, not the departure itself" (ADR-0038) | 67 of 68 legs have such a previous stop (66 month precision, 1 day); the other 1 has a launch origin (`origin_location_id`) but no earlier stop | Bracketing the departure; fallback start |
+| Bracket length (arrival minus previous sighting) | derived | 6 legs 0 months (same month), 15 legs at most 12 months; median about 133 months; longest about 1179 months | How tight bracketing is |
+| Inter-system distance | true-scale positions (`position_pc` in `src/data/nearby-systems.json`) | all 68 legs have mapped endpoints; 3.0–50.7 ly, median about 19.2 ly | Speed-based duration |
+| Bracket against travel time | derived | for only 10 of 67 bracketed legs is the bracket at least as long as the straight-line travel time at 0.75 c (2 of 67 at 0.5 c); the median implied speed distance / bracket is about 1.06 c | Whether the previous sighting can be the departure |
 | Travel corridors ("lanes") | distinct corridors of all derived legs, any character | 33 corridors | Lanes, and new lanes opening (decided: lanes are all 33 corridors) |
 | Bob exploration corridors | `bobExplorationLegs`, `bobExplorationCorridors` | 20 legs (18 first arrivals, 2 notable), 19 corridors | The optional map layer only; not the playback lanes |
 | Transit journeys | `transit` locations with `origin_location_id`, `destination_location_id`, `course_change` | 3 transit locations, 2 course changes | Course changes during a trip |
 | Vessels | `vessel` entities | 31 vessels; vessels have no appearances, so no derived travel | Not animatable without new data |
-| Date points | derived (ADR-0044) | 184 (1 year-only); 27 points carry events; 128 points have neither an event nor a leg arrival ("quiet"), in 40 runs, longest run 18. Counting steps crossed by in-transit glides as active, 27 points are quiet, in 6 runs, longest run 12 | Steps, quiet-stretch compression |
+| Date points | derived (ADR-0044) | 184 (1 year-only); 27 points carry events; 128 points have neither an event nor a leg arrival, in 40 runs, longest run 18. Counting intervals crossed by in-transit glides from the previous sighting as active, 27 points are quiet, in 6 runs, longest run 12 | Date-point anchors, quiet-stretch compression |
 | Growth with Read through | derived | points / legs / exploration corridors: 1.61: 43 / 15 / 9; 2.77: 111 / 44 / 16; 3.76: 163 / 57 / 19; 4.67: 184 / 68 / 19 | Ceiling tests |
 
 ### What is missing
@@ -128,62 +138,129 @@ Read through 4.67 unless stated otherwise.
    `state` and `colony_of`, but destruction is only described in text. The
    `animation_kind` value `star_destruction` (or an equivalent location flag)
    would identify it and its star system.
-3. **No departure dates or trip durations.** Legs are dated by arrival. Trips
-   animate in transit (decided), so the glide needs a start; see "Glide start"
-   below.
+3. **No departure dates or trip durations.** Legs are dated by arrival, and no
+   field stores a departure date or duration. Smooth playback (Maciej) needs
+   both; see "Journey timing" below.
 4. **One event has no location**, so it cannot be placed on the map. It would play
-   as a step without a map effect, or be left out.
+   as a date point without a map effect, or be left out.
 5. **Vessels do not move in the data.** Only characters have appearances. Ship
    movements are therefore character movements (Bobs and others), drawn as ship
    glyphs.
 6. **Lane opening is derivable.** Lanes are all 33 travel corridors (decided). A
-   corridor opens at the arrival step of the first known leg along it, by any
+   corridor opens at the arrival of the first known leg along it, by any
    character. No new data is needed.
 
-### Glide start
+### Journey timing (data plan)
 
-Trips animate in transit (decided): a ship glides across the steps between the
-previous sighting and the arrival. The data has no departure date, so the start is
-derived:
+Maciej asked for smooth animation, with a departure and an arrival time for every
+journey as far as possible. The glide then runs continuously from departure to
+arrival in story time.
 
-1. **Previous sighting at the origin.** The character's latest earlier stop in the
-   leg's origin system, which is also where the previous leg arrived. Its date
-   point is the glide start. This covers 67 of 68 legs.
-2. **Launch origin.** A first leg with `origin_location_id` and no earlier stop
-   (1 leg) has a known origin place but no start date. Proposed: the glide starts
-   at the step just before the arrival step, so the ship is seen leaving a known
-   place without inventing a departure date.
-3. **Unknown start.** If neither a previous sighting nor a launch origin gives a
-   start, or the origin system is unmapped, there is no glide: the ship appears at
-   its destination with the arrival pulse on the arrival step. No leg in the
-   current corpus is in this case, but later chapters may add one.
+**Extraction.** The Bobiverse Extractor reads each leg's source chapters: the
+chapter of the arrival appearance, the chapter of the previous sighting at the
+origin, and any chapter between them that describes the trip. It looks for an
+explicit departure date, arrival date, trip duration or speed. It records only
+structured values and, where useful, a short paraphrased note. It never copies
+book text.
 
-The glide is linear in steps, not in story time: it advances by the same fraction
-of the path at each step between start and arrival, whatever the calendar gap.
+**Proposed optional fields.** Legs are derived, not stored, and a leg is keyed by
+its arrival appearance (ADR-0038). The timing therefore sits on that arrival
+appearance as an optional `journey_timing` object:
+
+| Field | Meaning |
+|---|---|
+| `departure_date` | Story date the journey left its origin, with the corpus `date` precision rules |
+| `departure_precision` | `day`, `month` or `year` |
+| `arrival_date` | Story date the journey arrived, when the text dates the arrival differently from the appearance |
+| `arrival_precision` | `day`, `month` or `year` |
+| `duration` | Trip duration, as a number plus unit (`days`, `months`, `years`) |
+| `duration_precision` | `exact` or `approximate` |
+| `source_chapter` | Chapter the timing comes from |
+| `note` | Optional short paraphrased note; never a quote |
+| `timing_method` | `explicit`, `derived-from-speed`, `derived-from-bracketing-dates` or `fallback` |
+
+Validation: dates must be valid corpus dates; departure must not be after
+arrival; a duration must be positive; `source_chapter` must exist. Derived values
+(`derived-from-speed`, `derived-from-bracketing-dates`, `fallback`) may instead be
+computed at build time and not stored, so the authored data holds only what the
+text supports. Proposed: store only `explicit` timing; compute the rest.
+
+**Derivation, in priority order.**
+
+1. **`explicit`.** The text gives the departure date, the arrival date or the
+   duration. Missing ends follow from the other: departure = arrival − duration,
+   or arrival = departure + duration.
+2. **`derived-from-speed`.** Where the text gives nothing, use a known cruise
+   speed for the ship and its drive generation, and the true-scale straight-line
+   distance between the endpoint systems:
+   - Earth-time duration `T = d / v`, with `d` in light-years and `v` as a
+     fraction of light speed, so `T` is in years. Example: 19 ly at 0.75 c takes
+     about 25 years.
+   - Departure = arrival − `T`, unless the departure is explicit; then arrival =
+     departure + `T`.
+   - Non-straight routes (ADR-0037, 3 legs) use the drawn path length as an
+     approximation only if it is longer; otherwise the straight-line distance.
+   - **Assumptions:** constant cruise speed, with acceleration and deceleration
+     ignored; one speed per drive generation, taken from the structured
+     technology facts known at Read through; the ship travels the straight line
+     unless a route says otherwise.
+   - **Ship time versus Earth time:** at relativistic speed, time on board is
+     shorter than calendar time by the factor `sqrt(1 − v²/c²)` (about 0.66 at
+     0.75 c). Story dates in the corpus are calendar dates, so `T` is calendar
+     (Earth) time. A duration stated as experienced on board would need
+     converting to calendar time before use. The corpus has a few structured
+     mentions of cruise speeds as fractions of light speed and of relativistic
+     effects, so the Extractor must record which frame a stated duration uses.
+3. **`derived-from-bracketing-dates`.** If no speed can be assigned, the
+   departure is placed inside the bracket between the previous sighting at the
+   origin and the arrival. Proposed: departure = the previous sighting date, so
+   the ship leaves when it was last seen at the origin. If the bracket is shorter
+   than the speed-based duration, the speed-based departure falls before the
+   previous sighting; the speed-based value is still used, because the previous
+   sighting is not a departure and the character may have left unobserved.
+4. **`fallback`.** No previous sighting, no launch origin, or an unmapped
+   endpoint: no glide. The ship appears at its destination with the arrival pulse
+   at the arrival time. The one leg with a launch origin and no earlier stop uses
+   `derived-from-speed` when a speed is known, otherwise it starts one date-point
+   interval before arrival.
+
+**Expected coverage (estimates).**
+
+| Method | Evidence today | Estimate |
+|---|---|---|
+| Arrival time known | All 68 legs have a month-precision arrival date | 68 of 68 (100%) |
+| `explicit` | No timing fields exist. A keyword scan of authored chapter summaries finds departure wording in 119 chapters, arrival wording in 75 and trip-duration wording in 5, but summaries are not the source text, so this only shows the topic appears | Unknown until extraction; plausibly a minority, perhaps 10–25 of 68 legs (about 15–35%) |
+| `derived-from-speed` | All 68 legs have mapped endpoints and distances; cruise speeds appear in a few structured technology facts, but no per-ship or per-generation speed is stored | Most remaining legs, perhaps 35–50 of 68, if the Extractor can assign a speed per drive generation |
+| `derived-from-bracketing-dates` | 67 of 68 legs have a previous sighting; but for 57 of those 67 the bracket is shorter than the travel time at 0.75 c, so the sighting is a weak bound | A fallback for legs without a speed, perhaps 5–15 legs; usable but coarse |
+| `fallback` | 1 leg has a launch origin and no earlier stop; 0 legs lack both | 0–2 legs |
+
+These are estimates, not measurements. The extraction task reports the real
+counts per method.
 
 ### Proposed playback model (derived, not stored)
 
-Like date points and journeys, playback adds **no stored records**. A pure function
+Like date points and journeys, the playback plan is derived. The only new stored
+data is the optional explicit `journey_timing` from extraction. A pure function
 builds a **playback plan** from the reader projection at the current Read through:
 
-- **Steps.** By date: the date points up to Read through, in story order. By
-  chapter: the chapters up to Read through, in reading order, each placed at its
-  latest date (rule (d)).
-- **Cues** per step, each with a kind, a map position or path, and the entity or
-  event it opens:
-  - `movement`: a leg, drawn as a ship gliding along its ADR-0037 path from the
-    origin to the destination across the steps from its glide start to its
-    arrival step;
+- **Timeline.** Playback runs only in chronological order (Maciej). The timeline
+  is the sequence of date points up to Read through, in story order. There is no
+  playback in chapter order.
+- **Cues**, each with a kind, a story-time span, a map position or path, and the
+  entity or event it opens:
+  - `movement`: a leg, drawn as a ship gliding continuously along its ADR-0037
+    path from departure to arrival in story time;
   - `arrival`: the end of a leg, or an event tagged `arrival`;
-  - `lane_opening`: a travel corridor (any of the 33) at the arrival step of its
-    first known leg;
+  - `lane_opening`: a travel corridor (any of the 33), opening over a short span
+    ending at the arrival of its first known leg;
   - `battle`: an event tagged `battle`, at its star system;
   - `destruction`: any other event tagged as destructive, bursting at its star
     system (decided default: all destructive events burst);
   - `star_destruction`: the finale event, at its star system;
-  - other events: no map effect; they appear only in the step's "Now" list.
-- An event or leg belongs to the step of its effective date (date points) or of
-  its source chapter (chapters). Undated events use rule (c).
+  - other events: no map effect; they appear only in the "Now" list of their
+    date point.
+- An event belongs to the story time of its effective date. Undated events use
+  rule (c).
 - The plan is rebuilt whenever Read through changes, and never contains anything
   past Read through.
 
@@ -194,27 +271,26 @@ builds a **playback plan** from the reader projection at the current Read throug
 Follow the mock-ups `01`–`07b`:
 
 - **Desktop** (wide layout): a transport bar above the dock with Play / Pause /
-  Replay, step back / step forward, a **Range** toggle, **By date | By chapter**,
-  **1× 2× 4×**, a readout and a clear-range ✕. The range tool sits on the bottom
-  timeline track as a band with **IN** and **OUT** handles.
+  Replay, step back / step forward (to the previous or next date point), a
+  **Range** toggle, **1× 2× 4×**, a readout and a clear-range ✕. There is no By
+  date / By chapter switch: playback is always chronological. The range tool sits
+  on the bottom date track as a band with **IN** and **OUT** handles.
 - **Phone and compact layout:** a Play/Pause pill with a status chip and a thin
   progress strip. No range tool on the track; ranges come from the date card
-  (below). Decided defaults: phones step **By date** only, at **1×** speed, and
-  have no separate range clear; a new range set from a date card replaces the old
-  one.
-- **By date** is the default in Date mode, **By chapter** in Chapter mode
-  (desktop). In By chapter mode the range tool sits on the chapter track and
-  snaps to chapters.
+  (below). Decided defaults: phones play at **1×** speed and have no separate
+  range clear; a new range set from a date card replaces the old one.
 
 ### 2. Range and playback rules
 
 Decided by Maciej:
 
-1. **Range handles snap to date points** (to chapters in By chapter mode).
-2. **Quiet stretches are compressed.** A step with no cues takes less time than a
-   step with cues; runs of quiet steps are shortened further but never skipped.
-   The mock-up proposes about 1.2 s per active step and about 0.4 s per quiet step
-   at 1×, with 2× and 4× scaling both.
+1. **Range handles snap to date points.**
+2. **Quiet stretches are compressed.** A stretch with no cues takes less time
+   than a stretch with cues; runs of quiet stretches are shortened further but
+   never skipped. The mock-up proposes about 1.2 s per active date-point interval
+   and about 0.4 s per quiet one at 1×, with 2× and 4× scaling both. With a
+   continuous clock, this applies to the intervals between date points (see
+   §2a).
 3. **As of stays at OUT when playback ends.** If the reader pauses early, As of
    stays where the playhead stopped. Clearing the range does not move As of.
 4. The date card gets **Play from here** and **Play to here**, on desktop and on
@@ -230,9 +306,10 @@ Decided by Maciej:
 
 Answered by Maciej, recorded as decided:
 
-9. **Trips animate in transit.** A ship glides across the steps between the
-   previous sighting and the arrival, not only on the arrival step (see "Glide
-   start").
+9. **Trips animate in transit.** A ship glides while the journey is under way,
+   not only at the arrival. In the second revision Maciej asked for smooth
+   motion: the glide runs continuously from the journey's departure to its
+   arrival (see "Journey timing").
 10. **Lanes are all 33 travel corridors.** Every character's legs animate as
     ships, not only Bobs'.
 
@@ -241,8 +318,8 @@ Decided defaults, settled by the manager unless Maciej objects:
 11. **Play when As of is at Read through** replays from the first known date to
     Read through.
 12. **The camera stays fixed.** The reader frames the map before pressing Play.
-13. **Phones:** By date stepping only, 1× speed, no separate range clear; a new
-    range set from a date card replaces the old one.
+13. **Phones:** 1× speed, no separate range clear; a new range set from a date
+    card replaces the old one.
 14. **Event animation kinds:** the Extractor may add an optional event animation
     kind. All destructive events burst.
 
@@ -250,12 +327,47 @@ Proposed, still open (see open questions): **with no range, Play runs from the
 current As of to Read through**, except when As of is at Read through, which
 replays from the first known date (default 11).
 
+Second revision, recorded as decided by Maciej:
+
+15. **Smooth animation.** Every journey gets a departure and an arrival time as
+    far as possible, and the glide is continuous.
+16. **Chronological order only.** Playback never runs in chapter order.
+17. **The info card follows playback.** During playback it shows the date
+    currently being played and updates as playback advances (see §8).
+
 Other proposed details, from the mock-ups, for review:
 
-- A range whose IN and OUT are the same point plays that point as one step.
-- Playback includes the cues of the IN step.
+- A range whose IN and OUT are the same point plays that date point's span as a
+  short segment.
+- Playback includes the cues at the IN point.
 - Changing Read through, As of by hand, or the timeline mode stops playback.
 - Speed can change during playback (desktop).
+
+### 2a. Playback clock
+
+- **Continuous story time.** The clock holds a story time `t` that advances
+  continuously while playing. Ships, lanes and effects are drawn from `t` every
+  frame, so motion is smooth rather than stepped.
+- **Mapping to the track.** Date points are evenly spaced on the track
+  (ADR-0044), so the track is not linear in calendar time. Each interval between
+  two neighbouring date points is mapped linearly from its calendar span to its
+  track span. A story time inside an interval sits at the matching fraction of
+  that interval. A story time before the first or after the last date in a point
+  is clamped to that point.
+- **Speed.** Each interval gets a playback duration: the active duration if any
+  cue is active during it (an event, a departure, an arrival, a lane opening, or
+  a ship in transit), otherwise the shorter quiet duration. Long quiet runs are
+  shortened further but never skipped. Within an interval the clock moves at a
+  constant rate, and the rate changes smoothly at interval boundaries so speed
+  does not jump visibly. 1×, 2× and 4× scale all durations.
+- **Glides.** A ship's position along its path is `(t − departure) / (arrival −
+  departure)`, clamped to 0–1. Month-precision dates use the middle of the month
+  unless a day is known; year-precision dates use the middle of the year.
+- **Range handles** still snap to date points. IN starts at the IN point's story
+  time and OUT ends at the OUT point's story time.
+- **Date points as anchors.** Date points remain the anchors for handles, the
+  playhead label, the date card and step back / forward, which move to the
+  previous or next date point.
 
 ### 3. Date-card actions
 
@@ -292,25 +404,24 @@ Options compared:
 | **A. Three.js / R3F primitives already present (recommended)** | Uses the existing scene, beams and paths | A few small shaders and a clock to write and test; full control over spoiler-safe lifetimes |
 | B. `@react-three/drei` helpers (`Line`, `Trail`, `Sparkles`, `shaderMaterial`) | drei 10.7.7 is already a dependency, so no new package | Convenient trails and lines; still needs custom timing; check each helper for CSP-sensitive code before use |
 | C. A particle library (for example `three.quarks`) | Rich explosions | New dependency to review; larger bundle; more than the few short effects need |
-| D. An animation timeline library (for example GSAP) or a DOM/canvas overlay | Easy easing and sequencing | New dependency; a DOM overlay cannot follow the 3D camera without projecting every frame; the step clock is simple enough without it |
+| D. An animation timeline library (for example GSAP) or a DOM/canvas overlay | Easy easing and sequencing | New dependency; a DOM overlay cannot follow the 3D camera without projecting every frame; the playback clock is simple enough without it |
 
 ### 5. Read-through spoiler ceiling
 
 - The playback plan is built only from the projection at the current Read
   through. Nothing past Read through is animated, drawn, preloaded into the plan,
   or hinted at.
-- The OUT handle and the playhead cannot pass the last known date point (or
-  chapter). The ceiling marker sits just after it (`01`), and nothing is drawn
+- The OUT handle and the playhead cannot pass the last known date point. The ceiling marker sits just after it (`01`), and nothing is drawn
   beyond it: no greyed future points, no "more to come", no count of remaining
   events.
-- Range readouts (point counts, estimated duration) count only steps inside the
+- Range readouts (point counts, estimated duration) count only date points inside the
   range, which is inside Read through.
 - During playback the soft ceiling follows the playhead, so the map shows the
   world as of the playhead with knowledge up to Read through, exactly as moving
-  As of by hand does. A lane appears only when the playhead reaches the step where
+  As of by hand does. A lane appears only when the playhead reaches the time when
   it becomes known.
 - **In-transit glides.** A glide draws a path toward its destination over several
-  steps, so it could reveal where a ship is heading. Rules:
+  date points, so it could reveal where a ship is heading. Rules:
   - A leg is eligible for playback only if its **arrival is known at Read
     through**, that is, the arrival comes from a chapter at or before Read
     through and is part of the reader projection. Eligibility is decided once,
@@ -322,13 +433,20 @@ Options compared:
     toward a destination known at the soft ceiling) is not animated by playback.
   - An eligible leg's destination is already known at Read through, so drawing
     its path reveals nothing past the hard ceiling. It is still drawn only from
-    its glide start, as the story reaches it.
-  - **Timing cannot reveal it.** Step durations depend only on whether a step has
-    visible cues from eligible legs and known events. An ineligible leg never
-    makes a step active, so quiet-stretch compression is the same as if that leg
-    did not exist.
+    its departure, as the story reaches it.
+  - **Timing fields cannot leak.** `journey_timing` is read only from chapters at
+    or before Read through, like every other fact. A timing recorded in a later
+    chapter is ignored, and the leg falls back to derivation from facts known at
+    Read through. Derived timing uses only speeds, distances and dates known at
+    Read through. A departure or arrival time is never later than the leg's known
+    arrival, and timing never creates a date point or extends the track past
+    Read through.
+  - **Timing cannot reveal it.** Interval durations depend only on whether a cue
+    from eligible legs and known events is active in that interval. An ineligible
+    leg never makes an interval active, so quiet-stretch compression is the same
+    as if that leg did not exist.
   - **The range tool cannot reveal it.** Point counts and estimated durations
-    count only steps up to Read through and cues from eligible legs. Handles stop
+    count only date points up to Read through and cues from eligible legs. Handles stop
     at the last known point, and no marker shows a trip continuing past it.
   - Lowering Read through stops playback and rebuilds the plan; legs whose
     arrival is no longer known disappear completely.
@@ -337,22 +455,32 @@ Options compared:
   points do not exist (ADR-0044).
 - The finale animates only when its event is known at Read through.
 - Tests: for several Read through values, the plan, the DOM and the accessible
-  names contain no step, label or count past Read through; lowering Read through
+  names contain no date point, label or count past Read through; lowering Read through
   during playback stops it and rebuilds the plan. For legs whose arrival is past
-  Read through, no glide, lane or chip is rendered at any step, and step
-  durations and range readouts equal those computed without those legs.
+  Read through, no glide, lane or chip is rendered at any time, and interval
+  durations and range readouts equal those computed without those legs, even
+  when a later chapter records their timing.
 
 ### 6. Reduced motion
 
-- With `prefers-reduced-motion: reduce`, playback becomes stepping: no travel,
-  trails, expanding rings, lane drawing or camera motion. Each step shows its
-  settled frame (a steady ring at a battle star, an opened lane solid, the finale
-  as a static remnant), as the legend `08` describes. For an in-transit glide, the
-  ship is drawn at its position for that step along the path, and at its
-  destination on the arrival step. Quiet runs jump at once.
+**What it is.** Reduced motion is an accessibility setting in the operating
+system or browser ("reduce motion" on macOS, iOS, Android and Windows, exposed to
+web pages as `prefers-reduced-motion`). People turn it on because moving,
+zooming or flashing content can cause dizziness, nausea or migraines, or make it
+hard to concentrate, for example with vestibular disorders. When it is on, apps
+are expected to drop nonessential animation.
+
+**What changes in playback.**
+
+- With `prefers-reduced-motion: reduce`, playback becomes a sequence of still
+  frames, one per date point: no gliding ships, trails, expanding rings, lane
+  drawing or camera motion. Each frame shows the settled state at that date
+  point (a steady ring at a battle star, each ship where it is at that story
+  time, at its destination once arrived, an opened lane solid, the finale as a
+  static remnant), as the legend `08` describes. Quiet runs jump at once.
 - Play, Pause, step back / forward and Replay work the same.
 - The preference is read live, as the map already does, so a change mid-playback
-  takes effect at the next step.
+  takes effect at the next date point.
 - There is no in-app motion setting today; if one is added later, playback follows
   it as well.
 
@@ -361,26 +489,55 @@ Options compared:
 - Playback adds at most a small fixed number of draw calls: one instanced or
   merged layer for ships, one for bursts and rings, and the existing beam layers.
   No per-frame allocation in `useFrame`, and no React state update per frame; the
-  playhead updates the DOM readout at most once per step.
+  the playhead label and info card update only when the played date point
+  changes.
 - Proposed budget: playback keeps the existing map frame budgets (ADR-0019 for
   the software renderer: median frame interval at most 33.4 ms, no raw interval
   above 100 ms) on desktop and on a phone-sized viewport, measured with the
   existing performance configs plus a playback scenario.
 - Building the plan is done once per Read through and cached, not per frame.
 
-### 8. History, As of and the inspector
+### 8. History, As of and the info card
 
 - Playback adds **no** browser-history entries. The playhead moving As of is not a
-  navigation step.
+  navigation step, and the info card changing with the playhead adds none.
 - **Back during playback** stops playback, leaves As of where the playhead
   stopped, and then performs the normal Back action.
 - Starting playback from a date card leaves that card's history entry as it is, so
   Back afterwards returns to the card as before.
 - **As of** follows the playhead while playing (badge and pill outlined cyan,
   `03`, `06`). At the end it stays at OUT (decided).
-- **Inspector:** frozen during playback, keeping what it showed, dimmed. When
-  playback stops it updates to the new As of. A map click mid-play pauses
-  playback and opens that marker as usual.
+- **Info card during playback (Maciej, second revision).** The card shows the
+  date point currently being played and updates as playback advances.
+  - **Desktop (inspector):** when playback starts, the inspector shows the date
+    card of the starting date point. Each time the playhead enters a new date
+    point, the inspector switches to that point's date card. The card is marked
+    as following playback (cyan outline, like the As-of badge).
+  - **Phone (sheet):** the date-card sheet opens at its peek snap, so the map
+    stays visible, and shows the played date point's card, updating the same
+    way. If the reader closes the sheet, it stays closed and the status chip
+    shows the played date.
+  - **Paused:** the card stays on the date card of the date point where the
+    playhead stopped.
+  - **Stopped or ended:** the card stays on the date card at the playhead. After
+    a normal end that is OUT, consistent with "As of stays at OUT". The
+    following-playback marking is removed, and the card behaves as a normal date
+    card.
+  - **Update rate:** the card changes only when the played date point changes,
+    never per frame. Changes are throttled to at most one per 250 ms; if the
+    playhead crosses several points faster (4× or compressed stretches), only the
+    latest is shown.
+  - **Interaction:** the card's links work while paused or stopped. A click on
+    the card mid-play pauses playback first. A map click mid-play pauses playback
+    and opens that marker as usual.
+  - **History:** switching date cards during playback replaces the inspector
+    content in place. When playback stops, one history entry is added only if the
+    shown date card differs from the card open before playback, so Back returns
+    to that earlier card.
+  - **Spoiler ceiling:** the date card shows only facts from chapters up to Read
+    through, as always (ADR-0044), and only date points up to Read through exist.
+  - **Reduced motion:** the card still follows the played date point, changing
+    with each still frame.
 - Range and playback state live in memory only, like the recorded history views;
   a reload starts idle.
 
@@ -407,9 +564,18 @@ Maciej's decisions win.
 5. **Section titles** in `09`–`12` are the old ones (see Mock-ups).
 
 The later answers add two differences from the mock-ups: ships glide across
-several steps rather than within one step (`08` describes movement as spanning
+several date points rather than within one (`08` describes movement as spanning
 "about one step"), and lanes include every character's corridors, not only Bob
 exploration corridors.
+
+The second revision adds two more:
+
+6. **By chapter switch.** The desktop transport bar in `01`–`04` has a **By date |
+   By chapter** switch. Maciej decided playback runs only in chronological order,
+   so the switch is dropped.
+7. **Frozen inspector.** The design note says the inspector is frozen and dimmed
+   during playback. Maciej decided the info card shows the date being played and
+   updates as playback advances.
 
 ## Consequences
 
@@ -418,8 +584,8 @@ exploration corridors.
 - Battles, destructive events, arrivals as events and the finale need new
   extraction (an optional event animation kind) before they can animate; movements and lane
   openings can be built from existing derived data.
-- No schema change is required for the first tasks; the extraction task adds an
-  optional field through the normal schema and contract process.
+- The extraction tasks add optional fields (event animation kind, journey
+  timing) through the normal schema and contract process.
 - New unit, component and e2e tests for the plan, the ceiling, reduced motion and
   history.
 
@@ -429,7 +595,8 @@ exploration corridors.
    replaced the linear Date-mode plot with evenly spaced date points, and Maciej
    decided handles snap to date points.
 2. **Store playback cues in chapter JSON.** Rejected for movements and lanes,
-   which are already derived; only the missing event kind needs new data.
+   which are already derived; only the missing event kind and explicit journey
+   timing need new data.
 3. **Precompute one plan for the whole corpus** and filter at runtime. Rejected:
    it would put data past Read through in memory reachable by the UI; building per
    Read through from the projection is safer and cheap.
@@ -443,7 +610,10 @@ exploration corridors.
 - Play when As of is at Read through replays from the first known date (default
   11).
 - The camera stays fixed (default 12).
-- Phones: By date only, 1×, no separate range clear (default 13).
+- Phones: 1×, no separate range clear (default 13).
+- Smooth animation with departure and arrival times (Maciej; rule 15).
+- Chronological order only, never chapter order (Maciej; rule 16).
+- The info card follows the date being played (Maciej; rule 17).
 - The Extractor may add an optional event animation kind; all destructive events
   burst (default 14).
 
@@ -452,9 +622,11 @@ exploration corridors.
 1. **OPEN — proposed default:** with no range, Play runs from the current As of to
    Read through (unless As of is at Read through, which replays from the first
    known date).
-2. **Glide start without a date:** for the one leg with a launch origin and no
-   earlier stop, start the glide at the step before arrival (proposed)?
-3. Maciej will read this ADR before approving the build; the decided defaults
+2. **Timing storage:** store only `explicit` journey timing and compute derived
+   timing at build time (proposed), or store every leg's derived timing too?
+3. **Bracketed departure:** when no speed is known, place the departure at the
+   previous sighting (proposed), or somewhere inside the bracket?
+4. Maciej will read this ADR before approving the build; the decided defaults
    11–14 stand unless he objects.
 
 ## Follow-up
@@ -470,19 +642,21 @@ day), M (one to two days), L (several days).
 
 | # | Task | Depends on | Size | Acceptance criteria |
 |---|---|---|---|---|
-| 1 | **Playback plan model**: pure function deriving steps (by date, by chapter), glide starts, and `movement`, `arrival` and `lane_opening` cues for all 33 corridors and every character's legs, from the reader projection | ADR accepted, build approved by Maciej | M | Unit tests on the corpus counts above and fixtures, including glide starts (67 previous sightings, 1 launch origin); a leg is eligible only if its arrival is known at Read through; plan never includes steps or cues past Read through for several Read through values; undated events follow rule (c) |
+| 1 | **Journey timing fields (extraction)**: optional `journey_timing` on arrival appearances (departure and arrival dates, precisions, duration, source chapter, paraphrased note, `timing_method`); schema, validation, extraction contract; the Extractor reads each leg's source chapters and Maciej reviews the data | Build approved by Maciej | M | Schema accepts only valid values; departure not after arrival; counts per `timing_method` reported; no prose copied |
 | 2 | **Event animation kinds (extraction)**: optional event field for battle, destruction, arrival, departure, star destruction; schema, validation, extraction contract; Extractor authors and Maciej reviews the data | Build approved by Maciej | M | Schema accepts only known values; validation rejects unknown; counts of tagged events reported; no prose copied |
-| 3 | **Playback clock and state machine**: idle, playing, paused, ended; speed; quiet-step compression; range IN/OUT with snapping and swapping; As of follows playhead and stays at OUT | 1 | M | Unit tests for timing with fake timers, compression, swap rule, date-card action rules 4–8, no-range default |
-| 4 | **Desktop transport bar and range tool** on the date and chapter tracks | 3 | L | Handles snap and cannot pass Read through; keyboard operable; readouts count only in-range steps; component tests and desktop e2e |
-| 5 | **Phone Play/Pause replay** with status chip and progress strip; By date only, 1×, no range clear | 3 | M | Play/pause/replay on 390x844 and 844x390; ends at Read through; no By chapter or speed controls on phones; phone e2e |
-| 6 | **Date-card Play from here / Play to here** on desktop and the phone sheet | 3, 4, 5 | M | Rules 4–8 tested, including swap, Read through disabled state, phone range persistence for Replay, and a new phone range replacing the old one |
-| 7 | **Movement and arrival animation layer**: in-transit glides for every character's legs | 1, 3 | M | Ships glide along ADR-0037 paths across the steps from glide start to arrival and arrive at the arrival step; unknown starts show only the arrival; legs whose arrival is past Read through never render, and timing does not reveal them |
-| 8 | **Lane-opening animation layer** for all 33 travel corridors | 1, 3 | S | Each corridor draws in at the arrival step of its first known leg, by any character, and stays drawn afterwards; corridors whose first arrival is past Read through never appear |
-| 9 | **Battle and destruction animation layer** | 2, 3 | S | Tagged battle and destructive events burst at their star system at their step |
-| 10 | **Finale star-explosion animation** | 2, 3 | S | The finale animates only when known at Read through; settled remnant afterwards |
-| 11 | **Reduced motion** stepping and settled frames | 4, 5, 7–10 | S | With `prefers-reduced-motion`, no travel, rings or drawing; stepping works; live change handled |
-| 12 | **History, As of and inspector behaviour** during and after playback | 4, 5, 6 | M | No history entries from playback; Back stops playback then goes back; inspector frozen then updated; e2e for Back/Forward |
-| 13 | **Spoiler audit, performance and full e2e** | all | M | Corpus-wide ceiling audit across Read through values, including in-transit glides, lanes, step timing and range readouts; playback frame budget on desktop and phone viewports; full 3-browser e2e and CSP pass |
+| 3 | **Journey timing derivation**: compute departure and arrival for legs without explicit timing from speeds and drive generations, true-scale distances and bracketing dates, with the fallback; report coverage per method | 1 | M | Unit tests for each method, the calendar-time caveat and the fallback; coverage counts per method on the corpus; uses only facts up to Read through |
+| 4 | **Playback plan model**: pure function deriving the chronological date-point timeline and `movement`, `arrival` and `lane_opening` cues with story-time spans for all 33 corridors and every character's legs, from the reader projection and journey timing | 3, build approved by Maciej | M | Unit tests on the corpus counts above and fixtures; a leg is eligible only if its arrival is known at Read through; plan never includes date points or cues past Read through for several Read through values; undated events follow rule (c) |
+| 5 | **Playback clock and state machine**: continuous story time, mapping to the evenly spaced track, idle, playing, paused, ended; speed; continuous quiet-stretch compression; range IN/OUT with snapping and swapping; As of follows playhead and stays at OUT | 4 | M | Unit tests with fake timers for continuous advance, interval mapping, compression, swap rule, date-card action rules 4–8, no-range default |
+| 6 | **Desktop transport bar and range tool** on the date track | 5 | L | No chapter-order switch; handles snap to date points and cannot pass Read through; keyboard operable; readouts count only in-range date points; component tests and desktop e2e |
+| 7 | **Phone Play/Pause replay** with status chip and progress strip; 1×, no range clear | 5 | M | Play/pause/replay on 390x844 and 844x390; ends at Read through; no speed control on phones; phone e2e |
+| 8 | **Date-card Play from here / Play to here** on desktop and the phone sheet | 5, 6, 7 | M | Rules 4–8 tested, including swap, Read through disabled state, phone range persistence for Replay, and a new phone range replacing the old one |
+| 9 | **Movement and arrival animation layer**: continuous glides for every character's legs | 4, 5 | M | Ships glide smoothly along ADR-0037 paths from departure to arrival in story time; fallback legs show only the arrival; legs whose arrival is past Read through never render, and timing does not reveal them |
+| 10 | **Lane-opening animation layer** for all 33 travel corridors | 4, 5 | S | Each corridor draws in around the arrival of its first known leg, by any character, and stays drawn afterwards; corridors whose first arrival is past Read through never appear |
+| 11 | **Battle and destruction animation layer** | 2, 5 | S | Tagged battle and destructive events burst at their star system at their story time |
+| 12 | **Finale star-explosion animation** | 2, 5 | S | The finale animates only when known at Read through; settled remnant afterwards |
+| 13 | **Reduced motion** still frames per date point | 6, 7, 9–12 | S | With `prefers-reduced-motion`, no travel, rings or drawing; still frames and controls work; live change handled |
+| 14 | **Info card, history and As of during and after playback** | 6, 7, 8 | M | Card follows the played date point on desktop and phone peek sheet; stays on the playhead's date card when paused or stopped, OUT at the end; throttled updates; no history entry per change; Back stops playback then goes back; e2e for Back/Forward |
+| 15 | **Spoiler audit, performance and full e2e** | all | M | Corpus-wide ceiling audit across Read through values, including glides, timing fields, lanes, interval timing, range readouts and the following info card; playback frame budget on desktop and phone viewports; full 3-browser e2e and CSP pass |
 
-Tasks 7–10 can be reviewed in parallel once 3 lands. Task 2 can run in parallel
-with 1 and 3.
+Tasks 9–12 can be reviewed in parallel once 5 lands. Tasks 1 and 2 can run in
+parallel.
