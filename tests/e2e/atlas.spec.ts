@@ -398,14 +398,14 @@ test("compact Date mode opens the date card in the inspector panel", async ({
     );
   });
   await page.goto("/");
-  // Date mode is the As-of picker's Story dates tab, whose rows are date
+  // Date mode is the As-of picker's Timeline tab, whose rows are date
   // points; Inspect › opens the date card (ADR-0044). A day As of shows its
   // month point.
   await expect(page.getByTestId("as-of-pill")).toHaveAccessibleName(
     "As of Jun 2133. Change",
   );
   const asOf = await openAsOfPicker(page);
-  await expect(asOf.getByRole("tab", { name: "Story dates" })).toHaveAttribute(
+  await expect(asOf.getByRole("tab", { name: "Timeline" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
@@ -3145,7 +3145,7 @@ for (const viewport of [
     // Backwards, from Date mode: the ceiling and the view both move back.
     if (compact) {
       const asOf = await openAsOfPicker(page);
-      await asOf.getByRole("tab", { name: "Story dates" }).click();
+      await asOf.getByRole("tab", { name: "Timeline" }).click();
       await asOf.getByRole("radio").first().click();
       await expect(asOf).toHaveCount(0);
     } else {

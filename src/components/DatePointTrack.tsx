@@ -76,9 +76,18 @@ export function DatePointTrack({
     const resumeSnap = () => {
       if (box.style.scrollSnapType === "none") box.style.scrollSnapType = "";
     };
+    const resumeSnapOnScrollbar = (event: PointerEvent) => {
+      // Only resume snapping for scrollbar drags on the viewport itself, not
+      // when pressing a date point button: re-enabling mandatory scroll-snap on
+      // pointerdown snaps the track out from under the pointer before pointerup
+      // and drops the click in Firefox.
+      if (event.target === box) resumeSnap();
+    };
     box.addEventListener("wheel", resumeSnap, { passive: true });
-    box.addEventListener("pointerdown", resumeSnap, { passive: true });
-    box.addEventListener("touchstart", resumeSnap, { passive: true });
+    box.addEventListener("pointerdown", resumeSnapOnScrollbar, {
+      passive: true,
+    });
+    box.addEventListener("touchmove", resumeSnap, { passive: true });
     box.addEventListener("keydown", resumeSnap);
     box.addEventListener("scrollend", settle);
     box.addEventListener("scroll", onScroll, { passive: true });
@@ -107,8 +116,8 @@ export function DatePointTrack({
       cancelled = true;
       window.clearTimeout(timer);
       box.removeEventListener("wheel", resumeSnap);
-      box.removeEventListener("pointerdown", resumeSnap);
-      box.removeEventListener("touchstart", resumeSnap);
+      box.removeEventListener("pointerdown", resumeSnapOnScrollbar);
+      box.removeEventListener("touchmove", resumeSnap);
       box.removeEventListener("keydown", resumeSnap);
       box.removeEventListener("scrollend", settle);
       box.removeEventListener("scroll", onScroll);

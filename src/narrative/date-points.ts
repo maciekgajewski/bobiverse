@@ -1,6 +1,6 @@
 /**
  * Date points (ADR-0044, accepted 2026-12-24): discrete story dates on the
- * Date-mode track and in the phone As-of picker's Story dates tab, each with a
+ * Date-mode track and in the phone As-of picker's Timeline tab, each with a
  * date card. A date point is a derived view, never a stored record.
  *
  * - A point is a calendar month, or a year for a year-only date. Day-precision
@@ -117,6 +117,30 @@ export function deriveDatePoints(
     const b = right.precision === "year" ? `${right.key}-00` : right.key;
     return a.localeCompare(b, "en");
   });
+}
+
+/**
+ * The date point a date shown in a card links to. A date on a point links to
+ * that point. A year-only date that is not itself a point (for example a
+ * birth year such as 2133 or 2145) links to the earliest point in that year
+ * visible at the current Read through; it stays plain when that year has no
+ * visible point.
+ */
+export function datePointForDateLink(
+  points: readonly DatePoint[],
+  date: string | null,
+): DatePoint | null {
+  const exact = datePointForDate(points, date);
+  if (exact || !date) return exact;
+  let parsed;
+  try {
+    parsed = parseNarrativeDate(date);
+  } catch {
+    return null;
+  }
+  if (parsed.precision !== "year") return null;
+  const year = String(parsed.year);
+  return points.find((point) => point.year === year) ?? null;
 }
 
 export function datePointForDate(

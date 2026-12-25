@@ -90,7 +90,7 @@ describe("AsOfPicker", () => {
       within(dialog)
         .getAllByRole("tab")
         .map((tab) => tab.textContent),
-    ).toEqual(["Book 1", "Story dates"]);
+    ).toEqual(["Book 1", "Timeline"]);
     expect(
       within(dialog)
         .getAllByRole("radio")
@@ -140,10 +140,10 @@ describe("AsOfPicker", () => {
     expect(handlers.onDate).not.toHaveBeenCalled();
   });
 
-  it("lists Story dates by year with sources capped at Read through", async () => {
+  it("lists Timeline by year with sources capped at Read through", async () => {
     const user = userEvent.setup();
     const { dialog, handlers } = renderPicker();
-    await user.click(within(dialog).getByRole("tab", { name: "Story dates" }));
+    await user.click(within(dialog).getByRole("tab", { name: "Timeline" }));
     expect(
       [...dialog.querySelectorAll(".as-of-year")].map(
         (year) => year.textContent,
@@ -169,12 +169,12 @@ describe("AsOfPicker", () => {
     expect(handlers.onChapter).not.toHaveBeenCalled();
   });
 
-  it("opens on Story dates in Date mode with the date checked", () => {
+  it("opens on Timeline in Date mode with the date checked", () => {
     const { dialog } = renderPicker(
       progressAt({ mode: "date", displayDate: "2133-06-24" }),
     );
     expect(
-      within(dialog).getByRole("tab", { name: "Story dates" }),
+      within(dialog).getByRole("tab", { name: "Timeline" }),
     ).toHaveAttribute("aria-selected", "true");
     expect(
       within(dialog).getByRole("radio", { name: "June 2133, includes days" }),
@@ -230,7 +230,7 @@ describe("AsOfPicker", () => {
     expect(change).toHaveFocus();
   });
 
-  it("has no Inspect or Story dates in the zero view and presses Pre-book", () => {
+  it("has no Inspect or Timeline in the zero view and presses Pre-book", () => {
     const { dialog } = renderPicker(
       progressAt({ viewChapter: null, displayDate: null }),
     );
@@ -238,7 +238,7 @@ describe("AsOfPicker", () => {
       within(dialog).queryByRole("button", { name: /^Inspect/ }),
     ).not.toBeInTheDocument();
     expect(
-      within(dialog).queryByRole("tab", { name: "Story dates" }),
+      within(dialog).queryByRole("tab", { name: "Timeline" }),
     ).not.toBeInTheDocument();
     expect(
       within(dialog).getByRole("button", { name: "Pre-book zero state" }),

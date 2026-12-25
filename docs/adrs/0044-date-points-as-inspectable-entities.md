@@ -109,7 +109,7 @@ mock-ups (Option A). Adopt **Option A**, with these rules, as decided by Maciej:
 5. **Labels and scrolling:** every point keeps its label. The track snaps its
    scroll so that no label is clipped at an edge. Dates after Read through stay
    hidden, not shown as locked.
-6. **Phones:** the As-of picker's **Story dates** rows become these date points.
+6. **Phones:** the As-of picker's **Timeline** (formerly Story dates) rows become these date points.
    Tapping a row sets As of; **Inspect ›** opens the date card.
 7. **Book 4 labels:** the existing rules stay.
 
@@ -118,6 +118,16 @@ stays eligible in Chapter mode while its point is known up to Read through, so
 Back returns to the date card after a chapter link from it, which moves to
 Chapter mode. Switching to Chapter mode with the mode toggle closes an open date
 card, so plain Chapter mode is unchanged.
+
+Review follow-up: a date link in an info box opens the date card in Date mode and
+adds a Back/Forward step. Each history entry records the view it was shown in, so
+Back restores the originating card together with its mode, viewed chapter and As of,
+even when that card (a chapter card, or a journey not visible at the new As of)
+would not be eligible in Date mode. Forward restores the date card in Date mode.
+Only steps to or from a date card restore the stored view; other Back/Forward
+steps leave reader progress unchanged, as before, so a chapter link that rewinds
+the view still prunes cards the rewound view no longer allows.
+These recorded views are kept in memory only and are not restored after a reload.
 
 Where the proposal differed: §1 recommended each day as its own point (decision
 2 groups days into months); §3 listed events first and other activity as
@@ -162,10 +172,10 @@ Modelled on the chapter card, with previous and next
 - **Chapters at this date:** links to the read chapters whose header date or
   latest date falls on this date point, in reading order. These use the shared
   chapter labels (see §6).
-- **Events at this date:** the events dated at this point, each opening its event
+- **Important events** (initially "Events at this date"): the events dated at this point, each opening its event
   card. Undated events appear at their revealing chapter's date (rule (c)), marked
   "dated by chapter" as in the Chronicle (`../design/chronicle.md:89-91`).
-- **Also known at this date (optional):** other activity at the point (introductions,
+- **Other events** (initially "Changed at this date"): other activity at the point (introductions,
   state changes), reusing the Chronicle's entry kinds, so the card does not invent
   a second notion of "what happened".
 - **Previous / next date point** in story order, stopping at the first and last

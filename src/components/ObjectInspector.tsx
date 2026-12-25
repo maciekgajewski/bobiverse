@@ -52,7 +52,8 @@ import type { SystemViewEntry } from "../system-view";
 import { ENABLE_ENTER_SYSTEM } from "../features";
 import { ChapterStepper } from "./ChapterStepper";
 import { DatePointCard, type DatePointCardData } from "./DatePointCard";
-import type { DatePoint } from "../narrative/date-points";
+import { DateLink } from "./DateLink";
+import { datePointForDateLink, type DatePoint } from "../narrative/date-points";
 import { useChapterNumbering } from "./ChapterNumberingContext";
 import { bookChapterLabel, chapterLabel } from "../narrative/chapter-numbering";
 
@@ -76,10 +77,6 @@ function stringList(value: unknown): string[] {
     : [];
 }
 
-function displayDate(value: string): string {
-  return formatNarrativeDate(value);
-}
-
 /**
  * Entities a card can link to: those shown at the soft ceiling plus those
  * read but not existing yet (rule (g)), whose cards still open.
@@ -101,10 +98,17 @@ function CurrentStateDetail({
   state,
   asOf,
   prose,
+  asOfDate = null,
+  datePoints,
+  onDatePointSelect,
 }: {
   state: string | null;
   asOf: string | null;
   prose: (value: unknown) => ReactNode;
+  /** Date mode: the raw As-of story date, linked to its date card. */
+  asOfDate?: string | null;
+  datePoints?: readonly DatePoint[];
+  onDatePointSelect?: (point: DatePoint) => void;
 }) {
   if (!asOf)
     return state ? <Detail label="Current state">{prose(state)}</Detail> : null;
@@ -115,7 +119,18 @@ function CurrentStateDetail({
       ) : (
         <span className="no-known-state">No known state</span>
       )}
-      <span className="relationship-context">as of {asOf}</span>
+      <span className="relationship-context">
+        as of{" "}
+        {asOfDate ? (
+          <DateLink
+            date={asOfDate}
+            datePoints={datePoints}
+            onDatePointSelect={onDatePointSelect}
+          />
+        ) : (
+          asOf
+        )}
+      </span>
     </Detail>
   );
 }
@@ -333,6 +348,9 @@ function NarrativeDetails({
   inlineLinkFallbacks,
   chronicle,
   isJourneyAvailable,
+  datePoints,
+  onDatePointSelect,
+  dateModeAsOf = null,
 }: {
   item: NarrativeBrowserItem;
   world: NarrativeWorld;
@@ -351,6 +369,10 @@ function NarrativeDetails({
   inlineLinkFallbacks: ReadonlyMap<string, readonly string[]>;
   chronicle: ChronicleView | null;
   isJourneyAvailable: (id: string) => boolean;
+  datePoints?: readonly DatePoint[];
+  onDatePointSelect?: (point: DatePoint) => void;
+  /** Date mode only: the raw As-of story date for the Current state line. */
+  dateModeAsOf?: string | null;
 }) {
   const numbering = useChapterNumbering();
   const { entity } = item;
@@ -381,9 +403,18 @@ function NarrativeDetails({
         onChapterSelect={onChapterSelect}
         chapters={chapters}
       />
-      {item.lastActivity.effective_date
-        ? ` · ${displayDate(item.lastActivity.effective_date)}`
-        : " · chronologically unplaced"}
+      {item.lastActivity.effective_date ? (
+        <>
+          {" · "}
+          <DateLink
+            date={item.lastActivity.effective_date}
+            datePoints={datePoints}
+            onDatePointSelect={onDatePointSelect}
+          />
+        </>
+      ) : (
+        " · chronologically unplaced"
+      )}
     </>
   ) : null;
   const parentLocationId =
@@ -437,6 +468,8 @@ function NarrativeDetails({
       chapters={chapters}
       prose={prose}
       isJourneyAvailable={isJourneyAvailable}
+      datePoints={datePoints}
+      onDatePointSelect={onDatePointSelect}
     />
   );
   // ADR-0035: "Character · a Bob", "Character · Replicant" or the bare type.
@@ -509,7 +542,11 @@ function NarrativeDetails({
             )}
             {stringValue(entity.birth_date) && (
               <Detail label="Birth date">
-                {displayDate(String(entity.birth_date))}
+                <DateLink
+                  date={String(entity.birth_date)}
+                  datePoints={datePoints}
+                  onDatePointSelect={onDatePointSelect}
+                />
               </Detail>
             )}
             {entity.status_event && (
@@ -520,7 +557,11 @@ function NarrativeDetails({
                     : "Restored from backup"
                 }
               >
-                {displayDate(entity.status_event.date)}
+                <DateLink
+                  date={entity.status_event.date}
+                  datePoints={datePoints}
+                  onDatePointSelect={onDatePointSelect}
+                />
               </Detail>
             )}
             {entity.status_event?.kind === "died" &&
@@ -538,7 +579,12 @@ function NarrativeDetails({
                       numbering,
                       entity.last_known_location.source_chapter,
                     )}{" "}
-                    · {displayDate(entity.last_known_location.effective_date)}
+                    ·{" "}
+                    <DateLink
+                      date={entity.last_known_location.effective_date}
+                      datePoints={datePoints}
+                      onDatePointSelect={onDatePointSelect}
+                    />
                   </span>
                 </Detail>
               )}
@@ -557,6 +603,9 @@ function NarrativeDetails({
                 state={stringValue(entity.current_state)}
                 asOf={asOf}
                 prose={prose}
+                asOfDate={dateModeAsOf}
+                datePoints={datePoints}
+                onDatePointSelect={onDatePointSelect}
               />
             </dl>
           )}
@@ -566,9 +615,15 @@ function NarrativeDetails({
           {entity.entity_type === "event" && (
             <>
               <Detail label="Story date">
-                {stringValue(entity.date)
-                  ? displayDate(String(entity.date))
-                  : "Chronologically unplaced"}
+                {stringValue(entity.date) ? (
+                  <DateLink
+                    date={String(entity.date)}
+                    datePoints={datePoints}
+                    onDatePointSelect={onDatePointSelect}
+                  />
+                ) : (
+                  "Chronologically unplaced"
+                )}
               </Detail>
               {relationship(entity.location_id) && (
                 <Detail label="Location">
@@ -705,7 +760,13 @@ function NarrativeDetails({
                             </button>
                           )}
                           {birthChapter && birthDate && " · "}
-                          {birthDate && displayDate(birthDate)}
+                          {birthDate && (
+                            <DateLink
+                              date={birthDate}
+                              datePoints={datePoints}
+                              onDatePointSelect={onDatePointSelect}
+                            />
+                          )}
                         </small>
                       )}
                     </span>
@@ -771,7 +832,11 @@ function NarrativeDetails({
                       {chapterLabel(numbering, stop.source_chapter)}
                     </button>
                     {" · "}
-                    {displayDate(stop.effective_date)}
+                    <DateLink
+                      date={stop.effective_date}
+                      datePoints={datePoints}
+                      onDatePointSelect={onDatePointSelect}
+                    />
                     {isJourneyAvailable(journeyId) && (
                       <>
                         {" · "}
@@ -822,6 +887,9 @@ function NarrativeDetails({
               state={stringValue(entity.current_state ?? entity.state)}
               asOf={asOf}
               prose={prose}
+              asOfDate={dateModeAsOf}
+              datePoints={datePoints}
+              onDatePointSelect={onDatePointSelect}
             />
           </dl>
         )}
@@ -968,18 +1036,36 @@ function ChapterRelationshipList({
 function ChapterContext({
   detail,
   onSelect,
+  datePoints,
+  onDatePointSelect,
 }: {
   detail: NarrativeChapterDetail;
   onSelect: (selection: SelectionIdentity) => void;
+  datePoints?: readonly DatePoint[];
+  onDatePointSelect?: (point: DatePoint) => void;
 }) {
+  const datePoint =
+    datePoints && onDatePointSelect
+      ? datePointForDateLink(datePoints, detail.date)
+      : null;
   return (
     <div className="chapter-context" aria-label="Chapter context">
-      <time
-        aria-label={`Date: ${formatNarrativeDate(detail.date)}`}
-        dateTime={detail.date}
-      >
-        {formatNarrativeDate(detail.date)}
-      </time>
+      {datePoint && onDatePointSelect ? (
+        <button
+          type="button"
+          aria-label={`Date: ${formatNarrativeDate(detail.date)}`}
+          onClick={() => onDatePointSelect(datePoint)}
+        >
+          <time dateTime={detail.date}>{formatNarrativeDate(detail.date)}</time>
+        </button>
+      ) : (
+        <time
+          aria-label={`Date: ${formatNarrativeDate(detail.date)}`}
+          dateTime={detail.date}
+        >
+          {formatNarrativeDate(detail.date)}
+        </time>
+      )}
       <button
         type="button"
         aria-label={`Location: ${detail.location.name}`}
@@ -1002,6 +1088,8 @@ function ChapterDetails({
   chapters,
   readThroughChapter,
   inlineLinkFallbacks,
+  datePoints,
+  onDatePointSelect,
 }: {
   detail: NarrativeChapterDetail;
   world: NarrativeWorld;
@@ -1012,6 +1100,8 @@ function ChapterDetails({
   chapters: readonly NarrativeChapterSummary[];
   readThroughChapter: string | null;
   inlineLinkFallbacks: ReadonlyMap<string, readonly string[]>;
+  datePoints?: readonly DatePoint[];
+  onDatePointSelect?: (point: DatePoint) => void;
 }) {
   const entitiesById = useMemo(() => cardLinkEntities(world), [world]);
   // The card shows the display title ("Bob Version 2.0" for the stored
@@ -1045,7 +1135,12 @@ function ChapterDetails({
         />
       </div>
       <h2 id={headingId}>{heading}</h2>
-      <ChapterContext detail={detail} onSelect={onSelect} />
+      <ChapterContext
+        detail={detail}
+        onSelect={onSelect}
+        datePoints={datePoints}
+        onDatePointSelect={onDatePointSelect}
+      />
       <Picture pictureId={detail.pictureId} assets={assets} alt={pictureAlt} />
       <section className="inspector-section chapter-synopsis">
         <h3>Synopsis</h3>
@@ -1141,6 +1236,9 @@ export function ObjectInspector({
   narrativeItem,
   chapterDetail,
   datePoint = null,
+  datePoints,
+  onDatePointSelect,
+  dateModeAsOf = null,
   onDatePointStep = () => undefined,
   world,
   systems,
@@ -1176,6 +1274,12 @@ export function ObjectInspector({
   chapterDetail?: NarrativeChapterDetail | null;
   /** ADR-0044: the open date card, when the selection is a date point. */
   datePoint?: DatePointCardData | null;
+  /** Available date points up to Read through, for date links inside cards. */
+  datePoints?: readonly DatePoint[];
+  /** A date link inside a card: opens that date card as one history step. */
+  onDatePointSelect?: (point: DatePoint) => void;
+  /** Date mode only: the raw As-of story date for the Current state line. */
+  dateModeAsOf?: string | null;
   /** Previous/next date point on the date card: one history step. */
   onDatePointStep?: (point: DatePoint) => void;
   world: NarrativeWorld;
@@ -1259,6 +1363,8 @@ export function ObjectInspector({
         onSelect={onSelect}
         onChapterSelect={onChapterSelect}
         onStep={onDatePointStep}
+        entities={cardLinkEntities(world)}
+        inlineLinkFallbacks={inlineLinkFallbacks}
       />,
     );
   if (selection.kind === "chapter" && chapterDetail)
@@ -1273,6 +1379,8 @@ export function ObjectInspector({
         chapters={chapters}
         readThroughChapter={readThroughChapter}
         inlineLinkFallbacks={inlineLinkFallbacks}
+        datePoints={datePoints}
+        onDatePointSelect={onDatePointSelect}
       />,
     );
   if (selection.kind === "narrative" && narrativeItem)
@@ -1296,6 +1404,9 @@ export function ObjectInspector({
           inlineLinkFallbacks={inlineLinkFallbacks}
           chronicle={chronicle}
           isJourneyAvailable={isJourneyAvailable}
+          datePoints={datePoints}
+          onDatePointSelect={onDatePointSelect}
+          dateModeAsOf={dateModeAsOf}
         />
         {enteredSystem && (
           <ComponentChooser
@@ -1319,6 +1430,8 @@ export function ObjectInspector({
         onChapterSelect={onChapterSelect}
         readThroughChapter={readThroughChapter}
         chapters={chapters}
+        datePoints={datePoints}
+        onDatePointSelect={onDatePointSelect}
       />,
     );
   if (selection.kind === "component") {
