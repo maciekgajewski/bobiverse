@@ -11,7 +11,8 @@
       "date": "2257-04",
       "location_id": "location:gliese-877",
       "description": "A strike on the [[species:others|Others]]' home system using two bodies from [[location:epsilon-eridani]]. The simultaneous impacts at opposite poles trigger runaway fusion and a stellar explosion whose radiation sterilizes the system.",
-      "participant_ids": ["character:icarus", "character:daedalus"]
+      "participant_ids": ["character:icarus", "character:daedalus"],
+      "animation_kind": "star_destruction"
     }
   ],
   "updates": [

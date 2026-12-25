@@ -17,7 +17,8 @@
         "character:bill",
         "character:thor",
         "character:hannibal-jokers"
-      ]
+      ],
+      "animation_kind": "battle"
     },
     {
       "id": "vessel:jokers",
