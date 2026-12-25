@@ -485,7 +485,10 @@ resolve to a star system. Never infer a kind from an event's name alone.
 
 **Appearance `journey_timing`.** Legs are derived and keyed by their arrival
 appearance (ADR-0038), so the timing goes only on that arrival appearance, never
-on a first appearance or a stop that is not a leg arrival. Store only
+on a first appearance or a stop that is not a leg arrival. Arrival-leg status
+is judged from the chapters up to and including the arrival's own chapter. If
+later chapters reclassify the leg, the generator drops the explicit timing for
+that leg and derives it instead. Store only
 timing the text states explicitly (`timing_method: "explicit"`); departure
 times that the text does not give are derived at build time. Read the arrival
 chapter, the chapter of the previous sighting at the origin, and chapters
@@ -497,8 +500,10 @@ between them that describe the trip.
   precision the source supports, never more. Give `arrival_date` only when the
   text dates the arrival differently from the appearance. The departure must
   not be after the arrival, including by ordering suffix. When both dates and a
-  calendar-frame duration are given, they must agree within the coarser
-  precision involved; if stated dates and the duration disagree, the validator
+  calendar-frame duration are given, they must agree. The check adds the
+  duration to the departure with calendar arithmetic and allows the coarser
+  date precision involved; an `approximate` duration also allows 10% of the
+  stated duration. If stated dates and the duration disagree, the validator
   errors. Flag that as a source contradiction in the extraction-check summary
   and do not pick a value.
 - `duration`: `{ "value": <positive number>, "unit": "days" | "months" |

@@ -3356,10 +3356,9 @@ export const playbackAnimationKinds = [
   "star_destruction",
 ] as const;
 
-const quoteCharacters = /["“”„«»‘‚]/;
-// Single-quote quotation: an opening quote after a boundary and a closing quote
-// before a boundary. Apostrophes inside words (ship's) are not quotes.
-const singleQuoteQuotation = /(^|[\s([{:;,.!?-])'[^']+'(?=$|[\s\])}:;,.!?-])/;
+// Double quotes, guillemets and typographic single quotes. ASCII apostrophes
+// are left to the contract rule, so possessives and abbreviations pass.
+const quoteCharacters = /["“”„«»‘’‚]/;
 
 const DAYS_PER_UNIT: Record<string, number> = {
   days: 1,
@@ -3367,29 +3366,72 @@ const DAYS_PER_UNIT: Record<string, number> = {
   years: 365.2425,
 };
 
+/** A day number (UTC days since the epoch) moved by whole calendar months. */
+function addCalendarMonths(day: number, months: number): number {
+  const date = new Date(day * 86400000);
+  const year = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+  const dayOfMonth = date.getUTCDate();
+  const target = new Date(Date.UTC(year, month + months, 1));
+  const lastDay = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  return (
+    Date.UTC(
+      target.getUTCFullYear(),
+      target.getUTCMonth(),
+      Math.min(dayOfMonth, lastDay),
+    ) / 86400000
+  );
+}
+
+/** The departure range moved forward by a calendar duration. */
+function shiftByDuration(day: number, value: number, unit: string): number {
+  if (unit === "days") return day + value;
+  if (Number.isInteger(value)) {
+    if (unit === "months") return addCalendarMonths(day, value);
+    if (unit === "years") return addCalendarMonths(day, value * 12);
+  }
+  return day + value * (DAYS_PER_UNIT[unit] ?? 1);
+}
+
 /**
- * ADR-0045: arrival appearances of travel legs over the whole corpus, keyed
- * `chapter\0appearance index`. Uses the same leg derivation as the travel
- * histories, at the last chapter with no soft ceiling.
+ * ADR-0045: arrival appearances of travel legs, keyed
+ * `chapter\u0000appearance index`. An appearance's arrival-leg status uses only
+ * chapters up to and including its own chapter, with no soft ceiling earlier
+ * than the arrival, so prefix corpora agree with the full corpus. Each needed
+ * chapter prefix is derived once, with the same leg derivation as the travel
+ * histories.
  */
-export function travelLegArrivalKeys(corpus: NarrativeCorpus): Set<string> {
-  const prepared = prepareNarrativeCorpus(corpus, { skipSemantics: true });
-  const last = [...corpus.chapters]
-    .map((chapter) => chapterId(chapter))
-    .sort(compareNarrativeChapters)
-    .at(-1);
+export function travelLegArrivalKeys(
+  corpus: NarrativeCorpus,
+  throughChapters: Iterable<string>,
+): Set<string> {
   const keys = new Set<string>();
-  if (!last) return keys;
-  const world = generateNarrativeWorld(prepared, last);
-  for (const stops of projectCharacterTravelHistories(
-    prepared,
-    world,
-  ).values()) {
-    for (const leg of characterTravelLegCandidates(stops)) {
-      if (leg.in_transit) continue;
-      keys.add(
-        `${leg.arrival.source_chapter}\u0000${leg.arrival.appearance_index}`,
-      );
+  const ordered = [...corpus.chapters].sort((left, right) =>
+    compareNarrativeChapters(chapterId(left), chapterId(right)),
+  );
+  for (const through of new Set(throughChapters)) {
+    const prefix = ordered.filter(
+      (chapter) => compareNarrativeChapters(chapterId(chapter), through) <= 0,
+    );
+    if (!prefix.some((chapter) => chapterId(chapter) === through)) continue;
+    const prepared = prepareNarrativeCorpus(
+      { ...corpus, chapters: prefix },
+      { skipSemantics: true },
+    );
+    const world = generateNarrativeWorld(prepared, {
+      readThrough: through,
+      softCeiling: "9999",
+    });
+    for (const stops of projectCharacterTravelHistories(
+      prepared,
+      world,
+    ).values()) {
+      for (const leg of characterTravelLegCandidates(stops)) {
+        if (leg.in_transit || leg.arrival.source_chapter !== through) continue;
+        keys.add(`${through}\u0000${leg.arrival.appearance_index}`);
+      }
     }
   }
   return keys;
@@ -3415,11 +3457,7 @@ function assertJourneyTiming(
       "/source_chapter",
       `source_chapter ${String(source)} is not a chapter in the corpus.`,
     );
-  if (
-    typeof record.note === "string" &&
-    (quoteCharacters.test(record.note) ||
-      singleQuoteQuotation.test(record.note))
-  )
+  if (typeof record.note === "string" && quoteCharacters.test(record.note))
     fail("/note", "note must be a paraphrase without quotation marks.");
   if (
     typeof source === "string" &&
@@ -3476,15 +3514,30 @@ function assertJourneyTiming(
   ) {
     const departureRange = narrativeDateRange(record.departure_date);
     const arrivalRange = narrativeDateRange(arrival);
-    const minimum = Math.max(0, arrivalRange.start - departureRange.end);
-    const maximum = Math.max(0, arrivalRange.end - departureRange.start);
     const duration = record.duration;
-    const unitDays = DAYS_PER_UNIT[String(duration.unit)];
-    if (typeof duration.value === "number" && unitDays !== undefined) {
-      const days = duration.value * unitDays;
-      // Tolerance: the coarser precision involved, as whole units.
-      const slack = record.duration_precision === "approximate" ? unitDays : 0;
-      if (days < minimum - slack || days > maximum + slack)
+    const unit = String(duration.unit);
+    if (typeof duration.value === "number") {
+      // Calendar arithmetic on the actual endpoints: the departure range
+      // moved forward by the duration, compared with the arrival range.
+      const expectedStart = shiftByDuration(
+        departureRange.start,
+        duration.value,
+        unit,
+      );
+      const expectedEnd = shiftByDuration(
+        departureRange.end,
+        duration.value,
+        unit,
+      );
+      // Approximate: the precision tolerance plus 10% of the stated duration.
+      const slack =
+        record.duration_precision === "approximate"
+          ? 0.1 * duration.value * (DAYS_PER_UNIT[unit] ?? 1)
+          : 0;
+      if (
+        expectedEnd < arrivalRange.start - slack ||
+        expectedStart > arrivalRange.end + slack
+      )
         fail(
           "/duration",
           `duration ${duration.value} ${String(duration.unit)} does not match the time from ${record.departure_date} to ${arrival}.`,
@@ -3533,7 +3586,7 @@ export function countPlaybackExtractionFields(corpus: NarrativeCorpus): {
     for (const appearance of records(chapter, "appearances")) {
       const timing = appearance.journey_timing;
       if (!isPlainRecord(timing)) continue;
-      legArrivals ??= travelLegArrivalKeys(corpus);
+      legArrivals ??= travelLegArrivalKeys(corpus, timedChapters(corpus));
       const appearanceIndex = (
         (chapter.appearances as unknown[] | undefined) ?? []
       ).indexOf(appearance);
@@ -4169,6 +4222,18 @@ function validateNarrativeCorpusSemantics(
 }
 
 /** ADR-0045: `journey_timing` only on the arrival appearance of a travel leg. */
+/** Chapters that carry at least one `journey_timing`. */
+function timedChapters(corpus: NarrativeCorpus): string[] {
+  return corpus.chapters
+    .filter((chapter) =>
+      ((chapter.appearances as unknown[] | undefined) ?? []).some(
+        (appearance) =>
+          isPlainRecord(appearance) && appearance.journey_timing !== undefined,
+      ),
+    )
+    .map((chapter) => chapterId(chapter));
+}
+
 function assertJourneyTimingArrivals(corpus: NarrativeCorpus): void {
   const timed: { chapter: string; index: number }[] = [];
   for (const chapter of corpus.chapters) {
@@ -4180,7 +4245,10 @@ function assertJourneyTimingArrivals(corpus: NarrativeCorpus): void {
     }
   }
   if (timed.length === 0) return;
-  const arrivals = travelLegArrivalKeys(corpus);
+  const arrivals = travelLegArrivalKeys(
+    corpus,
+    timed.map((entry) => entry.chapter),
+  );
   for (const { chapter, index } of timed) {
     if (!arrivals.has(`${chapter}\u0000${index}`))
       throw chapterSemanticError(

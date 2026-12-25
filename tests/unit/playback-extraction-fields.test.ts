@@ -278,15 +278,21 @@ describe("review fixes for playback extraction fields", () => {
     ).not.toThrow();
   });
 
-  it("accepts apostrophes but rejects single-quote quotation in notes", () => {
+  it("accepts ASCII apostrophes and rejects typographic quotes in notes", () => {
     expect(() =>
       validateNarrativeCorpus(
-        withTiming({ ...valid, note: "The ship's trip, stated roughly." }),
+        withTiming({
+          ...valid,
+          note: "In '95 the crews' estimates",
+        }),
       ),
     ).not.toThrow();
     expect(() =>
       validateNarrativeCorpus(
-        withTiming({ ...valid, note: "Called 'fast' in the source." }),
+        withTiming({
+          ...valid,
+          note: "Called \u2018fast\u2019 in the source.",
+        }),
       ),
     ).toThrow(/paraphrase without quotation marks/);
   });
@@ -324,5 +330,148 @@ describe("review fixes for playback extraction fields", () => {
     });
     const zero = countPlaybackExtractionFields(corpusWithBobs());
     expect(zero.explicitTimings).toBe(0);
+  });
+});
+
+const timing = (source: string): Record_ => ({
+  cruise_speed_c: 0.5,
+  source_chapter: source,
+  timing_method: "explicit",
+});
+
+const chapterAt = (corpus: NarrativeCorpus, id: string): Record_ =>
+  corpus.chapters.find((chapter) => chapter.chapter === id)!;
+
+function prefixThrough(corpus: NarrativeCorpus, id: string): NarrativeCorpus {
+  const order = [...corpus.chapters].sort((left, right) => {
+    const [lb, lc] = String(left.chapter).split(".").map(Number);
+    const [rb, rc] = String(right.chapter).split(".").map(Number);
+    return lb! - rb! || lc! - rc!;
+  });
+  return {
+    ...corpus,
+    chapters: order.slice(0, order.findIndex((c) => c.chapter === id) + 1),
+  };
+}
+
+describe("arrival-leg status on chapter prefixes", () => {
+  it("keeps an arrival whose date is after a later chapter's date", () => {
+    // Mirrors 1.19: the arrival is dated after the next chapters' dates.
+    const corpus = corpusWithBobs();
+    chapterAt(corpus, "1.3").date = "2210";
+    chapterAt(corpus, "1.4").date = "2203";
+    const arrival = (chapterAt(corpus, "1.3").appearances as Record_[]).find(
+      (entry) => entry.character_id === BOB_A,
+    )!;
+    arrival.journey_timing = timing("1.3");
+    expect(() => validateNarrativeCorpus(corpus)).not.toThrow();
+    expect(() =>
+      validateNarrativeCorpus(prefixThrough(corpus, "1.4")),
+    ).not.toThrow();
+    expect(
+      countPlaybackExtractionFields(prefixThrough(corpus, "1.4"))
+        .explicitTimings,
+    ).toBe(1);
+  });
+
+  it("keeps an arrival that a later, earlier-dated stop at the destination hides", () => {
+    // Mirrors 2.16 and 2.31: a later chapter dated before the arrival puts
+    // the character at the destination, so the full run sees no leg there.
+    const corpus = corpusWithBobs();
+    const later = chapterAt(corpus, "1.4");
+    later.date = "2201-06";
+    later.location_id = "location:beta";
+    const arrival = (chapterAt(corpus, "1.3").appearances as Record_[]).find(
+      (entry) => entry.character_id === BOB_A,
+    )!;
+    arrival.journey_timing = timing("1.3");
+    expect(() => validateNarrativeCorpus(corpus)).not.toThrow();
+    expect(() =>
+      validateNarrativeCorpus(prefixThrough(corpus, "1.3")),
+    ).not.toThrow();
+    expect(countPlaybackExtractionFields(corpus).explicitTimings).toBe(1);
+  });
+});
+
+describe("calendar duration arithmetic", () => {
+  const base = {
+    duration_precision: "exact",
+    duration_frame: "calendar",
+    source_chapter: "1.3",
+    timing_method: "explicit",
+  };
+
+  it("accepts an exact 1 month between day dates", () => {
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({
+          ...base,
+          departure_date: "2201-01-01",
+          departure_precision: "day",
+          arrival_date: "2201-02-01",
+          arrival_precision: "day",
+          duration: { value: 1, unit: "months" },
+        }),
+      ),
+    ).not.toThrow();
+  });
+
+  it("accepts an exact 1 year between day dates", () => {
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({
+          ...base,
+          departure_date: "2201-03-15",
+          departure_precision: "day",
+          arrival_date: "2202-03-15",
+          arrival_precision: "day",
+          duration: { value: 1, unit: "years" },
+        }),
+      ),
+    ).not.toThrow();
+  });
+
+  it("rejects an exact duration that misses by more than the precision", () => {
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({
+          ...base,
+          departure_date: "2201-01-01",
+          departure_precision: "day",
+          arrival_date: "2201-02-10",
+          arrival_precision: "day",
+          duration: { value: 1, unit: "months" },
+        }),
+      ),
+    ).toThrow(/does not match the time/);
+  });
+
+  it("adds 10% of an approximate duration to the precision tolerance", () => {
+    const dates = {
+      ...base,
+      duration_precision: "approximate",
+      departure_date: "2201-01-01",
+      departure_precision: "day",
+      duration: { value: 10, unit: "years" },
+    };
+    // 10 years from 2201-01-01 is 2211-01-01; 10% is about 1 year.
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({
+          ...dates,
+          arrival_date: "2211-10-01",
+          arrival_precision: "day",
+        }),
+      ),
+    ).not.toThrow();
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({
+          ...dates,
+          arrival_date: "2212-06-01",
+          arrival_precision: "day",
+        }),
+      ),
+    ).toThrow(/does not match the time/);
   });
 });

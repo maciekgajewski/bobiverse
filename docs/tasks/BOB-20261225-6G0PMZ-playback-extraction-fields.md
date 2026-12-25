@@ -72,3 +72,10 @@ landing or deploy is authorized by this task.
   stated duration uses.
 - The drive generations and their confirmed speeds come from the later
   extraction pass; the 0.75 c placeholder applies until then.
+
+## Note for task 2
+
+- The generator attaches explicit `journey_timing` only when the leg is the same
+  in the full corpus as at the arrival's own chapter. If later data reclassifies
+  the leg, it drops the explicit timing for that leg, falls back to derived
+  timing, and logs a warning.
