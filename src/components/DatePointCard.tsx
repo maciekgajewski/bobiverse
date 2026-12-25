@@ -61,10 +61,10 @@ export function DatePointCard({
             disabled={!previous}
             onClick={() => previous && onStep(previous)}
           >
-            ‹
-            <span className="date-point-step-label">
-              {previous?.label ?? ""}
-            </span>
+            <span aria-hidden="true">‹</span>
+            {previous && (
+              <span className="date-point-step-label">{previous.label}</span>
+            )}
           </button>
           <button
             type="button"
@@ -77,7 +77,10 @@ export function DatePointCard({
             disabled={!next}
             onClick={() => next && onStep(next)}
           >
-            <span className="date-point-step-label">{next?.label ?? ""}</span>›
+            {next && (
+              <span className="date-point-step-label">{next.label}</span>
+            )}
+            <span aria-hidden="true">›</span>
           </button>
           {!next && (
             <span
@@ -181,6 +184,7 @@ export function DatePointCard({
                   <span>{change.name}</span>
                 )}
                 <span className="date-point-change-summary muted">
+                  {" · "}
                   {change.summaries.join(" · ")}
                 </span>
               </li>

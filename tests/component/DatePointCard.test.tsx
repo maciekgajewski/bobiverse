@@ -96,7 +96,10 @@ describe("DatePointCard (ADR-0044)", () => {
       kind: "narrative",
       id: "character:a",
     });
-    expect(screen.getByText("Position changed")).toBeInTheDocument();
+    expect(screen.getByText(/Position changed/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Character A" }).closest("li"),
+    ).toHaveTextContent("Character A · Position changed");
     expect(
       screen.queryByRole("button", { name: "Place B" }),
     ).not.toBeInTheDocument();
@@ -120,9 +123,18 @@ describe("DatePointCard (ADR-0044)", () => {
 
     cleanup();
     renderCard({ point: points[0]!, previous: null, next: points[1]! });
-    expect(
-      screen.getByRole("button", { name: /Previous date point, unavailable/ }),
-    ).toBeDisabled();
+    const firstPrevious = screen.getByRole("button", {
+      name: /Previous date point, unavailable/,
+    });
+    expect(firstPrevious).toBeDisabled();
+    expect(firstPrevious).toHaveTextContent("‹");
+    expect(firstPrevious.querySelector(".date-point-step-label")).toBeNull();
+    const firstNext = screen.getByRole("button", {
+      name: "Next date point, June 2133",
+    });
+    expect(firstNext).toBeEnabled();
+    expect(firstNext).toHaveTextContent("June 2133");
+    expect(firstNext).toHaveTextContent("›");
 
     cleanup();
     renderCard({ point: points[2]!, previous: points[1]!, next: null });

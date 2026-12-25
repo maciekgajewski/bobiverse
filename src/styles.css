@@ -3876,6 +3876,12 @@ h2 {
   justify-content: space-between;
   gap: 0.5rem;
 }
+.date-point-stepper .chapter-seq-hit {
+  gap: 0.25rem;
+}
+.date-point-stepper .chapter-seq-hit.next {
+  margin-left: 0.35rem;
+}
 .date-point-step-label {
   font-size: 0.7rem;
   font-weight: 500;
@@ -3902,10 +3908,14 @@ h2 {
   max-height: 14.5rem;
   overflow-y: auto;
 }
+/* Name and change summary on one line, left-aligned (buttons centre text by
+   default). */
 .date-point-changes li {
-  display: grid;
-  gap: 0.1rem;
   padding: 0.2rem 0;
+  text-align: left;
+}
+.date-point-changes .link-button {
+  text-align: left;
 }
 .date-point-change-summary {
   font-size: 0.72rem;
