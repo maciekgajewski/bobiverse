@@ -94,12 +94,34 @@
     {
       "character_id": "character:calvin",
       "role": "lead",
-      "location_id": "location:alpha-centauri"
+      "location_id": "location:alpha-centauri",
+      "journey_timing": {
+        "duration": {
+          "value": 6,
+          "unit": "months"
+        },
+        "duration_precision": "approximate",
+        "duration_frame": "ship",
+        "source_chapter": "1.22",
+        "note": "Subjective elapsed time for the trip was predicted at about six months.",
+        "timing_method": "explicit"
+      }
     },
     {
       "character_id": "character:goku",
       "role": "other",
-      "location_id": "location:alpha-centauri"
+      "location_id": "location:alpha-centauri",
+      "journey_timing": {
+        "duration": {
+          "value": 6,
+          "unit": "months"
+        },
+        "duration_precision": "approximate",
+        "duration_frame": "ship",
+        "source_chapter": "1.22",
+        "note": "Subjective elapsed time for the trip was predicted at about six months.",
+        "timing_method": "explicit"
+      }
     }
   ],
   "mentions": [

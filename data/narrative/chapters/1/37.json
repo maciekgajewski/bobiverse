@@ -20,7 +20,8 @@
         "character:bob-replicant",
         "character:archimedes",
         "character:arnold"
-      ]
+      ],
+      "animation_kind": "battle"
     }
   ],
   "updates": [
