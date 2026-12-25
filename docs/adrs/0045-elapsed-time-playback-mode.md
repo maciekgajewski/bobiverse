@@ -31,6 +31,10 @@ departure and arrival time for every journey as far as possible, for playback in
 chronological order only, for the info card to follow the date being played, and
 for a plain explanation of reduced motion. These are recorded below.
 
+Third revision, 25 December 2026: the manager settled the remaining open items
+(no-range Play, timing storage, bracketed departure, speeds per drive
+generation). Each is marked "settled by the manager, Maciej may override".
+
 What exists today (master `ea687d3`):
 
 - **Date points** (ADR-0044, accepted): the Date-mode track and the phone As-of
@@ -163,6 +167,12 @@ explicit departure date, arrival date, trip duration or speed. It records only
 structured values and, where useful, a short paraphrased note. It never copies
 book text.
 
+**Speeds** (settled by the manager, Maciej may override): the Extractor records
+any cruise speed the text states, as a structured value with a paraphrased note
+and the chapter. A stated speed may apply to one leg (`journey_timing`) or to a
+drive generation. If no speed is stated for a generation, the derivation uses
+the documented ADR constant for that generation (see "Speed constants" below).
+
 **Proposed optional fields.** Legs are derived, not stored, and a leg is keyed by
 its arrival appearance (ADR-0038). The timing therefore sits on that arrival
 appearance as an optional `journey_timing` object:
@@ -177,13 +187,18 @@ appearance as an optional `journey_timing` object:
 | `duration_precision` | `exact` or `approximate` |
 | `source_chapter` | Chapter the timing comes from |
 | `note` | Optional short paraphrased note; never a quote |
+| `cruise_speed_c` | Optional cruise speed stated for this leg, as a fraction of light speed |
+| `drive_generation` | Optional drive generation of the travelling ship, when the text identifies it |
 | `timing_method` | `explicit`, `derived-from-speed`, `derived-from-bracketing-dates` or `fallback` |
 
 Validation: dates must be valid corpus dates; departure must not be after
 arrival; a duration must be positive; `source_chapter` must exist. Derived values
 (`derived-from-speed`, `derived-from-bracketing-dates`, `fallback`) may instead be
 computed at build time and not stored, so the authored data holds only what the
-text supports. Proposed: store only `explicit` timing; compute the rest.
+text supports. Settled by the manager, Maciej may override: store only
+`explicit` timing, and derive the rest deterministically at build time. The
+derived method is recorded in the plan output (each leg's cue carries its
+`timing_method`), and tests check the method and the derived dates per leg.
 
 **Derivation, in priority order.**
 
@@ -200,9 +215,11 @@ text supports. Proposed: store only `explicit` timing; compute the rest.
      departure + `T`.
    - Non-straight routes (ADR-0037, 3 legs) use the drawn path length as an
      approximation only if it is longer; otherwise the straight-line distance.
+   - **Speed choice:** a speed stated for the leg wins; otherwise a speed stated
+     for its drive generation; otherwise the ADR constant for that generation.
+     If the generation is not identified, the default constant is used.
    - **Assumptions:** constant cruise speed, with acceleration and deceleration
-     ignored; one speed per drive generation, taken from the structured
-     technology facts known at Read through; the ship travels the straight line
+     ignored; one speed per drive generation; the ship travels the straight line
      unless a route says otherwise.
    - **Ship time versus Earth time:** at relativistic speed, time on board is
      shorter than calendar time by the factor `sqrt(1 − v²/c²)` (about 0.66 at
@@ -213,16 +230,34 @@ text supports. Proposed: store only `explicit` timing; compute the rest.
      effects, so the Extractor must record which frame a stated duration uses.
 3. **`derived-from-bracketing-dates`.** If no speed can be assigned, the
    departure is placed inside the bracket between the previous sighting at the
-   origin and the arrival. Proposed: departure = the previous sighting date, so
-   the ship leaves when it was last seen at the origin. If the bracket is shorter
+   origin and the arrival. Settled by the manager, Maciej may override:
+   departure = the previous sighting date, so the ship leaves when it was last
+   seen at the origin. With per-generation constants, every generation has a
+   speed, so this method applies only when the distance is unavailable. If the bracket is shorter
    than the speed-based duration, the speed-based departure falls before the
    previous sighting; the speed-based value is still used, because the previous
    sighting is not a departure and the character may have left unobserved.
 4. **`fallback`.** No previous sighting, no launch origin, or an unmapped
    endpoint: no glide. The ship appears at its destination with the arrival pulse
    at the arrival time. The one leg with a launch origin and no earlier stop uses
-   `derived-from-speed` when a speed is known, otherwise it starts one date-point
-   interval before arrival.
+   `derived-from-speed` with its generation's speed, otherwise it starts one
+   date-point interval before arrival.
+
+**Speed constants per drive generation** (settled by the manager, Maciej may
+override). **All values below are assumptions to be confirmed**, not extracted
+facts:
+
+| Drive generation | Proposed cruise speed | Basis | Status |
+|---|---|---|---|
+| Default (generation not identified) | 0.75 c | Placeholder | Assumption to be confirmed |
+| Earlier generation | 0.75 c | Placeholder | Assumption to be confirmed |
+| Later generation | 0.75 c | Placeholder | Assumption to be confirmed |
+
+The generation rows are placeholders too: the extraction task lists the drive
+generations the text distinguishes and proposes a value for each, with the
+chapter of any stated speed. A stated speed always overrides the constant. The
+constants live in one documented table in the derivation code, so a confirmed
+value changes in one place.
 
 **Expected coverage (estimates).**
 
@@ -230,8 +265,8 @@ text supports. Proposed: store only `explicit` timing; compute the rest.
 |---|---|---|
 | Arrival time known | All 68 legs have a month-precision arrival date | 68 of 68 (100%) |
 | `explicit` | No timing fields exist. A keyword scan of authored chapter summaries finds departure wording in 119 chapters, arrival wording in 75 and trip-duration wording in 5, but summaries are not the source text, so this only shows the topic appears | Unknown until extraction; plausibly a minority, perhaps 10–25 of 68 legs (about 15–35%) |
-| `derived-from-speed` | All 68 legs have mapped endpoints and distances; cruise speeds appear in a few structured technology facts, but no per-ship or per-generation speed is stored | Most remaining legs, perhaps 35–50 of 68, if the Extractor can assign a speed per drive generation |
-| `derived-from-bracketing-dates` | 67 of 68 legs have a previous sighting; but for 57 of those 67 the bracket is shorter than the travel time at 0.75 c, so the sighting is a weak bound | A fallback for legs without a speed, perhaps 5–15 legs; usable but coarse |
+| `derived-from-speed` | All 68 legs have mapped endpoints and distances; with per-generation constants every leg can get a speed, stated or constant | Most remaining legs, perhaps 40–55 of 68 |
+| `derived-from-bracketing-dates` | 67 of 68 legs have a previous sighting; but for 57 of those 67 the bracket is shorter than the travel time at 0.75 c, so the sighting is a weak bound | Only legs without a usable distance; perhaps 0–3 legs |
 | `fallback` | 1 leg has a launch origin and no earlier stop; 0 legs lack both | 0–2 legs |
 
 These are estimates, not measurements. The extraction task reports the real
@@ -323,9 +358,18 @@ Decided defaults, settled by the manager unless Maciej objects:
 14. **Event animation kinds:** the Extractor may add an optional event animation
     kind. All destructive events burst.
 
-Proposed, still open (see open questions): **with no range, Play runs from the
-current As of to Read through**, except when As of is at Read through, which
-replays from the first known date (default 11).
+Settled by the manager, Maciej may override:
+
+18. **No range:** Play runs from the current As of to Read through. If As of is
+    already at Read through, it replays from the first known date (default 11).
+19. **Timing storage:** store only explicit journey timing; derive the rest
+    deterministically at build time, with the method recorded in the plan output
+    and covered by tests.
+20. **Bracketed departure:** with no speed known, the departure is placed at the
+    previous sighting.
+21. **Speeds per drive generation:** the Extractor records any cruise speed the
+    text states (paraphrased, with the chapter); otherwise the documented ADR
+    constant for that generation applies (see "Speed constants").
 
 Second revision, recorded as decided by Maciej:
 
@@ -553,7 +597,7 @@ Maciej's decisions win.
    first known date. Maciej decided: from IN if set, otherwise from the current As
    of; only if As of is at or after this point, from the first known date.
 3. **Phone replay start.** The phone mock-ups (`05`, `07a`) label the idle chip
-   "Replay from the start to Read through". Under the proposed no-range default,
+   "Replay from the start to Read through". Under the settled no-range rule (18),
    phone Play starts from the current As of, and replays from the first known
    date only when As of is at Read through (default 11). With a range set from the
    date card, it plays that range. The chip text follows whichever start applies.
@@ -617,17 +661,27 @@ The second revision adds two more:
 - The Extractor may add an optional event animation kind; all destructive events
   burst (default 14).
 
+## Settled by the manager (third revision)
+
+Each is settled by the manager, Maciej may override:
+
+- (a) With no range, Play runs from the current As of to Read through; if As of
+  is already at Read through, it replays from the first known date (rule 18).
+- (b) Store only explicit journey timing; derive the rest deterministically at
+  build time, with the method recorded in the plan output and covered by tests
+  (rule 19).
+- (c) With no speed known, the departure is placed at the previous sighting
+  (rule 20).
+- (d) Speeds per drive generation: the Extractor records any stated cruise speed
+  (paraphrased, with the chapter); otherwise a documented ADR constant per
+  generation applies. The constant values are assumptions to be confirmed
+  (rule 21).
+
 ## Open questions for Maciej
 
-1. **OPEN — proposed default:** with no range, Play runs from the current As of to
-   Read through (unless As of is at Read through, which replays from the first
-   known date).
-2. **Timing storage:** store only `explicit` journey timing and compute derived
-   timing at build time (proposed), or store every leg's derived timing too?
-3. **Bracketed departure:** when no speed is known, place the departure at the
-   previous sighting (proposed), or somewhere inside the bracket?
-4. Maciej will read this ADR before approving the build; the decided defaults
-   11–14 stand unless he objects.
+No design question is open. Maciej will read this ADR before approving the
+build, and may override the defaults settled by the manager (11–14 and 18–21).
+The per-generation speed constants are assumptions to be confirmed.
 
 ## Follow-up
 
@@ -642,9 +696,9 @@ day), M (one to two days), L (several days).
 
 | # | Task | Depends on | Size | Acceptance criteria |
 |---|---|---|---|---|
-| 1 | **Journey timing fields (extraction)**: optional `journey_timing` on arrival appearances (departure and arrival dates, precisions, duration, source chapter, paraphrased note, `timing_method`); schema, validation, extraction contract; the Extractor reads each leg's source chapters and Maciej reviews the data | Build approved by Maciej | M | Schema accepts only valid values; departure not after arrival; counts per `timing_method` reported; no prose copied |
+| 1 | **Journey timing and speed fields (extraction)**: optional `journey_timing` on arrival appearances (departure and arrival dates, precisions, duration, source chapter, paraphrased note, stated cruise speed, drive generation, `timing_method`), storing explicit timing only; any stated cruise speed per drive generation, paraphrased with its chapter; the list of drive generations and a proposed constant per generation; schema, validation, extraction contract; the Extractor reads each leg's source chapters and Maciej reviews the data | Build approved by Maciej | M | Schema accepts only valid values; departure not after arrival; counts of explicit timings and stated speeds reported; generation list and proposed constants delivered for confirmation; no prose copied |
 | 2 | **Event animation kinds (extraction)**: optional event field for battle, destruction, arrival, departure, star destruction; schema, validation, extraction contract; Extractor authors and Maciej reviews the data | Build approved by Maciej | M | Schema accepts only known values; validation rejects unknown; counts of tagged events reported; no prose copied |
-| 3 | **Journey timing derivation**: compute departure and arrival for legs without explicit timing from speeds and drive generations, true-scale distances and bracketing dates, with the fallback; report coverage per method | 1 | M | Unit tests for each method, the calendar-time caveat and the fallback; coverage counts per method on the corpus; uses only facts up to Read through |
+| 3 | **Journey timing derivation**: compute departure and arrival for legs without explicit timing deterministically at build time, from stated speeds or the per-generation ADR constants (one documented table), true-scale distances, the previous sighting when no speed applies, and the fallback; record each leg's `timing_method` in the output; report coverage per method | 1 | M | Unit tests for each method, speed choice order, the constants table, the calendar-time caveat and the fallback; the recorded method and derived dates checked per leg; coverage counts per method on the corpus; uses only facts up to Read through |
 | 4 | **Playback plan model**: pure function deriving the chronological date-point timeline and `movement`, `arrival` and `lane_opening` cues with story-time spans for all 33 corridors and every character's legs, from the reader projection and journey timing | 3, build approved by Maciej | M | Unit tests on the corpus counts above and fixtures; a leg is eligible only if its arrival is known at Read through; plan never includes date points or cues past Read through for several Read through values; undated events follow rule (c) |
 | 5 | **Playback clock and state machine**: continuous story time, mapping to the evenly spaced track, idle, playing, paused, ended; speed; continuous quiet-stretch compression; range IN/OUT with snapping and swapping; As of follows playhead and stays at OUT | 4 | M | Unit tests with fake timers for continuous advance, interval mapping, compression, swap rule, date-card action rules 4–8, no-range default |
 | 6 | **Desktop transport bar and range tool** on the date track | 5 | L | No chapter-order switch; handles snap to date points and cannot pass Read through; keyboard operable; readouts count only in-range date points; component tests and desktop e2e |
