@@ -1,6 +1,6 @@
 # BOB-20261225-Q8M4V2: date card links, clickable info-box dates, and Timeline rename
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-25
 
@@ -196,3 +196,5 @@ this change):
   scroll even when a safe range exists (intersect safe ranges for both edges).
 - Extend the spoiler test's marker check to the event and entity names that the
   date card displays.
+
+The re-review of `328f248` was clean. Marked Done for landing. No deploy.
