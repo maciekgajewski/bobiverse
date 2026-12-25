@@ -63,7 +63,14 @@
     {
       "character_id": "character:da-hazjiar-los",
       "role": "other",
-      "location_id": "location:hip-84051-2"
+      "location_id": "location:hip-84051-2",
+      "journey_timing": {
+        "departure_date": "2221-04",
+        "departure_precision": "month",
+        "source_chapter": "2.77",
+        "note": "The refugee ships depart Delta Pavonis for HIP 84051 on that dated departure day.",
+        "timing_method": "explicit"
+      }
     }
   ],
   "mentions": [

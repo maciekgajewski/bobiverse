@@ -32,6 +32,8 @@
       "role": "lead",
       "location_id": "location:sol",
       "journey_timing": {
+        "departure_date": "2227-10",
+        "departure_precision": "month",
         "duration": {
           "value": 3.6,
           "unit": "years"
@@ -48,6 +50,8 @@
       "role": "other",
       "location_id": "location:sol",
       "journey_timing": {
+        "departure_date": "2227-10",
+        "departure_precision": "month",
         "duration": {
           "value": 3.6,
           "unit": "years"

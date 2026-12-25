@@ -67,7 +67,14 @@
   "appearances": [
     {
       "character_id": "character:mario",
-      "role": "lead"
+      "role": "lead",
+      "journey_timing": {
+        "departure_date": "2145-09",
+        "departure_precision": "month",
+        "source_chapter": "1.18",
+        "note": "The dated scene of leaving Epsilon Eridani is the departure for Beta Hydri.",
+        "timing_method": "explicit"
+      }
     }
   ],
   "mentions": [

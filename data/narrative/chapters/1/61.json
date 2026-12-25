@@ -81,7 +81,14 @@
     {
       "character_id": "character:howard",
       "role": "lead",
-      "location_id": "location:omicron2-eridani"
+      "location_id": "location:omicron2-eridani",
+      "journey_timing": {
+        "departure_date": "2171-04",
+        "departure_precision": "month",
+        "source_chapter": "1.58",
+        "note": "The colony ships left Sol in April 2171, escorted from that departure.",
+        "timing_method": "explicit"
+      }
     },
     {
       "character_id": "character:bert",
@@ -96,7 +103,14 @@
     {
       "character_id": "character:george-butterworth",
       "role": "other",
-      "location_id": "location:omicron2-eridani"
+      "location_id": "location:omicron2-eridani",
+      "journey_timing": {
+        "departure_date": "2171-04",
+        "departure_precision": "month",
+        "source_chapter": "1.58",
+        "note": "The colony ships left Sol in April 2171.",
+        "timing_method": "explicit"
+      }
     }
   ],
   "mentions": [
