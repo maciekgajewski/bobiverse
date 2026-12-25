@@ -1497,8 +1497,9 @@ function AppShell() {
   // a side effect.
   // Back/Forward land on a card in the view it was shown in.
   const restoreHistoryView = (index: number) => {
-    // Only steps that start on, end on or jump over a date card restore the
-    // stored view (browser history.go can skip entries); other Back/Forward
+    // Only steps that start on, end on or jump over a date card, and Forward
+    // steps from the base (empty-map) entry, restore the stored view (browser
+    // history.go can skip entries); other Back/Forward
     // steps leave reader progress unchanged, as before.
     const fromIndex = inspectorHistory.index;
     // Leaving the base entry forwards restores the destination view: the
