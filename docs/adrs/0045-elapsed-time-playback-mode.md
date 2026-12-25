@@ -1,6 +1,6 @@
 # ADR-0045: elapsed-time playback mode
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-25
 
 ## Context
@@ -44,6 +44,13 @@ mechanic. The ADR is restructured around it.
 Fifth revision, 25 December 2026: the manager settled the remaining open items
 (handle snapping, extra kinds, speed constants). Each is marked "settled by the
 manager, Maciej may override".
+
+Sixth revision, 25 December 2026 (manager): on phones the date-card sheet covers
+the bottom Pause pill, so the top "Playing · <date>" chip becomes a Pause/Play
+toggle that stays visible above the sheet (§1).
+
+Maciej Gajewski approved ADR-0045 on 2026-12-25 at 15:22 (Europe/Warsaw).
+The status is now Accepted.
 
 What exists today (master `ea687d3`):
 
@@ -423,7 +430,9 @@ counts per method.
   corpus; validation fails otherwise.
 - Plus schema validation, and a stale-file check.
 
-## Decision (proposed)
+## Decision
+
+Approved by Maciej Gajewski on 2026-12-25.
 
 ### 1. Controls and layout
 
@@ -438,6 +447,35 @@ Follow the mock-ups `01`–`07b`:
   progress strip. No range tool on the track; ranges come from the date card
   (below). Decided defaults: phones play at **1×** speed and have no separate
   range clear; a new range set from a date card replaces the old one.
+- **Phone status chip as a Pause/Play toggle (manager, sixth revision).** The
+  date-card sheet covers the bottom Play/Pause pill while it is open (`12`,
+  `16`). The top status chip, which reads "Playing · <date>" under the
+  progress strip, becomes a toggle and stays visible above the sheet at every
+  sheet snap, so playback can always be paused and resumed:
+  - It is a native `<button>` with a visible pause or play icon next to its
+    text: "⏸ Playing · <date>" while playing, "▶ Paused · <date>" while paused.
+    One tap pauses or resumes; resuming continues from the current animation
+    point, exactly as the bottom pill does, and both controls always show the
+    same state.
+  - **Tap target** at least 44 × 44 px (the visible chip may be smaller, padded
+    to 44 px high), with at least 8 px from the As-of pill, the progress strip
+    and the map buttons.
+  - **Accessible label and state:** the accessible name says the action and the
+    date, "Pause playback, playing May 2334" or "Resume playback, paused at May
+    2334". The label changes with the state; `aria-pressed` is not used,
+    because a changing label combined with a pressed state reads twice. The date
+    part is not a live region, so screen readers are not interrupted on every
+    point; the state change is announced once through the existing polite status
+    region.
+  - **Reduced motion:** the chip works the same. Pausing holds the current still
+    frame, and resuming moves to the next one. The chip itself has no pulse,
+    spinner or animated transition between states.
+  - **Spoiler ceiling:** the chip shows only the date point linked to the current
+    animation point of the filtered chain (§5), so its date is always at or before
+    the Read-through ceiling. It never shows a later date, the range's unknown
+    end or a count of remaining points.
+  - When idle, or after playback ends, the chip is the existing status chip; it
+    does not appear as a toggle until playback has started.
 
 ### 2. Range and playback rules
 
@@ -785,6 +823,13 @@ The later answers add more differences from the mock-ups:
    readout counts animation points in the range, and quiet date points take no
    time. The range band still spans date points (§2b).
 
+10. **Status chip as a toggle.** The phone mock-ups show the "Playing · <date>"
+   chip only as text: under the progress strip in `12` and `16`, above the
+   bottom pill in `06` and `07b`. None shows it as a Pause/Play control, and
+   `12` and `16` show the sheet covering the bottom pill. The manager decided
+   the top chip becomes a Pause/Play toggle that stays above the sheet (§1).
+
+
 ## Consequences
 
 - Readers can watch the known story unfold on the map, within Read through.
@@ -881,7 +926,7 @@ day), M (one to two days), L (several days).
 | 2 | **Animation-point generator**: derive departures, arrivals and lane openings, compute missing departure timing (speed constants table, bracketing, fallback), order the chain, write `src/data/animation-points.json`; schema and validation in `validate_data.py` | 1 | L | Deterministic output; ordering and tie-breaks; kind filtering; departure/arrival pairing; every date point exists; method recorded per departure; stale-file check fails on drift |
 | 3 | **Chain playback engine**: runtime ceiling filter, IN/OUT mapping from date points to chain positions, transitions between animation points, glide progress along the chain, playback state (idle, playing, paused, ended), speed, As of follows and stays at OUT | 2 | L | Unit tests for ceiling filtering (including departures whose arrival is past Read through and later timing), range mapping, glide progress with intermediate points, date-card action rules 4–8 and 18 |
 | 4 | **Desktop transport bar and range tool** on the date track | 3 | L | No chapter-order switch; handles snap as decided in §2b and cannot pass Read through; keyboard operable; readouts count only animation points in range; component tests and desktop e2e |
-| 5 | **Phone Play/Pause replay** with status chip and progress strip; 1×, no range clear | 3 | M | Play/pause/replay on 390x844 and 844x390; ends at Read through; phone e2e |
+| 5 | **Phone Play/Pause replay** with status chip and progress strip; 1×, no range clear | 3 | M | Play/pause/replay on 390x844 and 844x390; ends at Read through; top status chip is a Pause/Play toggle visible above the date-card sheet at every snap, with a 44 × 44 px tap target, an accessible name that states the action and date and changes with the state, the same behaviour with reduced motion, and only dates at or before Read through; phone e2e, including one that opens the date-card sheet during playback, pauses with the chip (the playhead stops), and resumes with the chip (the playhead moves on) |
 | 6 | **Date-card Play from here / Play to here** on desktop and the phone sheet | 3, 4, 5 | M | Rules 4–8 tested, including swap, Read through disabled state, phone range persistence for Replay, and a new phone range replacing the old one |
 | 7 | **Map animation layers**: glides and arrivals for every character's legs, lane openings for all 33 corridors, battles, destructions, finale | 3 | L | Ships glide smoothly from departure to arrival across intermediate points; lanes draw in at their opening point; tagged events burst or explode at their star system; nothing whose arrival or event is past Read through renders |
 | 8 | **Reduced motion, info card, history and As of** | 4, 5, 6, 7 | M | One still frame per animation point with reduced motion; card follows the linked date point on desktop and phone peek sheet; stays on the playhead's date card when paused or stopped, OUT at the end; throttled updates; no history entry per change; Back stops playback then goes back |

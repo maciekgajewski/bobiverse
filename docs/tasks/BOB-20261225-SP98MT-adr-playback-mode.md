@@ -1,6 +1,6 @@
 # BOB-20261225-SP98MT: design ADR for an elapsed-time playback mode
 
-Status: In progress
+Status: Done
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-25
 
@@ -66,6 +66,12 @@ deploy or implementation is authorized by this task.
 
 ## Known risks or unresolved decisions
 
-- No design question is open after the fifth revision. Maciej will read the ADR
-  before approving the build and may override the defaults settled by the
-  manager.
+- No design question was open after the fifth revision. Maciej approved the ADR
+  on 2026-12-25 (see Completion).
+
+## Completion
+
+Maciej Gajewski approved ADR-0045 on 2026-12-25 at 15:22 (Europe/Warsaw).
+The ADR status is Accepted. The sixth revision adds the phone status chip as a
+Pause/Play toggle above the date-card sheet. Marked Done for landing; not landed
+yet.
