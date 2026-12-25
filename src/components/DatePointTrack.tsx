@@ -125,6 +125,8 @@ export function DatePointTrack({
     box.addEventListener("scrollend", settle);
     box.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", settle);
+    // The initial position can also leave a label cut at the right edge.
+    const frame = requestAnimationFrame(settle);
     return () => {
       window.clearTimeout(timer);
       box.removeEventListener("wheel", resumeSnap);
@@ -134,6 +136,7 @@ export function DatePointTrack({
       box.removeEventListener("scrollend", settle);
       box.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", settle);
+      cancelAnimationFrame(frame);
     };
   }, [settle, points]);
 

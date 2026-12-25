@@ -93,3 +93,11 @@ card.
   timer where unavailable), the track moves to the nearest position where neither
   edge cuts a label, with a 1 px margin for fractional layout. CSS snapping stays
   suspended until the reader scrolls again, so it does not pull the track back.
+- The label check also runs once after the track first renders, because the
+  initial position can leave a label cut at the right edge.
+
+## Review readiness
+
+Implementation, tests, docs and the manual checklist are complete on this
+branch. The status stays `In progress` until the branch is merged, as the
+development process requires; the branch is ready for independent review.
