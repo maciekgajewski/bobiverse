@@ -96,6 +96,37 @@ test.describe("desktop date points", () => {
         items.map((item) => Math.round(item.getBoundingClientRect().width)),
       );
     expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+    // Dot centres stay evenly spaced, including across year boundaries.
+    // Year markers sit on the boundary and take no width.
+    const spacing = await track(page)
+      .locator("button.date-point")
+      .evaluateAll((buttons) => {
+        const centres = buttons.map((button) => {
+          const dot = button.querySelector(".date-point-dot")!;
+          const rect = dot.getBoundingClientRect();
+          return {
+            x: rect.left + rect.width / 2,
+            key: (button as HTMLElement).dataset.datePoint ?? "",
+          };
+        });
+        const gaps = centres.slice(1).map((centre, index) => ({
+          gap: centre.x - centres[index]!.x,
+          crossesYear:
+            centre.key.slice(0, 4) !== centres[index]!.key.slice(0, 4),
+        }));
+        return {
+          gaps: gaps.map((item) => item.gap),
+          yearGaps: gaps
+            .filter((item) => item.crossesYear)
+            .map((item) => item.gap),
+          markers: document.querySelectorAll(".date-point-year-marker").length,
+        };
+      });
+    expect(spacing.markers).toBeGreaterThan(0);
+    expect(spacing.yearGaps.length).toBeGreaterThan(0);
+    expect(
+      Math.max(...spacing.gaps) - Math.min(...spacing.gaps),
+    ).toBeLessThanOrEqual(1);
     const labels = await track(page)
       .locator(".date-point-label")
       .allInnerTexts();
@@ -138,9 +169,7 @@ test.describe("desktop date points", () => {
         const left = box.getBoundingClientRect().left;
         const right = box.getBoundingClientRect().right;
         return [
-          ...box.querySelectorAll(
-            ".date-point-label, .date-point-year-marker span",
-          ),
+          ...box.querySelectorAll(".date-point-label, .date-point-year-marker"),
         ].some((label) => {
           const rect = label.getBoundingClientRect();
           return (

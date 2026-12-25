@@ -119,16 +119,6 @@ export function deriveDatePoints(
   });
 }
 
-/** Every date value a point may be selected through, for persistence checks. */
-export function datePointSelectableDates(
-  points: readonly DatePoint[],
-  meaningfulDates: readonly string[],
-): string[] {
-  return [
-    ...new Set([...meaningfulDates, ...points.map((p) => p.ceilingDate)]),
-  ];
-}
-
 export function datePointForDate(
   points: readonly DatePoint[],
   date: string | null,

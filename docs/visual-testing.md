@@ -268,9 +268,9 @@ button since BOB-20261113-3VCGFP). The page must not gain horizontal scrolling, 
 attribution must remain reachable after the panel closes (on compact layouts, in
 the menu drawer).
 
-The dock remains one compact desktop row in ordinary Chapter and Date views; a dense
-same-coordinate Date-mode dot stack may increase its height so every compact plot point
-remains visible and independently operable. The spoiler-limit card stays
+The dock remains one compact desktop row in ordinary Chapter and Date views. Date mode
+shows evenly spaced date points on one track, including across year boundaries, where a
+gold year marker sits on the boundary without taking a slot of its own. The spoiler-limit card stays
 narrow, the mode controls stack vertically, and the chapter rail uses one uninterrupted
 central line with concise labels above.
 

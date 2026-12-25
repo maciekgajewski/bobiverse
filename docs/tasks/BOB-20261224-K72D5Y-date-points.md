@@ -101,3 +101,12 @@ card.
 Implementation, tests, docs and the manual checklist are complete on this
 branch. The status stays `In progress` until the branch is merged, as the
 development process requires; the branch is ready for independent review.
+
+## Follow-ups
+
+Recorded from the independent review of this branch. These are not fixes in this change.
+
+- Clicking the already-open date point resets Back history. This matches chapter behaviour.
+- A reload on the phone does not reopen the detail sheet. This affects every card type.
+- Focus returns to Menu after As-of Inspect.
+- Long state summaries on the date card can reach 650 characters.

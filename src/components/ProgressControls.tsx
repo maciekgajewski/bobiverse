@@ -154,7 +154,7 @@ export function KnowledgeThroughSelect({
 interface TimelineModeToggleProps {
   progress: ReaderProgress;
   meaningfulDates: readonly string[];
-  onDate: (date: string, showContext?: boolean) => void;
+  onDate: (date: string) => void;
   onChapterMode: () => void;
 }
 

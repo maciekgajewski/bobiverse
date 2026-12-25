@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { narrativeCorpus } from "../../src/narrative/runtime";
 import {
+  prepareNarrativeCorpus,
+  type NarrativeCorpus,
+  type NarrativeRecord,
+} from "../../src/narrative/model";
+import { createNarrativeFixtureCorpus } from "../fixtures/narrative";
+import {
   compareNarrativeChapters,
   generateNarrativeWorld,
   meaningfulNarrativeDateOptions,
@@ -14,7 +20,7 @@ import {
   deriveDatePoints,
   eventsAtDatePoint,
 } from "../../src/narrative/date-points";
-import { nearestUnclippedScroll } from "../../src/components/DatePointTrack";
+import { nearestUnclippedScroll } from "../../src/narrative/date-point-scroll";
 
 // ADR-0044 date points, checked against the canonical corpus. Assertions use
 // dates, keys and counts only, never narrative text.
@@ -146,6 +152,179 @@ describe("date points (ADR-0044)", () => {
     );
     expect(differing.map((point) => point.key)).toEqual([]);
   });
+});
+
+it("lists exact events and change summaries at each Read through, without a later description", () => {
+  const marker = "MARKER-FUTURE-DESCRIPTION-7Q";
+  const fixture = createNarrativeFixtureCorpus() as NarrativeCorpus & {
+    chapters: NarrativeRecord[];
+  };
+  fixture.chapters = [
+    {
+      chapter: "1.1",
+      title: "Fixture March",
+      summary: "A fictional character and event are introduced.",
+      date: "2200-03",
+      location_id: "location:earth",
+      introducing: [
+        { id: "species:fixture-human", name: "Fixture human" },
+        {
+          id: "character:fixture-alex",
+          name: "Fixture Alex",
+          species_id: "species:fixture-human",
+          current_state: "initial state",
+        },
+        {
+          id: "event:fixture-march",
+          name: "Fixture March event",
+          date: "2200-03-04",
+          description: "A fictional event in March.",
+          location_id: "location:earth",
+        },
+      ],
+      appearances: [{ character_id: "character:fixture-alex", role: "lead" }],
+    },
+    {
+      chapter: "1.2",
+      title: "Fixture March again",
+      summary: "A fictional later chapter revisits an earlier month.",
+      date: "2200-03-20",
+      location_id: "location:earth",
+      appearances: [{ character_id: "character:fixture-alex", role: "lead" }],
+      updates: [
+        {
+          entity_id: "character:fixture-alex",
+          current_state: "March state",
+        },
+      ],
+    },
+    {
+      chapter: "1.3",
+      title: "Fixture April",
+      summary: "A fictional later chapter introduces another event.",
+      date: "2200-04",
+      location_id: "location:earth",
+      introducing: [
+        {
+          id: "event:fixture-april",
+          name: "Fixture April event",
+          date: "2200-04",
+          description: "A fictional event in April.",
+          location_id: "location:earth",
+        },
+      ],
+      appearances: [{ character_id: "character:fixture-alex", role: "lead" }],
+      updates: [
+        {
+          entity_id: "character:fixture-alex",
+          current_state: "April state",
+        },
+      ],
+    },
+    {
+      chapter: "1.4",
+      title: "Fixture later March",
+      summary: "A fictional later chapter revisits the earlier month.",
+      date: "2200-03",
+      location_id: "location:earth",
+      appearances: [{ character_id: "character:fixture-alex", role: "lead" }],
+      updates: [
+        {
+          entity_id: "character:fixture-alex",
+          description: marker,
+          current_state: "Later March state",
+        },
+      ],
+    },
+  ];
+  const prepared = prepareNarrativeCorpus(fixture);
+  const ids = ["1.1", "1.2", "1.3", "1.4"];
+  const dump = (readThrough: string) => {
+    const options = meaningfulNarrativeDateOptions(prepared, readThrough);
+    const points = deriveDatePoints(options);
+    const world = generateNarrativeWorld(prepared, {
+      readThrough,
+      softCeiling: points.at(-1)!.ceilingDate,
+    });
+    return points.map((point) => ({
+      key: point.key,
+      chapters: chaptersAtDatePoint(prepared, readThrough, point),
+      events: eventsAtDatePoint(prepared, world, readThrough, point).map(
+        (event) => event.id,
+      ),
+      changes: changesAtDatePoint(prepared, world, readThrough, point).map(
+        (change) => ({
+          id: change.entityId,
+          summaries: change.summaries,
+          chapter: change.sourceChapter,
+        }),
+      ),
+    }));
+  };
+  const alex = (
+    summaries: string[],
+    chapter: string,
+  ): { id: string; summaries: string[]; chapter: string } => ({
+    id: "character:fixture-alex",
+    summaries,
+    chapter,
+  });
+  const expected: Record<string, ReturnType<typeof dump>> = {
+    "1.1": [
+      {
+        key: "2200-03",
+        chapters: ["1.1"],
+        events: ["event:fixture-march"],
+        changes: [],
+      },
+    ],
+    "1.2": [
+      {
+        key: "2200-03",
+        chapters: ["1.1", "1.2"],
+        events: ["event:fixture-march"],
+        changes: [alex(["March state"], "1.2")],
+      },
+    ],
+    "1.3": [
+      {
+        key: "2200-03",
+        chapters: ["1.1", "1.2"],
+        events: ["event:fixture-march"],
+        changes: [alex(["March state"], "1.2")],
+      },
+      {
+        key: "2200-04",
+        chapters: ["1.3"],
+        events: ["event:fixture-april"],
+        changes: [alex(["April state"], "1.3")],
+      },
+    ],
+    "1.4": [
+      {
+        key: "2200-03",
+        chapters: ["1.1", "1.2", "1.4"],
+        events: ["event:fixture-march"],
+        changes: [
+          alex(
+            ["March state", "Later March state", "Description updated"],
+            "1.2",
+          ),
+        ],
+      },
+      {
+        key: "2200-04",
+        chapters: ["1.3"],
+        events: ["event:fixture-april"],
+        changes: [alex(["April state"], "1.3")],
+      },
+    ],
+  };
+  for (const readThrough of ids) {
+    const actual = dump(readThrough);
+    expect(actual).toEqual(expected[readThrough]);
+    expect(JSON.stringify(actual)).not.toContain(marker);
+  }
 });
 
 describe("nearestUnclippedScroll (ADR-0044 label snapping)", () => {

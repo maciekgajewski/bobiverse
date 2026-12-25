@@ -38,7 +38,7 @@ interface TimelineDockProps {
   onReturnToZeroState: () => void;
   onKnowledgeChapter: (chapter: string) => void;
   onChapterTimeline?: (chapter: string) => void;
-  onDate: (date: string, showContext?: boolean) => void;
+  onDate: (date: string) => void;
   /** ADR-0044: date points up to Read through, in story order. */
   datePoints?: readonly DatePoint[];
   datePointEventCounts?: ReadonlyMap<string, number>;

@@ -1690,15 +1690,8 @@ function AppShell() {
       return;
     selectDate(date);
   };
-  const selectDate = (date: string, showContext = false) => {
+  const selectDate = (date: string) => {
     updateProgress(selectDisplayDate(progress, date, meaningfulDates));
-    if (
-      showContext &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(max-width: 1199px)").matches
-    ) {
-      openInspectorSheet("half");
-    }
   };
   const toggleBrowserGroup = (group: keyof ReaderProgress["browserGroups"]) =>
     setApplicationProjection((current) => ({
@@ -1753,8 +1746,8 @@ function AppShell() {
   };
   // The compact As-of picker only moves the soft ceiling: a chapter row and
   // Latest read go through `selectKnowledge`, Pre-book through
-  // `returnToZeroKnowledge` and a story date through `selectDate` without a
-  // Date context, so none of them writes Read through or opens a card. Each
+  // `returnToZeroKnowledge` and a story date through `selectDate`, so none of
+  // them writes Read through or opens a card. Each
   // closes the sheet and returns focus to the pill (BOB-20261202-XXR0DP).
   const asOfPickerShown = asOfPickerOpen && compactLayout;
   const closeAsOfPicker = useCallback(() => {
@@ -1765,7 +1758,7 @@ function AppShell() {
     apply();
     closeAsOfPicker();
   };
-  // Inspect › opens today's chapter card (or the Date context card) at half
+  // Inspect › opens today's chapter card (or the date card) at half
   // snap, as the badge link did; the sheet closes without moving focus to
   // the pill, because the card takes it.
   const inspectAsOf = () => {
@@ -2252,8 +2245,8 @@ function AppShell() {
           onKeyDown={containPanelFocus}
           header={
             <>
-              {/* Matches ObjectInspector: history shows for a selection,
-                  never for a Date context. DOM order follows the visual
+              {/* Matches ObjectInspector: history shows for a selection.
+                  DOM order follows the visual
                   order (history, trail, X); the sheet itself takes
                   initial focus, not the X. */}
               {selection && (

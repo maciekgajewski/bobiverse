@@ -934,9 +934,9 @@ both.
 Date mode uses a meaningful requested story date as the soft ceiling. The UI exposes
 only dates derived from every chapter up to Read through
 (`meaningfulNarrativeDateOptions` for `furthestChapterRead`); it does not provide arbitrary
-date entry or expose ordering suffixes. Its axis places each value at the start of its
-represented range using the Gregorian elapsed-day fraction of that year. This anchor
-does not narrow imprecise facts.
+date entry or expose ordering suffixes. Date mode shows those dates as evenly spaced date points (ADR-0044):
+day-precision dates join their month point, and a year-only date is its own point.
+A point does not narrow imprecise facts.
 
 All later views—map, search, characters, systems, paths, chronicles, and genealogy—use
 one shared visibility policy. A UI component may not implement an independent spoiler

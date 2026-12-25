@@ -1443,80 +1443,6 @@ h2 {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-.date-axis-viewport {
-  width: 100%;
-  overflow: hidden;
-  cursor: grab;
-  touch-action: none;
-}
-.date-axis-viewport.dragging {
-  cursor: grabbing;
-}
-.date-axis {
-  position: relative;
-  min-height: 5rem;
-  transform-origin: left center;
-}
-.date-axis-line {
-  position: absolute;
-  right: 0;
-  bottom: 2.1rem;
-  left: 0;
-  height: 1px;
-  background: var(--line-accent);
-}
-.date-axis-tick {
-  position: absolute;
-  bottom: 0;
-  width: max-content;
-  transform: translateX(-50%);
-}
-.date-axis-tick-mark {
-  display: block;
-  width: 1px;
-  height: 0.45rem;
-  margin: 0 auto 0.2rem;
-  background: var(--line-accent);
-}
-.date-axis-tick-label {
-  display: block;
-  color: var(--accent-cyan);
-  font-size: 0.68rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.date-event-cluster {
-  position: absolute;
-  bottom: 0;
-  width: 0;
-}
-.date-event-dot {
-  position: absolute;
-  box-sizing: border-box;
-  left: -0.375rem;
-  width: 0.75rem;
-  height: 0.75rem;
-  border: 2px solid #7490ae;
-  border-radius: 50%;
-  background: #08101d;
-  box-shadow: 0 0 0 1px rgb(5 8 18 / 90%);
-  cursor: pointer;
-}
-.date-context-activity {
-  margin: 0;
-  padding-left: 1.1rem;
-}
-.date-event-dot.selected {
-  border-color: #ffd26d;
-  background: #ffd26d;
-  box-shadow:
-    0 0 0 3px rgb(5 8 18 / 90%),
-    0 0 0.7rem rgb(255 210 109 / 65%);
-}
-.date-event-dot:focus-visible {
-  outline: 2px solid var(--accent-cyan);
-  outline-offset: 3px;
-}
 .confirmation-layer {
   position: fixed;
   z-index: 2147483647;
@@ -3780,24 +3706,23 @@ h2 {
   height: 100%;
   scroll-snap-align: start;
 }
+/* Year markers sit on the boundary before the year's first point and take
+   no width, so neighbouring dots stay evenly spaced (ADR-0044). */
 .date-point-year-marker {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  align-self: stretch;
-  min-width: 3.4rem;
-  margin: 0 0.2rem;
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+  padding: 0 0.15rem;
   color: #ffd26d;
+  background: #08101d;
   font-size: 0.63rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  scroll-snap-align: start;
-}
-.date-point-year-marker span {
-  align-self: end;
-  justify-self: center;
-  padding-bottom: 0.48rem;
+  line-height: 1;
+  pointer-events: none;
+  white-space: nowrap;
 }
 .date-point-track button.date-point {
   position: relative;
