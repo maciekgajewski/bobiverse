@@ -79,3 +79,14 @@ Phone, or phone emulation at 390x844:
 
 - 2026-12-26: Created the branch from origin/master `c2a4769`. Added the
   ADR-0045 amendment and put the playback effects in a camera-facing Billboard.
+- 2026-12-26: Added one Chromium-only pixel e2e,
+  `tests/e2e/playback-effects-camera.spec.ts`. It pauses on a settled burst,
+  orbits the camera horizontally until the camera is about in the plane of the
+  old flat rings, and checks that the largest group of burst-ring pixels is
+  still round (width divided by height above 0.6). With the master layers the
+  test fails (ratio about 0.16 to 0.24, a thin upright ellipse); on this branch
+  it passes (ratio about 0.98, a full circle).
+- 2026-12-26: Checks: typecheck, lint (0 errors, 2 pre-existing warnings),
+  Prettier, tasks check and diff check pass. `npm test`: 1365 of 1365 passed
+  (after linking `.venv` into the worktree). Chromium playback e2e on port
+  4291: 17 passed, 1 skipped (the landscape run of a portrait-only phone test).

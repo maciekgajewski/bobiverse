@@ -46,12 +46,24 @@ const cameraPose = (page: Page) =>
     return { camera: snapshot.camera, target: snapshot.target };
   });
 
+interface RingShape {
+  pixels: number;
+  width: number;
+  height: number;
+}
+
 /**
- * Pixels of the warm burst colours on the map canvas. The rings lie in the
- * world XY plane, so the view is edge-on to them when the camera sits in that
- * plane, that is when its z offset from the target is about zero.
+ * Shape of the largest connected group of burst-ring pixels on the map
+ * canvas. A settled burst ring is peach from the default view and grey from
+ * the edge-on side, so both colour ranges count. A ring facing the camera is
+ * round (width close to height); a flat ring seen edge-on is a thin upright
+ * ellipse (width much smaller than height).
+ *
+ * The rings lie in the world XY plane, so the view is edge-on to them when
+ * the camera sits in that plane, that is when its z offset from the target
+ * is about zero.
  */
-async function burstPixels(page: Page): Promise<number> {
+async function burstRingShape(page: Page): Promise<RingShape> {
   const shot = await page.getByTestId("star-map-canvas").screenshot();
   return page.evaluate(async (b64) => {
     const image = new Image();
@@ -62,17 +74,62 @@ async function burstPixels(page: Page): Promise<number> {
     canvas.height = image.height;
     const context = canvas.getContext("2d")!;
     context.drawImage(image, 0, 0);
-    const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
-    let count = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      const r = data[i]!;
-      const g = data[i + 1]!;
-      const b = data[i + 2]!;
-      if (r > 150 && r - b > 30 && r >= g && g > b) count += 1;
+    const { width, height } = canvas;
+    const data = context.getImageData(0, 0, width, height).data;
+    const mask = new Uint8Array(width * height);
+    for (let p = 0; p < width * height; p += 1) {
+      const r = data[p * 4]!;
+      const g = data[p * 4 + 1]!;
+      const b = data[p * 4 + 2]!;
+      const warm = r > 110 && r - b > 25 && r >= g;
+      const grey =
+        r > 60 && r < 170 && Math.abs(r - g) < 16 && Math.abs(g - b) < 16;
+      if (warm || grey) mask[p] = 1;
     }
-    return count;
+    const seen = new Uint8Array(width * height);
+    let best: RingShape = { pixels: 0, width: 0, height: 0 };
+    const stack: number[] = [];
+    for (let start = 0; start < mask.length; start += 1) {
+      if (!mask[start] || seen[start]) continue;
+      seen[start] = 1;
+      stack.push(start);
+      let pixels = 0;
+      let minX = width;
+      let maxX = 0;
+      let minY = height;
+      let maxY = 0;
+      while (stack.length > 0) {
+        const p = stack.pop()!;
+        const x = p % width;
+        const y = (p - x) / width;
+        pixels += 1;
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+        for (let dy = -1; dy <= 1; dy += 1) {
+          for (let dx = -1; dx <= 1; dx += 1) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+            const q = ny * width + nx;
+            if (mask[q] && !seen[q]) {
+              seen[q] = 1;
+              stack.push(q);
+            }
+          }
+        }
+      }
+      if (pixels > best.pixels) {
+        best = { pixels, width: maxX - minX + 1, height: maxY - minY + 1 };
+      }
+    }
+    return best;
   }, shot.toString("base64"));
 }
+
+const roundness = (shape: RingShape) =>
+  shape.height > 0 ? shape.width / shape.height : 0;
 
 async function settleCamera(page: Page) {
   // OrbitControls damping keeps moving the camera slightly; a fixed wait is
@@ -120,10 +177,8 @@ test.describe("playback effects face the camera", () => {
     await expect(transport.getByText(/^Paused at /)).toBeVisible();
     await settleCamera(page);
 
-    console.log("HOOK", JSON.stringify((await hook(page))?.effects));
-    await page.getByTestId("star-map-canvas").screenshot({ path: "/tmp/btd92a-before.png" });
-    const before = await burstPixels(page);
-    expect(before).toBeGreaterThan(150);
+    const before = await burstRingShape(page);
+    expect(before.pixels).toBeGreaterThan(150);
     const startPose = await cameraPose(page);
     expect(startPose).not.toBeNull();
     const startAzimuth = azimuth(startPose!);
@@ -142,7 +197,6 @@ test.describe("playback effects face the camera", () => {
 
     // Orbit horizontally until the camera is about in the world XY plane.
     let pose = startPose!;
-    console.log("POSE start", JSON.stringify(pose));
     for (let step = 0; step < 30 && edgeOnness(pose) > 0.1; step += 1) {
       const current = edgeOnness(pose);
       await drag(40);
@@ -153,29 +207,18 @@ test.describe("playback effects face the camera", () => {
         next = (await cameraPose(page))!;
       }
       pose = next;
-      console.log("POSE", step, JSON.stringify(pose), edgeOnness(pose).toFixed(3));
     }
     expect(edgeOnness(pose)).toBeLessThan(0.1);
     let turned = Math.abs(azimuth(pose) - startAzimuth);
     if (turned > Math.PI) turned = 2 * Math.PI - turned;
-    // About a quarter turn from the default view.
+    // About a quarter turn or more from the default view.
     expect(turned).toBeGreaterThan(Math.PI / 4);
     expect(turned).toBeLessThan((Math.PI * 3) / 4);
     expect(await burstShown()).toBe(true);
 
-    await page.getByTestId("star-map-canvas").screenshot({ path: "/tmp/btd92a-after.png" });
-    const after = await burstPixels(page);
-    console.log(
-      "BURST_PIXELS",
-      before,
-      after,
-      "turned_deg",
-      ((turned * 180) / Math.PI).toFixed(1),
-      "edge",
-      edgeOnness(pose).toFixed(3),
-    );
-    // A camera-facing effect keeps most of its pixels; an edge-on flat ring
-    // loses them.
-    expect(after).toBeGreaterThan(before * 0.5);
+    const after = await burstRingShape(page);
+    // A camera-facing burst stays round; the old flat ring seen edge-on
+    // collapses to a thin upright ellipse.
+    expect(roundness(after)).toBeGreaterThan(0.6);
   });
 });
