@@ -1743,7 +1743,10 @@ describe("atlas shell", () => {
     expect(
       within(trail).getByRole("button", { name: "Epsilon Eridani" }),
     ).toBeInTheDocument();
-  });
+    // Load-sensitive integration test: about 2s alone, but 2108-5179 ms in
+    // full-suite runs, timing out at the default 5s budget under load.
+    // Assertions unchanged; 15s follows the other slow App tests above.
+  }, 15_000);
 
   it("opens About from the desktop title link and returns focus to it", async () => {
     const user = userEvent.setup();
