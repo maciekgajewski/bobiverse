@@ -39,4 +39,8 @@ export function expectPrefixStable(
     positions: realPositions,
   });
   expect(fromFull.document, chapter).toEqual(fromPrefix.document);
+  // Task B builds discovery positions and event labels with the chain; later
+  // chapters must not change them either.
+  expect(fromFull.discovery, chapter).toEqual(fromPrefix.discovery);
+  expect(fromFull.eventLabels, chapter).toEqual(fromPrefix.eventLabels);
 }

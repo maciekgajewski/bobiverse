@@ -132,7 +132,10 @@ interface MapSceneProps {
   /** ADR-0045 task 7: playback animation layers, when playback is available. */
   playbackLayers?: Omit<PlaybackMapLayersProps, "systems">;
   /** Task B: event labels and settled effects outside playback. */
-  outsideEventLayers?: Omit<OutsideEventLayersProps, "systems">;
+  outsideEventLayers?: Omit<
+    OutsideEventLayersProps,
+    "systems" | "knownSystemIds"
+  >;
 }
 
 /** The travel line under a fine pointer, with the pointer's position. */
@@ -1939,7 +1942,11 @@ function Scene({
         <PlaybackMapLayers {...playbackLayers} systems={travelSystems} />
       )}
       {!zoomed && outsideEventLayers && (
-        <OutsideEventLayers {...outsideEventLayers} systems={travelSystems} />
+        <OutsideEventLayers
+          {...outsideEventLayers}
+          systems={travelSystems}
+          knownSystemIds={knownSystemIds}
+        />
       )}
       {!zoomed && travelLegs.length > 0 && (
         <TravelRoutes

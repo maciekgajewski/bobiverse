@@ -2595,8 +2595,6 @@ describe("atlas shell", () => {
       screen.getByRole("complementary", { name: "Object inspector" });
     const emptyInspectorText =
       "Select a map marker or browser item to inspect its reader-safe details.";
-    // Lets queued history traversals and their popstate run.
-    const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
     beforeEach(() => {
       window.sessionStorage.clear();
@@ -2641,7 +2639,6 @@ describe("atlas shell", () => {
           name: "New Handeltown",
         }),
       ).toBeInTheDocument();
-      await settle();
       expect(history.push).toHaveBeenCalledTimes(2);
       expect(history.go).not.toHaveBeenCalled();
     });
@@ -2686,7 +2683,9 @@ describe("atlas shell", () => {
       ).not.toBeInTheDocument();
       expect(history.go).toHaveBeenCalledTimes(1);
       expect(history.go).toHaveBeenCalledWith(-2);
-      await settle();
+      await waitFor(() =>
+        expect(window.history.state).toMatchObject({ layer: "base" }),
+      );
       expect(window.history.state).toMatchObject({ layer: "base" });
       expect(history.go).toHaveBeenCalledTimes(1);
       expect(history.back).not.toHaveBeenCalled();
@@ -2716,7 +2715,9 @@ describe("atlas shell", () => {
       await user.keyboard("{Escape}");
       expect(about()).not.toBeInTheDocument();
       expect(history.back).toHaveBeenCalledTimes(1);
-      await settle();
+      await waitFor(() =>
+        expect(window.history.state).toMatchObject({ layer: "card", index: 0 }),
+      );
       expect(history.back).toHaveBeenCalledTimes(1);
       expect(history.go).not.toHaveBeenCalled();
       expect(window.history.state).toMatchObject({ layer: "card", index: 0 });
@@ -2725,7 +2726,6 @@ describe("atlas shell", () => {
       expect(history.push).toHaveBeenCalledTimes(3);
       window.history.back();
       await waitFor(() => expect(about()).not.toBeInTheDocument());
-      await settle();
       expect(history.back).toHaveBeenCalledTimes(2);
       // The card under the dialog is untouched.
       expect(
@@ -2765,7 +2765,6 @@ describe("atlas shell", () => {
       expect(window.localStorage.getItem(WHATS_NEW_STORAGE_KEY)).toBe(
         NEWEST_RELEASE_NOTES_VERSION,
       );
-      await settle();
       expect(history.back).toHaveBeenCalledTimes(1);
       expect(history.push).toHaveBeenCalledTimes(1);
     });
@@ -2792,13 +2791,18 @@ describe("atlas shell", () => {
       );
       expect(screen.getByText(emptyInspectorText)).toBeInTheDocument();
       expect(history.go).toHaveBeenCalledWith(-2);
-      await settle();
+      await waitFor(() =>
+        expect(window.history.state).toMatchObject({ layer: "base" }),
+      );
       expect(history.push).not.toHaveBeenCalled();
       expect(window.history.state).toMatchObject({ layer: "base" });
       // The old card entries are still in the browser's Forward list, but
       // from an older generation: Forward cannot bring them back.
+      const forwarded = new Promise<void>((resolve) =>
+        window.addEventListener("popstate", () => resolve(), { once: true }),
+      );
       window.history.forward();
-      await settle();
+      await forwarded;
       expect(screen.getByText(emptyInspectorText)).toBeInTheDocument();
       expect(
         within(desktopInspector()).queryByRole("heading", { name: "Bob" }),
@@ -2829,7 +2833,9 @@ describe("atlas shell", () => {
       await user.click(
         screen.getByRole("button", { name: "Book 1, 2 — Bob Version 2.0" }),
       );
-      await settle();
+      await waitFor(() =>
+        expect(window.history.state).toMatchObject({ layer: "card", index: 0 }),
+      );
       expect(history.push).toHaveBeenCalledTimes(1);
       expect(window.history.length).toBe(length);
       expect(window.history.state).toMatchObject({ layer: "card", index: 0 });
@@ -2892,7 +2898,13 @@ describe("atlas shell", () => {
           name: "Travel appearance chapter: Chapter 2.59",
         }),
       );
-      await settle();
+      await waitFor(() =>
+        expect(
+          inspector.querySelector(
+            '.chapter-inspector-details[data-chapter="2.59"]',
+          ),
+        ).not.toBeNull(),
+      );
       expect(
         inspector.querySelector(
           '.chapter-inspector-details[data-chapter="2.59"]',
@@ -2934,7 +2946,6 @@ describe("atlas shell", () => {
       expect(
         await within(inspector).findByRole("heading", { name: "Jacques" }),
       ).toBeInTheDocument();
-      await settle();
       expect(history.push).toHaveBeenCalledTimes(3);
       expect(history.go).not.toHaveBeenCalled();
       expect(saved().furthestChapterRead).toBe("2.68");
@@ -2975,7 +2986,13 @@ describe("atlas shell", () => {
       await user.click(
         within(list).getAllByRole("button", { name: /^Chapter 2\.64\b/ })[0]!,
       );
-      await settle();
+      await waitFor(() =>
+        expect(
+          inspector.querySelector(
+            '.chapter-inspector-details[data-chapter="2.64"]',
+          ),
+        ).not.toBeNull(),
+      );
       expect(
         inspector.querySelector(
           '.chapter-inspector-details[data-chapter="2.64"]',
@@ -3037,7 +3054,9 @@ describe("atlas shell", () => {
         .getAttribute("aria-label")!
         .replace("Journey arriving in Chapter ", "");
       await user.click(oldest);
-      await settle();
+      await waitFor(() =>
+        expect(inspector.querySelector(".journey-details")).not.toBeNull(),
+      );
       const card = inspector.querySelector(".journey-details");
       expect(card).not.toBeNull();
       expect(card!.getAttribute("data-journey-id")).toMatch(
@@ -3054,7 +3073,6 @@ describe("atlas shell", () => {
       expect(
         await within(inspector).findByRole("heading", { name: "Mario" }),
       ).toBeInTheDocument();
-      await settle();
       await user.click(
         within(inspector)
           .getAllByRole("button", {
@@ -3062,7 +3080,9 @@ describe("atlas shell", () => {
           })
           .at(-1)!,
       );
-      await settle();
+      await waitFor(() =>
+        expect(inspector.querySelector(".journey-details")).not.toBeNull(),
+      );
       expect(inspector.querySelector(".journey-details")).not.toBeNull();
 
       await user.selectOptions(dockReadThrough(), "1.1");
@@ -3120,7 +3140,9 @@ describe("atlas shell", () => {
         .getAttribute("aria-label")!
         .replace("Journey arriving in Chapter ", "");
       await user.click(oldest);
-      await settle();
+      await waitFor(() =>
+        expect(inspector.querySelector(".journey-details")).not.toBeNull(),
+      );
       const card = inspector.querySelector(".journey-details");
       expect(card).not.toBeNull();
       expect(card!.getAttribute("data-journey-id")).toMatch(
@@ -3133,7 +3155,9 @@ describe("atlas shell", () => {
       const links = within(when).getAllByRole("button", { name: /Chapter / });
       expect(links).toHaveLength(2);
       await user.click(links[0]!);
-      await settle();
+      await waitFor(() =>
+        expect(inspector.querySelector(".journey-details")).toBeNull(),
+      );
       expect(inspector.querySelector(".journey-details")).toBeNull();
       expect(
         inspector.querySelector(".chapter-inspector-details"),
@@ -3142,7 +3166,6 @@ describe("atlas shell", () => {
       expect(
         await within(inspector).findByRole("heading", { name: "Mario" }),
       ).toBeInTheDocument();
-      await settle();
       expect(
         within(inspector).queryByRole("button", {
           name: `Journey arriving in Chapter ${chapter}`,
@@ -3205,7 +3228,9 @@ describe("atlas shell", () => {
         within(inspector).getByRole("button", { name: "Characters: Mario" }),
       );
       expect(heading("Mario")).toBeInTheDocument();
-      await settle();
+      await waitFor(() =>
+        expect(window.history.state).toMatchObject({ layer: "card", index: 3 }),
+      );
       // Jacques, Mario, Chapter 2.59, Mario.
       expect(window.history.state).toMatchObject({ layer: "card", index: 3 });
 
@@ -3217,7 +3242,7 @@ describe("atlas shell", () => {
           name: "Travel appearance chapter: Chapter 2.57",
         }),
       );
-      await settle();
+      await waitFor(() => expect(chapterCard("2.57")).not.toBeNull());
       expect(chapterCard("2.57")).not.toBeNull();
       expect(window.history.state).toMatchObject({ layer: "card", index: 2 });
 
@@ -3225,12 +3250,10 @@ describe("atlas shell", () => {
       expect(
         await within(inspector).findByRole("heading", { name: "Mario" }),
       ).toBeInTheDocument();
-      await settle();
       await user.click(within(inspector).getByRole("button", { name: "Back" }));
       expect(
         await within(inspector).findByRole("heading", { name: "Jacques" }),
       ).toBeInTheDocument();
-      await settle();
       expect(
         within(inspector).getByRole("button", { name: "Back" }),
       ).toBeDisabled();
@@ -3241,7 +3264,6 @@ describe("atlas shell", () => {
       expect(
         await within(inspector).findByRole("heading", { name: "Mario" }),
       ).toBeInTheDocument();
-      await settle();
       await user.click(
         within(inspector).getByRole("button", { name: "Forward" }),
       );
@@ -3282,13 +3304,18 @@ describe("atlas shell", () => {
           name: "Travel appearance chapter: Chapter 2.64",
         }),
       );
-      await settle();
       expect(history.push).toHaveBeenCalledTimes(2);
       const length = window.history.length;
       await user.click(
         within(inspector).getByRole("button", { name: /^Previous chapter/ }),
       );
-      await settle();
+      await waitFor(() =>
+        expect(
+          inspector.querySelector(
+            '.chapter-inspector-details[data-chapter="2.63"]',
+          ),
+        ).not.toBeNull(),
+      );
       expect(
         inspector.querySelector(
           '.chapter-inspector-details[data-chapter="2.63"]',
@@ -3313,7 +3340,9 @@ describe("atlas shell", () => {
           name: "Location: New Handeltown",
         }),
       );
-      await settle();
+      await waitFor(() =>
+        expect(window.history.state).toMatchObject({ layer: "card", index: 1 }),
+      );
       first.unmount();
 
       // Same tab, same generation: the card comes back, progress unchanged.
@@ -3326,7 +3355,6 @@ describe("atlas shell", () => {
       expect(
         within(desktopInspector()).getByRole("button", { name: "Back" }),
       ).toBeEnabled();
-      await settle();
       second.unmount();
 
       // A different generation is stale and is never restored.
@@ -3336,7 +3364,9 @@ describe("atlas shell", () => {
       window.sessionStorage.setItem("bobiverse.history-gen", String(gen + 5));
       render(<App />);
       expect(screen.getByText(emptyInspectorText)).toBeInTheDocument();
-      await settle();
+      await waitFor(() =>
+        expect(window.history.state).toMatchObject({ layer: "base" }),
+      );
       expect(window.history.state).toMatchObject({ layer: "base" });
       expect(
         JSON.parse(window.localStorage.getItem("bobiverse.app-state.v2")!),
@@ -3355,7 +3385,9 @@ describe("atlas shell", () => {
           name: "Location: New Handeltown",
         }),
       );
-      await settle();
+      await waitFor(() =>
+        expect(window.history.state).toMatchObject({ layer: "card", index: 1 }),
+      );
       expect(window.history.state).toMatchObject({ layer: "card", index: 1 });
       const { gen } = window.history.state as { gen: number };
       first.unmount();
@@ -3384,7 +3416,9 @@ describe("atlas shell", () => {
           name: "New Handeltown",
         }),
       ).not.toBeInTheDocument();
-      await settle();
+      await waitFor(() =>
+        expect(window.history.state).toMatchObject({ layer: "base" }),
+      );
       expect(window.history.state).toMatchObject({
         bobiverse: 1,
         layer: "base",

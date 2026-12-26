@@ -1335,12 +1335,11 @@ function AppShell() {
   const mapKnownSystemIds = useMemo(() => {
     if (discoveredIds === null || !playbackDiscovery)
       return mapProjection.knownSystemIds;
-    const listed = new Set(playbackDiscovery.map((star) => star.astronomyId));
-    const next = new Set<string>();
-    for (const id of mapProjection.knownSystemIds)
-      if (!listed.has(id)) next.add(id);
-    for (const id of discoveredIds) next.add(id);
-    return next;
+    // Only stars the discovery list has revealed are shown. Every mapped star
+    // known at Read through is listed (checked corpus-wide), so a star missing
+    // from the list is not taken from the As-of set, which steps by date point
+    // and could show it before its discovery moment.
+    return new Set(discoveredIds);
   }, [discoveredIds, playbackDiscovery, mapProjection.knownSystemIds]);
   const speciesPresentations = useMemo(
     () =>

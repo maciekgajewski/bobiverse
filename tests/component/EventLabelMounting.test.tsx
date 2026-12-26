@@ -115,6 +115,7 @@ describe("mounted label sets", () => {
 
 describe("OutsideEventLayers DOM", () => {
   const labels = [label(1, 2), label(2, 5)];
+  const known = new Set(systems.map((system) => system.id));
 
   function show(
     outside: {
@@ -133,6 +134,7 @@ describe("OutsideEventLayers DOM", () => {
         outside={outside}
         engineRef={engineRef}
         systems={systems}
+        knownSystemIds={known}
       />,
     );
     runFrames();
@@ -161,6 +163,26 @@ describe("OutsideEventLayers DOM", () => {
     ).toHaveLength(0);
     expect(container.textContent).toBe("");
     expect(container.querySelectorAll("mesh")).toHaveLength(0);
+  });
+
+  it("does not render a shown event whose star is not known on the map", () => {
+    const engineRef = {
+      current: { currentStatus: "idle" } as unknown as PlaybackEngine,
+    };
+    const { container } = render(
+      <OutsideEventLayers
+        labels={labels}
+        outside={{ mode: "date", asOfDatePoint: "date-1", viewChapter: null }}
+        engineRef={engineRef}
+        systems={systems}
+        knownSystemIds={new Set(systems.slice(1).map((system) => system.id))}
+      />,
+    );
+    runFrames();
+    expect(container.textContent).not.toContain("Label 1");
+    expect(
+      container.querySelectorAll("[data-testid=playback-event-label]"),
+    ).toHaveLength(0);
   });
 
   it("renders nothing while playback is active", () => {

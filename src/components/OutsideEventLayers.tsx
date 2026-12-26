@@ -27,6 +27,8 @@ export interface OutsideEventLayersProps {
   outside: OutsidePlaybackContext;
   engineRef: { readonly current: PlaybackEngine | null };
   systems: readonly StellarSystem[];
+  /** Stars known on the map now; a label at an unknown star is not mounted. */
+  knownSystemIds: ReadonlySet<string>;
 }
 
 export const OutsideEventLayers = memo(function OutsideEventLayers({
@@ -34,6 +36,7 @@ export const OutsideEventLayers = memo(function OutsideEventLayers({
   outside,
   engineRef,
   systems,
+  knownSystemIds,
 }: OutsideEventLayersProps) {
   const positions = useMemo(() => {
     const byId = new Map(
@@ -47,7 +50,11 @@ export const OutsideEventLayers = memo(function OutsideEventLayers({
 
   useFrame(() => {
     const status = engineRef.current?.currentStatus ?? "idle";
-    const next = mountedOutsideLabels(labels, outside, status !== "idle");
+    const next = mountedOutsideLabels(
+      labels,
+      outside,
+      status !== "idle",
+    ).filter((label) => knownSystemIds.has(label.astronomyId));
     setMounted((previous) => (sameLabelList(previous, next) ? previous : next));
   });
 
