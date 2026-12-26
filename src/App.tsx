@@ -123,6 +123,10 @@ import { chapterLabel } from "./narrative/chapter-numbering";
 import { ChapterNumberingProvider } from "./components/ChapterNumberingContext";
 import { resolveSpeciesPresentations } from "./narrative/species-presentation";
 import { ENABLE_ENTER_SYSTEM } from "./features";
+import { PlaybackTransport } from "./components/PlaybackTransport";
+import { datePointForDateLink } from "./narrative/date-points";
+import { usePlaybackController } from "./playback/usePlaybackController";
+import type { PositionPc } from "./narrative/animation-points";
 import "./styles.css";
 
 const EMPTY_SYSTEMS: StellarSystem[] = [];
@@ -651,6 +655,20 @@ function AppShell() {
   const [readThroughPickerRequest, setReadThroughPickerRequest] = useState(0);
   const asOfPill = useRef<HTMLButtonElement>(null);
   const compactLayout = useCompactLayout();
+  const playbackPositions = useMemo(
+    () =>
+      new Map<string, PositionPc>(
+        systems.map((system) => [
+          system.id,
+          {
+            x: system.position_pc.xg,
+            y: system.position_pc.yg,
+            z: system.position_pc.zg,
+          },
+        ]),
+      ),
+    [systems],
+  );
   // About, What's new, the Read through picker and the As-of picker make the
   // shell inert. Focus goes back to their opener once the close has
   // committed and the shell can take focus again, not on a timer
@@ -681,6 +699,25 @@ function AppShell() {
     [meaningfulDateOptions],
   );
   const narrativeWorld = applicationProjection.world;
+  // ADR-0045 task 4: desktop transport and range tool, in Date mode on the
+  // wide layout only.
+  const playbackDatePoints = applicationProjection.datePoints;
+  const playback = usePlaybackController({
+    enabled:
+      !compactLayout &&
+      progress.mode === "date" &&
+      progress.furthestChapterRead !== null &&
+      playbackDatePoints.length > 0,
+    corpus: narrativeCorpus,
+    positions: playbackPositions,
+    readThrough: progress.furthestChapterRead,
+    datePoints: playbackDatePoints,
+    asOfDatePoint:
+      datePointForDate(playbackDatePoints, progress.displayDate)?.key ??
+      datePointForDateLink(playbackDatePoints, progress.displayDate)?.key ??
+      null,
+    mode: progress.mode,
+  });
   // ADR-0044: event counts under the date points, and the open date card.
   const datePointEventCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -2279,6 +2316,7 @@ function AppShell() {
               />
             </div>
           </div>
+          {playback.enabled && <PlaybackTransport playback={playback} />}
           <div className="map-overlay">
             <span
               className="scale-line"
@@ -2422,6 +2460,7 @@ function AppShell() {
         onChapterMode={returnToChapterMode}
         onZoom={zoomTimeline}
         onPan={panTimeline}
+        playback={playback.enabled ? playback : undefined}
       />
       {mobilePanel === "inspector" && (
         <DetailSheet

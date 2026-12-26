@@ -1123,7 +1123,12 @@ describe("atlas shell", () => {
       screen.getByRole("button", { name: /^Solar System(?:Active)?$/ }),
     );
     await user.click(screen.getByRole("button", { name: "Date mode" }));
-    expect(generate).toHaveBeenCalledTimes(++expectedCalls);
+    // ADR-0045 task 4: entering Date mode on the wide layout also builds the
+    // animation chain at idle, which generates one more world.
+    expectedCalls += 1;
+    await vi.waitFor(() =>
+      expect(generate).toHaveBeenCalledTimes(++expectedCalls),
+    );
 
     await user.click(screen.getByRole("button", { name: "Chapter mode" }));
     expect(generate).toHaveBeenCalledTimes(++expectedCalls);

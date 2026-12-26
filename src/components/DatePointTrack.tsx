@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { DatePoint } from "../narrative/date-points";
 import { nearestUnclippedScroll } from "../narrative/date-point-scroll";
+import { PlaybackRangeOverlay } from "./PlaybackRangeOverlay";
+import type { PlaybackController } from "../playback/usePlaybackController";
 
 /**
  * Date-mode track of evenly spaced date points (ADR-0044, Option A). It
@@ -12,11 +14,14 @@ export function DatePointTrack({
   selectedKey,
   eventCounts,
   onOpen,
+  playback,
 }: {
   points: readonly DatePoint[];
   selectedKey: string | null;
   eventCounts: ReadonlyMap<string, number>;
   onOpen: (point: DatePoint) => void;
+  /** ADR-0045 task 4: desktop range tool and playhead, when playback is shown. */
+  playback?: PlaybackController;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const selected = useRef<HTMLButtonElement>(null);
@@ -144,6 +149,7 @@ export function DatePointTrack({
         className="date-point-viewport"
         role="group"
         aria-label="Story date points"
+        data-playback-range={playback?.hasRange ? "true" : undefined}
       >
         <ol className="date-point-track">
           {points.map((point, index) => {
@@ -191,6 +197,29 @@ export function DatePointTrack({
               </li>
             );
           })}
+          {playback && (
+            <li className="playback-range-host" aria-hidden={undefined}>
+              <PlaybackRangeOverlay
+                viewportRef={viewport}
+                points={points}
+                rangeMode={playback.rangeMode}
+                range={playback.range}
+                playhead={
+                  playback.snapshot &&
+                  playback.snapshot.status !== "idle" &&
+                  playback.snapshot.datePoint
+                    ? {
+                        datePoint: playback.snapshot.datePoint,
+                        nextDatePoint: playback.snapshot.nextDatePoint,
+                        fraction: playback.snapshot.transitionFraction,
+                      }
+                    : null
+                }
+                onSetRange={playback.setRange}
+                onMoveHandle={playback.moveHandle}
+              />
+            </li>
+          )}
         </ol>
       </div>
     </div>

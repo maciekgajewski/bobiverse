@@ -1,0 +1,443 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  AnimationChainStore,
+  scheduleAnimationChainBuild,
+  type PositionPc,
+} from "../narrative/animation-points";
+import type { DatePoint } from "../narrative/date-points";
+import type { NarrativeCorpus } from "../narrative/model";
+import {
+  PlaybackEngine,
+  TRANSITION_MS_AT_1X,
+  emptyRange,
+  preparePlaybackChain,
+  resolveTransportPlay,
+  type DateRange,
+  type PlaybackSpeed,
+  type PlaybackStatus,
+  type PreparedPlaybackChain,
+} from "../narrative/playback-engine";
+
+export interface PlaybackSnapshot {
+  readonly status: PlaybackStatus;
+  readonly speed: PlaybackSpeed;
+  readonly position: number;
+  readonly index: number;
+  readonly startIndex: number | null;
+  readonly endIndex: number | null;
+  readonly datePoint: string | null;
+  readonly nextDatePoint: string | null;
+  readonly transitionFraction: number;
+}
+
+export interface PlaybackController {
+  readonly enabled: boolean;
+  readonly preparing: boolean;
+  readonly rangeMode: boolean;
+  readonly range: DateRange;
+  readonly hasRange: boolean;
+  readonly chain: PreparedPlaybackChain | null;
+  readonly snapshot: PlaybackSnapshot | null;
+  readonly readout: { primary: string; secondary: string | null };
+  toggleRangeMode: () => void;
+  setRange: (fromKey: string, toKey: string) => void;
+  moveHandle: (handle: "in" | "out", key: string) => void;
+  clearRange: () => void;
+  setSpeed: (speed: PlaybackSpeed) => void;
+  playPause: () => void;
+  stepBack: () => void;
+  stepForward: () => void;
+}
+
+const idleSnapshot: PlaybackSnapshot = {
+  status: "idle",
+  speed: 1,
+  position: 0,
+  index: 0,
+  startIndex: null,
+  endIndex: null,
+  datePoint: null,
+  nextDatePoint: null,
+  transitionFraction: 0,
+};
+
+function orderKey(key: string): string {
+  return key.length === 4 ? key + "-00" : key;
+}
+
+function labelOf(points: readonly DatePoint[], key: string | null): string {
+  if (key === null) return "";
+  return points.find((point) => point.key === key)?.label ?? key;
+}
+
+function seconds(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+/**
+ * Desktop playback state (ADR-0045 task 4): owns the task 2 chain store and
+ * the task 3 engine, the range and the transport actions. It never changes
+ * the app's As of; As of following the playhead belongs to task 8.
+ */
+export function usePlaybackController(options: {
+  enabled: boolean;
+  corpus: NarrativeCorpus | null;
+  positions: ReadonlyMap<string, PositionPc>;
+  readThrough: string | null;
+  datePoints: readonly DatePoint[];
+  asOfDatePoint: string | null;
+  mode: string;
+}): PlaybackController {
+  const { enabled, corpus, positions, readThrough, datePoints, mode } = options;
+  const store = useMemo(
+    () => (corpus ? new AnimationChainStore(corpus, { positions }) : null),
+    [corpus, positions],
+  );
+  const [chainVersion, setChainVersion] = useState(0);
+  const [preparing, setPreparing] = useState(false);
+  const [rangeMode, setRangeMode] = useState(false);
+  const [range, setRangeState] = useState<DateRange>(emptyRange);
+  const [speed, setSpeedState] = useState<PlaybackSpeed>(1);
+  const [snapshot, setSnapshot] = useState<PlaybackSnapshot | null>(null);
+  const engine = useRef<PlaybackEngine | null>(null);
+  const pendingPlay = useRef(false);
+  const frame = useRef(0);
+
+  const dateKeys = useMemo(
+    () => datePoints.map((point) => point.key),
+    [datePoints],
+  );
+  const readThroughDatePoint = dateKeys.at(-1) ?? null;
+  const asOf =
+    options.asOfDatePoint ?? dateKeys[0] ?? readThroughDatePoint ?? "";
+
+  const chain = useMemo(() => {
+    void chainVersion;
+    if (!store || !enabled || readThrough === null) return null;
+    if (store.status(readThrough) !== "ready") return null;
+    const built = store.demand(readThrough).document.points;
+    return preparePlaybackChain(built, dateKeys);
+  }, [store, enabled, readThrough, dateKeys, chainVersion]);
+
+  const stopClock = useCallback(() => {
+    if (frame.current) cancelAnimationFrame(frame.current);
+    frame.current = 0;
+  }, []);
+
+  const publish = useCallback(() => {
+    const current = engine.current;
+    if (!current) {
+      setSnapshot(null);
+      return;
+    }
+    const view = current.view();
+    setSnapshot({
+      status: view.status,
+      speed: view.speed,
+      position: view.position,
+      index: view.index,
+      startIndex: view.startIndex,
+      endIndex: view.endIndex,
+      datePoint: view.datePoint,
+      nextDatePoint: view.nextDatePoint,
+      transitionFraction: view.transitionFraction,
+    });
+  }, []);
+
+  const runClock = useCallback(() => {
+    stopClock();
+    let last = performance.now();
+    const tick = (now: number) => {
+      const current = engine.current;
+      if (!current || current.currentStatus !== "playing") {
+        frame.current = 0;
+        return;
+      }
+      current.advance(now - last);
+      last = now;
+      publish();
+      if (current.currentStatus === "playing")
+        frame.current = requestAnimationFrame(tick);
+      else frame.current = 0;
+    };
+    frame.current = requestAnimationFrame(tick);
+  }, [publish, stopClock]);
+
+  // Idle build on desktop; coarse-pointer devices skip it (task 2).
+  useEffect(() => {
+    if (!store || !enabled || readThrough === null) return;
+    if (store.status(readThrough) === "ready") return;
+    return scheduleAnimationChainBuild(() => {
+      store.demand(readThrough);
+      setChainVersion((value) => value + 1);
+    });
+  }, [store, enabled, readThrough]);
+
+  const resetPlayback = useCallback(() => {
+    stopClock();
+    pendingPlay.current = false;
+    engine.current?.reset();
+    setSnapshot(null);
+    setPreparing(false);
+  }, [stopClock]);
+
+  // The range readout counts animation points, so setting a range builds the
+  // chain on demand if the idle build has not run (or was skipped).
+  const hasRangeNow =
+    range.inDatePoint !== null || range.outDatePoint !== null;
+  useEffect(() => {
+    if (!store || !enabled || readThrough === null || !hasRangeNow) return;
+    if (store.status(readThrough) === "ready") return;
+    const timer = window.setTimeout(() => {
+      store.demand(readThrough);
+      setChainVersion((value) => value + 1);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [store, enabled, readThrough, hasRangeNow]);
+
+  // Changing Read through or the timeline mode stops playback. A new Read
+  // through also clears the range, whose ends may no longer exist.
+  const previousSession = useRef({ readThrough, mode });
+  useEffect(() => {
+    const previous = previousSession.current;
+    if (previous.readThrough === readThrough && previous.mode === mode) return;
+    previousSession.current = { readThrough, mode };
+    const timer = window.setTimeout(() => {
+      resetPlayback();
+      engine.current = null;
+      if (previous.readThrough !== readThrough) {
+        setRangeState(emptyRange);
+        setRangeMode(false);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [readThrough, mode, resetPlayback]);
+
+  // Changing As of by hand stops playback.
+  const previousAsOf = useRef(options.asOfDatePoint);
+  useEffect(() => {
+    if (previousAsOf.current === options.asOfDatePoint) return;
+    previousAsOf.current = options.asOfDatePoint;
+    const timer = window.setTimeout(() => {
+      if (engine.current && engine.current.currentStatus !== "idle")
+        resetPlayback();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [options.asOfDatePoint, resetPlayback]);
+
+  useEffect(() => stopClock, [stopClock]);
+
+  const startResolved = useCallback(
+    (prepared: PreparedPlaybackChain) => {
+      const current = new PlaybackEngine(prepared);
+      current.setSpeed(speed);
+      engine.current = current;
+      current.start(
+        resolveTransportPlay({
+          chain: prepared,
+          asOfDatePoint: asOf,
+          readThroughDatePoint: readThroughDatePoint ?? asOf,
+          range,
+        }),
+      );
+      publish();
+      if ((current.currentStatus as string) === "playing") runClock();
+    },
+    [speed, asOf, readThroughDatePoint, range, publish, runClock],
+  );
+
+  const playPause = useCallback(() => {
+    if (!store || readThrough === null) return;
+    const current = engine.current;
+    if (current?.currentStatus === "playing") {
+      stopClock();
+      current.pause();
+      publish();
+      return;
+    }
+    if (current?.currentStatus === "paused") {
+      current.play(
+        resolveTransportPlay({
+          chain: current.chain,
+          asOfDatePoint: asOf,
+          readThroughDatePoint: readThroughDatePoint ?? asOf,
+          range,
+        }),
+      );
+      publish();
+      if ((current.currentStatus as string) === "playing") runClock();
+      return;
+    }
+    if (chain) {
+      startResolved(chain);
+      return;
+    }
+    // First demand: build behind "Preparing…", yielding so it can paint.
+    if (pendingPlay.current) return;
+    pendingPlay.current = true;
+    setPreparing(true);
+    window.setTimeout(() => {
+      if (!pendingPlay.current) return;
+      pendingPlay.current = false;
+      const built = store.demand(readThrough).document.points;
+      const prepared = preparePlaybackChain(built, dateKeys);
+      setChainVersion((value) => value + 1);
+      setPreparing(false);
+      startResolved(prepared);
+    }, 0);
+  }, [
+    store,
+    readThrough,
+    stopClock,
+    publish,
+    asOf,
+    readThroughDatePoint,
+    range,
+    runClock,
+    chain,
+    startResolved,
+    dateKeys,
+  ]);
+
+  const step = (direction: 1 | -1) => {
+    const current = engine.current;
+    if (!current) return;
+    stopClock();
+    if (direction === 1) current.stepForward();
+    else current.stepBack();
+    publish();
+  };
+
+  const hasRange = range.inDatePoint !== null || range.outDatePoint !== null;
+
+  const setRange = (fromKey: string, toKey: string) => {
+    const [a, b] =
+      orderKey(fromKey) <= orderKey(toKey)
+        ? [fromKey, toKey]
+        : [toKey, fromKey];
+    resetPlayback();
+    setRangeState({ inDatePoint: a, outDatePoint: b });
+  };
+
+  const moveHandle = (handle: "in" | "out", key: string) => {
+    resetPlayback();
+    setRangeState((previous) => {
+      const inKey = previous.inDatePoint ?? dateKeys[0] ?? key;
+      const outKey = previous.outDatePoint ?? readThroughDatePoint ?? key;
+      if (handle === "in")
+        return orderKey(key) > orderKey(outKey)
+          ? { inDatePoint: outKey, outDatePoint: key }
+          : { inDatePoint: key, outDatePoint: outKey };
+      return orderKey(key) < orderKey(inKey)
+        ? { inDatePoint: key, outDatePoint: inKey }
+        : { inDatePoint: inKey, outDatePoint: key };
+    });
+  };
+
+  const clearRange = () => {
+    resetPlayback();
+    setRangeState(emptyRange);
+    setRangeMode(false);
+  };
+
+  const setSpeed = (next: PlaybackSpeed) => {
+    setSpeedState(next);
+    engine.current?.setSpeed(next);
+    publish();
+  };
+
+  const readout = useMemo(() => {
+    if (preparing) return { primary: "Preparing playback…", secondary: null };
+    const status = snapshot?.status ?? "idle";
+    const inLabel = labelOf(
+      datePoints,
+      range.inDatePoint ?? (hasRange ? (dateKeys[0] ?? null) : null),
+    );
+    const outLabel = labelOf(
+      datePoints,
+      range.outDatePoint ?? readThroughDatePoint,
+    );
+    let count: number | null = null;
+    if (chain) {
+      const resolved = resolveTransportPlay({
+        chain,
+        asOfDatePoint: asOf,
+        readThroughDatePoint: readThroughDatePoint ?? asOf,
+        range,
+      });
+      if (resolved.startIndex !== null && resolved.endIndex !== null)
+        count = resolved.empty
+          ? 0
+          : resolved.endIndex - resolved.startIndex + 1;
+    }
+    const span = hasRange ? inLabel + " → " + outLabel : null;
+    if (status === "playing" || status === "paused" || status === "ended") {
+      const dateLabel = labelOf(datePoints, snapshot?.datePoint ?? null);
+      const primary =
+        status === "playing"
+          ? "Playing · " + dateLabel
+          : status === "paused"
+            ? "Paused at " + dateLabel
+            : "Paused at out · " +
+              labelOf(datePoints, range.outDatePoint ?? readThroughDatePoint);
+      const done =
+        snapshot && snapshot.startIndex !== null
+          ? Math.max(0, snapshot.index - snapshot.startIndex + 1)
+          : 0;
+      const secondary =
+        count === null
+          ? span
+          : String(Math.min(done, count)) +
+            " of " +
+            String(count) +
+            (span ? " · " + span : "");
+      return { primary, secondary };
+    }
+    if (hasRange) {
+      const transitions = count === null ? null : Math.max(0, count - 1);
+      const secondary =
+        count === null
+          ? null
+          : String(count) +
+            (count === 1 ? " animation point" : " animation points") +
+            " · about " +
+            seconds(((transitions ?? 0) * TRANSITION_MS_AT_1X) / 1000 / speed) +
+            " s at " +
+            String(speed) +
+            "×";
+      return { primary: span ?? "", secondary };
+    }
+    return { primary: "Drag across the dates to set a range", secondary: null };
+  }, [
+    preparing,
+    snapshot,
+    datePoints,
+    range,
+    hasRange,
+    dateKeys,
+    readThroughDatePoint,
+    chain,
+    asOf,
+    speed,
+  ]);
+
+  return {
+    enabled,
+    preparing,
+    rangeMode,
+    range,
+    hasRange,
+    chain,
+    snapshot: snapshot ?? (chain ? idleSnapshot : null),
+    readout,
+    toggleRangeMode: () => setRangeMode((value) => !value),
+    setRange,
+    moveHandle,
+    clearRange,
+    setSpeed,
+    playPause,
+    stepBack: () => step(-1),
+    stepForward: () => step(1),
+  };
+}

@@ -3856,3 +3856,118 @@ h2 {
   font-weight: 500;
   vertical-align: middle;
 }
+
+/* ADR-0045 task 4: desktop transport bar and range tool. */
+.playback-transport {
+  position: absolute;
+  z-index: 5;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 42px;
+  max-width: calc(100% - 22rem);
+  flex-wrap: wrap;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #365173;
+  border-radius: 10px;
+  background: #070d1af2;
+  color: #dbe7f5;
+  font-size: 0.78rem;
+}
+.playback-transport button {
+  height: 28px;
+  padding: 0 0.55rem;
+  border: 1px solid #365173;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.playback-transport button.playback-primary {
+  border-color: #7de9ff;
+  color: #7de9ff;
+}
+.playback-transport button.active,
+.playback-transport button[aria-pressed="true"] {
+  background: #7de9ff26;
+  color: #7de9ff;
+}
+.playback-speeds {
+  display: flex;
+  gap: 2px;
+}
+.playback-readout {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0.3rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.playback-readout .playing {
+  color: #7de9ff;
+}
+.playback-readout small {
+  color: #9fb3c8;
+  font-size: 0.68rem;
+}
+.playback-range-host {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.playback-range-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.playback-range-layer.range-mode {
+  z-index: 3;
+  pointer-events: auto;
+  cursor: crosshair;
+}
+.playback-range-band {
+  position: absolute;
+  top: calc(50% - 27px);
+  height: 54px;
+  border-top: 2px solid #ffd26d;
+  border-bottom: 2px solid #ffd26d;
+  background: #ffd26d1f;
+  pointer-events: none;
+}
+.playback-range-handle {
+  position: absolute;
+  top: calc(50% - 27px);
+  width: 12px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: #ffd26d;
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+.playback-range-tag {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffd26d;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+.playback-playhead {
+  position: absolute;
+  top: calc(50% - 30px);
+  width: 2px;
+  height: 60px;
+  background: #7de9ff;
+  pointer-events: none;
+}
+.date-point-viewport[data-playback-range="true"]
+  button.date-point.selected
+  .date-point-dot {
+  border-color: var(--line-accent);
+}

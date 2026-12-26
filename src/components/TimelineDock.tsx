@@ -1,5 +1,6 @@
 import { Fragment, useRef } from "react";
 import { DatePointTrack } from "./DatePointTrack";
+import type { PlaybackController } from "../playback/usePlaybackController";
 import { datePointForDate, type DatePoint } from "../narrative/date-points";
 import {
   KnowledgeThroughSelect,
@@ -47,6 +48,7 @@ interface TimelineDockProps {
   onChapterMode: () => void;
   onZoom: (zoom: number, pan: number) => void;
   onPan: (delta: number) => void;
+  playback?: PlaybackController;
 }
 
 export function TimelineDock({
@@ -67,6 +69,7 @@ export function TimelineDock({
   datePointEventCounts = new Map(),
   onOpenDatePoint = () => undefined,
   onChapterMode,
+  playback,
 }: TimelineDockProps) {
   const numbering = useChapterNumbering();
   const readThroughId = `${idPrefix}-read-through`;
@@ -217,6 +220,7 @@ export function TimelineDock({
           }
           eventCounts={datePointEventCounts}
           onOpen={onOpenDatePoint}
+          playback={playback}
         />
       )}
 
