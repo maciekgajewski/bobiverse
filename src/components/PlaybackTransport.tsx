@@ -81,12 +81,16 @@ export function PlaybackTransport({
           </button>
         ))}
       </div>
-      <p className="playback-readout" aria-live="off">
-        <span className={playing ? "playing" : ""}>
+      <p className="playback-readout">
+        <span
+          className={playing ? "playing" : ""}
+          aria-live="polite"
+          aria-atomic="true"
+        >
           {playback.readout.primary}
         </span>
         {playback.readout.secondary && (
-          <small>{playback.readout.secondary}</small>
+          <small aria-live="off">{playback.readout.secondary}</small>
         )}
       </p>
       {playback.hasRange && (

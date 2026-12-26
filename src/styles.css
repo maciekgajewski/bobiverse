@@ -3912,16 +3912,20 @@ h2 {
   color: #9fb3c8;
   font-size: 0.68rem;
 }
-.playback-range-host {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-}
 .playback-range-layer {
   position: absolute;
-  inset: 0;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
   pointer-events: none;
+}
+.date-point-track-shell {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
 }
 .playback-range-layer.range-mode {
   z-index: 3;
@@ -3946,7 +3950,7 @@ h2 {
   border: 0;
   border-radius: 3px;
   background: #ffd26d;
-  pointer-events: auto;
+  pointer-events: none;
   cursor: ew-resize;
 }
 .playback-range-tag {
@@ -3970,4 +3974,9 @@ h2 {
   button.date-point.selected
   .date-point-dot {
   border-color: var(--line-accent);
+}
+
+/* Handles take the pointer only while the Range tool is on. */
+.playback-range-layer.range-mode .playback-range-handle {
+  pointer-events: auto;
 }

@@ -40,6 +40,8 @@ export function PlaybackRangeOverlay({
     datePoint: string;
     nextDatePoint: string | null;
     fraction: number;
+    /** Chain position, exposed for tests. */
+    position: number;
   } | null;
   onSetRange: (fromKey: string, toKey: string) => void;
   onMoveHandle: (handle: "in" | "out", key: string) => void;
@@ -263,6 +265,7 @@ export function PlaybackRangeOverlay({
           className="playback-playhead"
           data-testid="playback-playhead"
           data-date-point={playhead?.datePoint}
+          data-position={playhead?.position}
           style={{ left: playheadX }}
         />
       )}

@@ -131,14 +131,15 @@ test.describe("desktop playback transport and range tool", () => {
     await transport.getByRole("button", { name: "Pause" }).click();
     await expect(transport.getByText(/^Paused at /)).toBeVisible();
     const playhead = page.getByTestId("playback-playhead");
-    const before = await playhead.getAttribute("data-date-point");
+    const before = Number(await playhead.getAttribute("data-position"));
     await transport.getByRole("button", { name: "Step forward" }).click();
     await expect(
       transport.getByRole("button", { name: "Play", exact: true }),
     ).toBeVisible();
-    const after = await playhead.getAttribute("data-date-point");
-    expect(after).not.toBeNull();
-    void before;
+    // Step forward moves the playhead on to the next animation point.
+    await expect
+      .poll(async () => Number(await playhead.getAttribute("data-position")))
+      .toBe(Math.floor(before) + 1);
     await transport.getByRole("button", { name: "4×" }).click();
     await expect(transport.getByRole("button", { name: "4×" })).toHaveAttribute(
       "aria-pressed",

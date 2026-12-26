@@ -102,6 +102,7 @@ export function usePlaybackController(options: {
   const [snapshot, setSnapshot] = useState<PlaybackSnapshot | null>(null);
   const engine = useRef<PlaybackEngine | null>(null);
   const pendingPlay = useRef(false);
+  const pendingPlayTimer = useRef<number | null>(null);
   const frame = useRef(0);
 
   const dateKeys = useMemo(
@@ -227,6 +228,18 @@ export function usePlaybackController(options: {
 
   useEffect(() => stopClock, [stopClock]);
 
+  // Drop a pending first-Play build if the component unmounts.
+  useEffect(
+    () => () => {
+      if (pendingPlayTimer.current !== null) {
+        window.clearTimeout(pendingPlayTimer.current);
+        pendingPlayTimer.current = null;
+      }
+      pendingPlay.current = false;
+    },
+    [],
+  );
+
   const startResolved = useCallback(
     (prepared: PreparedPlaybackChain) => {
       const current = new PlaybackEngine(prepared);
@@ -276,7 +289,8 @@ export function usePlaybackController(options: {
     if (pendingPlay.current) return;
     pendingPlay.current = true;
     setPreparing(true);
-    window.setTimeout(() => {
+    pendingPlayTimer.current = window.setTimeout(() => {
+      pendingPlayTimer.current = null;
       if (!pendingPlay.current) return;
       pendingPlay.current = false;
       const built = store.demand(readThrough).document.points;
