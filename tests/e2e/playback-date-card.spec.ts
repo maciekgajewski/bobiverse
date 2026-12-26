@@ -119,8 +119,26 @@ test.describe("desktop date-card playback actions", () => {
     await card.getByRole("button", { name: "Play to here" }).click();
     await expect(inHandle).toHaveAttribute("aria-valuenow", "3");
     await expect(outHandle).toHaveAttribute("aria-valuenow", "5");
+    // Wait for the normal end, then check OUT. The last animation point can
+    // be linked to an earlier date (August 2133) than OUT (August 2144).
+    await expect(transport).toHaveAttribute("data-status", "ended", {
+      timeout: 60_000,
+    });
+    const outKey = await page
+      .locator("button.date-point")
+      .nth(4)
+      .getAttribute("data-date-point");
+    const outLabel = await outHandle.getAttribute("aria-valuetext");
+    expect(outKey).toBe("2144-08");
+    await expect(card).toHaveAttribute("data-date-point", outKey!);
     await expect(card.getByText("OUT", { exact: true })).toBeVisible();
-    await expect(transport).not.toHaveAttribute("data-status", "idle");
+    await expect(page.locator(".map-narrative-badge")).toContainText(
+      "As of " + outLabel,
+    );
+    await expect(page.getByTestId("playback-playhead")).toHaveAttribute(
+      "data-date-point",
+      outKey!,
+    );
 
     // Play to here before IN swaps the ends. Open the first date point
     // from the track.

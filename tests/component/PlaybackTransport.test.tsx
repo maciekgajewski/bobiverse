@@ -79,6 +79,7 @@ describe("PlaybackTransport", () => {
         datePoint: "2205-04",
         nextDatePoint: null,
         transitionFraction: 0,
+        asOfDatePoint: null,
       },
     });
     render(<PlaybackTransport playback={playback} />);
@@ -105,6 +106,7 @@ describe("PlaybackTransport", () => {
         datePoint: "2205-04",
         nextDatePoint: null,
         transitionFraction: 0,
+        asOfDatePoint: null,
       },
     });
     render(<PlaybackTransport playback={playback} />);

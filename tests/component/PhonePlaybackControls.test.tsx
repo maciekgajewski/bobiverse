@@ -64,6 +64,7 @@ function snapshot(
     datePoint,
     nextDatePoint: null,
     transitionFraction: 0,
+    asOfDatePoint: null,
   };
 }
 

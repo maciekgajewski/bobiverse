@@ -216,3 +216,55 @@ describe("AsOfPill following-playback marking (ADR-0045 §8)", () => {
     ).toBe(true);
   });
 });
+
+describe("ended snapshot As of is OUT (ADR-0045 §8)", () => {
+  it("reports OUT on the snapshot when the last animation point is linked earlier", () => {
+    vi.useFakeTimers();
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 1);
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(
+      () => undefined,
+    );
+    const datePoints = deriveDatePoints(
+      meaningfulNarrativeDateOptions(narrativeCorpus!, "2.20"),
+    );
+    const july = datePoints.find((point) => point.key === "2133-07");
+    const august = datePoints.find((point) => point.key === "2144-08");
+    expect(july).toBeTruthy();
+    expect(august).toBeTruthy();
+    const { result } = renderHook(() =>
+      usePlaybackController({
+        enabled: true,
+        corpus: narrativeCorpus!,
+        positions,
+        readThrough: "2.20",
+        datePoints,
+        asOfDatePoint: july!.key,
+        mode: "date",
+      }),
+    );
+    act(() => {
+      result.current.playFromHere(july!.key);
+      vi.runAllTimers();
+    });
+    act(() => {
+      result.current.pause();
+    });
+    act(() => {
+      result.current.playToHere(august!.key);
+      vi.runAllTimers();
+    });
+    for (
+      let i = 0;
+      i < 40 && result.current.snapshot?.status !== "ended";
+      i += 1
+    ) {
+      act(() => {
+        result.current.stepForward();
+      });
+    }
+    expect(result.current.snapshot?.status).toBe("ended");
+    expect(result.current.range.outDatePoint).toBe("2144-08");
+    expect(result.current.snapshot?.datePoint).toBe("2133-08");
+    expect(result.current.snapshot?.asOfDatePoint).toBe("2144-08");
+  });
+});

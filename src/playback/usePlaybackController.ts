@@ -32,6 +32,12 @@ export interface PlaybackSnapshot {
   readonly datePoint: string | null;
   readonly nextDatePoint: string | null;
   readonly transitionFraction: number;
+  /**
+   * As of that follows the playhead. While playing or paused this is the
+   * linked date point; after a normal end it is OUT (the range OUT, or
+   * Read through when no OUT is set).
+   */
+  readonly asOfDatePoint: string | null;
 }
 
 export interface PlaybackController {
@@ -84,6 +90,7 @@ const idleSnapshot: PlaybackSnapshot = {
   datePoint: null,
   nextDatePoint: null,
   transitionFraction: 0,
+  asOfDatePoint: null,
 };
 
 function orderKey(key: string): string {
@@ -167,6 +174,7 @@ export function usePlaybackController(options: {
     startIndex: number | null;
     endIndex: number | null;
     datePoint: string | null;
+    asOfDatePoint: string | null;
   } | null>(null);
   const frameListeners = useRef(new Set<() => void>());
   const subscribeFrame = useCallback((listener: () => void) => {
@@ -199,7 +207,8 @@ export function usePlaybackController(options: {
         prev.index !== view.index ||
         prev.startIndex !== view.startIndex ||
         prev.endIndex !== view.endIndex ||
-        prev.datePoint !== view.datePoint;
+        prev.datePoint !== view.datePoint ||
+        prev.asOfDatePoint !== view.asOfDatePoint;
       if (!discreteChanged) return;
       lastDiscrete.current = {
         status: view.status,
@@ -208,6 +217,7 @@ export function usePlaybackController(options: {
         startIndex: view.startIndex,
         endIndex: view.endIndex,
         datePoint: view.datePoint,
+        asOfDatePoint: view.asOfDatePoint,
       };
       setSnapshot({
         status: view.status,
@@ -219,6 +229,7 @@ export function usePlaybackController(options: {
         datePoint: view.datePoint,
         nextDatePoint: view.nextDatePoint,
         transitionFraction: view.transitionFraction,
+        asOfDatePoint: view.asOfDatePoint,
       });
     },
     [notifyFrame],

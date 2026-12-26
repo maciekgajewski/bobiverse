@@ -772,7 +772,15 @@ function AppShell() {
       // dropped while a build is pending leaves the sheet open.
       const started = playback.playFromHere(datePoint);
       if (started) {
-        if (mobilePanel === "inspector") phoneCardStart.current = true;
+        // Only a card start that begins a new session keeps the sheet closed.
+        // A card action while a session is already playing or paused does not.
+        const status = playback.snapshot?.status ?? "idle";
+        if (
+          mobilePanel === "inspector" &&
+          status !== "playing" &&
+          status !== "paused"
+        )
+          phoneCardStart.current = true;
         closePhoneSheetForPlayback();
       }
       return started;
@@ -780,7 +788,13 @@ function AppShell() {
     playToHere: (datePoint: string) => {
       const started = playback.playToHere(datePoint);
       if (started) {
-        if (mobilePanel === "inspector") phoneCardStart.current = true;
+        const status = playback.snapshot?.status ?? "idle";
+        if (
+          mobilePanel === "inspector" &&
+          status !== "playing" &&
+          status !== "paused"
+        )
+          phoneCardStart.current = true;
         closePhoneSheetForPlayback();
       }
       return started;
@@ -806,6 +820,12 @@ function AppShell() {
   // same linked date point and stays at OUT after a normal end.
   const playbackStatus = playback.snapshot?.status ?? "idle";
   const playbackLinkedDatePoint = playback.snapshot?.datePoint ?? null;
+  // After a normal end the engine's As of is OUT, which can be later than the
+  // date point linked to the last animation point.
+  const playbackFollowDatePoint =
+    playbackStatus === "ended"
+      ? (playback.snapshot?.asOfDatePoint ?? playbackLinkedDatePoint)
+      : playbackLinkedDatePoint;
   const [followCardKey, setFollowCardKey] = useState<string | null>(null);
   const followCardRef = useRef<string | null>(null);
   const followSession = useRef<{
@@ -961,10 +981,12 @@ function AppShell() {
       } else requestFollowCard(playbackLinkedDatePoint);
     }
     if (playbackStatus === "ended" && previous !== "ended") {
-      const key = playbackLinkedDatePoint ?? followCardRef.current;
+      phoneCardStart.current = false;
+      const key = playbackFollowDatePoint ?? followCardRef.current;
       if (followSession.current) commitFollowCard(key);
     }
     if (playbackStatus === "idle" && previous !== "idle") {
+      phoneCardStart.current = false;
       if (followSession.current) commitFollowCard(followCardRef.current);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -979,9 +1001,9 @@ function AppShell() {
       playbackStatus !== "ended"
     )
       return;
-    if (playbackLinkedDatePoint) followAsOf(playbackLinkedDatePoint);
+    if (playbackFollowDatePoint) followAsOf(playbackFollowDatePoint);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playbackStatus, playbackLinkedDatePoint]);
+  }, [playbackStatus, playbackLinkedDatePoint, playbackFollowDatePoint]);
 
   // A reader who navigates away from the followed card while paused (a card
   // link, a map marker) takes over: the followed card is dropped uncommitted.
