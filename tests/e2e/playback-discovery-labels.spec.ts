@@ -106,12 +106,12 @@ test.describe("continuous discovery and event labels", () => {
     await seed(page, "4.67");
     await page.goto("/");
     await expect(page.getByTestId("playback-transport")).toBeVisible();
-    await expect
-      .poll(async () => page.locator(".playback-event-label").count(), {
-        timeout: 20_000,
-      })
-      .toBeGreaterThan(0);
-    expect(await visibleEventLabels(page)).toBe(0);
+    await expect(page.getByTestId("star-map-canvas")).toBeVisible({
+      timeout: 20_000,
+    });
+    // Hidden events are not mounted, so no label text is in the DOM yet.
+    await page.waitForTimeout(500);
+    expect(await page.locator(".playback-event-label").count()).toBe(0);
 
     const dots = page.locator("button.date-point");
     const count = await dots.count();

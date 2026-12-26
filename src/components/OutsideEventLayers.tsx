@@ -115,7 +115,7 @@ export const OutsideEventLayers = memo(function OutsideEventLayers({
                 data-testid="playback-event-label"
                 data-event-kind={label.kind}
                 data-outside-playback="true"
-                style={{ opacity: 1 }}
+                style={{ opacity: 1, visibility: "visible" }}
               >
                 {label.name}
               </div>

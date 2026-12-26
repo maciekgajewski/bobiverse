@@ -89,3 +89,4 @@ Desktop, window at least 1200 px wide:
 ## Log
 
 - 2026-12-26: Created the branch from task A head `8c58502`.
+- 2026-12-26: After the landing churn failure, mounted only the event effects and labels shown at the current As of or chapter, and only playback labels inside their show and fade window. Hidden label text is no longer in the DOM. The outside-label smoke test now expects no label nodes while none are shown. Checks: typecheck, lint, format, tasks check and unit 1402 passed; atlas churn test passed; Chromium playback specs 25 passed and 1 skipped; discovery and label spec passed 3 times solo.
