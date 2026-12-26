@@ -1229,11 +1229,13 @@ function AppShell() {
     narrativeWorld,
     progress.furthestChapterRead,
   ]);
-  const selectedDatePoint: DatePointCardData | null = (() => {
-    if (inspectorSelection?.kind !== "date" || !narrativeCorpus) return null;
+  const selectedDatePointKey =
+    inspectorSelection?.kind === "date" ? inspectorSelection.id : null;
+  const selectedDatePoint: DatePointCardData | null = useMemo(() => {
+    if (selectedDatePointKey === null || !narrativeCorpus) return null;
     const points = applicationProjection.datePoints;
     const index = points.findIndex(
-      (point) => point.key === inspectorSelection.id,
+      (point) => point.key === selectedDatePointKey,
     );
     if (index < 0) return null;
     const point = points[index]!;
@@ -1259,7 +1261,12 @@ function AppShell() {
         point,
       ),
     };
-  })();
+  }, [
+    selectedDatePointKey,
+    applicationProjection.datePoints,
+    progress.furthestChapterRead,
+    narrativeWorld,
+  ]);
   const selectedChapterDetail =
     selection?.kind === "chapter" &&
     applicationProjection.chapterDetail?.chapter === selection.id
@@ -1305,23 +1312,32 @@ function AppShell() {
         prefersReduced,
       );
       discoveryReduced.current = stepped.state;
-      const position = engine.view().position;
-      const next = discoveredAt(
-        playbackDiscovery,
-        stepped.sampledPosition ?? position,
-      );
+      const position = stepped.sampledPosition ?? engine.view().position;
+      let count = 0;
+      for (const star of playbackDiscovery) {
+        if (position >= star.revealIndex) count += 1;
+      }
       if (import.meta.env.DEV || import.meta.env.MODE === "test") {
         const w = window as unknown as { __bobDiscoveryHistory?: number[] };
         const history = (w.__bobDiscoveryHistory ??= []);
-        if (history.at(-1) !== next.size) history.push(next.size);
+        if (history.at(-1) !== count) history.push(count);
       }
-      setDiscoveredIds((previous) =>
-        previous !== null &&
-        previous.size === next.size &&
-        [...next].every((id) => previous.has(id))
-          ? previous
-          : next,
-      );
+      setDiscoveredIds((previous) => {
+        if (previous !== null && previous.size === count) {
+          let same = true;
+          for (const star of playbackDiscovery) {
+            if (
+              position >= star.revealIndex &&
+              !previous.has(star.astronomyId)
+            ) {
+              same = false;
+              break;
+            }
+          }
+          if (same) return previous;
+        }
+        return discoveredAt(playbackDiscovery, position);
+      });
     };
     update();
     return subscribePlaybackFrame(update);
@@ -1335,12 +1351,11 @@ function AppShell() {
   const mapKnownSystemIds = useMemo(() => {
     if (discoveredIds === null || !playbackDiscovery)
       return mapProjection.knownSystemIds;
-    const listed = new Set(playbackDiscovery.map((star) => star.astronomyId));
-    const next = new Set<string>();
-    for (const id of mapProjection.knownSystemIds)
-      if (!listed.has(id)) next.add(id);
-    for (const id of discoveredIds) next.add(id);
-    return next;
+    // Only stars the discovery list has revealed are shown. Every mapped star
+    // known at Read through is listed (checked corpus-wide), so a star missing
+    // from the list is not taken from the As-of set, which steps by date point
+    // and could show it before its discovery moment.
+    return new Set(discoveredIds);
   }, [discoveredIds, playbackDiscovery, mapProjection.knownSystemIds]);
   const speciesPresentations = useMemo(
     () =>

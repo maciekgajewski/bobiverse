@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { compareNarrativeChapters } from "../../src/narrative/model";
 import { narrativeCorpus } from "../../src/narrative/runtime";
-import { expectPrefixStable } from "../unit/animation-points-prefix";
+import {
+  expectKnownSystemsDiscovered,
+  expectPrefixStable,
+} from "../unit/animation-points-prefix";
 
 /**
  * Landing gate: the full prefix-stability check over every chapter.
@@ -32,6 +35,19 @@ describe("animation-point prefix stability, full corpus", () => {
         .sort(compareNarrativeChapters);
       expect(chapters.length).toBeGreaterThan(0);
       for (const chapter of chapters) expectPrefixStable(corpus, chapter);
+    },
+  );
+
+  it(
+    "lists every mapped star known at Read through in discovery, for every chapter",
+    { timeout: 600_000 },
+    () => {
+      const corpus = narrativeCorpus!;
+      const chapters = corpus.chapters
+        .map((chapter) => String(chapter.chapter))
+        .sort(compareNarrativeChapters);
+      for (const chapter of chapters)
+        expectKnownSystemsDiscovered(corpus, chapter);
     },
   );
 });

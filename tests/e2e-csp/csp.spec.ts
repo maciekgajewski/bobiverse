@@ -185,6 +185,23 @@ test("production bundle makes no non-self requests and no CSP violations", async
     "aria-pressed",
     "true",
   );
+
+  // Exercise the playback animation-chain module Worker under the CSP.
+  const transport = page.getByTestId("playback-transport");
+  const playButton = transport.getByRole("button", {
+    name: "Play",
+    exact: true,
+  });
+  await expect(playButton).toBeVisible({ timeout: 10_000 });
+  await playButton.click();
+  const pauseButton = transport.getByRole("button", {
+    name: "Pause",
+    exact: true,
+  });
+  await expect(pauseButton).toBeVisible({ timeout: 15_000 });
+  await pauseButton.click();
+  await expect(playButton).toBeVisible({ timeout: 10_000 });
+
   await page.getByRole("button", { name: "Chapter mode" }).click();
   await expect(
     page.getByRole("button", { name: "Chapter mode" }),
@@ -210,6 +227,13 @@ test("production bundle makes no non-self requests and no CSP violations", async
   expect(cspConsole, JSON.stringify(cspConsole, null, 2)).toEqual([]);
   expect(violations, JSON.stringify(violations, null, 2)).toEqual([]);
   expect(nonSelf, JSON.stringify(nonSelf, null, 2)).toEqual([]);
+  const workerRequests = requests.filter((request) =>
+    /animation-chain\.worker/.test(request.url),
+  );
+  expect(workerRequests.length).toBeGreaterThan(0);
+  expect(
+    workerRequests.every((request) => request.isSelf && !request.failed),
+  ).toBe(true);
 });
 
 async function injectMissingGlyph(page: Page, missingText: string) {

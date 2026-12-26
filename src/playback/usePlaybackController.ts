@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AnimationChainStore,
+  type AnimationPointsResult,
   scheduleAnimationChainBuild,
   type PlaybackGeometrySources,
   type PositionPc,
 } from "../narrative/animation-points";
 import type { EventLabel, StarDiscovery } from "./discovery";
+import { buildAnimationChainInWorker } from "./animation-chain-worker-client";
+import { narrativeCorpus } from "../narrative/runtime";
 import type { DatePoint } from "../narrative/date-points";
 import type { NarrativeCorpus } from "../narrative/model";
 import {
@@ -42,6 +45,14 @@ export interface PlaybackSnapshot {
    * Read through when no OUT is set).
    */
   readonly asOfDatePoint: string | null;
+}
+
+function onChainReady(
+  result: AnimationPointsResult | Promise<AnimationPointsResult>,
+  callback: (built: AnimationPointsResult) => void,
+): void {
+  if ("then" in result) void result.then(callback);
+  else callback(result);
 }
 
 export interface PlaybackController {
@@ -131,7 +142,16 @@ export function usePlaybackController(options: {
 }): PlaybackController {
   const { enabled, corpus, positions, readThrough, datePoints, mode } = options;
   const store = useMemo(
-    () => (corpus ? new AnimationChainStore(corpus, { positions }) : null),
+    () =>
+      corpus
+        ? new AnimationChainStore(
+            corpus,
+            { positions },
+            corpus === narrativeCorpus
+              ? buildAnimationChainInWorker
+              : undefined,
+          )
+        : null,
     [corpus, positions],
   );
   const [chainVersion, setChainVersion] = useState(0);
@@ -141,7 +161,12 @@ export function usePlaybackController(options: {
   const [speed, setSpeedState] = useState<PlaybackSpeed>(1);
   const [snapshot, setSnapshot] = useState<PlaybackSnapshot | null>(null);
   const engine = useRef<PlaybackEngine | null>(null);
-  const pendingPlay = useRef(false);
+  // A first-Play (or card-action) build waiting for its chain. Each request
+  // gets a new id; resetPlayback and unmount bump the counter, so a Worker
+  // result for an earlier request (for example an older Read through) is
+  // dropped instead of starting the wrong chain.
+  const pendingRequest = useRef(0);
+  const requestCounter = useRef(0);
   const pendingPlayTimer = useRef<number | null>(null);
   const pendingCardAction = useRef<{
     kind: "from" | "to";
@@ -272,15 +297,22 @@ export function usePlaybackController(options: {
   useEffect(() => {
     if (!store || !enabled || readThrough === null) return;
     if (store.status(readThrough) === "ready") return;
-    return scheduleAnimationChainBuild(() => {
-      store.demand(readThrough);
-      setChainVersion((value) => value + 1);
+    let cancelled = false;
+    const cancel = scheduleAnimationChainBuild(() => {
+      onChainReady(store.demandOrAsync(readThrough), () => {
+        if (!cancelled) setChainVersion((value) => value + 1);
+      });
     });
+    return () => {
+      cancelled = true;
+      cancel();
+    };
   }, [store, enabled, readThrough]);
 
   const resetPlayback = useCallback(() => {
     stopClock();
-    pendingPlay.current = false;
+    pendingRequest.current = 0;
+    requestCounter.current += 1;
     pendingCardAction.current = null;
     lastDiscrete.current = null;
     engine.current?.reset();
@@ -295,11 +327,16 @@ export function usePlaybackController(options: {
   useEffect(() => {
     if (!store || !enabled || readThrough === null || !hasRangeNow) return;
     if (store.status(readThrough) === "ready") return;
+    let cancelled = false;
     const timer = window.setTimeout(() => {
-      store.demand(readThrough);
-      setChainVersion((value) => value + 1);
+      onChainReady(store.demandOrAsync(readThrough), () => {
+        if (!cancelled) setChainVersion((value) => value + 1);
+      });
     }, 0);
-    return () => window.clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [store, enabled, readThrough, hasRangeNow]);
 
   // Changing Read through or the timeline mode stops playback. A new Read
@@ -349,7 +386,8 @@ export function usePlaybackController(options: {
         window.clearTimeout(pendingPlayTimer.current);
         pendingPlayTimer.current = null;
       }
-      pendingPlay.current = false;
+      pendingRequest.current = 0;
+      requestCounter.current += 1;
       pendingCardAction.current = null;
     },
     [],
@@ -414,18 +452,21 @@ export function usePlaybackController(options: {
       return;
     }
     // First demand: build behind "Preparing…", yielding so it can paint.
-    if (pendingPlay.current) return;
-    pendingPlay.current = true;
+    if (pendingRequest.current !== 0) return;
+    const requestId = ++requestCounter.current;
+    pendingRequest.current = requestId;
     setPreparing(true);
     pendingPlayTimer.current = window.setTimeout(() => {
       pendingPlayTimer.current = null;
-      if (!pendingPlay.current) return;
-      pendingPlay.current = false;
-      const built = store.demand(readThrough).document.points;
-      const prepared = preparePlaybackChain(built, dateKeys);
-      setChainVersion((value) => value + 1);
-      setPreparing(false);
-      startResolved(prepared);
+      if (pendingRequest.current !== requestId) return;
+      onChainReady(store.demandOrAsync(readThrough), (result) => {
+        if (pendingRequest.current !== requestId) return;
+        pendingRequest.current = 0;
+        const prepared = preparePlaybackChain(result.document.points, dateKeys);
+        setChainVersion((value) => value + 1);
+        setPreparing(false);
+        startResolved(prepared);
+      });
     }, 0);
   }, [
     store,
@@ -483,21 +524,28 @@ export function usePlaybackController(options: {
         return false;
       if (chain) return startCardAction(chain, { kind, datePoint });
       // First demand on coarse-pointer devices: build behind "Preparing…".
-      if (pendingPlay.current) return false;
-      pendingPlay.current = true;
+      if (pendingRequest.current !== 0) return false;
+      const requestId = ++requestCounter.current;
+      pendingRequest.current = requestId;
       pendingCardAction.current = { kind, datePoint };
       setPreparing(true);
       pendingPlayTimer.current = window.setTimeout(() => {
         pendingPlayTimer.current = null;
-        const action = pendingCardAction.current;
-        if (!pendingPlay.current || !action) return;
-        pendingPlay.current = false;
-        pendingCardAction.current = null;
-        const built = store.demand(readThrough).document.points;
-        const prepared = preparePlaybackChain(built, dateKeys);
-        setChainVersion((value) => value + 1);
-        setPreparing(false);
-        startCardAction(prepared, action);
+        if (pendingRequest.current !== requestId || !pendingCardAction.current)
+          return;
+        onChainReady(store.demandOrAsync(readThrough), (result) => {
+          const action = pendingCardAction.current;
+          if (pendingRequest.current !== requestId || !action) return;
+          pendingRequest.current = 0;
+          pendingCardAction.current = null;
+          const prepared = preparePlaybackChain(
+            result.document.points,
+            dateKeys,
+          );
+          setChainVersion((value) => value + 1);
+          setPreparing(false);
+          startCardAction(prepared, action);
+        });
       }, 0);
       return true;
     },
