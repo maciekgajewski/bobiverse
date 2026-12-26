@@ -4374,8 +4374,37 @@ interface PreparedNarrativeIndexes {
   meaningfulDateOptions: Map<string, readonly MeaningfulNarrativeDate[]>;
   /** Ordered activity per reader-visible chapter ("" is the zero state). */
   activityByChapter: Map<string, readonly NarrativeActivity[]>;
+  /** Hard-ceiling entity projection cached per Read through chapter. */
+  hardCeilingBaseByChapter: Map<string, HardCeilingBase>;
   /** Default labels of inline links per prose text (ADR-0029). */
   inlineLinkFallbackLabels: ReadonlyMap<string, readonly string[]>;
+}
+
+interface SoftCeilingWrite {
+  entityId: string;
+  property: string;
+  value: unknown;
+  moment: NarrativeMoment;
+}
+
+interface HardCeilingBase {
+  entities: readonly NarrativeEntity[];
+  revealingDates: ReadonlyMap<string, string>;
+  earliestDates: ReadonlyMap<string, string>;
+  chapterDates: ReadonlyMap<string, string>;
+  readerVisible: readonly NarrativeRecord[];
+  softWrites: readonly SoftCeilingWrite[];
+  accumulatedStatusEvents: Map<string, AccumulatedStatusEvent[]>;
+}
+
+function fastClone<T>(value: T): T {
+  if (value === null || typeof value !== "object") return value;
+  if (Array.isArray(value)) return value.map((item) => fastClone(item)) as T;
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(value as Record<string, unknown>)) {
+    out[key] = fastClone((value as Record<string, unknown>)[key]);
+  }
+  return out as T;
 }
 
 interface PreparedChapterDetailSource {
@@ -4586,6 +4615,7 @@ export function prepareNarrativeCorpus(
     ),
     meaningfulDateOptions: new Map(),
     activityByChapter: new Map(),
+    hardCeilingBaseByChapter: new Map(),
     inlineLinkFallbackLabels: buildInlineLinkFallbackLabels(
       prepared.zeroState,
       zeroStateEntities,
@@ -4715,9 +4745,19 @@ function applyRevealedWrite(
   latestMoments: Map<string, NarrativeMoment>,
   excludes: readonly string[],
   softCeiling: string,
+  softWritesOut?: SoftCeilingWrite[],
 ): void {
   for (const property of sourceProperties(write, excludes)) {
     const dated = softCeilingProperties.has(property);
+    if (dated && softWritesOut) {
+      softWritesOut.push({
+        entityId: entity.id,
+        property,
+        value: write[property],
+        moment,
+      });
+      continue;
+    }
     if (dated && !isKnownAtCeiling(moment.date, softCeiling)) continue;
     const key = `${entity.id}\u0000${property}`;
     const priorMoment = latestMoments.get(key);
@@ -4726,7 +4766,7 @@ function applyRevealedWrite(
       (compareWriteMoments(priorMoment, moment, dated ? "story" : "reading") ??
         -1) < 0
     ) {
-      entity[property] = structuredClone(write[property]);
+      entity[property] = fastClone(write[property]);
       latestMoments.set(key, moment);
     }
   }
@@ -4738,6 +4778,7 @@ interface RevealedProjection {
   byId: Map<string, NarrativeEntity>;
   /** The header date of the chapter that introduced each chapter entity. */
   revealingDates: Map<string, string>;
+  accumulatedStatusEvents?: Map<string, AccumulatedStatusEvent[]>;
 }
 
 /**
@@ -4760,18 +4801,17 @@ function projectRevealedEntities(
   orbitDisplayDate: string,
   locationsOnly = false,
   afterChapter?: (index: number, projection: RevealedProjection) => boolean,
+  softWritesOut?: SoftCeilingWrite[],
 ): RevealedProjection {
   const entities = [...baseEntities];
   const byId = new Map(entities.map((entity) => [entity.id, entity]));
+  const locationsById = new Map<string, NarrativeEntity>();
+  for (const entity of entities) {
+    if (entity.entity_type === "location") locationsById.set(entity.id, entity);
+  }
   const revealingDates = new Map<string, string>();
   const latestMoments = new Map<string, NarrativeMoment>();
   const accumulatedStatusEvents = new Map<string, AccumulatedStatusEvent[]>();
-  const locations = () =>
-    new Map(
-      [...byId.values()]
-        .filter((entity) => entity.entity_type === "location")
-        .map((entity) => [entity.id, entity]),
-    );
   for (const [chapterIndex, chapter] of readerVisible.entries()) {
     const date = chapterDate(chapter);
     const sourceChapter = chapterId(chapter);
@@ -4783,7 +4823,7 @@ function projectRevealedEntities(
       if (locationsBefore.has(id)) return;
       const existing = byId.get(id);
       if (existing?.entity_type === "location") {
-        locationsBefore.set(id, structuredClone(existing));
+        locationsBefore.set(id, fastClone(existing));
       }
     };
     const orbitalWrites: OrbitalLocationWrite[] = [];
@@ -4809,6 +4849,7 @@ function projectRevealedEntities(
         latestMoments,
         introductionMetadataKeys,
         softCeiling,
+        softWritesOut,
       );
       accumulateWriteStatusEvents(
         accumulatedStatusEvents,
@@ -4819,6 +4860,7 @@ function projectRevealedEntities(
       );
       byId.set(id, entity);
       entities.push(entity);
+      if (type === "location") locationsById.set(id, entity);
       revealingDates.set(id, date);
       if (type === "location") {
         orbitalWrites.push({
@@ -4854,6 +4896,7 @@ function projectRevealedEntities(
         latestMoments,
         updateMetadataKeys,
         softCeiling,
+        softWritesOut,
       );
       accumulateWriteStatusEvents(
         accumulatedStatusEvents,
@@ -4878,21 +4921,25 @@ function projectRevealedEntities(
         });
       }
     }
-    normalizeOrbitalOrdersForMoment(
-      locations(),
-      locationsBefore,
-      orbitalWrites,
-      sourceChapter,
-      orbitDisplayDate,
-    );
-    assignProjectedStatusEvents(byId, accumulatedStatusEvents, softCeiling);
-    if (
-      afterChapter &&
-      !afterChapter(chapterIndex, { entities, byId, revealingDates })
-    )
-      break;
+    if (orbitalWrites.length > 0) {
+      normalizeOrbitalOrdersForMoment(
+        locationsById,
+        locationsBefore,
+        orbitalWrites,
+        sourceChapter,
+        orbitDisplayDate,
+      );
+    }
+    if (afterChapter) {
+      assignProjectedStatusEvents(byId, accumulatedStatusEvents, softCeiling);
+      if (!afterChapter(chapterIndex, { entities, byId, revealingDates }))
+        break;
+    }
   }
-  return { entities, byId, revealingDates };
+  if (!afterChapter && !softWritesOut) {
+    assignProjectedStatusEvents(byId, accumulatedStatusEvents, softCeiling);
+  }
+  return { entities, byId, revealingDates, accumulatedStatusEvents };
 }
 
 /**
@@ -5742,6 +5789,31 @@ export function generateNarrativeWorld(
   });
 }
 
+function projectEntitiesAtSoftCeiling(
+  base: HardCeilingBase,
+  softCeiling: string,
+): RevealedProjection {
+  const entities = base.entities.map((entity) => fastClone(entity));
+  const byId = new Map(entities.map((entity) => [entity.id, entity]));
+  const latestMoments = new Map<string, NarrativeMoment>();
+  for (const write of base.softWrites) {
+    if (!isKnownAtCeiling(write.moment.date, softCeiling)) continue;
+    const entity = byId.get(write.entityId);
+    if (!entity) continue;
+    const key = `${write.entityId}\u0000${write.property}`;
+    const priorMoment = latestMoments.get(key);
+    if (
+      !priorMoment ||
+      (compareWriteMoments(priorMoment, write.moment, "story") ?? -1) < 0
+    ) {
+      entity[write.property] = fastClone(write.value);
+      latestMoments.set(key, write.moment);
+    }
+  }
+  assignProjectedStatusEvents(byId, base.accumulatedStatusEvents, softCeiling);
+  return { entities, byId, revealingDates: new Map(base.revealingDates) };
+}
+
 function projectNarrativeWorld(
   corpus: PreparedNarrativeCorpus,
   { readThrough, softCeiling, chapter = null }: NarrativeWorldRequest,
@@ -5774,32 +5846,48 @@ function projectNarrativeWorld(
       `Selected chapter ${chapter} is past Read through ${String(readThrough)}.`,
     );
   }
-  const zeroStateEntities = assertZeroStateSemantics(
-    corpus.zeroState,
-    corpus.knownAstronomyObjectIds,
-  ).map((entity) => structuredClone(entity));
   const displayDate = selectedChapter
     ? chapterDate(selectedChapter)
     : softCeiling;
-  let entities = zeroStateEntities;
+  let entities: NarrativeEntity[];
   let beforeExistence: NarrativeEntity[] = [];
-  const chapterDates = new Map<string, string>();
+  let chapterDates: ReadonlyMap<string, string> = new Map<string, string>();
   if (readThrough !== null && softCeiling !== null) {
-    const readerVisible = indexes.chapters.filter(
-      (candidate) => compareChapter(chapterId(candidate), readThrough) <= 0,
-    );
-    for (const candidate of readerVisible) {
-      chapterDates.set(chapterId(candidate), chapterDate(candidate));
+    let base = indexes.hardCeilingBaseByChapter.get(readThrough);
+    if (!base) {
+      const readerVisible = indexes.chapters.filter(
+        (candidate) => compareChapter(chapterId(candidate), readThrough) <= 0,
+      );
+      const dates = new Map<string, string>();
+      for (const candidate of readerVisible) {
+        dates.set(chapterId(candidate), chapterDate(candidate));
+      }
+      const softWrites: SoftCeilingWrite[] = [];
+      const hard = projectRevealedEntities(
+        indexes.zeroStateEntities.map((entity) => fastClone(entity)),
+        readerVisible,
+        softCeiling,
+        displayDate ?? softCeiling,
+        false,
+        undefined,
+        softWrites,
+      );
+      base = {
+        entities: hard.entities,
+        revealingDates: hard.revealingDates,
+        earliestDates: entityEarliestDates(readerVisible, readThrough),
+        chapterDates: dates,
+        readerVisible,
+        softWrites,
+        accumulatedStatusEvents: hard.accumulatedStatusEvents!,
+      };
+      indexes.hardCeilingBaseByChapter.set(readThrough, base);
     }
-    const projection = projectRevealedEntities(
-      zeroStateEntities,
-      readerVisible,
-      softCeiling,
-      displayDate ?? softCeiling,
-    );
+    chapterDates = base.chapterDates;
+    const projection = projectEntitiesAtSoftCeiling(base, softCeiling);
     const existing = entitiesExistingAt(
       projection,
-      entityEarliestDates(readerVisible, readThrough),
+      base.earliestDates,
       softCeiling,
     );
     entities = projection.entities.filter((entity) => existing.has(entity.id));
@@ -5807,13 +5895,14 @@ function projectNarrativeWorld(
       (entity) => !existing.has(entity.id),
     );
     deriveLocationChildren(entities);
-    deriveLastKnownLocations(entities, readerVisible, softCeiling);
+    deriveLastKnownLocations(entities, base.readerVisible, softCeiling);
   } else {
+    entities = indexes.zeroStateEntities.map((entity) => fastClone(entity));
     deriveLocationChildren(entities);
   }
   const world: NarrativeWorld = {
     entities,
-    activity: structuredClone(
+    activity: fastClone(
       narrativeActivityAtCeiling(corpus, readThrough, softCeiling, entities),
     ) as NarrativeActivity[],
     view: {
