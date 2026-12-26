@@ -50,10 +50,7 @@ is authorized by this task.
 
 ### Deleted
 
-- "an idle map has no per-frame material or shader-program churn": it only
-  reads three.js material and shader-program counters (`renderStats`), which
-  is rendering-engine internals, not reader-visible behaviour; the counter
-  helper itself is covered by `tests/unit/render-stats.test.ts`.
+- None.
 
 ### Trimmed assertions (tests kept)
 
@@ -71,6 +68,13 @@ is authorized by this task.
   `tests/component/ObjectBrowserIcons.test.tsx`.
 
 ### Kept on purpose
+
+- "an idle map has no per-frame material or shader-program churn": kept,
+  restored byte-for-byte from `f26455e` after review of `bc4afac`. It is a
+  performance guard on our own code: it catches the app creating materials or
+  shaders every frame on an idle map, and it caught a real regression in task B
+  on 26 December 2026 (OutsideEventLayers left 6 two-pass rings mounted). Under
+  the test rule it stays.
 
 - "timeline uses global decorative scrollbars and compact chapter spacing
   @smoke": browser-specific scrollbar styling, tagged @smoke, so it runs in
@@ -90,7 +94,9 @@ is authorized by this task.
 Serial Chromium atlas.spec, workers 1, fullyParallel false, ports 4291/4292.
 
 - Before (master `f26455e`): 8.6 min (wall 516 s), 63 passed, 3 skipped.
-- After (`0fe3abd`): 8.4 min (wall 502 s), 62 passed, 3 skipped.
+- After (`0fe3abd`, with the churn test deleted): 8.4 min (wall 502 s), 62 passed, 3 skipped.
+- The churn test was restored after review, so the final file has the same
+  test count as before apart from the three trims.
 
 Both are under 12 minutes, so the file is not split.
 
@@ -113,3 +119,4 @@ Both are under 12 minutes, so the file is not split.
 - 2026-12-26: Branched from `f26455e`. Audited atlas.spec; deleted one test
   and trimmed constant/CSS assertions in three kept tests.
 - 2026-12-26: Timed before and after; no split needed. Checks passed.
+- 2026-12-26: Review of `bc4afac` asked to restore the idle-map churn test; restored exactly from `f26455e`, trims kept.

@@ -622,6 +622,48 @@ test("canvas picking still selects a star just outside its visible glyph @smoke"
   ).toBeVisible();
 });
 
+test("an idle map has no per-frame material or shader-program churn", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await seedChapter(page, "1.61");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await expect(
+    page
+      .locator(".map-narrative-badge")
+      .filter({ hasText: "As of Chapter 1.61" }),
+  ).toBeVisible();
+  await page.waitForFunction(() => window.__bob034MapPerformance !== undefined);
+  await settleMapCamera(page);
+  await page.mouse.move(1, 1);
+  // Count rendered animation frames rather than wall time, so a slow software
+  // renderer measures the same 60 frames as a GPU.
+  const { before, after } = await page.evaluate(
+    () =>
+      new Promise<{
+        before: ReturnType<Bob034MapPerformanceBridge["renderStats"]>;
+        after: ReturnType<Bob034MapPerformanceBridge["renderStats"]>;
+      }>((resolve) => {
+        const bridge = window.__bob034MapPerformance!;
+        const start = bridge.renderStats();
+        let frames = 0;
+        const step = () => {
+          frames += 1;
+          if (frames < 60) requestAnimationFrame(step);
+          else resolve({ before: start, after: bridge.renderStats() });
+        };
+        requestAnimationFrame(step);
+      }),
+  );
+  expect(after.materials).toBeGreaterThan(300);
+  // A transparent double-sided material without forceSinglePass is drawn in
+  // two passes, each flagging needsUpdate, so its version climbs every frame.
+  expect(after.twoPassMaterials).toBe(0);
+  expect(after.materialVersionSum - before.materialVersionSum).toBe(0);
+  expect(after.programs).toBe(before.programs);
+});
+
 test("Solar System enters and exits the fixed system mode", async ({
   page,
 }) => {
