@@ -130,6 +130,7 @@ export function PhonePlaybackBar({
           ))}
           <input
             type="range"
+            data-testid="phone-playback-slider"
             min={0}
             max={Math.max(0, keys.length - 1)}
             step={1}

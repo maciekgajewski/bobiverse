@@ -175,11 +175,13 @@ test.describe("phone date-card playback actions", () => {
     await from.tap();
     await expect(sheet).toHaveCount(0);
     const pill = page.getByTestId("phone-playback-pill");
-    await expect(pill).toHaveAccessibleName(/^(Pause|Replay)$/, {
+    await expect(pill).toHaveAttribute("aria-label", /^(Pause|Replay)$/, {
       timeout: 15_000,
     });
 
-    await expect(pill).toHaveAccessibleName("Replay", { timeout: 80_000 });
+    await expect(pill).toHaveAttribute("aria-label", "Replay", {
+      timeout: 80_000,
+    });
     // Play from here closes the sheet, so the bottom bar shows the result.
     await expect(page.getByTestId("phone-playback-bar-label")).toContainText(
       /Finished · /,
@@ -205,7 +207,7 @@ test.describe("phone date-card playback actions", () => {
 
     await again.getByRole("button", { name: "Close" }).tap();
     await pill.tap();
-    await expect(pill).toHaveAccessibleName(/^(Pause|Replay)$/, {
+    await expect(pill).toHaveAttribute("aria-label", /^(Pause|Replay)$/, {
       timeout: 15_000,
     });
     // Replay starts inside the kept range, not from As of.
@@ -240,7 +242,9 @@ test.describe("phone date-card playback actions", () => {
     await sheet.getByRole("button", { name: "Play from here" }).tap();
     await expect(sheet).toHaveCount(0);
     const pill = page.getByTestId("phone-playback-pill");
-    await expect(pill).toHaveAccessibleName("Pause", { timeout: 15_000 });
+    await expect(pill).toHaveAttribute("aria-label", "Pause", {
+      timeout: 15_000,
+    });
     await pill.tap();
 
     sheet = await openPhoneCard(page);
@@ -270,7 +274,7 @@ test.describe("phone date-card playback actions", () => {
 
     // Task 8 (ADR-0045 §8): As of follows the playhead forward from earlier
     // toward firstKey, so pause if still playing and step back to earlier.
-    await expect(pill).toHaveAccessibleName(/^(Pause|Replay)$/, {
+    await expect(pill).toHaveAttribute("aria-label", /^(Pause|Replay)$/, {
       timeout: 15_000,
     });
     if ((await pill.getAttribute("aria-label")) === "Pause") await pill.tap();
