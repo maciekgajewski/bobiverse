@@ -534,10 +534,16 @@ def land(args: argparse.Namespace, landing: Landing | None = None) -> tuple[Land
         branch_line = run_git(repo, ["ls-remote", args.remote, f"refs/heads/{args.branch}"]).stdout.split()
         if len(branch_line) < 2 or branch_line[0] != landing.pre_branch or branch_line[1] != f"refs/heads/{args.branch}":
             raise RuntimeError("remote review branch changed or is missing; refusing delete")
-        run_git(repo, ["branch", "-d", "--", args.branch])
+        # The local review branch may carry a merge of master, so it is not an
+        # ancestor of the remote review branch and -d would refuse. The reviewed
+        # head must be contained in the pushed master before anything is deleted.
+        reviewed = args.expect_head or landing.pre_branch
+        if run_git(repo, ["merge-base", "--is-ancestor", reviewed, landing.remote_after], check=False).returncode:
+            raise RuntimeError(f"reviewed head {reviewed} is not an ancestor of pushed {args.master}; refusing delete")
         remote_delete = run_git(repo, ["push", args.remote, "--delete", "--", args.branch], check=False)
         if remote_delete.returncode:
-            raise RuntimeError("local branch deleted but remote branch deletion failed")
+            raise RuntimeError("remote branch deletion failed; local branch kept")
+        run_git(repo, ["branch", "-D", "--", args.branch])
         landing.branch_deletion = "PASS"
     if args.lan_deploy:
         landing.lan = f"REQUEST: Piotr Sysadmin, deploy {landing.local_master} to LAN site bobiverse.local after Maciej's explicit word."

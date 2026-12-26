@@ -374,6 +374,48 @@ class LandAndVerifyTest(unittest.TestCase):
                 text = config.read_text(encoding="utf-8")
                 self.assertNotIn("5173", text)
 
+    def advance_master(self) -> None:
+        git(self.repo, "switch", "-q", "master")
+        (self.repo / "master-change.txt").write_text("master\n", encoding="utf-8")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-qm", "master change")
+        git(self.repo, "push", "-q", "origin", "master")
+
+    def local_branch_exists(self, name: str) -> bool:
+        return git(self.repo, "show-ref", "--verify", "--quiet", f"refs/heads/{name}", check=False).returncode == 0
+
+    def remote_branch_exists(self, name: str) -> bool:
+        return bool(git(self.repo, "ls-remote", "origin", f"refs/heads/{name}").stdout.strip())
+
+    def test_cleanup_deletes_branch_after_master_was_merged_into_it(self) -> None:
+        self.advance_master()
+        reviewed = sha(self.repo, "review")
+        rc, summary, _ = self.invoke("--expect-head", reviewed)
+        self.assertEqual(rc, 0, summary)
+        self.assertIn("branch-deletion=PASS", summary)
+        self.assertIn("result=PASS", summary)
+        self.assertFalse(self.local_branch_exists("review"))
+        self.assertFalse(self.remote_branch_exists("review"))
+        self.assertEqual(
+            git(self.repo, "merge-base", "--is-ancestor", reviewed, "origin/master", check=False).returncode, 0
+        )
+
+    def test_cleanup_keeps_branches_when_reviewed_head_is_not_in_master(self) -> None:
+        reviewed = sha(self.repo, "review")
+        original = land.run_git
+
+        def not_ancestor(repo: Path, args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+            if args[:2] == ["merge-base", "--is-ancestor"] and args[2] == reviewed:
+                return subprocess.CompletedProcess(args, 1, "", "")
+            return original(repo, args, **kwargs)
+
+        with unittest.mock.patch.object(land, "run_git", side_effect=not_ancestor):
+            rc, summary, _ = self.invoke("--expect-head", reviewed)
+        self.assertEqual(rc, 1)
+        self.assertIn("refusing delete", summary)
+        self.assertTrue(self.local_branch_exists("review"))
+        self.assertTrue(self.remote_branch_exists("review"))
+
     def test_git_diff_check_uses_landed_range(self) -> None:
         source = (ROOT / "scripts" / "land_and_verify.py").read_text(encoding="utf-8")
         self.assertIn('["git", "diff", "--check", f"{landing.remote}/{landing.master}..HEAD"]', source)
