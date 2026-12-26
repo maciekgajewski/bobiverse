@@ -201,3 +201,11 @@ Phone, or phone emulation at 390x844:
     the full playback rerun passed. Date-card spec twice: 5 passed in 142 s
     and 5 passed in 160 s.
 
+- 2026-12-26: The manager approved task 8 at 08ab501 (ask-qoevur). Folded in
+  the history test fix: "card and As of follow playback, history gets no entry
+  per change" now seeds Read through 4.67, so at 4x playback is still running
+  when the history length is checked. At 2.20 there are only 9 points and
+  playback ends in about 2.4 s, so under load the end commit could add the one
+  history entry allowed when playback stops. The spec passed 3 solo Chromium
+  runs (6 tests each, 83 s, 79 s and 78 s). Prettier, lint (0 errors, 2 known
+  warnings) and python3 scripts/tasks.py check passed.

@@ -93,7 +93,11 @@ test.describe("desktop task 8", () => {
     page,
   }) => {
     test.slow();
-    await seed(page, "2.20");
+    // Read through 4.67 keeps playback running long enough at 4x that the
+    // history check happens while playing. At 2.20 there are only 9 points,
+    // and 4x playback ends in about 2.4 s, so under load the end commit can
+    // add the one history entry allowed when playback stops.
+    await seed(page, "4.67");
     await page.goto("/");
     const transport = page.getByTestId("playback-transport");
     await expect(transport).toBeVisible();
