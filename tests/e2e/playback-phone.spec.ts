@@ -186,7 +186,7 @@ test.describe("phone playback with the date-card sheet", () => {
     await expect(pill(page)).toHaveAccessibleName("Replay", {
       timeout: 120_000,
     });
-    await expect(chip(page)).toContainText(/^Finished · /);
+    await expect(chip(page)).toContainText(/Finished · /);
     expect(await progress(page)).toBe(1);
     await pill(page).tap();
     await expect(pill(page)).toHaveAccessibleName("Pause", { timeout: 15_000 });

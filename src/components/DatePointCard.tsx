@@ -23,6 +23,27 @@ export interface DatePointCardData {
  * The date card (ADR-0044): chapters, events and changed entities at one date
  * point, with previous/next date points. Modelled on the chapter card.
  */
+/**
+ * Playback actions on the date card (ADR-0045 task 6, §3): Play from here and
+ * Play to here. Both start playback at once and set the matching range end.
+ */
+export interface DateCardPlaybackActions {
+  readonly range: {
+    readonly inDatePoint: string | null;
+    readonly outDatePoint: string | null;
+  };
+  readonly preparing: boolean;
+  readonly status: "idle" | "playing" | "paused" | "ended";
+  readonly readThroughDatePoint: string | null;
+  readonly datePoints: readonly DatePoint[];
+  playFromHere: (datePoint: string) => void;
+  playToHere: (datePoint: string) => void;
+}
+
+function orderKey(key: string): string {
+  return key.length === 4 ? key + "-00" : key;
+}
+
 const emptyEntities: ReadonlyMap<string, NarrativeEntity> = new Map();
 const emptyFallbacks: ReadonlyMap<string, readonly string[]> = new Map();
 
@@ -34,6 +55,7 @@ export function DatePointCard({
   onStep,
   entities = emptyEntities,
   inlineLinkFallbacks = emptyFallbacks,
+  playback,
 }: {
   data: DatePointCardData;
   headingId: string;
@@ -44,6 +66,8 @@ export function DatePointCard({
   onStep: (point: DatePoint) => void;
   entities?: ReadonlyMap<string, NarrativeEntity>;
   inlineLinkFallbacks?: ReadonlyMap<string, readonly string[]>;
+  /** ADR-0045 task 6: shown only while playback is available in Date mode. */
+  playback?: DateCardPlaybackActions;
 }) {
   const numbering = useChapterNumbering();
   const { point, previous, next, chapters, events, changes } = data;
@@ -107,6 +131,7 @@ export function DatePointCard({
           Last known date point up to Read through
         </p>
       )}
+      {playback && <DateCardPlayback playback={playback} point={point} />}
 
       <section className="inspector-section">
         <h3>
@@ -212,5 +237,85 @@ export function DatePointCard({
         )}
       </section>
     </article>
+  );
+}
+
+function DateCardPlayback({
+  playback,
+  point,
+}: {
+  playback: DateCardPlaybackActions;
+  point: DatePoint;
+}) {
+  const label = (key: string | null) =>
+    key === null
+      ? ""
+      : (playback.datePoints.find((item) => item.key === key)?.label ?? key);
+  const keys = playback.datePoints.map((item) => item.key);
+  const readThrough = playback.readThroughDatePoint ?? keys.at(-1) ?? null;
+  const atReadThrough =
+    readThrough !== null && orderKey(point.key) >= orderKey(readThrough);
+  const { inDatePoint, outDatePoint } = playback.range;
+  const hasRange = inDatePoint !== null || outDatePoint !== null;
+  const isIn = inDatePoint === point.key;
+  const isOut = outDatePoint === point.key;
+  const started = playback.status !== "idle";
+  const rangeText =
+    label(inDatePoint ?? keys[0] ?? null) +
+    " → " +
+    label(outDatePoint ?? readThrough);
+  let statusLine: string | null = null;
+  if (playback.preparing) statusLine = "Preparing playback…";
+  else if (hasRange)
+    statusLine =
+      (playback.status === "playing"
+        ? "Playing "
+        : started
+          ? "Paused · "
+          : "Range ") + rangeText;
+  return (
+    <div className="date-card-playback" data-testid="date-card-playback">
+      {(isIn || isOut) && (
+        <p className="date-card-range-chips">
+          {isIn && <span className="date-card-range-chip">IN</span>}
+          {isOut && <span className="date-card-range-chip">OUT</span>}
+        </p>
+      )}
+      <div className="date-card-playback-actions">
+        <button
+          type="button"
+          disabled={atReadThrough}
+          title={
+            atReadThrough
+              ? "Nothing later is known at Read through"
+              : outDatePoint
+                ? "Play from this date to " + label(outDatePoint)
+                : "Play from this date to Read through"
+          }
+          onClick={() => playback.playFromHere(point.key)}
+        >
+          <span aria-hidden="true">▶</span> Play from here
+        </button>
+        <button
+          type="button"
+          title={
+            inDatePoint
+              ? "Play to this date from " + label(inDatePoint)
+              : "Play to this date"
+          }
+          onClick={() => playback.playToHere(point.key)}
+        >
+          <span aria-hidden="true">▶|</span> Play to here
+        </button>
+      </div>
+      {statusLine && (
+        <p
+          className="date-card-playback-status"
+          data-testid="date-card-playback-status"
+        >
+          {statusLine}
+        </p>
+      )}
+    </div>
   );
 }

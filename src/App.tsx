@@ -68,7 +68,10 @@ import {
   eventsAtDatePoint,
   type DatePoint,
 } from "./narrative/date-points";
-import type { DatePointCardData } from "./components/DatePointCard";
+import type {
+  DateCardPlaybackActions,
+  DatePointCardData,
+} from "./components/DatePointCard";
 import type { SheetSnap } from "./domain/sheet-snap";
 import type { StellarSystem } from "./domain/types";
 import { DISPLAY_DISTANCE_UNIT } from "./domain/units";
@@ -747,6 +750,32 @@ function AppShell() {
     mode: progress.mode,
   });
   const phonePlayback = playback.enabled && compactLayout;
+  // ADR-0045 task 6: date-card Play from here / Play to here.
+  const dateCardPlayback: DateCardPlaybackActions = {
+    range: playback.range,
+    preparing: playback.preparing,
+    status: playback.snapshot?.status ?? "idle",
+    readThroughDatePoint: playback.readThroughDatePoint,
+    datePoints: playbackDatePoints,
+    playFromHere: playback.playFromHere,
+    playToHere: playback.playToHere,
+  };
+  // On phones, starting playback from a date card closes the sheet so the
+  // map is visible (ADR-0045 §3). The selection and history stay as they are.
+  const closePhoneSheetForPlayback = () => {
+    if (mobilePanel === "inspector") setMobilePanel(null);
+  };
+  const phoneDateCardPlayback: DateCardPlaybackActions = {
+    ...dateCardPlayback,
+    playFromHere: (datePoint: string) => {
+      playback.playFromHere(datePoint);
+      closePhoneSheetForPlayback();
+    },
+    playToHere: (datePoint: string) => {
+      playback.playToHere(datePoint);
+      closePhoneSheetForPlayback();
+    },
+  };
   const desktopPlayback = playback.enabled && !compactLayout;
   // Phones play at 1x (ADR-0045 default 13). A speed chosen on the desktop
   // transport does not carry over to the compact layout.
@@ -2466,6 +2495,7 @@ function AppShell() {
             narrativeItem={selectedNarrativeItem}
             chapterDetail={selectedChapterDetail}
             datePoint={selectedDatePoint}
+            dateCardPlayback={desktopPlayback ? dateCardPlayback : undefined}
             datePoints={applicationProjection.datePoints}
             onDatePointSelect={(point) => openDatePoint(point, true)}
             dateModeAsOf={
@@ -2611,6 +2641,7 @@ function AppShell() {
             narrativeItem={selectedNarrativeItem}
             chapterDetail={selectedChapterDetail}
             datePoint={selectedDatePoint}
+            dateCardPlayback={phonePlayback ? phoneDateCardPlayback : undefined}
             datePoints={applicationProjection.datePoints}
             onDatePointSelect={(point) => openDatePoint(point, true)}
             dateModeAsOf={

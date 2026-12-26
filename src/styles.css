@@ -4107,3 +4107,55 @@ h2 {
 .playback-range-layer.range-mode .playback-range-handle {
   pointer-events: auto;
 }
+
+/* ADR-0045 task 6: date-card Play from here / Play to here. */
+.date-card-playback {
+  margin: 0.6rem 0 0.2rem;
+}
+.date-card-playback-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.date-card-playback-actions button {
+  flex: 1 1 0;
+  min-height: 36px;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #365173;
+  border-radius: 8px;
+  background: #13233a;
+  color: #eaf1ff;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.date-card-playback-actions button:hover:not(:disabled),
+.date-card-playback-actions button:focus-visible {
+  border-color: #7de9ff;
+}
+.date-card-playback-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.date-card-range-chips {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 0 0.4rem;
+}
+.date-card-range-chip {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid #ffd26d;
+  border-radius: 999px;
+  color: #ffd26d;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.date-card-playback-status {
+  margin: 0.4rem 0 0;
+  color: #9fd8ea;
+  font-size: 0.78rem;
+}
+@media (max-width: 1199px) {
+  .date-card-playback-actions button {
+    min-height: var(--tap);
+  }
+}

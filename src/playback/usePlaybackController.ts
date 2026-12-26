@@ -11,8 +11,11 @@ import {
   TRANSITION_MS_AT_1X,
   emptyRange,
   preparePlaybackChain,
+  resolvePlayFromHere,
+  resolvePlayToHere,
   resolveTransportPlay,
   type DateRange,
+  type ResolvedPlayback,
   type PlaybackSpeed,
   type PlaybackStatus,
   type PreparedPlaybackChain,
@@ -47,6 +50,12 @@ export interface PlaybackController {
   playPause: () => void;
   stepBack: () => void;
   stepForward: () => void;
+  /** The last date point at Read through. */
+  readonly readThroughDatePoint: string | null;
+  /** Date-card Play from here (rules 5, 7, 8). */
+  playFromHere: (datePoint: string) => void;
+  /** Date-card Play to here (rules 6, 7, 8). */
+  playToHere: (datePoint: string) => void;
 }
 
 const idleSnapshot: PlaybackSnapshot = {
@@ -103,6 +112,10 @@ export function usePlaybackController(options: {
   const engine = useRef<PlaybackEngine | null>(null);
   const pendingPlay = useRef(false);
   const pendingPlayTimer = useRef<number | null>(null);
+  const pendingCardAction = useRef<{
+    kind: "from" | "to";
+    datePoint: string;
+  } | null>(null);
   const frame = useRef(0);
 
   const dateKeys = useMemo(
@@ -178,6 +191,7 @@ export function usePlaybackController(options: {
   const resetPlayback = useCallback(() => {
     stopClock();
     pendingPlay.current = false;
+    pendingCardAction.current = null;
     engine.current?.reset();
     setSnapshot(null);
     setPreparing(false);
@@ -236,6 +250,7 @@ export function usePlaybackController(options: {
         pendingPlayTimer.current = null;
       }
       pendingPlay.current = false;
+      pendingCardAction.current = null;
     },
     [],
   );
@@ -312,6 +327,78 @@ export function usePlaybackController(options: {
     startResolved,
     dateKeys,
   ]);
+
+  // Date-card actions (ADR-0045 task 6): resolve with the task 3 rules,
+  // keep the resulting range for Replay, and start at once.
+  const startCardAction = useCallback(
+    (
+      prepared: PreparedPlaybackChain,
+      action: { kind: "from" | "to"; datePoint: string },
+    ) => {
+      const context = {
+        chain: prepared,
+        asOfDatePoint: asOf,
+        readThroughDatePoint: readThroughDatePoint ?? asOf,
+        range,
+      };
+      const resolved: ResolvedPlayback =
+        action.kind === "from"
+          ? resolvePlayFromHere(context, action.datePoint)
+          : resolvePlayToHere(context, action.datePoint);
+      if (!resolved.enabled) return;
+      stopClock();
+      setRangeState(resolved.range);
+      const current = new PlaybackEngine(prepared);
+      current.setSpeed(speed);
+      engine.current = current;
+      current.start(resolved, asOf);
+      publish();
+      if ((current.currentStatus as string) === "playing") runClock();
+    },
+    [asOf, readThroughDatePoint, range, speed, stopClock, publish, runClock],
+  );
+
+  const cardAction = useCallback(
+    (kind: "from" | "to", datePoint: string) => {
+      if (!store || !enabled || readThrough === null) return;
+      if (
+        kind === "from" &&
+        readThroughDatePoint !== null &&
+        orderKey(datePoint) >= orderKey(readThroughDatePoint)
+      )
+        return;
+      if (chain) {
+        startCardAction(chain, { kind, datePoint });
+        return;
+      }
+      // First demand on coarse-pointer devices: build behind "Preparing…".
+      if (pendingPlay.current) return;
+      pendingPlay.current = true;
+      pendingCardAction.current = { kind, datePoint };
+      setPreparing(true);
+      pendingPlayTimer.current = window.setTimeout(() => {
+        pendingPlayTimer.current = null;
+        const action = pendingCardAction.current;
+        if (!pendingPlay.current || !action) return;
+        pendingPlay.current = false;
+        pendingCardAction.current = null;
+        const built = store.demand(readThrough).document.points;
+        const prepared = preparePlaybackChain(built, dateKeys);
+        setChainVersion((value) => value + 1);
+        setPreparing(false);
+        startCardAction(prepared, action);
+      }, 0);
+    },
+    [
+      store,
+      enabled,
+      readThrough,
+      readThroughDatePoint,
+      chain,
+      startCardAction,
+      dateKeys,
+    ],
+  );
 
   const step = (direction: 1 | -1) => {
     const current = engine.current;
@@ -452,5 +539,8 @@ export function usePlaybackController(options: {
     playPause,
     stepBack: () => step(-1),
     stepForward: () => step(1),
+    readThroughDatePoint,
+    playFromHere: (datePoint: string) => cardAction("from", datePoint),
+    playToHere: (datePoint: string) => cardAction("to", datePoint),
   };
 }

@@ -33,6 +33,9 @@ function controller(
     playPause: vi.fn(),
     stepBack: vi.fn(),
     stepForward: vi.fn(),
+    readThroughDatePoint: null,
+    playFromHere: vi.fn(),
+    playToHere: vi.fn(),
     ...overrides,
   };
 }

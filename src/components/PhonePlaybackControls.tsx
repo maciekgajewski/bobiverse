@@ -23,6 +23,11 @@ export function PhonePlaybackChip({
         data-testid="phone-playback-chip"
         data-status={model.status}
       >
+        {model.status === "ended" && (
+          <span aria-hidden="true" className="phone-playback-icon">
+            ▶
+          </span>
+        )}
         {model.chipText}
       </p>
     );

@@ -36,6 +36,9 @@ function controller(
     playPause: vi.fn(),
     stepBack: vi.fn(),
     stepForward: vi.fn(),
+    readThroughDatePoint: null,
+    playFromHere: vi.fn(),
+    playToHere: vi.fn(),
     ...overrides,
   };
 }
@@ -136,7 +139,8 @@ describe("phone playback controls", () => {
     expect(screen.getByRole("button", { name: "Replay" })).toBeTruthy();
     const chip = screen.getByTestId("phone-playback-chip");
     expect(chip.tagName).toBe("P");
-    expect(chip.textContent).toBe("Finished · May 2334");
+    expect(chip.textContent).toBe("▶Finished · May 2334");
+    expect(chip.querySelector(".phone-playback-icon")?.textContent).toBe("▶");
     expect(screen.getByTestId("phone-playback-progress").dataset.progress).toBe(
       "1.0000",
     );
