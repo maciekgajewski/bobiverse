@@ -44,6 +44,8 @@ export function DetailSheet({
   sheetRef,
   label,
   snap,
+  following = false,
+  onClickCapture,
   onSnapChange,
   onKeyDown,
   scrollResetKey,
@@ -53,6 +55,9 @@ export function DetailSheet({
   sheetRef: RefObject<HTMLDivElement | null>;
   label: string;
   snap: SheetSnap;
+  /** Marks the sheet as following playback (cyan outline, ADR-0045 §8). */
+  following?: boolean;
+  onClickCapture?: () => void;
   onSnapChange: (snap: SheetSnap) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void;
   scrollResetKey?: string;
@@ -126,6 +131,7 @@ export function DetailSheet({
       ref={sheetRef}
       className="mobile-panel inspector detail-sheet"
       data-snap={snap}
+      data-following={following ? "true" : undefined}
       data-dragging={dragHeight === null ? undefined : "true"}
       style={dragHeight === null ? undefined : { height: `${dragHeight}px` }}
       tabIndex={-1}
@@ -159,7 +165,7 @@ export function DetailSheet({
         </button>
         <div className="compact-panel-header sheet-header">{header}</div>
       </div>
-      <div ref={body} className="sheet-body">
+      <div ref={body} className="sheet-body" onClickCapture={onClickCapture}>
         {children}
       </div>
     </div>

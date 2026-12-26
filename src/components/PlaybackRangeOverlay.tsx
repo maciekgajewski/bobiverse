@@ -187,19 +187,24 @@ export function PlaybackRangeOverlay({
       const current = engineRef.current;
       if (!el || !current) return;
       const view = current.view();
-      if (view.status === "idle" || !view.datePoint) return;
-      const at = points.findIndex((pt) => pt.key === view.datePoint);
+      const ended = view.status === "ended";
+      const datePoint = ended
+        ? (view.asOfDatePoint ?? view.datePoint)
+        : view.datePoint;
+      if (view.status === "idle" || !datePoint) return;
+      const at = points.findIndex((pt) => pt.key === datePoint);
       if (at < 0 || !slots[at]) return;
-      const next = view.nextDatePoint
-        ? points.findIndex((pt) => pt.key === view.nextDatePoint)
-        : -1;
+      const next =
+        !ended && view.nextDatePoint
+          ? points.findIndex((pt) => pt.key === view.nextDatePoint)
+          : -1;
       const x =
         next >= 0 && slots[next]
           ? slots[at]!.centre +
             (slots[next]!.centre - slots[at]!.centre) * view.transitionFraction
           : slots[at]!.centre;
       el.style.left = x + "px";
-      el.dataset.datePoint = view.datePoint;
+      el.dataset.datePoint = datePoint;
       el.dataset.position = String(view.position);
     });
   }, [subscribeFrame, engineRef, points, slots]);

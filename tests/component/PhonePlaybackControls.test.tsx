@@ -37,6 +37,9 @@ function controller(
     clearRange: vi.fn(),
     setSpeed: vi.fn(),
     playPause: vi.fn(),
+    pause: vi.fn(),
+    stop: vi.fn(),
+    acknowledgeAsOf: vi.fn(),
     stepBack: vi.fn(),
     stepForward: vi.fn(),
     readThroughDatePoint: null,
@@ -61,6 +64,7 @@ function snapshot(
     datePoint,
     nextDatePoint: null,
     transitionFraction: 0,
+    asOfDatePoint: null,
   };
 }
 
