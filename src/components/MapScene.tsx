@@ -2082,6 +2082,7 @@ export function StarMap({ onDeselect, ...props }: MapSceneProps) {
         data-known-core-halo-scale={NARRATIVE_CORE_HALO_SCALE}
         data-known-visible-footprint-scale={NARRATIVE_VISIBLE_FOOTPRINT_SCALE}
         data-known-marker="caption-only"
+        data-known-system-count={props.knownSystemIds.size}
         data-active-marker="double-segmented-ring-and-tick"
         data-hover-marker="tooltip"
         data-grid="whisper"

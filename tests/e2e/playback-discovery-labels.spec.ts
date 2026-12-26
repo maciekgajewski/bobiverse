@@ -32,18 +32,6 @@ async function seed(
   );
 }
 
-async function visibleStarCaptions(page: Page): Promise<number> {
-  return page.locator(".narrative-map-label").evaluateAll(
-    (nodes) =>
-      nodes.filter((node) => {
-        const style = getComputedStyle(node);
-        return (
-          style.visibility !== "hidden" && Number.parseFloat(style.opacity) > 0
-        );
-      }).length,
-  );
-}
-
 async function visibleEventLabels(page: Page): Promise<number> {
   return page
     .locator(".playback-event-label")
@@ -70,33 +58,52 @@ test.describe("continuous discovery and event labels", () => {
     await page.goto("/");
     const transport = page.getByTestId("playback-transport");
     await expect(transport).toBeVisible();
-    await expect
-      .poll(async () => page.locator(".narrative-map-label").count(), {
-        timeout: 20_000,
-      })
-      .toBeGreaterThan(0);
+    await expect(page.getByTestId("star-map-canvas")).toHaveAttribute(
+      "data-known-system-count",
+      /\d+/,
+      { timeout: 20_000 },
+    );
+    // Record every change of the known-star count, so no step is missed
+    // between samples.
+    await page.evaluate(() => {
+      const canvas = document.querySelector('[data-testid="star-map-canvas"]');
+      const history: number[] = [];
+      const record = () => {
+        const value = Number(
+          canvas?.getAttribute("data-known-system-count") ?? 0,
+        );
+        if (history.at(-1) !== value) history.push(value);
+      };
+      record();
+      new MutationObserver(record).observe(canvas!, {
+        attributes: true,
+        attributeFilter: ["data-known-system-count"],
+      });
+      (window as unknown as { __knownHistory: number[] }).__knownHistory =
+        history;
+    });
     await transport.getByRole("button", { name: "4×" }).click();
     await transport.getByRole("button", { name: "Play", exact: true }).click();
 
-    const samples: number[] = [];
-    const started = Date.now();
-    while (Date.now() - started < 90_000) {
-      samples.push(await visibleStarCaptions(page));
-      const status = await page.evaluate(
-        () => window.__bobPlaybackMap?.status ?? "none",
-      );
-      if (status === "ended") break;
-      await page.waitForTimeout(250);
-    }
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => window.__bobPlaybackMap?.status ?? "none"),
+        { timeout: 120_000 },
+      )
+      .toBe("ended");
+    const counts = await page.evaluate(
+      () => (window as unknown as { __knownHistory: number[] }).__knownHistory,
+    );
     const increases: number[] = [];
-    for (let i = 1; i < samples.length; i += 1) {
-      if (samples[i]! > samples[i - 1]!)
-        increases.push(samples[i]! - samples[i - 1]!);
+    for (let i = 1; i < counts.length; i += 1) {
+      if (counts[i]! > counts[i - 1]!)
+        increases.push(counts[i]! - counts[i - 1]!);
     }
     // Several separate increases, each small, rather than one jump per date.
     expect(increases.length).toBeGreaterThanOrEqual(3);
     expect(Math.max(...increases)).toBeLessThanOrEqual(2);
-    expect(samples.at(-1)!).toBeGreaterThan(samples[0]!);
+    expect(counts.at(-1)!).toBeGreaterThan(counts[0]!);
   });
 
   test("an event label shows outside playback on its date @smoke", async ({
