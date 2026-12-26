@@ -45,6 +45,8 @@ interface Window {
   __bobPlaybackMap?: {
     status: string;
     position: number | null;
+    reducedMotion?: boolean;
+    sampledPosition?: number | null;
     ships: { journey: string; progress: number; position: number[] }[];
     lanes: { corridor: string; drawn: number }[];
     effects: { kind: string; progress: number }[];

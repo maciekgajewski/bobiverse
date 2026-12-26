@@ -1,3 +1,7 @@
+import {
+  stepReducedMotion,
+  type ReducedMotionState,
+} from "../playback/reduced-motion";
 import { memo, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
@@ -117,14 +121,43 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     [],
   );
   const published = useRef<string>("");
+  // Reduced motion (ADR-0045 §6): read live into a ref; a change mid-playback
+  // takes effect when the next animation point is reached.
+  const reducedMotion = useRef(
+    typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const reducedState = useRef<ReducedMotionState>({
+    shownReduced: reducedMotion.current,
+    shownIndex: null,
+  });
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      reducedMotion.current = query.matches;
+    };
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   useFrame(() => {
     if (!model || !frame) return;
     const engine = engineRef.current;
     const status = engine?.currentStatus ?? "idle";
     const active = engine !== null && status !== "idle";
-    if (active && engine)
-      sampleMapAnimation(model, engine.view().position, frame);
+    const stepped = stepReducedMotion(
+      reducedState.current,
+      active && engine !== null,
+      engine ? engine.view().position : 0,
+      reducedMotion.current,
+    );
+    reducedState.current = stepped.state;
+    if (stepped.sampledPosition !== null) {
+      sampleMapAnimation(model, stepped.sampledPosition, frame);
+    }
     frame.ships.forEach((ship, i) => {
       const group = ships.current[i];
       if (!group) return;
@@ -174,6 +207,8 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     if (import.meta.env.DEV || import.meta.env.MODE === "test") {
       const summary = {
         status,
+        reducedMotion: reducedState.current.shownReduced,
+        sampledPosition: stepped.sampledPosition,
         position: engine ? engine.view().position : null,
         ships: frame.ships
           .filter((ship) => active && ship.visible)

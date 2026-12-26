@@ -812,6 +812,8 @@ are expected to drop nonessential animation.
   - **Phone (sheet):** the date-card sheet opens at its peek snap, so the map
     stays visible, and shows the same date card, updating the same way. If the
     reader closes the sheet, it stays closed and the status chip shows the date.
+    This peek opening does not apply when playback starts from a date card:
+    §3 closes the sheet in that case, and it stays closed.
   - **Paused:** the card stays on the date card linked to the animation point
     where playback stopped.
   - **Stopped or ended:** the card stays on the date card at the playhead. After
