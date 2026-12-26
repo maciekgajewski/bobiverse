@@ -3,8 +3,10 @@ from __future__ import annotations
 import contextlib
 import io
 import os
+import signal
 import subprocess
 import sys
+import time
 import tempfile
 import unittest
 import unittest.mock
@@ -401,15 +403,133 @@ class LandAndVerifyTest(unittest.TestCase):
     def test_timeout_log_reports_the_actual_limit(self) -> None:
         for limit in (1800, 3600):
             log = self.root / f"timeout-{limit}.log"
+            proc = unittest.mock.Mock(pid=4242, returncode=-15)
+            proc.communicate.side_effect = subprocess.TimeoutExpired(["sleep", "1"], limit)
 
-            def expire(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
-                raise subprocess.TimeoutExpired(command, kwargs["timeout"])  # type: ignore[arg-type]
-
-            with unittest.mock.patch.object(land.subprocess, "run", side_effect=expire):
+            with unittest.mock.patch.object(land.subprocess, "Popen", return_value=proc) as popen, \
+                    unittest.mock.patch.object(land.os, "killpg"):
                 rc = land.run_logged(["sleep", "1"], self.repo, log, timeout=limit)
             self.assertEqual(rc, 1)
+            self.assertEqual(proc.communicate.call_args_list[0].kwargs["timeout"], limit)
+            self.assertIs(popen.call_args.kwargs["start_new_session"], True)
             self.assertEqual(log.read_text(encoding="utf-8"), f"timeout after {limit}s\n")
 
+    def test_timeout_kills_the_whole_process_group(self) -> None:
+        log = self.root / "timeout-group.log"
+        proc = unittest.mock.Mock(pid=4242, returncode=-9)
+        proc.communicate.side_effect = subprocess.TimeoutExpired(["xvfb-run"], 1800)
+        events: list[tuple[str, object, object]] = []
+
+        def record_killpg(pid: int, sig: int) -> None:
+            events.append(("killpg", pid, sig))
+
+        def record_wait(timeout: float | None = None) -> int:
+            events.append(("wait", timeout, None))
+            # The leader ignores SIGTERM and is still running when the grace period ends.
+            if sum(1 for event in events if event[0] == "wait") == 1:
+                raise subprocess.TimeoutExpired(["xvfb-run"], land.KILL_GRACE_S)
+            return -9
+
+        proc.wait.side_effect = record_wait
+        with unittest.mock.patch.object(land.subprocess, "Popen", return_value=proc) as popen, \
+                unittest.mock.patch.object(land.os, "killpg", side_effect=record_killpg):
+            rc = land.run_logged(["xvfb-run", "-a", "playwright", "test"], self.repo, log, timeout=1800)
+        self.assertEqual(rc, 1)
+        self.assertIs(popen.call_args.kwargs["start_new_session"], True)
+        self.assertEqual(events, [
+            ("killpg", 4242, signal.SIGTERM),
+            ("wait", land.KILL_GRACE_S, None),
+            ("killpg", 4242, signal.SIGKILL),
+            ("wait", None, None),
+        ])
+        self.assertEqual(log.read_text(encoding="utf-8"), "timeout after 1800s\n")
+
+    def test_timeout_still_sigkills_the_group_after_the_leader_exits(self) -> None:
+        log = self.root / "timeout-leader-exits.log"
+        proc = unittest.mock.Mock(pid=4242, returncode=-15)
+        proc.communicate.side_effect = subprocess.TimeoutExpired(["xvfb-run"], 3600)
+        proc.wait.return_value = -15
+
+        with unittest.mock.patch.object(land.subprocess, "Popen", return_value=proc), \
+                unittest.mock.patch.object(land.os, "killpg") as killpg:
+            rc = land.run_logged(["xvfb-run", "-a", "playwright", "test"], self.repo, log, timeout=3600)
+        self.assertEqual(rc, 1)
+        self.assertEqual(killpg.call_args_list, [
+            unittest.mock.call(4242, signal.SIGTERM),
+            unittest.mock.call(4242, signal.SIGKILL),
+        ])
+        proc.wait.assert_any_call(timeout=land.KILL_GRACE_S)
+
+    def test_successful_step_returns_its_exit_code_in_a_new_session(self) -> None:
+        log = self.root / "ok.log"
+        proc = unittest.mock.Mock(pid=4242, returncode=3)
+        proc.communicate.return_value = (None, None)
+
+        with unittest.mock.patch.object(land.subprocess, "Popen", return_value=proc) as popen, \
+                unittest.mock.patch.object(land.os, "killpg") as killpg:
+            rc = land.run_logged(["false"], self.repo, log, timeout=1800)
+        self.assertEqual(rc, 3)
+        self.assertIs(popen.call_args.kwargs["start_new_session"], True)
+        killpg.assert_not_called()
+
+
+    def test_interrupt_kills_the_process_group_and_propagates(self) -> None:
+        log = self.root / "interrupt.log"
+        proc = unittest.mock.Mock(pid=4242, returncode=-15)
+        proc.communicate.side_effect = KeyboardInterrupt()
+        proc.wait.return_value = -15
+
+        with unittest.mock.patch.object(land.subprocess, "Popen", return_value=proc), \
+                unittest.mock.patch.object(land.os, "killpg") as killpg:
+            with self.assertRaises(KeyboardInterrupt):
+                land.run_logged(["xvfb-run", "-a", "playwright", "test"], self.repo, log, timeout=1800)
+        self.assertEqual(killpg.call_args_list, [
+            unittest.mock.call(4242, signal.SIGTERM),
+            unittest.mock.call(4242, signal.SIGKILL),
+        ])
+        proc.wait.assert_called_with()
+        self.assertNotIn("timeout after", log.read_text(encoding="utf-8"))
+
+    def test_kill_process_group_reaps_even_if_killpg_is_not_permitted(self) -> None:
+        proc = unittest.mock.Mock(pid=4242, returncode=-15)
+        proc.wait.return_value = -15
+
+        with unittest.mock.patch.object(land.os, "killpg", side_effect=PermissionError) as killpg:
+            land.kill_process_group(proc)
+        self.assertEqual(killpg.call_count, 2)
+        proc.wait.assert_called_with()
+
+    @unittest.skipUnless(os.name == "posix", "process groups need POSIX")
+    def test_timeout_kills_a_real_child_and_grandchild(self) -> None:
+        log = self.root / "real-timeout.log"
+        pid_file = self.root / "pids.txt"
+        script = f'sleep 60 & echo $$ $! > "{pid_file}"; wait'
+        try:
+            with unittest.mock.patch.object(land, "KILL_GRACE_S", 0.5):
+                rc = land.run_logged(["sh", "-c", script], self.repo, log, timeout=1)
+            self.assertEqual(rc, 1)
+            self.assertEqual(log.read_text(encoding="utf-8"), "timeout after 1s\n")
+            pids = [int(value) for value in pid_file.read_text(encoding="utf-8").split()]
+            self.assertEqual(len(pids), 2)
+            deadline = time.monotonic() + 1.0
+            for pid in pids:
+                while True:
+                    try:
+                        os.kill(pid, 0)
+                    except ProcessLookupError:
+                        break
+                    if time.monotonic() > deadline:
+                        self.fail(f"pid {pid} survived the timeout")
+                    time.sleep(0.05)
+        finally:
+            # A regression must not leave sleep 60 running.
+            if pid_file.exists():
+                for value in pid_file.read_text(encoding="utf-8").split():
+                    if value.isdigit():
+                        try:
+                            os.kill(int(value), signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
 
 if __name__ == "__main__":
     unittest.main()
