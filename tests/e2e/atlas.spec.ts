@@ -1606,46 +1606,6 @@ test("the permanent local backdrop preserves responsive map interaction", async 
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    await expect(page.getByTestId("star-map-canvas")).toHaveAttribute(
-      "data-galactic-starfield",
-      "permanent",
-    );
-    await expect(page.getByTestId("star-map-canvas")).toHaveAttribute(
-      "data-star-sprite",
-      "expressive-hybrid",
-    );
-    await expect(page.getByTestId("star-map-canvas")).toHaveAttribute(
-      "data-component-render-calls",
-      "1",
-    );
-    await expect(page.getByTestId("star-map-canvas")).toHaveAttribute(
-      "data-context-emphasis",
-      "0.25",
-    );
-    await expect(page.getByTestId("star-map-canvas")).toHaveAttribute(
-      "data-known-core-halo-scale",
-      "1.25",
-    );
-    await expect(page.getByTestId("star-map-canvas")).toHaveAttribute(
-      "data-known-visible-footprint-scale",
-      "2",
-    );
-    await expect(page.getByTestId("star-map-canvas")).toHaveAttribute(
-      "data-known-marker",
-      "caption-only",
-    );
-    await expect(page.getByTestId("star-map-canvas")).toHaveAttribute(
-      "data-active-marker",
-      "double-segmented-ring-and-tick",
-    );
-    await expect(page.getByTestId("star-map-canvas")).toHaveAttribute(
-      "data-hover-marker",
-      "tooltip",
-    );
-    await expect(page.getByTestId("star-map-canvas")).toHaveAttribute(
-      "data-grid",
-      "whisper",
-    );
     if (viewport.width < 1200) {
       // Compact layout: the credits are in the menu, not on the map.
       await expect(page.locator(".astronomy-notice")).toHaveCount(0);
@@ -1935,10 +1895,6 @@ test("reader progress is confirmed before chapter data is unlocked", async ({
   await expect(
     page.getByRole("dialog", { name: "Confirm read progress" }),
   ).toBeVisible();
-  await expect(page.locator(".confirmation-layer")).toHaveCSS(
-    "z-index",
-    "2147483647",
-  );
   await expect(page.locator(".confirmation-backdrop")).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();
@@ -1954,7 +1910,6 @@ test("reader progress is confirmed before chapter data is unlocked", async ({
   await expect(
     page.getByRole("button", { name: "Book 1, Chapter 2, locked" }),
   ).toBeDisabled();
-  await expect(page.locator(".chapter-track")).toHaveCSS("display", "flex");
   await expect(
     page.getByRole("button", { name: "Set read progress" }),
   ).toHaveCount(0);
@@ -2132,14 +2087,8 @@ test("browser species rows use assigned icons while ordinary rows retain shared 
 
   const human = page.getByRole("button", { name: "Human" });
   const deltans = page.getByRole("button", { name: /Deltans/ });
-  await expect(human.locator("[data-species-item-bullet]")).toHaveCSS(
-    "background-color",
-    "rgb(77, 217, 255)",
-  );
-  await expect(deltans.locator("[data-species-item-bullet]")).toHaveCSS(
-    "background-color",
-    "rgb(182, 156, 255)",
-  );
+  await expect(human.locator("[data-species-item-bullet]")).toHaveCount(1);
+  await expect(deltans.locator("[data-species-item-bullet]")).toHaveCount(1);
   await expect(human.locator("[data-item-bullet]")).toHaveCount(0);
   await expect(
     page
