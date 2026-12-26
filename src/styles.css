@@ -3971,3 +3971,130 @@ h2 {
   .date-point-dot {
   border-color: var(--line-accent);
 }
+
+/* ADR-0045 task 5: phone Play/Pause pill, status chip and progress strip. */
+.phone-playback {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.phone-playback[hidden] {
+  display: none;
+}
+.phone-playback-strip {
+  position: absolute;
+  top: calc(0.6rem + var(--tap) + 6px);
+  left: 0.75rem;
+  right: 4.2rem;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(54 81 115 / 55%);
+}
+.phone-playback-strip-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: #7de9ff;
+}
+.phone-playback-chip {
+  position: absolute;
+  top: calc(0.6rem + var(--tap) + 18px);
+  left: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: calc(100% - 4.6rem);
+  margin: 0;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid #365173;
+  border-radius: 999px;
+  background: #070d1af2;
+  color: #cdeeff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phone-playback-chip.is-toggle {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  height: var(--tap);
+  padding: 0 1rem 0 0.8rem;
+  color: #7de9ff;
+  border-color: #4f7fa8;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.phone-playback-chip.is-toggle.is-paused {
+  color: #ffd26d;
+  border-color: #ffd26d;
+  background: #0d1220f5;
+}
+.phone-playback-chip.is-toggle:focus-visible {
+  outline: 3px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+.phone-playback-icon {
+  font-size: 0.7rem;
+}
+.phone-playback-pill {
+  position: absolute;
+  bottom: calc(1.6rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 7.5rem;
+  height: 52px;
+  padding: 0 1.3rem;
+  border: 1px solid #4f7fa8;
+  border-radius: 999px;
+  background: #0b2a3df2;
+  color: #bff3ff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.phone-playback-pill:focus-visible {
+  outline: 3px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+.phone-playback-pill:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+.detail-sheet .phone-playback-chip[data-placement="sheet"] {
+  position: static;
+  align-self: flex-start;
+  margin: 0 0 0.4rem 0.75rem;
+}
+/* Landscape phones: pill and chip at the bottom-right, strip along the bottom. */
+@media (max-width: 1199px) and (max-height: 500px) {
+  .phone-playback-pill {
+    right: 0.75rem;
+    left: auto;
+    bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    transform: none;
+  }
+  .phone-playback-chip {
+    top: auto;
+    right: 0.75rem;
+    left: auto;
+    bottom: calc(0.6rem + 52px + 8px + env(safe-area-inset-bottom, 0px));
+  }
+  .phone-playback-strip {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 0;
+  }
+}

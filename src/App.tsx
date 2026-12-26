@@ -124,6 +124,12 @@ import { ChapterNumberingProvider } from "./components/ChapterNumberingContext";
 import { resolveSpeciesPresentations } from "./narrative/species-presentation";
 import { ENABLE_ENTER_SYSTEM } from "./features";
 import { PlaybackTransport } from "./components/PlaybackTransport";
+import {
+  PhonePlaybackChip,
+  PhonePlaybackControls,
+} from "./components/PhonePlaybackControls";
+import { phonePlaybackModel } from "./playback/phone-playback-model";
+import { isSideDrawer } from "./domain/sheet-snap";
 import { datePointForDateLink } from "./narrative/date-points";
 import { usePlaybackController } from "./playback/usePlaybackController";
 import type { PositionPc } from "./narrative/animation-points";
@@ -583,6 +589,28 @@ function useCompactLayout(): boolean {
   );
 }
 
+function isSideDrawerLayout(): boolean {
+  return typeof window.matchMedia === "function" && isSideDrawer();
+}
+
+function subscribeSideDrawer(onChange: () => void): () => void {
+  if (typeof window.matchMedia !== "function") return () => undefined;
+  const query = window.matchMedia(
+    "(max-width: 1199px) and (max-height: 500px)",
+  );
+  query.addEventListener?.("change", onChange);
+  return () => query.removeEventListener?.("change", onChange);
+}
+
+/** Landscape phones show the detail sheet as a right-hand drawer. */
+function useSideDrawer(): boolean {
+  return useSyncExternalStore(
+    subscribeSideDrawer,
+    isSideDrawerLayout,
+    () => false,
+  );
+}
+
 export default function App() {
   return (
     <ChapterNumberingProvider numbering={narrativeChapterNumbering}>
@@ -699,12 +727,15 @@ function AppShell() {
     [meaningfulDateOptions],
   );
   const narrativeWorld = applicationProjection.world;
-  // ADR-0045 task 4: desktop transport and range tool, in Date mode on the
-  // wide layout only.
+  // ADR-0045 tasks 4 and 5: desktop transport on the wide layout, phone
+  // controls on compact layouts, both in Date mode only.
   const playbackDatePoints = applicationProjection.datePoints;
+  const playbackAsOfDatePoint =
+    datePointForDate(playbackDatePoints, progress.displayDate)?.key ??
+    datePointForDateLink(playbackDatePoints, progress.displayDate)?.key ??
+    null;
   const playback = usePlaybackController({
     enabled:
-      !compactLayout &&
       progress.mode === "date" &&
       progress.furthestChapterRead !== null &&
       playbackDatePoints.length > 0,
@@ -712,12 +743,52 @@ function AppShell() {
     positions: playbackPositions,
     readThrough: progress.furthestChapterRead,
     datePoints: playbackDatePoints,
-    asOfDatePoint:
-      datePointForDate(playbackDatePoints, progress.displayDate)?.key ??
-      datePointForDateLink(playbackDatePoints, progress.displayDate)?.key ??
-      null,
+    asOfDatePoint: playbackAsOfDatePoint,
     mode: progress.mode,
   });
+  const phonePlayback = playback.enabled && compactLayout;
+  const desktopPlayback = playback.enabled && !compactLayout;
+  // Phones play at 1x (ADR-0045 default 13). A speed chosen on the desktop
+  // transport does not carry over to the compact layout.
+  const playbackSpeed = playback.snapshot?.speed ?? 1;
+  const setPlaybackSpeed = playback.setSpeed;
+  useEffect(() => {
+    if (phonePlayback && playbackSpeed !== 1) setPlaybackSpeed(1);
+  }, [phonePlayback, playbackSpeed, setPlaybackSpeed]);
+  const sideDrawer = useSideDrawer();
+  // At the full snap the portrait sheet covers the map chrome, so the toggle
+  // chip moves into the sheet under the grab handle.
+  const phoneChipInSheet =
+    phonePlayback &&
+    mobilePanel === "inspector" &&
+    sheetSnap === "full" &&
+    !sideDrawer;
+  const phonePlaybackStatus = phonePlayback
+    ? (playback.snapshot?.status ?? "idle")
+    : "idle";
+  const previousPhoneStatus = useRef(phonePlaybackStatus);
+  useEffect(() => {
+    const previous = previousPhoneStatus.current;
+    previousPhoneStatus.current = phonePlaybackStatus;
+    if (previous === phonePlaybackStatus) return;
+    if (phonePlaybackStatus === "paused" && previous === "playing")
+      setSelectionStatus(
+        "Paused at " +
+          phonePlaybackModel({
+            playback,
+            datePoints: playbackDatePoints,
+            asOfDatePoint: playbackAsOfDatePoint,
+          }).dateLabel +
+          ".",
+      );
+    else if (phonePlaybackStatus === "playing" && previous === "paused")
+      setSelectionStatus("Playback resumed.");
+  }, [
+    phonePlaybackStatus,
+    playback,
+    playbackDatePoints,
+    playbackAsOfDatePoint,
+  ]);
   // ADR-0044: event counts under the date points, and the open date card.
   const datePointEventCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -2316,7 +2387,20 @@ function AppShell() {
               />
             </div>
           </div>
-          {playback.enabled && <PlaybackTransport playback={playback} />}
+          {desktopPlayback && <PlaybackTransport playback={playback} />}
+          {phonePlayback && (
+            <PhonePlaybackControls
+              playback={playback}
+              datePoints={playbackDatePoints}
+              asOfDatePoint={playbackAsOfDatePoint}
+              chipInSheet={phoneChipInSheet}
+              hidden={
+                Boolean(systemMode) ||
+                Boolean(mobilePanel && mobilePanel !== "inspector") ||
+                (asOfPickerOpen && compactLayout)
+              }
+            />
+          )}
           <div className="map-overlay">
             <span
               className="scale-line"
@@ -2460,7 +2544,7 @@ function AppShell() {
         onChapterMode={returnToChapterMode}
         onZoom={zoomTimeline}
         onPan={panTimeline}
-        playback={playback.enabled ? playback : undefined}
+        playback={desktopPlayback ? playback : undefined}
       />
       {mobilePanel === "inspector" && (
         <DetailSheet
@@ -2472,6 +2556,17 @@ function AppShell() {
           scrollResetKey={selection ? JSON.stringify(selection) : ""}
           header={
             <>
+              {phoneChipInSheet && (
+                <PhonePlaybackChip
+                  model={phonePlaybackModel({
+                    playback,
+                    datePoints: playbackDatePoints,
+                    asOfDatePoint: playbackAsOfDatePoint,
+                  })}
+                  onToggle={playback.playPause}
+                  placement="sheet"
+                />
+              )}
               {/* Matches ObjectInspector: history shows for a selection.
                   DOM order follows the visual
                   order (history, trail, X); the sheet itself takes
