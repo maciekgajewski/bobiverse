@@ -139,7 +139,8 @@
         "character:jackson",
         "character:hector",
         "character:ernesto-medeiros"
-      ]
+      ],
+      "animation_kind": "battle"
     },
     {
       "id": "technology:plasma-spike",

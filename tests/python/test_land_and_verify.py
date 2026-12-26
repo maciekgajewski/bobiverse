@@ -377,5 +377,46 @@ class LandAndVerifyTest(unittest.TestCase):
         self.assertIn('["git", "diff", "--check", f"{landing.remote}/{landing.master}..HEAD"]', source)
 
 
+    def test_e2e_steps_get_3600s_and_other_steps_keep_1800s(self) -> None:
+        self.assertEqual(land.step_timeout("e2e"), 3600)
+        self.assertEqual(land.step_timeout("e2e:csp"), 3600)
+        for name, _command in land.FAST_CHECKS:
+            self.assertEqual(land.step_timeout(name), 1800, name)
+
+        seen: dict[str, int] = {}
+
+        def fake_run_logged(command: list[str], cwd: Path, log_path: Path,
+                            timeout: int = land.STEP_TIMEOUT_S) -> int:
+            seen[log_path.name] = timeout
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            log_path.write_text("", encoding="utf-8")
+            return 0
+
+        node_ok = subprocess.CompletedProcess(["node", "-v"], 0, f"v{land.REQUIRED_NODE_VERSION}\n", "")
+        out = self.root / "out-timeouts"
+        landing = land.Landing(branch="review", expect_head=None, repo=self.repo, out=out,
+                               master="master", remote="origin", start="test")
+        with unittest.mock.patch.object(land.subprocess, "run", return_value=node_ok), \
+                unittest.mock.patch.object(land, "run_logged", side_effect=fake_run_logged):
+            self.assertTrue(land.run_fast_checks(landing, e2e=True))
+        self.assertEqual(seen["e2e.log"], 3600)
+        self.assertEqual(seen["e2e-csp.log"], 3600)
+        others = {name: value for name, value in seen.items() if name not in ("e2e.log", "e2e-csp.log")}
+        self.assertEqual(len(others), len(land.FAST_CHECKS))
+        self.assertEqual(set(others.values()), {1800})
+
+    def test_timeout_log_reports_the_actual_limit(self) -> None:
+        for limit in (1800, 3600):
+            log = self.root / f"timeout-{limit}.log"
+
+            def expire(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                raise subprocess.TimeoutExpired(command, kwargs["timeout"])  # type: ignore[arg-type]
+
+            with unittest.mock.patch.object(land.subprocess, "run", side_effect=expire):
+                rc = land.run_logged(["sleep", "1"], self.repo, log, timeout=limit)
+            self.assertEqual(rc, 1)
+            self.assertEqual(log.read_text(encoding="utf-8"), f"timeout after {limit}s\n")
+
+
 if __name__ == "__main__":
     unittest.main()

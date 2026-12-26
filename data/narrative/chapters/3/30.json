@@ -17,7 +17,8 @@
         "character:captain-richards",
         "character:ernesto-medeiros",
         "character:general-kiroshi"
-      ]
+      ],
+      "animation_kind": "battle"
     }
   ],
   "updates": [

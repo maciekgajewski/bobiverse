@@ -150,7 +150,14 @@
     {
       "character_id": "character:milo",
       "role": "lead",
-      "location_id": "location:omicron2-eridani"
+      "location_id": "location:omicron2-eridani",
+      "journey_timing": {
+        "departure_date": "2145-09",
+        "departure_precision": "month",
+        "source_chapter": "1.18",
+        "note": "The dated scene of leaving Epsilon Eridani is the departure for Omicron2 Eridani.",
+        "timing_method": "explicit"
+      }
     }
   ],
   "mentions": [

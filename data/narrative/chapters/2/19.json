@@ -11,7 +11,8 @@
       "date": "2172-06",
       "location_id": "location:delta-eridani-4",
       "description": "[[character:bob-replicant]]'s strike with a thousand-pound [[technology:ship-busters|ship-buster]] on a steep volcanic island a kilometer or two offshore, the rookery of the giant hippogriffs that had attacked the [[species:delta-eridani-natives|Deltans]] at [[location:camelot]]. It hit harder than intended, raising a mushroom cloud and wiping out the island and its hippogriffs, and its ground shock and falling debris so frightened the Deltans that their council asked Bob to leave.",
-      "participant_ids": ["character:bob-replicant", "character:marvin"]
+      "participant_ids": ["character:bob-replicant", "character:marvin"],
+      "animation_kind": "destruction"
     }
   ],
   "updates": [

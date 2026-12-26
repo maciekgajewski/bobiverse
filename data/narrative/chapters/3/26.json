@@ -10,7 +10,8 @@
       "name": "Fall of Thark",
       "date": "2215-09",
       "location_id": "location:thark",
-      "description": "The Poseidon Administrative Council brought down the airborne city of Thark. Escape pods got away before it hit the sea. With the search still underway, about half the residents had been rescued and around 150 were missing."
+      "description": "The Poseidon Administrative Council brought down the airborne city of Thark. Escape pods got away before it hit the sea. With the search still underway, about half the residents had been rescued and around 150 were missing.",
+      "animation_kind": "destruction"
     }
   ],
   "updates": [

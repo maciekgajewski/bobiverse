@@ -112,14 +112,24 @@ def git_text(repo: Path, *args: str) -> str:
     return run_git(repo, list(args)).stdout.strip()
 
 
-def run_logged(command: list[str], cwd: Path, log_path: Path) -> int:
+STEP_TIMEOUT_S = 1800
+# The full 3-browser e2e suite now exceeds 30 min on piotr, so only the e2e steps get a longer limit.
+E2E_STEP_TIMEOUT_S = 3600
+E2E_STEPS = frozenset({"e2e", "e2e:csp"})
+
+
+def step_timeout(name: str) -> int:
+    return E2E_STEP_TIMEOUT_S if name in E2E_STEPS else STEP_TIMEOUT_S
+
+
+def run_logged(command: list[str], cwd: Path, log_path: Path, timeout: int = STEP_TIMEOUT_S) -> int:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("w", encoding="utf-8") as log:
         try:
             return subprocess.run(command, cwd=cwd, stdout=log, stderr=subprocess.STDOUT,
-                                  check=False, env=command_env(cwd), timeout=1800).returncode
+                                  check=False, env=command_env(cwd), timeout=timeout).returncode
         except subprocess.TimeoutExpired:
-            log.write("timeout after 1800s\n")
+            log.write(f"timeout after {timeout}s\n")
             return 1
 
 
@@ -317,7 +327,7 @@ def run_fast_checks(landing: Landing, e2e: bool) -> bool:
         for name, command in commands:
             step = Step(name, f"{name.replace(':', '-')}.log")
             log = landing.out / step.log_name
-            step.rc = run_logged(command, landing.repo, log)
+            step.rc = run_logged(command, landing.repo, log, timeout=step_timeout(name))
             if step.rc:
                 step.excerpt = failure_excerpt(log)
             landing.steps.append(step)
