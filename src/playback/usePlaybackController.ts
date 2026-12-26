@@ -46,6 +46,14 @@ export interface PlaybackSnapshot {
   readonly asOfDatePoint: string | null;
 }
 
+function onChainReady(
+  result: AnimationPointsResult | Promise<AnimationPointsResult>,
+  callback: (built: AnimationPointsResult) => void,
+): void {
+  if ("then" in result) void result.then(callback);
+  else callback(result);
+}
+
 export interface PlaybackController {
   readonly enabled: boolean;
   readonly preparing: boolean;
@@ -285,7 +293,7 @@ export function usePlaybackController(options: {
     if (store.status(readThrough) === "ready") return;
     let cancelled = false;
     const cancel = scheduleAnimationChainBuild(() => {
-      void store.demandAsync(readThrough).then(() => {
+      onChainReady(store.demandOrAsync(readThrough), () => {
         if (!cancelled) setChainVersion((value) => value + 1);
       });
     });
@@ -314,7 +322,7 @@ export function usePlaybackController(options: {
     if (store.status(readThrough) === "ready") return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      void store.demandAsync(readThrough).then(() => {
+      onChainReady(store.demandOrAsync(readThrough), () => {
         if (!cancelled) setChainVersion((value) => value + 1);
       });
     }, 0);
@@ -442,7 +450,7 @@ export function usePlaybackController(options: {
     pendingPlayTimer.current = window.setTimeout(() => {
       pendingPlayTimer.current = null;
       if (!pendingPlay.current) return;
-      void store.demandAsync(readThrough).then((result) => {
+      onChainReady(store.demandOrAsync(readThrough), (result) => {
         if (!pendingPlay.current) return;
         pendingPlay.current = false;
         const prepared = preparePlaybackChain(result.document.points, dateKeys);
@@ -514,7 +522,7 @@ export function usePlaybackController(options: {
       pendingPlayTimer.current = window.setTimeout(() => {
         pendingPlayTimer.current = null;
         if (!pendingPlay.current || !pendingCardAction.current) return;
-        void store.demandAsync(readThrough).then((result) => {
+        onChainReady(store.demandOrAsync(readThrough), (result) => {
           const action = pendingCardAction.current;
           if (!pendingPlay.current || !action) return;
           pendingPlay.current = false;

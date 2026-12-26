@@ -1263,14 +1263,20 @@ export class AnimationChainStore {
     return built;
   }
 
-  demandAsync(readThrough: string | null): Promise<AnimationPointsResult> {
+  /**
+   * Returns the chain synchronously when cached or when no Worker is available
+   * (e.g. jsdom), and a Promise when built off the main thread in a Worker.
+   */
+  demandOrAsync(
+    readThrough: string | null,
+  ): AnimationPointsResult | Promise<AnimationPointsResult> {
     const key = readThrough ?? "";
     const hit = this.cache.get(key);
-    if (hit) return Promise.resolve(hit);
+    if (hit) return hit;
     const pending = this.inflight.get(key);
     if (pending) return pending;
     const workerPromise = this.buildAsync?.(readThrough) ?? null;
-    if (!workerPromise) return Promise.resolve(this.demand(readThrough));
+    if (!workerPromise) return this.demand(readThrough);
     const task = workerPromise
       .then((built) => {
         if (!this.cache.has(key)) {
