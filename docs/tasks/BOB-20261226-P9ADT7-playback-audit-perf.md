@@ -121,3 +121,4 @@ Remaining budget misses and root cause:
 ## Log
 
 - 2026-12-26: Branched from origin/master 3f5013e. Applied ceiling audit fixes (discovery fallback, outside-label knownSystemIds filter, prefix-stability coverage of discovery and eventLabels), replaced the 29 settle() waits in App.test.tsx, added legend-ceiling and scrubber-clamp unit tests, moved chain building to a module Worker, cached deriveDatePoints and hoisted Intl.DateTimeFormat.
+- 2026-12-26: Full 3-browser Playwright e2e passed on port 4293 (438 passed, 96 skipped, 0 failed, 0 flaky across Chromium, Firefox, WebKit). CSP e2e extended to click Play/Pause in Date mode and verify the animation-chain module Worker loads from 'self' with 0 CSP violations (3/3 passed across Chromium, Firefox, WebKit). Unit suite 113/113 files (1,414/1,414 tests), full 281-chapter prefix check 2/2 passed.
