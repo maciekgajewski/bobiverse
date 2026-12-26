@@ -1,3 +1,7 @@
+import {
+  stepReducedMotion,
+  type ReducedMotionState,
+} from "../playback/reduced-motion";
 import { memo, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Html } from "@react-three/drei";
@@ -48,13 +52,6 @@ export interface PlaybackMapLayersProps {
 const ignoreRaycast = () => undefined;
 const noEventLabels: readonly EventLabel[] = [];
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
 const UP = new Vector3(0, 1, 0);
 
 interface LaneLine {
@@ -138,14 +135,43 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     );
     return eventLabels.map((label) => byId.get(label.astronomyId) ?? null);
   }, [eventLabels, systems]);
+  // Reduced motion (ADR-0045 §6): read live into a ref; a change mid-playback
+  // takes effect when the next animation point is reached.
+  const reducedMotion = useRef(
+    typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const reducedState = useRef<ReducedMotionState>({
+    shownReduced: reducedMotion.current,
+    shownIndex: null,
+  });
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      reducedMotion.current = query.matches;
+    };
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   useFrame(() => {
     if (!model || !frame) return;
     const engine = engineRef.current;
     const status = engine?.currentStatus ?? "idle";
     const active = engine !== null && status !== "idle";
-    if (active && engine)
-      sampleMapAnimation(model, engine.view().position, frame);
+    const stepped = stepReducedMotion(
+      reducedState.current,
+      active && engine !== null,
+      engine ? engine.view().position : 0,
+      reducedMotion.current,
+    );
+    reducedState.current = stepped.state;
+    if (stepped.sampledPosition !== null) {
+      sampleMapAnimation(model, stepped.sampledPosition, frame);
+    }
     frame.ships.forEach((ship, i) => {
       const group = ships.current[i];
       if (!group) return;
@@ -162,8 +188,14 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
       const drawn = active ? lane.drawn : 0;
       line.geometry.setDrawRange(0, laneDrawVertexCount(line.vertices, drawn));
     });
-    const reducedMotion = prefersReducedMotion();
-    const k = engine ? engine.view().position : 0;
+    // Reduced motion shows the still frame of the current animation point.
+    const labelsReduced = reducedState.current.shownReduced;
+    const k =
+      labelsReduced && stepped.sampledPosition !== null
+        ? stepped.sampledPosition
+        : engine
+          ? engine.view().position
+          : 0;
     frame.effects.forEach((effect, i) => {
       const group = effects.current[i];
       if (!group) return;
@@ -199,7 +231,7 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
       const node = labelNodes.current[i];
       // Outside playback, OutsideEventLayers shows the labels instead.
       const opacity = active
-        ? eventLabelOpacity(k, label.index, reducedMotion)
+        ? eventLabelOpacity(k, label.index, labelsReduced)
         : 0;
       if (opacity > 0)
         labelState.push({
@@ -216,6 +248,8 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     if (import.meta.env.DEV || import.meta.env.MODE === "test") {
       const summary = {
         status,
+        reducedMotion: reducedState.current.shownReduced,
+        sampledPosition: stepped.sampledPosition,
         position: engine ? engine.view().position : null,
         ships: frame.ships
           .filter((ship) => active && ship.visible)

@@ -4174,3 +4174,12 @@ h2 {
   transform: translateY(-2.4rem);
   pointer-events: none;
 }
+
+/* ADR-0045 task 8: As of and the info card follow playback (cyan outline). */
+.map-narrative-badge.playback-following,
+.as-of-pill.playback-following,
+.right-rail.playback-following,
+.detail-sheet[data-following="true"] {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}

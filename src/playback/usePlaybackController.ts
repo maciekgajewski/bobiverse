@@ -36,6 +36,12 @@ export interface PlaybackSnapshot {
   readonly datePoint: string | null;
   readonly nextDatePoint: string | null;
   readonly transitionFraction: number;
+  /**
+   * As of that follows the playhead. While playing or paused this is the
+   * linked date point; after a normal end it is OUT (the range OUT, or
+   * Read through when no OUT is set).
+   */
+  readonly asOfDatePoint: string | null;
 }
 
 export interface PlaybackController {
@@ -62,6 +68,15 @@ export interface PlaybackController {
   clearRange: () => void;
   setSpeed: (speed: PlaybackSpeed) => void;
   playPause: () => void;
+  /** Pauses only while playing (a card or map click mid-play). */
+  pause: () => void;
+  /** Stops playback to idle, leaving the app's As of alone (Back during playback). */
+  stop: () => void;
+  /**
+   * Marks the next As of change as made by playback itself (As of following
+   * the playhead), so it does not stop playback.
+   */
+  acknowledgeAsOf: (datePoint: string | null) => void;
   stepBack: () => void;
   stepForward: () => void;
   /** The last date point at Read through. */
@@ -82,6 +97,7 @@ const idleSnapshot: PlaybackSnapshot = {
   datePoint: null,
   nextDatePoint: null,
   transitionFraction: 0,
+  asOfDatePoint: null,
 };
 
 function orderKey(key: string): string {
@@ -171,6 +187,7 @@ export function usePlaybackController(options: {
     startIndex: number | null;
     endIndex: number | null;
     datePoint: string | null;
+    asOfDatePoint: string | null;
   } | null>(null);
   const frameListeners = useRef(new Set<() => void>());
   const subscribeFrame = useCallback((listener: () => void) => {
@@ -203,7 +220,8 @@ export function usePlaybackController(options: {
         prev.index !== view.index ||
         prev.startIndex !== view.startIndex ||
         prev.endIndex !== view.endIndex ||
-        prev.datePoint !== view.datePoint;
+        prev.datePoint !== view.datePoint ||
+        prev.asOfDatePoint !== view.asOfDatePoint;
       if (!discreteChanged) return;
       lastDiscrete.current = {
         status: view.status,
@@ -212,6 +230,7 @@ export function usePlaybackController(options: {
         startIndex: view.startIndex,
         endIndex: view.endIndex,
         datePoint: view.datePoint,
+        asOfDatePoint: view.asOfDatePoint,
       };
       setSnapshot({
         status: view.status,
@@ -223,6 +242,7 @@ export function usePlaybackController(options: {
         datePoint: view.datePoint,
         nextDatePoint: view.nextDatePoint,
         transitionFraction: view.transitionFraction,
+        asOfDatePoint: view.asOfDatePoint,
       });
     },
     [notifyFrame],
@@ -299,11 +319,19 @@ export function usePlaybackController(options: {
     return () => window.clearTimeout(timer);
   }, [readThrough, mode, resetPlayback]);
 
-  // Changing As of by hand stops playback.
+  // Changing As of by hand stops playback. As of moved by playback itself
+  // (task 8) is acknowledged first and does not.
   const previousAsOf = useRef(options.asOfDatePoint);
+  const acknowledgedAsOf = useRef<{ key: string | null } | null>(null);
+  const acknowledgeAsOf = useCallback((datePoint: string | null) => {
+    acknowledgedAsOf.current = { key: datePoint };
+  }, []);
   useEffect(() => {
     if (previousAsOf.current === options.asOfDatePoint) return;
     previousAsOf.current = options.asOfDatePoint;
+    const acknowledged = acknowledgedAsOf.current;
+    acknowledgedAsOf.current = null;
+    if (acknowledged && acknowledged.key === options.asOfDatePoint) return;
     const timer = window.setTimeout(() => {
       if (engine.current && engine.current.currentStatus !== "idle")
         resetPlayback();
@@ -344,6 +372,19 @@ export function usePlaybackController(options: {
     },
     [speed, asOf, readThroughDatePoint, range, publish, runClock],
   );
+
+  const pause = useCallback(() => {
+    const current = engine.current;
+    if (current?.currentStatus !== "playing") return;
+    stopClock();
+    current.pause();
+    publish();
+  }, [stopClock, publish]);
+
+  const stop = useCallback(() => {
+    if (engine.current && engine.current.currentStatus !== "idle")
+      resetPlayback();
+  }, [resetPlayback]);
 
   const playPause = useCallback(() => {
     if (!store || readThrough === null) return;
@@ -612,6 +653,9 @@ export function usePlaybackController(options: {
     clearRange,
     setSpeed,
     playPause,
+    pause,
+    stop,
+    acknowledgeAsOf,
     stepBack: () => step(-1),
     stepForward: () => step(1),
     readThroughDatePoint,
