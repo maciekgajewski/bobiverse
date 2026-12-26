@@ -108,3 +108,4 @@ generated artifacts are committed.
   the reviewed head (`--expect-head`, or the branch tip at start) is an
   ancestor of the pushed master, deletes the remote branch, then deletes the
   local branch with `-D`. Two Python tests cover this.
+- 2026-12-26: Review of 452b97f asked for one P2 fix: before deleting, the cleanup keeps the local review branch and the remote branch and prints a warning, unless the local tip equals the recorded post-merge branch or is an ancestor of pushed master. Added a Python test for a local branch that gained a commit, and dropped the redundant ancestor assertion in the success test.

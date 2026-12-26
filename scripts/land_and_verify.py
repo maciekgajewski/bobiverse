@@ -540,11 +540,25 @@ def land(args: argparse.Namespace, landing: Landing | None = None) -> tuple[Land
         reviewed = args.expect_head or landing.pre_branch
         if run_git(repo, ["merge-base", "--is-ancestor", reviewed, landing.remote_after], check=False).returncode:
             raise RuntimeError(f"reviewed head {reviewed} is not an ancestor of pushed {args.master}; refusing delete")
-        remote_delete = run_git(repo, ["push", args.remote, "--delete", "--", args.branch], check=False)
-        if remote_delete.returncode:
-            raise RuntimeError("remote branch deletion failed; local branch kept")
-        run_git(repo, ["branch", "-D", "--", args.branch])
-        landing.branch_deletion = "PASS"
+        # Commits added to the local review branch after the landing recorded
+        # post_branch must not be deleted silently.
+        local_tip = git_text(repo, "rev-parse", "--verify", "--end-of-options", f"refs/heads/{args.branch}")
+        if local_tip != landing.post_branch and run_git(
+            repo, ["merge-base", "--is-ancestor", local_tip, landing.remote_after], check=False
+        ).returncode:
+            print(
+                f"warning: local branch {args.branch} is at {local_tip}, not the landed "
+                f"{landing.post_branch}, and is not contained in pushed {args.master}; keeping it and the remote branch",
+                file=sys.stderr,
+            )
+            landing.branch_deletion = "kept (local branch changed after landing)"
+            landing.notes.append(f"branch deletion skipped: local {args.branch} moved to {local_tip}")
+        else:
+            remote_delete = run_git(repo, ["push", args.remote, "--delete", "--", args.branch], check=False)
+            if remote_delete.returncode:
+                raise RuntimeError("remote branch deletion failed; local branch kept")
+            run_git(repo, ["branch", "-D", "--", args.branch])
+            landing.branch_deletion = "PASS"
     if args.lan_deploy:
         landing.lan = f"REQUEST: Piotr Sysadmin, deploy {landing.local_master} to LAN site bobiverse.local after Maciej's explicit word."
     return landing, True

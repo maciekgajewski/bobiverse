@@ -396,9 +396,27 @@ class LandAndVerifyTest(unittest.TestCase):
         self.assertIn("result=PASS", summary)
         self.assertFalse(self.local_branch_exists("review"))
         self.assertFalse(self.remote_branch_exists("review"))
-        self.assertEqual(
-            git(self.repo, "merge-base", "--is-ancestor", reviewed, "origin/master", check=False).returncode, 0
-        )
+
+    def test_cleanup_keeps_local_branch_that_gained_a_commit_during_landing(self) -> None:
+        self.advance_master()
+        reviewed = sha(self.repo, "review")
+        original = land.run_git
+
+        def push_then_extra_commit(repo: Path, args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+            result = original(repo, args, **kwargs)
+            if args[:1] == ["push"] and "--delete" not in args:
+                tree = git(self.repo, "rev-parse", "review^{tree}").stdout.strip()
+                extra = git(self.repo, "commit-tree", tree, "-p", "review", "-m", "late local commit").stdout.strip()
+                git(self.repo, "update-ref", "refs/heads/review", extra)
+            return result
+
+        with unittest.mock.patch.object(land, "run_git", side_effect=push_then_extra_commit):
+            rc, summary, _ = self.invoke("--expect-head", reviewed)
+        self.assertEqual(rc, 0, summary)
+        self.assertIn("branch-deletion=kept (local branch changed after landing)", summary)
+        self.assertTrue(self.local_branch_exists("review"))
+        self.assertTrue(self.remote_branch_exists("review"))
+        self.assertEqual(git(self.repo, "log", "-1", "--format=%s", "review").stdout.strip(), "late local commit")
 
     def test_cleanup_keeps_branches_when_reviewed_head_is_not_in_master(self) -> None:
         reviewed = sha(self.repo, "review")
