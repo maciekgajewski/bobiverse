@@ -2,7 +2,7 @@ import {
   stepReducedMotion,
   type ReducedMotionState,
 } from "../playback/reduced-motion";
-import { memo, useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Html } from "@react-three/drei";
 import {
@@ -29,7 +29,12 @@ import type { PlaybackTravelLeg } from "../narrative/animation-points";
 import type { PlaybackEngine } from "../narrative/playback-engine";
 import type { PreparedPlaybackChain } from "../narrative/playback-engine";
 import type { StellarSystem } from "../domain/types";
-import { eventLabelOpacity, type EventLabel } from "../playback/discovery";
+import {
+  eventLabelOpacity,
+  mountedPlaybackLabels,
+  sameLabelList,
+  type EventLabel,
+} from "../playback/discovery";
 
 /**
  * ADR-0045 task 7: map animation layers. Lanes draw in at their opening,
@@ -127,7 +132,8 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     [],
   );
   const published = useRef<string>("");
-  const labelNodes = useRef<(HTMLDivElement | null)[]>([]);
+  const labelNodes = useRef(new Map<EventLabel, HTMLDivElement>());
+  const [mountedLabels, setMountedLabels] = useState<EventLabel[]>([]);
   const labelOpacity = useRef<number[]>([]);
   const labelPositions = useMemo(() => {
     const byId = new Map(
@@ -228,7 +234,7 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
 
     const labelState: { index: number; opacity: number }[] = [];
     eventLabels.forEach((label, i) => {
-      const node = labelNodes.current[i];
+      const node = labelNodes.current.get(label);
       // Outside playback, OutsideEventLayers shows the labels instead.
       const opacity = active
         ? eventLabelOpacity(k, label.index, labelsReduced)
@@ -244,6 +250,18 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
       node.style.opacity = String(opacity);
       node.style.visibility = opacity > 0 ? "visible" : "hidden";
     });
+
+    // Mount a label only inside its show and fade window, so hidden label
+    // text is not in the DOM. State changes only when that set changes.
+    const nextMounted = mountedPlaybackLabels(
+      eventLabels,
+      k,
+      active,
+      labelsReduced,
+    );
+    setMountedLabels((previous) =>
+      sameLabelList(previous, nextMounted) ? previous : nextMounted,
+    );
 
     if (import.meta.env.DEV || import.meta.env.MODE === "test") {
       const summary = {
@@ -362,8 +380,8 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
           </Billboard>
         </group>
       ))}
-      {eventLabels.map((label, i) => {
-        const position = labelPositions[i];
+      {mountedLabels.map((label) => {
+        const position = labelPositions[eventLabels.indexOf(label)];
         if (!position) return null;
         return (
           <group
@@ -380,10 +398,18 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
                 data-testid="playback-event-label"
                 data-event-kind={label.kind}
                 data-chain-index={label.index}
-                style={{ opacity: 0, visibility: "hidden" }}
+                style={{
+                  opacity:
+                    labelOpacity.current[eventLabels.indexOf(label)] ?? 0,
+                  visibility:
+                    (labelOpacity.current[eventLabels.indexOf(label)] ?? 0) > 0
+                      ? "visible"
+                      : "hidden",
+                }}
                 ref={(node) => {
-                  labelNodes.current[i] = node;
-                  labelOpacity.current[i] = -1;
+                  if (node) labelNodes.current.set(label, node);
+                  else labelNodes.current.delete(label);
+                  labelOpacity.current[eventLabels.indexOf(label)] = -1;
                 }}
               >
                 {label.name}

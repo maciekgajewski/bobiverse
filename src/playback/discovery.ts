@@ -132,3 +132,44 @@ export function eventLabelShownOutside(
     context.asOfDatePoint !== null && context.asOfDatePoint === label.datePoint
   );
 }
+
+/**
+ * Outside playback: the labels (and their settled effects) to mount. None
+ * while playback is active; otherwise those whose chapter or date is active.
+ */
+export function mountedOutsideLabels<
+  T extends Pick<EventLabel, "datePoint" | "chapter">,
+>(
+  labels: readonly T[],
+  outside: OutsidePlaybackContext,
+  playbackActive: boolean,
+): T[] {
+  if (playbackActive) return [];
+  return labels.filter((label) => eventLabelShownOutside(label, outside));
+}
+
+/**
+ * During playback: the labels to mount, those inside their show and fade
+ * window at chain position k. None outside playback.
+ */
+export function mountedPlaybackLabels<T extends Pick<EventLabel, "index">>(
+  labels: readonly T[],
+  k: number,
+  playbackActive: boolean,
+  reducedMotion: boolean,
+): T[] {
+  if (!playbackActive) return [];
+  return labels.filter(
+    (label) => eventLabelOpacity(k, label.index, reducedMotion) > 0,
+  );
+}
+
+/** True when two label lists hold the same labels in the same order. */
+export function sameLabelList<T>(
+  left: readonly T[],
+  right: readonly T[],
+): boolean {
+  return (
+    left.length === right.length && left.every((label, i) => label === right[i])
+  );
+}

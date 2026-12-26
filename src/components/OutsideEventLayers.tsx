@@ -1,11 +1,12 @@
-import { memo, useMemo, useRef } from "react";
+import { memo, useMemo, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard, Html } from "@react-three/drei";
-import { AdditiveBlending, DoubleSide, type Group } from "three";
+import { AdditiveBlending, DoubleSide } from "three";
 import type { PlaybackEngine } from "../narrative/playback-engine";
 import type { StellarSystem } from "../domain/types";
 import {
-  eventLabelShownOutside,
+  mountedOutsideLabels,
+  sameLabelList,
   type EventLabel,
   type OutsidePlaybackContext,
 } from "../playback/discovery";
@@ -14,8 +15,9 @@ import {
  * ADR-0045 amendment (26 December 2026), task B: outside playback, a major
  * event's settled effect and label show while its chapter or date is active.
  * Works without the playback chain, so chapter mode needs no chain build.
- * Visibility is set on the objects and DOM nodes directly, never through
- * React state.
+ * Only the events shown at the current As of or chapter are mounted, so
+ * hidden rings add no materials and hidden label text is not in the DOM.
+ * React state changes only when the set of shown events changes.
  */
 
 const ignoreRaycast = () => undefined;
@@ -33,46 +35,32 @@ export const OutsideEventLayers = memo(function OutsideEventLayers({
   engineRef,
   systems,
 }: OutsideEventLayersProps) {
-  const groups = useRef<(Group | null)[]>([]);
-  const nodes = useRef<(HTMLDivElement | null)[]>([]);
   const positions = useMemo(() => {
     const byId = new Map(
       systems.map((system) => [system.id, system.render_position] as const),
     );
-    return labels.map((label) => byId.get(label.astronomyId) ?? null);
+    return new Map(
+      labels.map((label) => [label, byId.get(label.astronomyId) ?? null]),
+    );
   }, [labels, systems]);
+  const [mounted, setMounted] = useState<EventLabel[]>([]);
 
   useFrame(() => {
     const status = engineRef.current?.currentStatus ?? "idle";
-    const idle = status === "idle";
-    labels.forEach((label, i) => {
-      const shown = idle && eventLabelShownOutside(label, outside);
-      const group = groups.current[i];
-      if (group && group.visible !== shown) group.visible = shown;
-      const node = nodes.current[i];
-      if (!node) return;
-      const visibility = shown ? "visible" : "hidden";
-      if (node.style.visibility !== visibility) {
-        node.style.visibility = visibility;
-        node.style.opacity = shown ? "1" : "0";
-      }
-    });
+    const next = mountedOutsideLabels(labels, outside, status !== "idle");
+    setMounted((previous) => (sameLabelList(previous, next) ? previous : next));
   });
 
   return (
     <group raycast={ignoreRaycast}>
-      {labels.map((label, i) => {
-        const position = positions[i];
+      {mounted.map((label) => {
+        const position = positions.get(label);
         if (!position) return null;
         const finale = label.kind === "star_destruction";
         return (
           <group
             key={label.eventId}
             position={[position.x, position.y, position.z]}
-            visible={false}
-            ref={(node) => {
-              groups.current[i] = node;
-            }}
           >
             <Billboard follow raycast={ignoreRaycast}>
               <mesh
@@ -127,10 +115,7 @@ export const OutsideEventLayers = memo(function OutsideEventLayers({
                 data-testid="playback-event-label"
                 data-event-kind={label.kind}
                 data-outside-playback="true"
-                style={{ opacity: 0, visibility: "hidden" }}
-                ref={(node) => {
-                  nodes.current[i] = node;
-                }}
+                style={{ opacity: 1 }}
               >
                 {label.name}
               </div>
