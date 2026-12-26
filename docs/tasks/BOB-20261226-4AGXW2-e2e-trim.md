@@ -66,3 +66,44 @@ Approved by Maciej and relayed by the Piotr Developer Manager on 26 December
 ## Log
 
 - 2026-12-26: Task created.
+
+- 2026-12-26: Implemented the landing split and the static audit on branch
+  `bob-20261226-e2e-trim`.
+- 2026-12-26: Six unit failures (five App.test Back/Forward tests and
+  narrative-equivalence "snapshot not found") reproduced only in this
+  worktree. They were not caused by the code: the worktree's node_modules was
+  a hardlinked copy, in which a Back traversal took about 18 ms instead of
+  about 1 ms, so synchronous assertions ran too early. Restoring the deleted
+  trail test did not help, and narrative-equivalence and its snapshot are
+  unchanged from master. With node_modules symlinked to the main checkout's,
+  the full unit suite passes.
+- 2026-12-26: Hardened those five App.test tests by awaiting the heading or
+  text that Back/Forward brings back (`findByRole`/`findByText`)
+  instead of asserting synchronously. Follow-up: other history tests wait a
+  fixed 20 ms (`settle()`) for popstate, which is also load-sensitive.
+- 2026-12-26: Removed the Prettier reindent churn. The `@smoke` tags are
+  written in test and describe titles, so the e2e diffs hold only intended
+  edits.
+- 2026-12-26: The travel-line hover e2e was missing from the smoke subset and
+  is now tagged.
+- 2026-12-26: The first landing-split attempt failed because Vite's watcher
+  hit a symlink loop: a stray `~/src/bobiverse/.venv/.venv` symlink pointing
+  back to `~/src/bobiverse/.venv`, created at 07:37 CET. It was removed and
+  the run repeated.
+- 2026-12-26: Results. Unit tests 1372 in 149.8 s before, 1365 in 149.9 s
+  after. Full e2e listing 528 before (176 per browser), 504 after (168 per
+  browser). Landing split: Chromium 163 passed / 5 skipped, Firefox 42 / 1,
+  WebKit 43 / 0, main run 18.6 min; CSP 3 passed in 17.2 s. Total about
+  18.9 min, above the 12 min target. Before: 517 passed / 11 skipped in
+  35.8 min plus CSP 17.1 s.
+- 2026-12-26: Why the split is over 12 min: with 2 workers the summed test
+  time is about 2149 s (Chromium 1540 s, Firefox 281 s, WebKit 328 s), so
+  about 18 min. Chromium atlas.spec.ts (10.2 min) is not the limit. Getting
+  under 12 min needs more landing workers or parallelising atlas.spec.ts,
+  which this task does not change.
+- 2026-12-26: The smoke subset is 43 of 168 tests per browser, about 26%,
+  above the 10-15% aim. The checks that must stay in all three browsers
+  (touch and keyboard focus alone is 16 tests, plus back navigation, phone
+  layout, picking, playback map layers and views) exceed that share.
+- 2026-12-26: Status stays "In progress": the task conventions have no
+  separate review status, and "Done" means the PR has merged.

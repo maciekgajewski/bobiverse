@@ -475,17 +475,20 @@ describe("atlas shell", () => {
 
     await user.click(back);
     expect(
-      within(inspector).getByRole("heading", {
+      await within(inspector).findByRole("heading", {
         name: "Bob Version 2.0",
       }),
     ).toBeInTheDocument();
     expect(forward).toBeEnabled();
     await user.click(forward);
     expect(
-      within(inspector).getByRole("heading", { name: "New Handeltown" }),
+      await within(inspector).findByRole("heading", { name: "New Handeltown" }),
     ).toBeInTheDocument();
 
     await user.click(back);
+    await within(inspector).findByRole("heading", {
+      name: "Bob Version 2.0",
+    });
     await user.click(
       within(inspector).getByRole("button", {
         name: "Lead character: Bob",
@@ -680,12 +683,12 @@ describe("atlas shell", () => {
     expect(back).toBeEnabled();
     await user.click(back);
     expect(
-      within(inspector).getByRole("heading", { name: "Garfield" }),
+      await within(inspector).findByRole("heading", { name: "Garfield" }),
     ).toBeInTheDocument();
     expect(forward).toBeEnabled();
     await user.click(forward);
     expect(
-      within(inspector).getByRole("heading", { name: "Bill" }),
+      await within(inspector).findByRole("heading", { name: "Bill" }),
     ).toBeInTheDocument();
   });
 
@@ -934,13 +937,13 @@ describe("atlas shell", () => {
     ).toBeEnabled();
     await user.click(within(inspector).getByRole("button", { name: "Back" }));
     expect(
-      within(inspector).getByRole("heading", { name: "Sol" }),
+      await within(inspector).findByRole("heading", { name: "Sol" }),
     ).toBeInTheDocument();
     await user.click(
       within(inspector).getByRole("button", { name: "Forward" }),
     );
     expect(
-      within(inspector).getByRole("heading", { name: "June 2133" }),
+      await within(inspector).findByRole("heading", { name: "June 2133" }),
     ).toBeInTheDocument();
 
     // Previous/next steps to another date point and sets As of to it.
@@ -960,7 +963,7 @@ describe("atlas shell", () => {
     });
     await user.click(within(inspector).getByRole("button", { name: "Back" }));
     expect(
-      within(inspector).getByRole("heading", { name: "June 2133" }),
+      await within(inspector).findByRole("heading", { name: "June 2133" }),
     ).toBeInTheDocument();
     expect(dockReadThrough()).toHaveValue("1.2");
   });
@@ -982,7 +985,9 @@ describe("atlas shell", () => {
     ).toHaveAttribute("aria-pressed", "true");
     expect(within(inspector).queryByText("Date point")).not.toBeInTheDocument();
     await user.click(within(inspector).getByRole("button", { name: "Back" }));
-    expect(within(inspector).getByText("Date point")).toBeInTheDocument();
+    expect(
+      await within(inspector).findByText("Date point"),
+    ).toBeInTheDocument();
     expect(
       within(inspector).getByRole("heading", { name: "June 2133" }),
     ).toBeInTheDocument();
@@ -1670,7 +1675,7 @@ describe("atlas shell", () => {
     expect(back).toBeEnabled();
     await user.click(back);
     expect(
-      within(sheet).getByRole("heading", { name: "Earth" }),
+      await within(sheet).findByRole("heading", { name: "Earth" }),
     ).toBeInTheDocument();
     expect(
       within(header).getByRole("navigation", { name: "Object trail" }),
