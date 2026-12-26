@@ -80,7 +80,8 @@ test.describe("desktop date-card playback actions", () => {
     await expect(
       page.getByRole("slider", { name: "Range start (IN)" }),
     ).toHaveAttribute("aria-valuenow", "3");
-    await expect(card.getByText("IN", { exact: true })).toBeVisible();
+    // Task 8: during playback the inspector follows the playhead's date
+    // card, so the IN chip is checked on the range handle above.
     await expect(page.getByTestId("date-card-playback-status")).toContainText(
       /^Playing .+ → /,
     );
@@ -121,6 +122,10 @@ test.describe("desktop date-card playback actions", () => {
     await expect(inHandle).toHaveAttribute("aria-valuenow", "3");
     await expect(transport).not.toHaveAttribute("data-status", "idle");
 
+    // Task 8: a card click mid-play pauses first; previous/next then move
+    // As of, which stops playback. Step while paused.
+    await transport.getByRole("button", { name: "Pause", exact: true }).click();
+    await expect(transport).toHaveAttribute("data-status", "paused");
     await stepCard(card, "Next", 2);
     await card.getByRole("button", { name: "Play to here" }).click();
     await expect(inHandle).toHaveAttribute("aria-valuenow", "3");
@@ -242,6 +247,15 @@ test.describe("phone date-card playback actions", () => {
     await pill.tap();
 
     sheet = await openPhoneCard(page);
+    // Task 8: while paused the sheet shows the playhead's date card, at or
+    // after the card playback started from.
+    expect((await cardKey(sheet))! >= firstKey!).toBe(true);
+    for (let i = 0; i < 20; i += 1) {
+      if ((await cardKey(sheet)) === firstKey) break;
+      const prev = sheet.getByRole("button", { name: /^Previous date point, / });
+      if (await prev.isDisabled()) break;
+      await prev.tap();
+    }
     expect(await cardKey(sheet)).toBe(firstKey);
     await expect(sheet.getByText("IN", { exact: true })).toBeVisible();
     const oldStatus = await sheet

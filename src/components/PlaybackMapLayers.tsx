@@ -116,14 +116,52 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     [],
   );
   const published = useRef<string>("");
+  // Reduced motion (ADR-0045 §6): read live into a ref; a change mid-playback
+  // takes effect when the next animation point is reached.
+  const reducedMotion = useRef(
+    typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const shownReduced = useRef(reducedMotion.current);
+  const shownIndex = useRef<number | null>(null);
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      reducedMotion.current = query.matches;
+    };
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   useFrame(() => {
     if (!model || !frame) return;
     const engine = engineRef.current;
     const status = engine?.currentStatus ?? "idle";
     const active = engine !== null && status !== "idle";
-    if (active && engine)
-      sampleMapAnimation(model, engine.view().position, frame);
+    if (active && engine) {
+      const view = engine.view();
+      const index = Math.floor(view.position + 1e-9);
+      if (shownReduced.current !== reducedMotion.current) {
+        const nextPoint =
+          shownIndex.current === null || index !== shownIndex.current;
+        if (nextPoint)
+          shownReduced.current = reducedMotion.current;
+      }
+      shownIndex.current = index;
+      // One still frame per animation point: the settled state at the point
+      // reached, held until the next point.
+      sampleMapAnimation(
+        model,
+        shownReduced.current ? index : view.position,
+        frame,
+      );
+    } else {
+      shownIndex.current = null;
+      shownReduced.current = reducedMotion.current;
+    }
     frame.ships.forEach((ship, i) => {
       const group = ships.current[i];
       if (!group) return;
@@ -170,6 +208,13 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     if (import.meta.env.DEV || import.meta.env.MODE === "test") {
       const summary = {
         status,
+        reducedMotion: shownReduced.current,
+        sampledPosition:
+          active && engine
+            ? shownReduced.current
+              ? Math.floor(engine.view().position + 1e-9)
+              : engine.view().position
+            : null,
         position: engine ? engine.view().position : null,
         ships: frame.ships
           .filter((ship) => active && ship.visible)

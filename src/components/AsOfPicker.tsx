@@ -73,6 +73,8 @@ interface AsOfPillProps {
   hidden: boolean;
   pillRef: RefObject<HTMLButtonElement | null>;
   onOpen: () => void;
+  /** Outlined cyan while playback moves As of (ADR-0045 §8). */
+  following?: boolean;
 }
 
 /**
@@ -85,6 +87,7 @@ export function AsOfPill({
   hidden,
   pillRef,
   onOpen,
+  following = false,
 }: AsOfPillProps) {
   const numbering = useChapterNumbering();
   const value = asOfPillValue(progress, numbering);
@@ -97,7 +100,7 @@ export function AsOfPill({
   if (!progress.furthestChapterRead)
     return (
       <span
-        className="as-of-pill is-static"
+        className={"as-of-pill is-static" + (following ? " playback-following" : "")}
         data-testid="as-of-pill"
         hidden={hidden}
       >
@@ -108,7 +111,7 @@ export function AsOfPill({
     <button
       ref={pillRef}
       type="button"
-      className="as-of-pill"
+      className={"as-of-pill" + (following ? " playback-following" : "")}
       data-testid="as-of-pill"
       aria-haspopup="dialog"
       aria-expanded={open}

@@ -82,7 +82,13 @@ for (const phone of [
       const chipBox = await chip(page).boundingBox();
       expect(chipBox!.height).toBeGreaterThanOrEqual(44);
 
-      await pill(page).tap();
+      // Task 8: playback opens the date-card sheet at peek, which covers the
+      // pill; the status chip above the sheet pauses and resumes instead.
+      await expect(page.locator(".detail-sheet")).toHaveAttribute(
+        "data-snap",
+        "peek",
+      );
+      await chip(page).tap();
       await expect(pill(page)).toHaveAccessibleName("Play");
       await expect(chip(page)).toHaveAccessibleName(
         /^Resume playback, paused at /,
@@ -91,7 +97,7 @@ for (const phone of [
       await page.waitForTimeout(1500);
       expect(await progress(page)).toBe(paused);
 
-      await pill(page).tap();
+      await chip(page).tap();
       await expect(pill(page)).toHaveAccessibleName("Pause");
       await expect
         .poll(() => progress(page), { timeout: 15_000 })
@@ -131,10 +137,11 @@ test.describe("phone playback with the date-card sheet", () => {
     await picker.getByRole("button", { name: /^Inspect / }).tap();
     const sheet = page.getByRole("dialog", { name: "Selected object" });
     await expect(sheet).toBeVisible();
-    await expect(sheet).toHaveAttribute("data-snap", "half");
+    // Task 8: the sheet opened by playback stays at peek.
+    await expect(sheet).toHaveAttribute("data-snap", "peek");
 
     const grabber = sheet.locator("button.sheet-grabber");
-    for (const snap of ["half", "full", "peek"]) {
+    for (const snap of ["peek", "half", "full"]) {
       await expect(sheet).toHaveAttribute("data-snap", snap);
       const toggle = page.getByRole("button", {
         name: /^(Pause|Resume) playback, /,
@@ -153,9 +160,9 @@ test.describe("phone playback with the date-card sheet", () => {
       else expect(await toggle.getAttribute("data-placement")).toBe("sheet");
       if (snap !== "peek") await grabber.tap();
     }
-    // Back to half for the pause and resume checks.
+    // Back to peek for the pause and resume checks.
     await grabber.tap();
-    await expect(sheet).toHaveAttribute("data-snap", "half");
+    await expect(sheet).toHaveAttribute("data-snap", "peek");
 
     const toggle = page.getByRole("button", {
       name: /^Pause playback, playing /,
@@ -183,12 +190,13 @@ test.describe("phone playback with the date-card sheet", () => {
     await page.goto("/");
     await expect(chip(page)).toContainText(/to Read through$/);
     await pill(page).tap();
-    await expect(pill(page)).toHaveAccessibleName("Replay", {
-      timeout: 120_000,
-    });
+    // Task 8: the peek sheet opened by playback covers the pill; the chip
+    // shows the finished state.
+    await expect(chip(page)).toContainText(/Finished · /, { timeout: 120_000 });
+    await expect(pill(page)).toHaveAccessibleName("Replay");
     await expect(chip(page)).toContainText(/Finished · /);
     expect(await progress(page)).toBe(1);
-    await pill(page).tap();
+    await chip(page).tap();
     await expect(pill(page)).toHaveAccessibleName("Pause", { timeout: 15_000 });
   });
 });

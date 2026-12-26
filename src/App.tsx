@@ -771,12 +771,18 @@ function AppShell() {
       // Close the sheet only when playback started or was queued; a tap
       // dropped while a build is pending leaves the sheet open.
       const started = playback.playFromHere(datePoint);
-      if (started) closePhoneSheetForPlayback();
+      if (started) {
+        if (mobilePanel === "inspector") phoneCardStart.current = true;
+        closePhoneSheetForPlayback();
+      }
       return started;
     },
     playToHere: (datePoint: string) => {
       const started = playback.playToHere(datePoint);
-      if (started) closePhoneSheetForPlayback();
+      if (started) {
+        if (mobilePanel === "inspector") phoneCardStart.current = true;
+        closePhoneSheetForPlayback();
+      }
       return started;
     },
   };
@@ -794,6 +800,238 @@ function AppShell() {
         : undefined,
     [playback.enabled, playback.chain, playback.engineRef, playback.geometry],
   );
+  // ADR-0045 task 8 (§8): while playback is playing or paused, the info card
+  // shows the date card linked to the current animation point, replacing the
+  // inspector content in place without history entries. As of follows the
+  // same linked date point and stays at OUT after a normal end.
+  const playbackStatus = playback.snapshot?.status ?? "idle";
+  const playbackLinkedDatePoint = playback.snapshot?.datePoint ?? null;
+  const [followCardKey, setFollowCardKey] = useState<string | null>(null);
+  const followCardRef = useRef<string | null>(null);
+  const followSession = useRef<{
+    before: SelectionIdentity | null;
+    skipCommit: boolean;
+  } | null>(null);
+  const previousPlaybackStatus = useRef(playbackStatus);
+  const lastCardShownAt = useRef(0);
+  const pendingCardKey = useRef<string | null>(null);
+  const cardTimer = useRef<number | null>(null);
+  const phoneSheetDismissed = useRef(false);
+  const phoneCardStart = useRef(false);
+  const playbackRef = useRef(playback);
+  playbackRef.current = playback;
+  const selectionRef = useRef(selection);
+  selectionRef.current = selection;
+  const followingPlayback =
+    followCardKey !== null &&
+    (playbackStatus === "playing" || playbackStatus === "paused");
+  const inspectorSelection: SelectionIdentity | null = followingPlayback
+    ? { kind: "date", id: followCardKey }
+    : selection;
+
+  const showFollowCard = (key: string) => {
+    followCardRef.current = key;
+    setFollowCardKey(key);
+    lastCardShownAt.current = performance.now();
+  };
+  const clearCardTimer = () => {
+    if (cardTimer.current !== null) window.clearTimeout(cardTimer.current);
+    cardTimer.current = null;
+    pendingCardKey.current = null;
+  };
+  // At most one card change per 250 ms; faster crossings show only the latest.
+  const requestFollowCard = (key: string) => {
+    if (followCardRef.current === key) {
+      pendingCardKey.current = null;
+      return;
+    }
+    const elapsed = performance.now() - lastCardShownAt.current;
+    if (elapsed >= 250 && cardTimer.current === null) {
+      showFollowCard(key);
+      return;
+    }
+    pendingCardKey.current = key;
+    if (cardTimer.current !== null) return;
+    cardTimer.current = window.setTimeout(
+      () => {
+        cardTimer.current = null;
+        const latest = pendingCardKey.current;
+        pendingCardKey.current = null;
+        if (latest !== null && followSession.current) showFollowCard(latest);
+      },
+      Math.max(0, 250 - elapsed),
+    );
+  };
+
+  // Moves As of to a date point without touching the card or history.
+  const followAsOf = (key: string) => {
+    if (progress.mode !== "date" || playbackAsOfDatePoint === key) return;
+    const point = playbackDatePoints.find((candidate) => candidate.key === key);
+    if (!point) return;
+    try {
+      const next = selectDisplayDate(
+        progress,
+        point.ceilingDate,
+        meaningfulDates,
+      );
+      const projected = projectReaderProgress(next, systems);
+      playback.acknowledgeAsOf(
+        datePointForDate(playbackDatePoints, projected.progress.displayDate)
+          ?.key ?? key,
+      );
+      setApplicationProjection(projected);
+    } catch {
+      // Keep the current As of if the point no longer projects.
+    }
+  };
+
+  // When playback stops or ends, the shown date card becomes the normal
+  // selection. One history entry is added only if it differs from the card
+  // open before playback, so Back returns to that earlier card.
+  const commitFollowCard = (key: string | null) => {
+    const session = followSession.current;
+    followSession.current = null;
+    clearCardTimer();
+    followCardRef.current = null;
+    setFollowCardKey(null);
+    if (!session || key === null || session.skipCommit) return;
+    const target: SelectionIdentity = { kind: "date", id: key };
+    const before = session.before;
+    if (before && sameSelection(before, target)) {
+      if (!selectionRef.current || !sameSelection(selectionRef.current, target))
+        setSelection(target);
+      return;
+    }
+    const view = historyViewOf(progress);
+    if (before) {
+      const pushed = pushInspectorHistory(
+        inspectorHistory,
+        before,
+        target,
+        () => true,
+      );
+      const views = pushed.history.entries.map(
+        (_, index) =>
+          index === pushed.history.index
+            ? view
+            : (inspectorHistory.views?.[index] ?? view),
+      );
+      setInspectorHistory({ ...pushed.history, views });
+    } else {
+      setInspectorHistory({
+        ...rootInspectorHistory(target),
+        views: [view],
+      });
+    }
+    setSelection(target);
+  };
+
+  useEffect(() => {
+    const previous = previousPlaybackStatus.current;
+    previousPlaybackStatus.current = playbackStatus;
+    const active =
+      playbackStatus === "playing" || playbackStatus === "paused";
+    if (active && !followSession.current) {
+      followSession.current = {
+        before: selectionRef.current,
+        skipCommit: false,
+      };
+      phoneSheetDismissed.current = phoneCardStart.current;
+      phoneCardStart.current = false;
+      lastCardShownAt.current = 0;
+      if (playbackLinkedDatePoint) showFollowCard(playbackLinkedDatePoint);
+      if (
+        compactLayout &&
+        !phoneSheetDismissed.current &&
+        mobilePanel === null
+      ) {
+        setSheetSnap("peek");
+        setMobilePanel("inspector");
+      } else if (
+        compactLayout &&
+        !phoneSheetDismissed.current &&
+        mobilePanel === "inspector"
+      ) {
+        setSheetSnap("peek");
+      }
+    }
+    if (active && followSession.current && playbackLinkedDatePoint) {
+      if (playbackStatus === "paused") {
+        clearCardTimer();
+        if (followCardRef.current !== playbackLinkedDatePoint)
+          showFollowCard(playbackLinkedDatePoint);
+      } else requestFollowCard(playbackLinkedDatePoint);
+    }
+    if (playbackStatus === "ended" && previous !== "ended") {
+      const key = playbackLinkedDatePoint ?? followCardRef.current;
+      if (followSession.current) commitFollowCard(key);
+    }
+    if (playbackStatus === "idle" && previous !== "idle") {
+      if (followSession.current) commitFollowCard(followCardRef.current);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playbackStatus, playbackLinkedDatePoint]);
+
+  // As of follows the playhead while playing or paused, and stays at OUT
+  // after a normal end.
+  useEffect(() => {
+    if (
+      playbackStatus !== "playing" &&
+      playbackStatus !== "paused" &&
+      playbackStatus !== "ended"
+    )
+      return;
+    if (playbackLinkedDatePoint) followAsOf(playbackLinkedDatePoint);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playbackStatus, playbackLinkedDatePoint]);
+
+  // A reader who navigates away from the followed card while paused (a card
+  // link, a map marker) takes over: the followed card is dropped uncommitted.
+  useEffect(() => {
+    if (!followSession.current || playbackStatus !== "paused") return;
+    if (followCardRef.current === null) return;
+    const shown: SelectionIdentity = {
+      kind: "date",
+      id: followCardRef.current,
+    };
+    if (selection && sameSelection(selection, shown)) return;
+    if (selection === followSession.current.before) return;
+    followSession.current = null;
+    clearCardTimer();
+    followCardRef.current = null;
+    setFollowCardKey(null);
+  }, [selection, playbackStatus]);
+
+  // The reader closing the phone sheet during playback keeps it closed.
+  const previousMobilePanel = useRef(mobilePanel);
+  useEffect(() => {
+    const previous = previousMobilePanel.current;
+    previousMobilePanel.current = mobilePanel;
+    if (previous === "inspector" && mobilePanel === null && followingPlayback)
+      phoneSheetDismissed.current = true;
+  }, [mobilePanel, followingPlayback]);
+
+  useEffect(() => clearCardTimer, []);
+
+  // A click on the card mid-play pauses playback first.
+  const pauseForCardClick = () => {
+    if (playbackRef.current.snapshot?.status === "playing")
+      playbackRef.current.pause();
+  };
+  // A map click mid-play pauses playback and opens that marker as usual.
+  const pauseForMapClick = () => {
+    if (playbackRef.current.snapshot?.status === "playing")
+      playbackRef.current.pause();
+  };
+  // Back during playback stops playback, leaves As of where the playhead
+  // stopped, and then performs the normal Back.
+  const stopPlaybackForBack = () => {
+    const status = playbackRef.current.snapshot?.status;
+    if (status !== "playing" && status !== "paused") return;
+    if (followSession.current) followSession.current.skipCommit = true;
+    playbackRef.current.stop();
+  };
+
   const desktopPlayback = playback.enabled && !compactLayout;
   // Phones play at 1x (ADR-0045 default 13). A speed chosen on the desktop
   // transport does not carry over to the compact layout.
@@ -857,9 +1095,9 @@ function AppShell() {
     progress.furthestChapterRead,
   ]);
   const selectedDatePoint: DatePointCardData | null = (() => {
-    if (selection?.kind !== "date" || !narrativeCorpus) return null;
+    if (inspectorSelection?.kind !== "date" || !narrativeCorpus) return null;
     const points = applicationProjection.datePoints;
-    const index = points.findIndex((point) => point.key === selection.id);
+    const index = points.findIndex((point) => point.key === inspectorSelection.id);
     if (index < 0) return null;
     const point = points[index]!;
     return {
@@ -1190,7 +1428,10 @@ function AppShell() {
     const origin = searchOrigin.current;
     searchOrigin.current = null;
     setMobilePanel(null);
-    if (panel === "inspector") {
+    if (panel === "inspector" && followingPlayback) {
+      // During playback the sheet only hides; the card and history stay.
+      phoneSheetDismissed.current = true;
+    } else if (panel === "inspector") {
       setInspectorHistory(EMPTY_INSPECTOR_HISTORY);
       if (selection) {
         setSelection(null);
@@ -1205,7 +1446,7 @@ function AppShell() {
         ? searchButton.current
         : menuButton.current,
     );
-  }, [focusAfterCommit, mobilePanel, selection]);
+  }, [focusAfterCommit, mobilePanel, selection, followingPlayback]);
   const openSearch = (origin: "pill" | "menu") => {
     searchOrigin.current = origin;
     setMobilePanel("browser");
@@ -1730,7 +1971,10 @@ function AppShell() {
     popStateHandler.current = (state: unknown) => {
       if (systemModeRef.current) return;
       const outcome = historySync.handlePop(state, isLiveHistoryState);
-      if (outcome.kind === "navigate") showHistoryState(outcome.state);
+      if (outcome.kind === "navigate") {
+        stopPlaybackForBack();
+        showHistoryState(outcome.state);
+      }
     };
   });
   useEffect(() => {
@@ -1755,6 +1999,7 @@ function AppShell() {
       else window.history.forward();
       return;
     }
+    if (offset < 0) stopPlaybackForBack();
     setInspectorHistory((current) => ({ ...current, index: nextIndex }));
     restoreHistoryView(nextIndex);
     setSelection(nextSelection);
@@ -2323,9 +2568,10 @@ function AppShell() {
                   travelLegs={selectedCharacterTravel.legs}
                   travelCharacterId={selectedCharacterTravel.characterId}
                   highlightedTravelId={selectedJourney?.id ?? null}
-                  onTravelSelect={(id) =>
-                    selectExternalObject({ kind: "travel", id }, "peek")
-                  }
+                  onTravelSelect={(id) => {
+                    pauseForMapClick();
+                    selectExternalObject({ kind: "travel", id }, "peek");
+                  }}
                   describeTravel={describeTravel}
                   explorationCorridors={explorationCorridors}
                   travelSystems={systems}
@@ -2334,6 +2580,7 @@ function AppShell() {
                   onSelect={(id) => {
                     const narrativeId =
                       mapProjection.narrativeSystemIdsByAstronomyId.get(id);
+                    pauseForMapClick();
                     selectExternalObject(
                       narrativeId
                         ? { kind: "narrative", id: narrativeId }
@@ -2372,9 +2619,13 @@ function AppShell() {
                 }
                 pillRef={asOfPill}
                 onOpen={() => setAsOfPickerOpen(true)}
+                following={playbackStatus === "playing"}
               />
             ) : (
-              <span className="map-narrative-badge" aria-live="polite">
+              <span
+                className={`map-narrative-badge${playbackStatus === "playing" ? " playback-following" : ""}`}
+                aria-live="polite"
+              >
                 {progress.viewChapter &&
                 progress.displayDate &&
                 progress.mode === "chapter" ? (
@@ -2508,9 +2759,13 @@ function AppShell() {
             </footer>
           )}
         </section>
-        <aside className="right-rail" aria-label="Object inspector">
+        <aside
+          className={`right-rail${followingPlayback ? " playback-following" : ""}`}
+          aria-label="Object inspector"
+          onClickCapture={pauseForCardClick}
+        >
           <ObjectInspector
-            selection={selection}
+            selection={inspectorSelection}
             narrativeItem={selectedNarrativeItem}
             chapterDetail={selectedChapterDetail}
             datePoint={selectedDatePoint}
@@ -2600,6 +2855,8 @@ function AppShell() {
           sheetRef={mobilePanelElement}
           label="Selected object"
           snap={sheetSnap}
+          following={followingPlayback}
+          onClickCapture={pauseForCardClick}
           onSnapChange={setSheetSnap}
           onKeyDown={containPanelFocus}
           scrollResetKey={selection ? JSON.stringify(selection) : ""}
@@ -2656,7 +2913,7 @@ function AppShell() {
           }
         >
           <ObjectInspector
-            selection={selection}
+            selection={inspectorSelection}
             narrativeItem={selectedNarrativeItem}
             chapterDetail={selectedChapterDetail}
             datePoint={selectedDatePoint}
