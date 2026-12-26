@@ -504,22 +504,32 @@ class LandAndVerifyTest(unittest.TestCase):
         log = self.root / "real-timeout.log"
         pid_file = self.root / "pids.txt"
         script = f'sleep 60 & echo $$ $! > "{pid_file}"; wait'
-        with unittest.mock.patch.object(land, "KILL_GRACE_S", 0.5):
-            rc = land.run_logged(["sh", "-c", script], self.repo, log, timeout=1)
-        self.assertEqual(rc, 1)
-        self.assertEqual(log.read_text(encoding="utf-8"), "timeout after 1s\n")
-        pids = [int(value) for value in pid_file.read_text(encoding="utf-8").split()]
-        self.assertEqual(len(pids), 2)
-        deadline = time.monotonic() + 1.0
-        for pid in pids:
-            while True:
-                try:
-                    os.kill(pid, 0)
-                except ProcessLookupError:
-                    break
-                if time.monotonic() > deadline:
-                    self.fail(f"pid {pid} survived the timeout")
-                time.sleep(0.05)
+        try:
+            with unittest.mock.patch.object(land, "KILL_GRACE_S", 0.5):
+                rc = land.run_logged(["sh", "-c", script], self.repo, log, timeout=1)
+            self.assertEqual(rc, 1)
+            self.assertEqual(log.read_text(encoding="utf-8"), "timeout after 1s\n")
+            pids = [int(value) for value in pid_file.read_text(encoding="utf-8").split()]
+            self.assertEqual(len(pids), 2)
+            deadline = time.monotonic() + 1.0
+            for pid in pids:
+                while True:
+                    try:
+                        os.kill(pid, 0)
+                    except ProcessLookupError:
+                        break
+                    if time.monotonic() > deadline:
+                        self.fail(f"pid {pid} survived the timeout")
+                    time.sleep(0.05)
+        finally:
+            # A regression must not leave sleep 60 running.
+            if pid_file.exists():
+                for value in pid_file.read_text(encoding="utf-8").split():
+                    if value.isdigit():
+                        try:
+                            os.kill(int(value), signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
 
 if __name__ == "__main__":
     unittest.main()

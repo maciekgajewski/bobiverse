@@ -1,6 +1,6 @@
 # BOB-20261225-PBSWXF: kill the whole step process group on a landing timeout
 
-Status: In progress
+Status: Done
 Phase: 2 (tooling)
 Last updated: 2026-12-26
 
@@ -85,3 +85,4 @@ its browsers normally stay in the group.
   test. Optional P3: added a POSIX-only real-process test (`sh -c` starts
   `sleep 60` in the background and waits) that checks both pids are dead
   after a 1s timeout with a 0.5s grace; it passed in repeated local runs.
+- 2026-12-26: Review of `2372756` was approved. Added a try/finally to the real-process test that SIGKILLs any recorded pids, so a regression cannot leave `sleep 60` running. Marked Done for landing, following the earlier landing-script task precedent.
