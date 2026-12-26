@@ -1,0 +1,103 @@
+# BOB-20261226-DF6N2D: audit and split atlas.spec e2e
+
+Status: In progress
+Phase: engineering (test suite)
+Last updated: 2026-12-26
+
+## Objective and user-visible outcome
+
+Review `tests/e2e/atlas.spec.ts` against the project test rule (test
+behaviour, not React, CSS or constants; non-browser-specific logic runs in
+Chromium only; Firefox and WebKit run @smoke and browser-specific tests).
+Remove tests that only re-check browser, three.js or constant behaviour or
+duplicate coverage elsewhere, re-time the serial Chromium atlas.spec run, and
+split the file only if it still runs over 12 minutes. No user-visible change.
+
+## Authorization
+
+Assigned as BTD-93 by the Piotr Developer Manager on 26 December 2026. Branch
+`bob-20261226-atlas-spec-audit` from master `f26455e`. No landing or deploy
+is authorized by this task.
+
+## Binding references
+
+- `../engineering-principles.md`, principle 6 (test behaviour, not
+  implementation).
+- `../../AGENTS.md`.
+
+## Scope
+
+- Audit of `tests/e2e/atlas.spec.ts`.
+- Deletion of tests that fail the rule, with a reason for each.
+- Removal of constant/CSS assertions inside tests that otherwise check
+  behaviour.
+- Timing of the serial Chromium atlas.spec run before and after.
+- Split only if the after run is over 12 minutes.
+
+## Out of scope
+
+- Other spec files, landing, deploy.
+
+## Acceptance criteria
+
+1. Each deleted test is listed with a one-line reason.
+2. Spoiler guards and behaviour coverage stay.
+3. Serial Chromium atlas.spec timing is reported before and after, and the
+   split decision follows the 12-minute threshold.
+4. Lint, unit tests and the affected e2e pass.
+
+## Audit
+
+### Deleted
+
+- "an idle map has no per-frame material or shader-program churn": it only
+  reads three.js material and shader-program counters (`renderStats`), which
+  is rendering-engine internals, not reader-visible behaviour; the counter
+  helper itself is covered by `tests/unit/render-stats.test.ts`.
+
+### Trimmed assertions (tests kept)
+
+- "the permanent local backdrop preserves responsive map interaction": removed
+  ten `data-*` constant checks (starfield, sprite, render calls, emphasis,
+  halo and footprint scales, marker names, grid). Kept the credits placement,
+  the same-origin / no cross-origin request check and selection through
+  Search.
+- "reader progress is confirmed before chapter data is unlocked": removed the
+  confirmation-layer `z-index` and chapter-track `display: flex` CSS
+  assertions. Kept the confirmation, focus, locking and spoiler behaviour.
+- "browser species rows use assigned icons while ordinary rows retain shared
+  bullets": replaced the two exact bullet colour checks with presence checks
+  of the species icon; the colours are covered by
+  `tests/component/ObjectBrowserIcons.test.tsx`.
+
+### Kept on purpose
+
+- "timeline uses global decorative scrollbars and compact chapter spacing
+  @smoke": browser-specific scrollbar styling, tagged @smoke, so it runs in
+  Firefox and WebKit; the earlier e2e trim kept it for that reason.
+- "character routes expose animated direction and reduced-motion chevrons":
+  reads a debug presentation counter, but it is the only check that reduced
+  motion swaps the animated route pulse for static direction chevrons.
+- The three system-mode tests skipped while `ENABLE_ENTER_SYSTEM` is false:
+  they cost no runtime and cover a disabled feature.
+- Spoiler guards (About caption and GUPPI header illustration before GUPPI is
+  known) stay.
+- Layout tests that check overlap, truncation, tap-target size and focus are
+  reader-visible behaviour and stay.
+
+## Timing
+
+Pending: e2e runs are paused while a LAN deploy is in progress.
+
+## Validation
+
+- `npm run typecheck`
+- `npm run lint`
+- `npm test`
+- Chromium e2e: `tests/e2e/atlas.spec.ts` (after the deploy pause ends)
+- `python3 scripts/tasks.py check`
+
+## Log
+
+- 2026-12-26: Branched from `f26455e`. Audited atlas.spec; deleted one test
+  and trimmed constant/CSS assertions in three kept tests.
