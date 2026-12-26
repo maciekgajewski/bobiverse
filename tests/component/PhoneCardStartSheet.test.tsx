@@ -56,7 +56,9 @@ describe("phone sheet after a date-card action during playback", () => {
     render(<App />);
     const pill = await screen.findByTestId("phone-playback-pill");
     await user.click(pill);
-    const sheet = await screen.findByRole("dialog", { name: "Selected object" });
+    const sheet = await screen.findByRole("dialog", {
+      name: "Selected object",
+    });
     expect(sheet).toHaveAttribute("data-snap", "peek");
 
     const chip = screen.getByTestId("phone-playback-chip");

@@ -172,3 +172,32 @@ Phone, or phone emulation at 390x844:
   full unit suite `npm run test` (108 files, 1380 tests passed in 157 s), and
   Chromium playback e2e across all 5 playback specs (24 tests passed in 206 s;
   no `@smoke` tags exist on `origin/master` yet).
+
+- 2026-12-26: Review of `d4568ba` asked for fixes.
+  - P1: after a normal end, As of, the card and the desktop playhead follow
+    the engine As of, which is OUT (the range OUT, otherwise Read through).
+    The snapshot now exposes `asOfDatePoint`. The last animation point can be
+    linked to an earlier date, for example August 2133 when OUT is August 2144.
+  - The desktop date-card test now waits for `ended` and asserts the card,
+    As of and playhead are OUT. The earlier 24/24 pass of that test was a
+    timing window: just after Play to here the card was still the OUT card,
+    and playback then moved it to the earlier linked date. Three solo reruns
+    of the date-card spec on `d4568ba` failed at that assertion.
+  - P2: a date-card action records a phone card start only when playback is
+    not already playing or paused, and the flag is cleared when playback ends
+    or stops. Covered by `tests/component/PhoneCardStartSheet.test.tsx`.
+  - ADR-0045 §8 now says the peek opening does not apply to date-card starts,
+    which §3 closes. This records the approved behaviour.
+  - The As-of pill following state is only a CSS outline, so the class
+    assertion was left as it is.
+  - Checks: typecheck 21.2 s; lint 9.4 s, 0 errors and 2 known warnings;
+    Prettier on changed files; tasks check; `git diff --check`. Full unit
+    suite rerun: 109 files, 1382 tests passed in 229 s. An earlier unit run
+    under the landing load failed 2 App tests (a 5 s timeout and a history
+    reload assertion); the rerun passed. Chromium playback specs: 24 passed
+    in 257 s. An earlier playback run failed "card and As of follow playback,
+    history gets no entry per change" after 49.8 s, with history length 3
+    instead of 2; the same spec then passed twice (15.0 s and 11.7 s), and
+    the full playback rerun passed. Date-card spec twice: 5 passed in 142 s
+    and 5 passed in 160 s.
+
