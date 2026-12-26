@@ -102,7 +102,10 @@ test.describe("continuous discovery and event labels", () => {
     }
     // Several separate increases, each small, rather than one jump per date.
     expect(increases.length).toBeGreaterThanOrEqual(3);
-    expect(Math.max(...increases)).toBeLessThanOrEqual(2);
+    expect(
+      Math.max(...increases),
+      `known-star count history: ${counts.join(",")}`,
+    ).toBeLessThanOrEqual(2);
     expect(counts.at(-1)!).toBeGreaterThan(counts[0]!);
   });
 
