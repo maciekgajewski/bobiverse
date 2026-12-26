@@ -53,7 +53,7 @@ No landing or deploy is authorized by this task.
 
 ## Out of scope
 
-- Rewriting generateNarrativeWorld to be incremental across As-of crossings.
+- Rewriting generateNarrativeWorld to be incremental across As-of crossings. A trial that cached the hard-ceiling projection per Read through (microbenchmark 15.1 ms to 2.3 ms per call) gave no frame-interval gain, because the long intervals are dominated by SwiftShader readback (see below), and was reverted.
 - New playback features, landing and deploy.
 
 ## Acceptance criteria
@@ -91,8 +91,20 @@ Playback before vs after (Worker chain build, WeakMap-cached deriveDatePoints, h
 | Phone 390×844, 1× speed, 6× CPU stress | 33.4 / 2816.5 | 33.3 / 300.0 | 20 | 20 | 2716 ms (first Play) | 224 ms |
 
 Remaining budget misses and root cause:
-- Median frame interval meets the ≤ 33.4 ms budget on desktop (unthrottled: 33.3 ms) and phone (4× CPU: 33.2 ms; 6× CPU: 33.3 ms).
-- The raw > 100 ms frame-interval gate and the secondary 50 ms long-task target still miss on discrete As-of date-point crossings during playback. CDP profiling shows the remaining cost is generateNarrativeWorld (13–18.5 ms unthrottled, ~60–72 ms at 4× CPU) replaying all 281 chapters on each As-of update, plus the resulting React commit and SwiftShader software WebGL rasterization. Making generateNarrativeWorld incremental is outside task 9 scope.
+- Median frame interval meets the <= 33.4 ms budget on desktop (unthrottled: 33.3 ms) and phone (4x CPU: 33.2 ms; 6x CPU: 33.3 ms).
+- The ADR-0045 section 7 check "no raw frame interval above 100 ms" misses in headless Chromium with SwiftShader during playback, on discrete As-of date-point crossings. The secondary 50 ms long-task target misses as well.
+
+Interval attribution (CDP trace, desktop 1440x900, 4x speed, unthrottled, 10 intervals above 100 ms):
+- Average interval about 117 ms. Main thread busy about 101 ms: JS about 34.5 ms, layout/paint about 8 ms, Commit about 78 ms.
+- About 77.8 ms of the Commit is GLES2::ReadPixels and the command-buffer waits under it; the GPU process spends about 79.5 ms per interval in software WebGL. One 178 ms interval was mostly the main thread idle (164 ms) while the GPU process was busy (167 ms).
+- No application code reads pixels back: rg finds no readPixels, toDataURL, preserveDrawingBuffer or getImageData in src/. The Canvas sets no preserveDrawingBuffer. The perf and trace scripts do not read pixels either. The ReadPixels comes from headless software compositing of the WebGL canvas (SwiftShader), so it is a measurement artefact of the headless run rather than app work. One e2e spec (playback-effects-camera) takes canvas screenshots, but only in its own test, not during measurement.
+
+Trial of a generateNarrativeWorld change, reverted:
+- A change cached the hard-ceiling entity projection per Read through so each As-of crossing no longer replayed all chapters (171 changed lines in src/narrative/model.ts).
+- Microbenchmark (Node, Read through 4.67): generateNarrativeWorld about 15.1 ms to about 2.3 ms per call.
+- Frame intervals did not improve meaningfully: desktop unthrottled max 166.7 to 150 ms, >100 ms count 22 to 17; phone 4x CPU max 233.3 to 233.4 ms, count 15 to 15. It also skipped orbital-order normalisation for chapters without location writes and changed entity property order, so it was reverted (git revert) and model.ts matches its pre-trial state.
+
+Real-GPU confirmation falls to Maciej's hardware acceptance (checklist item below).
 
 ## Manual browser test checklist (for Maciej)
 
@@ -103,6 +115,7 @@ Remaining budget misses and root cause:
 3. Switch to Chapter mode and select a chapter that dates a major event: the label shows only on that chapter.
 4. Open Layers and turn on Label-icon legend. It lists only icon kinds on the current labels and updates when As of or Read through changes.
 5. Playback should feel responsive without a noticeable startup freeze.
+6. On the real GPU, play at 4x on desktop and on the phone and watch for visible hitches when As of crosses a date point.
 
 ### Phone (about 390×844, Date mode)
 
@@ -122,3 +135,4 @@ Remaining budget misses and root cause:
 
 - 2026-12-26: Branched from origin/master 3f5013e. Applied ceiling audit fixes (discovery fallback, outside-label knownSystemIds filter, prefix-stability coverage of discovery and eventLabels), replaced the 29 settle() waits in App.test.tsx, added legend-ceiling and scrubber-clamp unit tests, moved chain building to a module Worker, cached deriveDatePoints and hoisted Intl.DateTimeFormat.
 - 2026-12-26: Full 3-browser Playwright e2e passed on port 4293 (438 passed, 96 skipped, 0 failed, 0 flaky across Chromium, Firefox, WebKit). CSP e2e extended to click Play/Pause in Date mode and verify the animation-chain module Worker loads from 'self' with 0 CSP violations (3/3 passed across Chromium, Firefox, WebKit). Unit suite 113/113 files (1,414/1,414 tests), full 281-chapter prefix check 2/2 passed.
+- 2026-12-26: Tried caching the hard-ceiling projection in generateNarrativeWorld (658923b), then reverted it (e5462b5) because the >100 ms intervals are dominated by SwiftShader ReadPixels readback (about 78 ms of about 117 ms) and the change gave no frame gain. Recorded the attribution and added a hardware-acceptance checklist item.
