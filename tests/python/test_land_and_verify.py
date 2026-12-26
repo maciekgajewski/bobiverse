@@ -6,6 +6,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 import tempfile
 import unittest
 import unittest.mock
@@ -471,6 +472,54 @@ class LandAndVerifyTest(unittest.TestCase):
         self.assertIs(popen.call_args.kwargs["start_new_session"], True)
         killpg.assert_not_called()
 
+
+    def test_interrupt_kills_the_process_group_and_propagates(self) -> None:
+        log = self.root / "interrupt.log"
+        proc = unittest.mock.Mock(pid=4242, returncode=-15)
+        proc.communicate.side_effect = KeyboardInterrupt()
+        proc.wait.return_value = -15
+
+        with unittest.mock.patch.object(land.subprocess, "Popen", return_value=proc), \
+                unittest.mock.patch.object(land.os, "killpg") as killpg:
+            with self.assertRaises(KeyboardInterrupt):
+                land.run_logged(["xvfb-run", "-a", "playwright", "test"], self.repo, log, timeout=1800)
+        self.assertEqual(killpg.call_args_list, [
+            unittest.mock.call(4242, signal.SIGTERM),
+            unittest.mock.call(4242, signal.SIGKILL),
+        ])
+        proc.wait.assert_called_with()
+        self.assertNotIn("timeout after", log.read_text(encoding="utf-8"))
+
+    def test_kill_process_group_reaps_even_if_killpg_is_not_permitted(self) -> None:
+        proc = unittest.mock.Mock(pid=4242, returncode=-15)
+        proc.wait.return_value = -15
+
+        with unittest.mock.patch.object(land.os, "killpg", side_effect=PermissionError) as killpg:
+            land.kill_process_group(proc)
+        self.assertEqual(killpg.call_count, 2)
+        proc.wait.assert_called_with()
+
+    @unittest.skipUnless(os.name == "posix", "process groups need POSIX")
+    def test_timeout_kills_a_real_child_and_grandchild(self) -> None:
+        log = self.root / "real-timeout.log"
+        pid_file = self.root / "pids.txt"
+        script = f'sleep 60 & echo $$ $! > "{pid_file}"; wait'
+        with unittest.mock.patch.object(land, "KILL_GRACE_S", 0.5):
+            rc = land.run_logged(["sh", "-c", script], self.repo, log, timeout=1)
+        self.assertEqual(rc, 1)
+        self.assertEqual(log.read_text(encoding="utf-8"), "timeout after 1s\n")
+        pids = [int(value) for value in pid_file.read_text(encoding="utf-8").split()]
+        self.assertEqual(len(pids), 2)
+        deadline = time.monotonic() + 1.0
+        for pid in pids:
+            while True:
+                try:
+                    os.kill(pid, 0)
+                except ProcessLookupError:
+                    break
+                if time.monotonic() > deadline:
+                    self.fail(f"pid {pid} survived the timeout")
+                time.sleep(0.05)
 
 if __name__ == "__main__":
     unittest.main()

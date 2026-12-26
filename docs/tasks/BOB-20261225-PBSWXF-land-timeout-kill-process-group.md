@@ -75,3 +75,13 @@ its browsers normally stay in the group.
   scripts/land_and_verify.py` passed. No e2e and no `npm run validate`:
   tooling-only change, and piotr is loaded. The four direct `step_timeout`
   assertions were kept.
+- 2026-12-26: Review of `8e00943` asked for fixes. P2: `run_logged` now
+  catches any `BaseException` other than `TimeoutExpired` during
+  `communicate` (for example Ctrl-C, which the new session does not
+  receive), kills the process group, and re-raises; the timeout path is
+  unchanged. Added a mock test where `communicate` raises
+  `KeyboardInterrupt`. P3: both `killpg` calls also catch
+  `PermissionError`, so the final `proc.wait()` always runs; added a mock
+  test. Optional P3: added a POSIX-only real-process test (`sh -c` starts
+  `sleep 60` in the background and waits) that checks both pids are dead
+  after a 1s timeout with a 0.5s grace; it passed in repeated local runs.

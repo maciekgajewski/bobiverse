@@ -127,10 +127,10 @@ KILL_GRACE_S = 5
 
 
 def kill_process_group(proc: subprocess.Popen[bytes]) -> None:
-    """Stop a timed-out step together with its descendants (xvfb-run, Playwright, browsers, web server)."""
+    """Stop a step together with its descendants (xvfb-run, Playwright, browsers, web server)."""
     try:
         os.killpg(proc.pid, signal.SIGTERM)
-    except ProcessLookupError:
+    except (ProcessLookupError, PermissionError):
         pass
     try:
         proc.wait(timeout=KILL_GRACE_S)
@@ -139,7 +139,7 @@ def kill_process_group(proc: subprocess.Popen[bytes]) -> None:
     # The leader may exit on SIGTERM while descendants ignore it, so always SIGKILL the group.
     try:
         os.killpg(proc.pid, signal.SIGKILL)
-    except ProcessLookupError:
+    except (ProcessLookupError, PermissionError):
         pass
     proc.wait()
 
@@ -156,6 +156,11 @@ def run_logged(command: list[str], cwd: Path, log_path: Path, timeout: int = STE
             kill_process_group(proc)
             log.write(f"timeout after {timeout}s\n")
             return 1
+        except BaseException:
+            # The new session does not get the terminal's SIGINT, so Ctrl-C or any
+            # other interruption would otherwise leave the whole step running.
+            kill_process_group(proc)
+            raise
         return proc.returncode
 
 
