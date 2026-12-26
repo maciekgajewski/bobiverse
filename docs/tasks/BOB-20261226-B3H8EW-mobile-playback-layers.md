@@ -78,7 +78,41 @@ No landing or deploy is authorized by this task.
 
 - The discovery e2e keeps `window.__bobDiscoveryHistory`. `data-known-system-count` and visible star names are written only when React commits, and two discovery updates can commit together, so a visible assertion can skip a step. The history records each computed step.
 
+## Manual test checklist
+
+Use Date mode with some chapters marked read. Reload once first if an older saved state is in the browser.
+
+### Phone portrait (about 390x844)
+
+1. The bottom bar shows Play, previous and next date, a date slider ending in a lock at Read through, and a label such as "<date> · Play from here to Read through". The old Play pill is gone.
+2. Tap Play. Playback starts and the date-card sheet opens at peek, which hides the bar. The status chip pauses and resumes playback. Close the sheet: the bar comes back at the current date, showing Pause while playing or Play while paused.
+3. With the bar visible, tap next and previous. As of moves by one date point, the date card does not open, and the steps stop at the first date and at Read through.
+4. Drag the slider. A bubble above the thumb shows the date and chapter, the label says "release to set", and the As-of pill previews the dragged date. On release, As of moves to that date and the date card stays closed. Nothing past the lock can be selected.
+5. Let playback reach Read through. The bar shows "Finished · <date>" and a replay icon. Replay starts again.
+6. Open Layers. Under Map labels there are Star names and Star labels, both on. Under Overlays there are Label-icon legend (off) and Playback controls (on). Bob exploration is still there.
+7. Turn Star names off: star names disappear and the icon badges stay. Turn Star labels off: the icon badges disappear, and the Label-icon legend switch is off and cannot be turned on.
+8. Turn Star labels back on, then turn Label-icon legend on. A Legend chip appears. Tap it: the card lists only icon kinds that are on the current labels. Change As of or Read through and check that the list follows the labels.
+9. While playing, turn Playback controls off. Playback pauses, As of stays where it was, and the bar disappears. Open a date card and tap Play from here or Play to here: the controls come back and playback starts.
+10. Change some layer switches, then reload. The choices are kept.
+11. Open a date card so its sheet covers the bottom of the map. The bar is hidden while the sheet is open and returns when the sheet closes.
+
+### Phone landscape (about 844x390)
+
+1. The bar sits along the bottom. Play, pause, the steps and the slider work as in portrait.
+2. Open a date card. It shows as a right-hand drawer, and the bar stays visible beside it.
+3. Open Layers and turn Label-icon legend on. The legend fits the landscape layout and lists only the kinds present.
+
+### Desktop
+
+1. There is no bottom bar. The desktop playback transport is unchanged.
+2. Open Layers (button or L). The same rows appear with the same defaults.
+3. Turn Star names and Star labels off and on, and check the names and icon badges hide and return.
+4. Turn Label-icon legend on. A legend card appears on the map and lists only the kinds on the current labels. Turn Star labels off: the legend disappears and its switch is disabled.
+5. While playing, turn Playback controls off. Playback pauses, As of stays, and the transport disappears. Use Play from here or Play to here on a date card: the transport comes back.
+6. Reload. The layer choices are kept.
+
 ## Log
 
 - 2026-12-26: Branched from origin/master `8ebf8ac`.
 - 2026-12-26: Recorded the scrub preview decision and kept the discovery history hook.
+- 2026-12-26: Updated the older phone playback specs for the bar and the touch focus-ring spec for the new layer switches. Added the manual checklist.
