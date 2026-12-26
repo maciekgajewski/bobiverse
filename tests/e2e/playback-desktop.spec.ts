@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { NEWEST_RELEASE_NOTES_VERSION } from "../../src/release-notes";
 
+test.beforeEach(({ browserName }) => {
+  test.skip(browserName !== "chromium", "logic e2e runs on Chromium only");
+});
+
 // ADR-0045 task 4: desktop transport bar and range tool. Dates and labels only.
 
 const PROGRESS_KEY = "bobiverse.app-state.v2";

@@ -56,7 +56,7 @@ for (const layout of [
   { name: "desktop", width: 1440, height: 900, compact: false },
   { name: "phone", width: 390, height: 844, compact: true },
 ] as const) {
-  test.describe(`${layout.name} ${layout.width}x${layout.height}`, () => {
+  test.describe(`${layout.name} ${layout.width}x${layout.height} @smoke`, () => {
     const inspector = (page: Page) =>
       layout.compact
         ? page.getByRole("dialog", { name: "Selected object" })
@@ -163,7 +163,7 @@ for (const layout of [
   });
 }
 
-test("desktop: a confirmed read-through clears the stack so Back and Forward cannot restore it", async ({
+test("desktop: a confirmed read-through clears the stack so Back and Forward cannot restore it @smoke", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

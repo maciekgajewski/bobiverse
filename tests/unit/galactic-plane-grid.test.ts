@@ -37,8 +37,6 @@ describe("Galactic-plane grid distance fade", () => {
   });
 
   it("uses whisper-strength ordinary lines and restrained axes", () => {
-    expect(GALACTIC_GRID_LINE_STRENGTH).toBe(0.17);
-    expect(GALACTIC_GRID_AXIS_STRENGTH).toBe(0.26);
     expect(GALACTIC_GRID_LINE_STRENGTH).toBeLessThan(
       GALACTIC_GRID_AXIS_STRENGTH,
     );

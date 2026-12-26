@@ -88,7 +88,7 @@ const asOfDialog = (page: Page) => page.getByRole("dialog", { name: "As of" });
 const layersButton = (page: Page) =>
   page.getByRole("button", { name: "Map layers" });
 
-test.describe("touch taps paint no focus ring", () => {
+test.describe("touch taps paint no focus ring @smoke", () => {
   test.use({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -232,7 +232,7 @@ test.describe("touch taps paint no focus ring", () => {
   });
 });
 
-test.describe("keyboard use keeps the ring and the focus moves", () => {
+test.describe("keyboard use keeps the ring and the focus moves @smoke", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test.beforeEach(async ({ page }) => {

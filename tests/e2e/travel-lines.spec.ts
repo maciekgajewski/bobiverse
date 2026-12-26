@@ -152,7 +152,7 @@ async function openHome(page: Page) {
   return settleMapCamera(page);
 }
 
-test("hovering a Bob travels corridor shows its tooltip and a pointer cursor", async ({
+test("hovering a Bob travels corridor shows its tooltip and a pointer cursor @smoke", async ({
   page,
 }) => {
   test.setTimeout(60_000);

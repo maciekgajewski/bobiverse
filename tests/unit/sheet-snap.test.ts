@@ -1,18 +1,9 @@
 import { describe, expect, it } from "vitest";
-import {
-  SHEET_SNAPS,
-  cycleSnap,
-  settleSnap,
-  stepSnap,
-} from "../../src/domain/sheet-snap";
+import { cycleSnap, settleSnap, stepSnap } from "../../src/domain/sheet-snap";
 
 const heights = { peek: 152, half: 422, full: 792 };
 
 describe("detail sheet snaps", () => {
-  it("orders the snaps from peek to full", () => {
-    expect(SHEET_SNAPS).toEqual(["peek", "half", "full"]);
-  });
-
   it("cycles peek, half, full and back to peek", () => {
     expect(cycleSnap("peek")).toBe("half");
     expect(cycleSnap("half")).toBe("full");

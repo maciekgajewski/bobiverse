@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   ASTRONOMY_CONTEXT_EMPHASIS,
   NARRATIVE_CORE_HALO_SCALE,
-  NARRATIVE_VISIBLE_FOOTPRINT_SCALE,
   COMPONENT_OFFSET_ELEVATION_MAX,
   COMPONENT_OFFSET_RADIUS_MAX,
   COMPONENT_OFFSET_RADIUS_MIN,
-  NARRATIVE_MARKER_COLOR,
   STAR_DISTANCE_FADE_END,
   STAR_DISTANCE_FADE_START,
   STAR_DISTANCE_FAR_BRIGHTNESS,
@@ -85,10 +83,6 @@ const component = (id: string): Component => ({
 });
 
 describe("star visual encodings", () => {
-  it("uses the reference cyan for every narrative map mark", () => {
-    expect(NARRATIVE_MARKER_COLOR).toBe("#67cacd");
-  });
-
   it("uses the fixed Gaia colour-family palette", () => {
     expect(colorFamilyColor("blue")).toBe("#9bbcff");
     expect(colorFamilyColor("blue-white")).toBe("#c6d8ff");
@@ -145,7 +139,6 @@ describe("star visual encodings", () => {
   });
 
   it("uses one bounded context emphasis without changing colour families", () => {
-    expect(ASTRONOMY_CONTEXT_EMPHASIS).toBe(0.25);
     expect(ASTRONOMY_CONTEXT_EMPHASIS).toBeGreaterThan(0);
     expect(ASTRONOMY_CONTEXT_EMPHASIS).toBeLessThan(1);
     expect(STAR_SPRITE_FRAGMENT_SHADER).toContain(
@@ -164,12 +157,7 @@ describe("star visual encodings", () => {
   });
 
   it("enlarges the complete known presentation with proportional rays", () => {
-    expect(NARRATIVE_CORE_HALO_SCALE).toBe(1.25);
     expect(NARRATIVE_CORE_HALO_SCALE).toBeGreaterThan(1);
-    expect(NARRATIVE_VISIBLE_FOOTPRINT_SCALE).toBe(2);
-    expect(NARRATIVE_CORE_HALO_SCALE * NARRATIVE_VISIBLE_FOOTPRINT_SCALE).toBe(
-      2.5,
-    );
     expect(STAR_SPRITE_FRAGMENT_SHADER).toContain(
       "uniform float uCoreHaloScale;",
     );

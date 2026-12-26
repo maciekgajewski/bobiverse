@@ -3,6 +3,10 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { NEWEST_RELEASE_NOTES_VERSION } from "../../src/release-notes";
 
+test.beforeEach(({ browserName }) => {
+  test.skip(browserName !== "chromium", "logic e2e runs on Chromium only");
+});
+
 // A3 eyebrow stepper (BOB-20261115-DJKAGQ): ‹ 1.2 › on the chapter card
 // changes the As of chapter via selectTimelineChapter and never Read through.
 

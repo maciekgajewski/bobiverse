@@ -31,6 +31,7 @@
     "narrative:genealogy": "./.venv/bin/python scripts/check_bob_genealogy.py --strict",
     "pretest": "npm run narrative:manifest",
     "test:e2e": "npm run narrative:manifest && xvfb-run -a playwright test",
+    "test:e2e:all": "npm run narrative:manifest && xvfb-run -a playwright test && xvfb-run -a playwright test --config playwright.csp.config.ts --workers=1 --retries=0",
     "performance": "npm run build && playwright test --config playwright.performance.config.ts",
     "performance:travel": "npm run build && playwright test --config playwright.travel-performance.config.ts",
     "performance:map": "npm run build && playwright test --config playwright.map-performance.config.ts",
