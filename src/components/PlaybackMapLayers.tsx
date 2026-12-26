@@ -2,9 +2,9 @@ import {
   stepReducedMotion,
   type ReducedMotionState,
 } from "../playback/reduced-motion";
-import { memo, useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Billboard } from "@react-three/drei";
+import { Billboard, Html } from "@react-three/drei";
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -29,6 +29,12 @@ import type { PlaybackTravelLeg } from "../narrative/animation-points";
 import type { PlaybackEngine } from "../narrative/playback-engine";
 import type { PreparedPlaybackChain } from "../narrative/playback-engine";
 import type { StellarSystem } from "../domain/types";
+import {
+  eventLabelOpacity,
+  mountedPlaybackLabels,
+  sameLabelList,
+  type EventLabel,
+} from "../playback/discovery";
 
 /**
  * ADR-0045 task 7: map animation layers. Lanes draw in at their opening,
@@ -44,9 +50,13 @@ export interface PlaybackMapLayersProps {
   legs: readonly PlaybackTravelLeg[];
   astronomyByLocation: ReadonlyMap<string, string>;
   systems: readonly StellarSystem[];
+  /** Task B: event labels precomputed with the chain. */
+  eventLabels?: readonly EventLabel[];
 }
 
 const ignoreRaycast = () => undefined;
+const noEventLabels: readonly EventLabel[] = [];
+
 const UP = new Vector3(0, 1, 0);
 
 interface LaneLine {
@@ -79,6 +89,7 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
   legs,
   astronomyByLocation,
   systems,
+  eventLabels = noEventLabels,
 }: PlaybackMapLayersProps) {
   const model = useMemo<MapAnimationModel | null>(() => {
     if (!chain) return null;
@@ -121,6 +132,15 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     [],
   );
   const published = useRef<string>("");
+  const labelNodes = useRef(new Map<EventLabel, HTMLDivElement>());
+  const [mountedLabels, setMountedLabels] = useState<EventLabel[]>([]);
+  const labelOpacity = useRef<number[]>([]);
+  const labelPositions = useMemo(() => {
+    const byId = new Map(
+      systems.map((system) => [system.id, system.render_position] as const),
+    );
+    return eventLabels.map((label) => byId.get(label.astronomyId) ?? null);
+  }, [eventLabels, systems]);
   // Reduced motion (ADR-0045 §6): read live into a ref; a change mid-playback
   // takes effect when the next animation point is reached.
   const reducedMotion = useRef(
@@ -174,6 +194,14 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
       const drawn = active ? lane.drawn : 0;
       line.geometry.setDrawRange(0, laneDrawVertexCount(line.vertices, drawn));
     });
+    // Reduced motion shows the still frame of the current animation point.
+    const labelsReduced = reducedState.current.shownReduced;
+    const k =
+      labelsReduced && stepped.sampledPosition !== null
+        ? stepped.sampledPosition
+        : engine
+          ? engine.view().position
+          : 0;
     frame.effects.forEach((effect, i) => {
       const group = effects.current[i];
       if (!group) return;
@@ -204,6 +232,37 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
       if (remnant) remnant.visible = finale && p >= 1;
     });
 
+    const labelState: { index: number; opacity: number }[] = [];
+    eventLabels.forEach((label, i) => {
+      const node = labelNodes.current.get(label);
+      // Outside playback, OutsideEventLayers shows the labels instead.
+      const opacity = active
+        ? eventLabelOpacity(k, label.index, labelsReduced)
+        : 0;
+      if (opacity > 0)
+        labelState.push({
+          index: label.index,
+          opacity: Math.round(opacity * 100) / 100,
+        });
+      if (labelOpacity.current[i] === opacity) return;
+      labelOpacity.current[i] = opacity;
+      if (!node) return;
+      node.style.opacity = String(opacity);
+      node.style.visibility = opacity > 0 ? "visible" : "hidden";
+    });
+
+    // Mount a label only inside its show and fade window, so hidden label
+    // text is not in the DOM. State changes only when that set changes.
+    const nextMounted = mountedPlaybackLabels(
+      eventLabels,
+      k,
+      active,
+      labelsReduced,
+    );
+    setMountedLabels((previous) =>
+      sameLabelList(previous, nextMounted) ? previous : nextMounted,
+    );
+
     if (import.meta.env.DEV || import.meta.env.MODE === "test") {
       const summary = {
         status,
@@ -224,6 +283,7 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
         effects: frame.effects
           .filter((effect) => active && effect.visible)
           .map((effect) => ({ kind: effect.kind, progress: effect.progress })),
+        labels: labelState,
       };
       window.__bobPlaybackMap = summary;
       published.current = status;
@@ -320,6 +380,44 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
           </Billboard>
         </group>
       ))}
+      {mountedLabels.map((label) => {
+        const position = labelPositions[eventLabels.indexOf(label)];
+        if (!position) return null;
+        return (
+          <group
+            key={label.eventId + ":" + label.index}
+            position={[position.x, position.y, position.z]}
+          >
+            <Html
+              center
+              zIndexRange={[16_777_269, 0]}
+              style={{ pointerEvents: "none" }}
+            >
+              <div
+                className="playback-event-label"
+                data-testid="playback-event-label"
+                data-event-kind={label.kind}
+                data-chain-index={label.index}
+                style={{
+                  opacity:
+                    labelOpacity.current[eventLabels.indexOf(label)] ?? 0,
+                  visibility:
+                    (labelOpacity.current[eventLabels.indexOf(label)] ?? 0) > 0
+                      ? "visible"
+                      : "hidden",
+                }}
+                ref={(node) => {
+                  if (node) labelNodes.current.set(label, node);
+                  else labelNodes.current.delete(label);
+                  labelOpacity.current[eventLabels.indexOf(label)] = -1;
+                }}
+              >
+                {label.name}
+              </div>
+            </Html>
+          </group>
+        );
+      })}
     </group>
   );
 });

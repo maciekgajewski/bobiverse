@@ -135,6 +135,11 @@ import { phonePlaybackModel } from "./playback/phone-playback-model";
 import { isSideDrawer } from "./domain/sheet-snap";
 import { datePointForDateLink } from "./narrative/date-points";
 import { usePlaybackController } from "./playback/usePlaybackController";
+import { discoveredAt } from "./playback/discovery";
+import {
+  eventDatingChapters,
+  outsideEventLabels,
+} from "./playback/outside-labels";
 import type { PositionPc } from "./narrative/animation-points";
 import "./styles.css";
 
@@ -614,6 +619,14 @@ function useSideDrawer(): boolean {
   );
 }
 
+// Task B: chapter header dates, for undated events shown outside playback.
+const narrativeChapterDates = new Map<string, string>(
+  (narrativeCorpus?.chapters ?? []).map((chapter) => [
+    String(chapter.chapter),
+    String(chapter.date),
+  ]),
+);
+
 export default function App() {
   return (
     <ChapterNumberingProvider numbering={narrativeChapterNumbering}>
@@ -802,6 +815,16 @@ function AppShell() {
   };
   // ADR-0045 task 7: leg paths and star-system mapping come from the chain
   // store (built once per Read through alongside the chain).
+  const playbackOutside = useMemo(
+    () => ({
+      mode:
+        progress.mode === "chapter" ? ("chapter" as const) : ("date" as const),
+      asOfDatePoint: playbackAsOfDatePoint,
+      viewChapter: progress.viewChapter,
+    }),
+    [progress.mode, playbackAsOfDatePoint, progress.viewChapter],
+  );
+  const playbackEventLabels = playback.eventLabels;
   const playbackLayers = useMemo(
     () =>
       playback.enabled && playback.chain && playback.geometry
@@ -810,9 +833,44 @@ function AppShell() {
             engineRef: playback.engineRef,
             legs: playback.geometry.legs,
             astronomyByLocation: playback.geometry.astronomyByLocation,
+            eventLabels: playbackEventLabels,
           }
         : undefined,
-    [playback.enabled, playback.chain, playback.engineRef, playback.geometry],
+    [
+      playback.enabled,
+      playback.chain,
+      playback.geometry,
+      playback.engineRef,
+      playbackEventLabels,
+    ],
+  );
+  // Task B: outside playback, event labels and settled effects come from the
+  // world already projected for the current As of or chapter, plus the
+  // chapter records; no chain build and no extra world.
+  const eventDating = useMemo(
+    () =>
+      narrativeCorpus
+        ? eventDatingChapters(narrativeCorpus, progress.furthestChapterRead)
+        : new Map<string, string>(),
+    [progress.furthestChapterRead],
+  );
+  const outsideLabels = useMemo(
+    () =>
+      outsideEventLabels(
+        narrativeWorld,
+        eventDating,
+        playbackDatePoints,
+        narrativeChapterDates,
+      ),
+    [narrativeWorld, eventDating, playbackDatePoints],
+  );
+  const outsideEventLayers = useMemo(
+    () => ({
+      labels: outsideLabels,
+      outside: playbackOutside,
+      engineRef: playback.engineRef,
+    }),
+    [outsideLabels, playbackOutside, playback.engineRef],
   );
   // ADR-0045 task 8 (§8): while playback is playing or paused, the info card
   // shows the date card linked to the current animation point, replacing the
@@ -1152,6 +1210,71 @@ function AppShell() {
       ? applicationProjection.chapterDetail
       : null;
   const mapProjection = applicationProjection.map;
+  // Task B: during playback the known stars follow continuous discovery,
+  // bounded by the playhead. The set changes React state only when a star is
+  // discovered or hidden again.
+  const playbackDiscovery = playback.discovery;
+  const [discoveredIds, setDiscoveredIds] =
+    useState<ReadonlySet<string> | null>(null);
+  const subscribePlaybackFrame = playback.subscribeFrame;
+  const playbackEngineRef = playback.engineRef;
+  const playbackSnapshot = playback.snapshot;
+  useEffect(() => {
+    const update = () => {
+      const engine = playbackEngineRef.current;
+      const status = engine?.currentStatus ?? "idle";
+      if (
+        !playback.enabled ||
+        !engine ||
+        status === "idle" ||
+        !playbackDiscovery ||
+        playbackDiscovery.length === 0
+      ) {
+        setDiscoveredIds((previous) => (previous === null ? previous : null));
+        return;
+      }
+      // With reduced motion the map shows the still frame of the current
+      // animation point, so discovery follows that still frame.
+      const reduced =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const position = engine.view().position;
+      const next = discoveredAt(
+        playbackDiscovery,
+        reduced ? Math.floor(position + 1e-9) : position,
+      );
+      if (import.meta.env.DEV || import.meta.env.MODE === "test") {
+        const w = window as unknown as { __bobDiscoveryHistory?: number[] };
+        const history = (w.__bobDiscoveryHistory ??= []);
+        if (history.at(-1) !== next.size) history.push(next.size);
+      }
+      setDiscoveredIds((previous) =>
+        previous !== null &&
+        previous.size === next.size &&
+        [...next].every((id) => previous.has(id))
+          ? previous
+          : next,
+      );
+    };
+    update();
+    return subscribePlaybackFrame(update);
+  }, [
+    playback.enabled,
+    playbackDiscovery,
+    playbackEngineRef,
+    playbackSnapshot,
+    subscribePlaybackFrame,
+  ]);
+  const mapKnownSystemIds = useMemo(() => {
+    if (discoveredIds === null || !playbackDiscovery)
+      return mapProjection.knownSystemIds;
+    const listed = new Set(playbackDiscovery.map((star) => star.astronomyId));
+    const next = new Set<string>();
+    for (const id of mapProjection.knownSystemIds)
+      if (!listed.has(id)) next.add(id);
+    for (const id of discoveredIds) next.add(id);
+    return next;
+  }, [discoveredIds, playbackDiscovery, mapProjection.knownSystemIds]);
   const speciesPresentations = useMemo(
     () =>
       narrativeCorpus
@@ -2582,9 +2705,10 @@ function AppShell() {
               {webgl === "ready" && (
                 <StarMap
                   playbackLayers={playbackLayers}
+                  outsideEventLayers={outsideEventLayers}
                   systems={mapProjection.contextSystems}
                   selectedId={selectedMapId}
-                  knownSystemIds={mapProjection.knownSystemIds}
+                  knownSystemIds={mapKnownSystemIds}
                   systemStatuses={mapProjection.systemStatuses}
                   speciesPresentations={speciesPresentations}
                   activeSystemIds={mapProjection.activeSystemIds}

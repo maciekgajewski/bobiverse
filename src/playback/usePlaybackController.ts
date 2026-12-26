@@ -5,6 +5,7 @@ import {
   type PlaybackGeometrySources,
   type PositionPc,
 } from "../narrative/animation-points";
+import type { EventLabel, StarDiscovery } from "./discovery";
 import type { DatePoint } from "../narrative/date-points";
 import type { NarrativeCorpus } from "../narrative/model";
 import {
@@ -21,6 +22,9 @@ import {
   type PlaybackStatus,
   type PreparedPlaybackChain,
 } from "../narrative/playback-engine";
+
+const noDiscoveries: readonly StarDiscovery[] = [];
+const noEventLabels: readonly EventLabel[] = [];
 
 export interface PlaybackSnapshot {
   readonly status: PlaybackStatus;
@@ -49,6 +53,9 @@ export interface PlaybackController {
   readonly chain: PreparedPlaybackChain | null;
   /** Leg paths and star-system mapping built alongside the chain (no second world build). */
   readonly geometry: PlaybackGeometrySources | null;
+  /** Task B: discovery positions and event labels built with the chain. */
+  readonly discovery?: readonly StarDiscovery[];
+  readonly eventLabels?: readonly EventLabel[];
   /** The live engine, read by the map layers and ref-driven UI each frame without React state. */
   readonly engineRef: { readonly current: PlaybackEngine | null };
   /** Subscribe to per-frame playback ticks for ref-driven DOM updates without React re-renders. */
@@ -157,10 +164,16 @@ export function usePlaybackController(options: {
     return {
       chain: preparePlaybackChain(built.document.points, dateKeys),
       geometry: built.geometry,
+      discovery: built.discovery,
+      eventLabels: built.eventLabels,
     };
   }, [store, enabled, readThrough, dateKeys, chainVersion]);
-  const chain = ready?.chain ?? null;
-  const geometry = ready?.geometry ?? null;
+  // Playback itself only uses the chain in Date mode; outside playback the
+  // chain still supplies event labels (chapter mode included).
+  const chain = enabled ? (ready?.chain ?? null) : null;
+  const geometry = enabled ? (ready?.geometry ?? null) : null;
+  const discovery = ready?.discovery ?? noDiscoveries;
+  const eventLabels = ready?.eventLabels ?? noEventLabels;
 
   const stopClock = useCallback(() => {
     if (frame.current) cancelAnimationFrame(frame.current);
@@ -628,6 +641,8 @@ export function usePlaybackController(options: {
     hasRange,
     chain,
     geometry,
+    discovery,
+    eventLabels,
     engineRef: engine,
     subscribeFrame,
     snapshot: snapshot ?? (chain ? idleSnapshot : null),
