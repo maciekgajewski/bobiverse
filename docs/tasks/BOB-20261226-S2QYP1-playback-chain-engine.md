@@ -1,6 +1,6 @@
 # BOB-20261226-S2QYP1: chain playback engine (ADR-0045 task 3)
 
-Status: Blocked
+Status: In progress
 Phase: 2 (narrative foundation and chapter timeline)
 Last updated: 2026-12-26
 
@@ -114,7 +114,18 @@ milliseconds).
    engine precomputes index maps once per chain so per-frame work is O(1) or
    a binary search, with no main-thread task over 50 ms.
 
-## Open questions
+## Decisions (manager answers, 2026-12-26; the manager can still override)
+
+1. **Ceiling filter.** No second runtime ceiling filter. The store's chain is
+   already cut at Read through. The ceiling acceptance is covered by tests on
+   the built chain: nothing known after Read through, and every date point
+   existing at that Read through.
+2. **Ship positions.** Task 3 returns per-leg glide progress from 0 to 1 and
+   the state as of the playhead, not 3D positions. Task 7 owns the paths.
+3. **Transition time.** 1.2 s per transition at 1x, as the named constant
+   TRANSITION_MS_AT_1X.
+
+## Earlier open questions
 
 1. **Ceiling filter.** The ADR task 3 row and §5 describe a runtime filter
    over one full generated chain, and task 2's out-of-scope list still says
@@ -146,3 +157,40 @@ milliseconds).
 - 2026-12-26: Created the branch from task 2 head `a9639ba`. Wrote the plan.
   Implementation is on hold until the open questions are answered, because
   the brief asks to stop at a written plan when the task 3 scope is unclear.
+
+## Implementation decisions
+
+- The engine in src/narrative/playback-engine.ts is pure and owns no timers;
+  the caller passes elapsed milliseconds to advance.
+- preparePlaybackChain builds the date-point order keys, the id index and the
+  leg list once per chain. IN/OUT mapping is a binary search, O(log n). The
+  current point is the floor of the chain position, O(1). The view refreshes
+  leg progress in place, O(legs), and returns the same leg array. Playback
+  never rebuilds the chain.
+- Range ends stay date points, because handles snap to date points. The
+  resolved range is returned so Replay and the date card can keep it (rule 7).
+- If IN has no animation point at or after it, playback starts at the last
+  point; if OUT has none at or before it, playback ends at the first point.
+- If the mapped IN lies after the mapped OUT (a range on date points with no
+  animation points between the neighbouring points), the range is empty:
+  playback ends at once and As of is the OUT date point.
+- A range whose start and end are the same chain position shows that point
+  and ends.
+- Pause keeps the position and Play resumes from it. Stop keeps the position
+  and As of there, but the next Play resolves afresh. Reset returns to idle,
+  for a Read-through or mode change.
+- Step forward/back move to the next or previous animation point inside the
+  played range and pause. Before playback, a step starts at the first point.
+- As of while playing or paused is the linked date point of the animation
+  point last reached. At the end it is the OUT date point. The view also
+  exposes the current point's own story date and precision, for pre-story
+  departures.
+- The engine does not force 1x on phones; the phone controls (task 5) simply
+  never change the speed.
+
+## Log
+
+- 2026-12-26: The manager answered the three open questions (see Decisions).
+  Status set to In progress. Added src/narrative/playback-engine.ts and
+  tests/unit/playback-engine.test.ts. Not wired into the app, so no visible
+  change.
