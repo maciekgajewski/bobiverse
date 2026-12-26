@@ -75,6 +75,7 @@ interface AsOfPillProps {
   onOpen: () => void;
   /** Outlined cyan while playback moves As of (ADR-0045 §8). */
   following?: boolean;
+  previewLabel?: string | null;
 }
 
 /**
@@ -88,9 +89,10 @@ export function AsOfPill({
   pillRef,
   onOpen,
   following = false,
+  previewLabel = null,
 }: AsOfPillProps) {
   const numbering = useChapterNumbering();
-  const value = asOfPillValue(progress, numbering);
+  const value = previewLabel ?? asOfPillValue(progress, numbering);
   const text = (
     <span className="as-of-pill-text">
       <span className="as-of-pill-caption">As of</span>{" "}

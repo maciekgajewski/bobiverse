@@ -96,7 +96,7 @@ export function PhonePlaybackControls({
   return (
     <div
       className="phone-playback"
-      data-testid="phone-playback"
+      data-testid="phone-playback-legacy"
       data-status={model.status}
       hidden={hidden}
     >
@@ -125,7 +125,6 @@ export function PhonePlaybackControls({
       <button
         type="button"
         className="phone-playback-pill"
-        data-testid="phone-playback-pill"
         aria-label={model.pillLabel}
         disabled={model.status === "preparing"}
         onClick={playback.playPause}

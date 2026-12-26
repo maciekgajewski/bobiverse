@@ -409,7 +409,6 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
                 ref={(node) => {
                   if (node) labelNodes.current.set(label, node);
                   else labelNodes.current.delete(label);
-                  labelOpacity.current[eventLabels.indexOf(label)] = -1;
                 }}
               >
                 {label.name}

@@ -55,7 +55,7 @@ must be 3D and camera-independent, discovery must advance continuously during
 playback, and major events get map labels that fade. The manager approved the
 plan and its recommendations. Recorded as an amendment in §2a, §4, §5, §6, §7
 and the task breakdown. Mobile playback access (fewer taps) waits for the UI
-Designer's proposal and Maciej's approval, so it is not changed here.
+Designer's proposal and Maciej's approval, so it is not changed here. The approved mobile playback bar and layers spec (26 December 2026) is that follow-up.
 
 Maciej Gajewski approved ADR-0045 on 2026-12-25 at 15:22 (Europe/Warsaw).
 The status is now Accepted.
@@ -993,4 +993,4 @@ day), M (one to two days), L (several days).
 Tasks 4 and 5 can be reviewed in parallel once 3 lands.
 
 Mobile playback access (fewer taps to reach playback) is deferred until the UI
-Designer's proposal is approved by Maciej. Tasks A and B come before task 9.
+Designer's proposal is approved by Maciej. The approved mobile playback bar and layers spec (26 December 2026) is that follow-up. Tasks A and B come before task 9.

@@ -44,12 +44,9 @@ async function seed(
 
 const pill = (page: Page) => page.getByTestId("phone-playback-pill");
 const chip = (page: Page) => page.getByTestId("phone-playback-chip");
+const barLabel = (page: Page) => page.getByTestId("phone-playback-bar-label");
 const progress = async (page: Page) =>
-  Number(
-    (await page
-      .getByTestId("phone-playback-progress")
-      .getAttribute("data-progress")) ?? "0",
-  );
+  Number(await page.getByTestId("phone-playback-slider").getAttribute("value"));
 
 for (const phone of [
   { name: "portrait 390x844", width: 390, height: 844 },
@@ -70,39 +67,51 @@ for (const phone of [
       await page.goto("/");
       await expect(page.getByTestId("phone-playback")).toBeVisible();
       await expect(page.getByTestId("playback-transport")).toHaveCount(0);
-      await expect(pill(page)).toHaveAccessibleName("Play");
-      await expect(chip(page)).toContainText(/to Read through$/);
+      await expect(pill(page)).toHaveAttribute("aria-label", "Play");
+      await expect(barLabel(page)).toContainText(/to Read through$/);
       const box = await pill(page).boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
 
       await pill(page).tap();
-      await expect(pill(page)).toHaveAccessibleName("Pause", {
+      await expect(pill(page)).toHaveAttribute("aria-label", "Pause", {
         timeout: 15_000,
       });
-      await expect(chip(page)).toHaveAccessibleName(
-        /^Pause playback, playing /,
-      );
-      await expect(page.getByTestId("phone-playback-strip")).toBeVisible();
-      const chipBox = await chip(page).boundingBox();
-      expect(chipBox!.height).toBeGreaterThanOrEqual(44);
+      if (phone.width < phone.height)
+        await expect(chip(page)).toHaveAccessibleName(
+          /^Pause playback, playing /,
+        );
+      if (phone.width < phone.height) {
+        // Portrait: playback opens the date-card sheet at peek, which hides
+        // the bar; the status chip pauses and resumes instead.
+        await expect(page.getByTestId("phone-playback-strip")).toBeVisible();
+        const chipBox = await chip(page).boundingBox();
+        expect(chipBox!.height).toBeGreaterThanOrEqual(44);
+      } else {
+        // Landscape: the drawer opens beside the bar, which stays visible.
+        await expect(page.getByTestId("phone-playback")).toBeVisible();
+        await expect(barLabel(page)).toContainText(/^Playing · /);
+      }
 
       // Task 8: playback opens the date-card sheet at peek, which covers the
       // pill; the status chip above the sheet pauses and resumes instead.
-      await expect(page.locator(".detail-sheet")).toHaveAttribute(
-        "data-snap",
-        "peek",
-      );
-      await chip(page).tap();
-      await expect(pill(page)).toHaveAccessibleName("Play");
-      await expect(chip(page)).toHaveAccessibleName(
-        /^Resume playback, paused at /,
-      );
+      if (phone.width < phone.height)
+        await expect(page.locator(".detail-sheet")).toHaveAttribute(
+          "data-snap",
+          "peek",
+        );
+      await (phone.width < phone.height ? chip(page) : pill(page)).tap();
+      await expect(pill(page)).toHaveAttribute("aria-label", "Play");
+      if (phone.width < phone.height)
+        await expect(chip(page)).toHaveAccessibleName(
+          /^Resume playback, paused at /,
+        );
+      else await expect(barLabel(page)).toContainText(/^Paused · /);
       const paused = await progress(page);
       await page.waitForTimeout(1500);
       expect(await progress(page)).toBe(paused);
 
-      await chip(page).tap();
-      await expect(pill(page)).toHaveAccessibleName("Pause");
+      await (phone.width < phone.height ? chip(page) : pill(page)).tap();
+      await expect(pill(page)).toHaveAttribute("aria-label", "Pause");
       await expect
         .poll(() => progress(page), { timeout: 15_000 })
         .toBeGreaterThan(paused);
@@ -135,7 +144,9 @@ test.describe("phone playback with the date-card sheet", () => {
     await seed(page, "2.20", "date", "2150-01");
     await page.goto("/");
     await pill(page).tap();
-    await expect(pill(page)).toHaveAccessibleName("Pause", { timeout: 15_000 });
+    await expect(pill(page)).toHaveAttribute("aria-label", "Pause", {
+      timeout: 15_000,
+    });
 
     // Open the viewed date point's card from the As-of picker, without
     // changing As of.
@@ -196,19 +207,25 @@ test.describe("phone playback with the date-card sheet", () => {
   test("ends at Read through and offers Replay", async ({ page }) => {
     await seed(page, "1.20", "date", null);
     await page.goto("/");
-    await expect(chip(page)).toContainText(/to Read through$/);
+    await expect(barLabel(page)).toContainText(/to Read through$/);
     await pill(page).tap();
     // Task 8: the peek sheet opened by playback covers the pill; the chip
     // shows the finished state.
     await expect(chip(page)).toContainText(/Finished · /, { timeout: 120_000 });
-    await expect(pill(page)).toHaveAccessibleName("Replay");
+    await expect(pill(page)).toHaveAttribute("aria-label", "Replay");
     await expect(chip(page)).toContainText(/Finished · /);
-    expect(await progress(page)).toBe(1);
+    expect(await progress(page)).toBe(
+      Number(
+        await page.getByTestId("phone-playback-slider").getAttribute("max"),
+      ),
+    );
     // Close the peek sheet (which stays on OUT after playback ends) to reach
     // the Replay pill underneath.
     await page.getByRole("button", { name: "Close" }).tap();
     await pill(page).tap();
-    await expect(pill(page)).toHaveAccessibleName("Pause", { timeout: 15_000 });
+    await expect(pill(page)).toHaveAttribute("aria-label", "Pause", {
+      timeout: 15_000,
+    });
   });
 });
 
@@ -233,5 +250,36 @@ test.describe("phone playback with reduced motion", () => {
       name: /^Resume playback, paused at /,
     });
     await expect(resume).toBeVisible();
+  });
+});
+
+test.describe("phone playback landscape with the drawer open", () => {
+  test.use({
+    viewport: { width: 844, height: 390 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("keeps the bar beside the right-hand drawer", async ({ page }) => {
+    await seed(page, "2.20", "date", "2150-01");
+    await page.goto("/");
+    const bar = page.getByTestId("phone-playback");
+    await expect(bar).toBeVisible();
+    await page.getByTestId("as-of-pill").tap();
+    const picker = page.getByRole("dialog", { name: "As of" });
+    await picker.getByRole("tab", { name: "Timeline" }).tap();
+    await picker.getByRole("button", { name: /^Inspect / }).tap();
+    const drawer = page.locator(".detail-sheet");
+    await expect(drawer).toBeVisible();
+    await expect(bar).toBeVisible();
+    const [barBox, drawerBox] = await Promise.all([
+      bar.boundingBox(),
+      drawer.boundingBox(),
+    ]);
+    expect(barBox!.x + barBox!.width).toBeLessThanOrEqual(drawerBox!.x);
+    await expect(bar.getByTestId("phone-playback-pill")).toBeVisible();
+    await expect(
+      page.getByRole("slider", { name: "Playback date" }),
+    ).toBeVisible();
   });
 });

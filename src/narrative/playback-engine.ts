@@ -388,6 +388,19 @@ export class PlaybackEngine {
     }
   }
 
+  /** Moves the playhead to a date point, keeping play or pause. */
+  jumpToDatePoint(datePoint: string): void {
+    if (this.status === "idle") return;
+    const target = datePointOrderKey(datePoint);
+    let index = this.chain.pointOrder.findIndex((key) => key === target);
+    if (index < 0) index = outIndexForDatePoint(this.chain, datePoint) ?? 0;
+    const low = this.startIndex ?? 0;
+    const high = this.endIndex ?? this.chain.points.length - 1;
+    this.position = Math.min(high, Math.max(low, index));
+    if (this.position >= high) this.status = "ended";
+    else if (this.status === "ended") this.status = "paused";
+  }
+
   stepForward(): void {
     this.step(1);
   }

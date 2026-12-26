@@ -109,6 +109,8 @@ import {
   normalizeReaderProgress,
   persistReaderProgress,
   setBobTravelsLayer,
+  setMapLayer,
+  mapLayerOn,
   returnToZeroState,
   selectDisplayDate,
   selectKnowledgeChapter,
@@ -136,6 +138,12 @@ import { isSideDrawer } from "./domain/sheet-snap";
 import { datePointForDateLink } from "./narrative/date-points";
 import { usePlaybackController } from "./playback/usePlaybackController";
 import { discoveredAt } from "./playback/discovery";
+import {
+  stepReducedMotion,
+  type ReducedMotionState,
+} from "./playback/reduced-motion";
+import { LabelIconLegend } from "./components/LabelIconLegend";
+import { PhonePlaybackBar } from "./components/PhonePlaybackBar";
 import {
   eventDatingChapters,
   outsideEventLabels,
@@ -763,6 +771,42 @@ function AppShell() {
     mode: progress.mode,
   });
   const phonePlayback = playback.enabled && compactLayout;
+  const [scrubPreview, setScrubPreview] = useState<string | null>(null);
+  const commitPhoneDate = (key: string) => {
+    const point = playbackDatePoints.find((candidate) => candidate.key === key);
+    if (!point) return;
+    const status = playback.snapshot?.status ?? "idle";
+    if (status !== "idle") {
+      playback.seekDatePoint?.(key);
+      followAsOf(key);
+      return;
+    }
+    try {
+      const next = selectDisplayDate(
+        progress,
+        point.ceilingDate,
+        meaningfulDates,
+      );
+      setApplicationProjection(projectReaderProgress(next, systems));
+    } catch {
+      // Keep the current As of if the point no longer projects.
+    }
+  };
+  const stepPhoneDate = (direction: 1 | -1) => {
+    const keys = playbackDatePoints.map((point) => point.key);
+    const status = playback.snapshot?.status ?? "idle";
+    const current =
+      status !== "idle"
+        ? (playback.snapshot?.datePoint ?? playbackAsOfDatePoint)
+        : playbackAsOfDatePoint;
+    const index = Math.max(
+      0,
+      keys.findIndex((key) => key === current),
+    );
+    const nextIndex = Math.min(keys.length - 1, Math.max(0, index + direction));
+    const key = keys[nextIndex];
+    if (key) commitPhoneDate(key);
+  };
   // ADR-0045 task 6: date-card Play from here / Play to here.
   const dateCardPlayback: DateCardPlaybackActions = {
     range: playback.range,
@@ -770,8 +814,20 @@ function AppShell() {
     status: playback.snapshot?.status ?? "idle",
     readThroughDatePoint: playback.readThroughDatePoint,
     datePoints: playbackDatePoints,
-    playFromHere: playback.playFromHere,
-    playToHere: playback.playToHere,
+    playFromHere: (datePoint: string) => {
+      setApplicationProjection((current) => ({
+        ...current,
+        progress: setMapLayer(current.progress, "playbackControls", true),
+      }));
+      return playback.playFromHere(datePoint);
+    },
+    playToHere: (datePoint: string) => {
+      setApplicationProjection((current) => ({
+        ...current,
+        progress: setMapLayer(current.progress, "playbackControls", true),
+      }));
+      return playback.playToHere(datePoint);
+    },
   };
   // On phones, starting playback from a date card closes the sheet so the
   // map is visible (ADR-0045 §3). The selection and history stay as they are.
@@ -1216,6 +1272,10 @@ function AppShell() {
   const playbackDiscovery = playback.discovery;
   const [discoveredIds, setDiscoveredIds] =
     useState<ReadonlySet<string> | null>(null);
+  const discoveryReduced = useRef<ReducedMotionState>({
+    shownReduced: false,
+    shownIndex: null,
+  });
   const subscribePlaybackFrame = playback.subscribeFrame;
   const playbackEngineRef = playback.engineRef;
   const playbackSnapshot = playback.snapshot;
@@ -1235,13 +1295,20 @@ function AppShell() {
       }
       // With reduced motion the map shows the still frame of the current
       // animation point, so discovery follows that still frame.
-      const reduced =
+      const prefersReduced =
         typeof window.matchMedia === "function" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const stepped = stepReducedMotion(
+        discoveryReduced.current,
+        true,
+        engine.view().position,
+        prefersReduced,
+      );
+      discoveryReduced.current = stepped.state;
       const position = engine.view().position;
       const next = discoveredAt(
         playbackDiscovery,
-        reduced ? Math.floor(position + 1e-9) : position,
+        stepped.sampledPosition ?? position,
       );
       if (import.meta.env.DEV || import.meta.env.MODE === "test") {
         const w = window as unknown as { __bobDiscoveryHistory?: number[] };
@@ -2561,7 +2628,21 @@ function AppShell() {
   const inlineLinkFallbacks = preparedInlineLinkFallbackLabels(narrativeCorpus);
 
   return (
-    <main className="app-shell" inert={shellInert}>
+    <main
+      className={
+        "app-shell" +
+        (mapLayerOn(progress.mapLayers, "starNames")
+          ? ""
+          : " hide-star-names") +
+        (mapLayerOn(progress.mapLayers, "starLabels")
+          ? ""
+          : " hide-star-labels") +
+        (mapLayerOn(progress.mapLayers, "playbackControls")
+          ? ""
+          : " hide-playback-controls")
+      }
+      inert={shellInert}
+    >
       <a className="skip-link" href="#map-stage">
         Skip to star map
       </a>
@@ -2767,6 +2848,13 @@ function AppShell() {
                 pillRef={asOfPill}
                 onOpen={() => setAsOfPickerOpen(true)}
                 following={playbackStatus === "playing"}
+                previewLabel={
+                  scrubPreview
+                    ? (playbackDatePoints.find(
+                        (point) => point.key === scrubPreview,
+                      )?.label ?? null)
+                    : null
+                }
               />
             ) : (
               <span
@@ -2820,6 +2908,41 @@ function AppShell() {
               </div>
               <LayersControl
                 bobTravels={bobTravelsLayer}
+                starNames={mapLayerOn(progress.mapLayers, "starNames")}
+                starLabels={mapLayerOn(progress.mapLayers, "starLabels")}
+                labelIconLegend={mapLayerOn(
+                  progress.mapLayers,
+                  "labelIconLegend",
+                )}
+                playbackControls={mapLayerOn(
+                  progress.mapLayers,
+                  "playbackControls",
+                )}
+                onLayerChange={(name, on) => {
+                  setApplicationProjection((current) => ({
+                    ...current,
+                    progress: setMapLayer(current.progress, name, on),
+                  }));
+                  if (name === "playbackControls" && !on) {
+                    const status = playback.snapshot?.status ?? "idle";
+                    if (status === "playing") playback.pause();
+                    setSelectionStatus(
+                      status === "playing"
+                        ? "Playback controls hidden, playback paused."
+                        : "Playback controls hidden.",
+                    );
+                    return;
+                  }
+                  const titles = {
+                    starNames: "Star names",
+                    starLabels: "Star labels",
+                    labelIconLegend: "Label-icon legend",
+                    playbackControls: "Playback controls",
+                  } as const;
+                  setSelectionStatus(
+                    titles[name] + (on ? " shown." : " hidden."),
+                  );
+                }}
                 onBobTravelsChange={(on) => {
                   // Never moves the camera or either ceiling (PDM-33).
                   setApplicationProjection((current) => ({
@@ -2833,8 +2956,33 @@ function AppShell() {
               />
             </div>
           </div>
+          <LabelIconLegend
+            enabled={mapLayerOn(progress.mapLayers, "labelIconLegend")}
+            starLabels={mapLayerOn(progress.mapLayers, "starLabels")}
+            compact={compactLayout}
+            statuses={mapProjection.systemStatuses}
+            knownSystemIds={mapKnownSystemIds}
+            speciesPresentations={speciesPresentations}
+          />
           {desktopPlayback && <PlaybackTransport playback={playback} />}
           {phonePlayback && (
+            <PhonePlaybackBar
+              playback={playback}
+              datePoints={playbackDatePoints}
+              asOfDatePoint={playbackAsOfDatePoint}
+              numbering={narrativeChapterNumbering}
+              hidden={
+                Boolean(systemMode) ||
+                Boolean(mobilePanel && mobilePanel !== "inspector") ||
+                (asOfPickerOpen && compactLayout) ||
+                (mobilePanel === "inspector" && !sideDrawer)
+              }
+              onPreview={setScrubPreview}
+              onCommitDate={commitPhoneDate}
+              onStep={stepPhoneDate}
+            />
+          )}
+          {phonePlayback && mobilePanel === "inspector" && !sideDrawer && (
             <PhonePlaybackControls
               playback={playback}
               datePoints={playbackDatePoints}

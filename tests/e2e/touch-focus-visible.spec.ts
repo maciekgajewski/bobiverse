@@ -211,7 +211,11 @@ test.describe("touch taps paint no focus ring @smoke", () => {
     await layersButton(page).tap();
     const popover = page.getByRole("dialog", { name: "Map layers" });
     await expect(popover).toBeVisible();
-    await expectNoRing(popover.getByRole("switch"));
+    const switches = popover.getByRole("switch");
+    const switchCount = await switches.count();
+    expect(switchCount).toBeGreaterThan(0);
+    for (let i = 0; i < switchCount; i += 1)
+      await expectNoRing(switches.nth(i));
     await expectNoRing(popover.getByRole("button", { name: "Close layers" }));
     await popover.getByRole("button", { name: "Close layers" }).tap();
     await expect(popover).toHaveCount(0);
@@ -375,7 +379,14 @@ test.describe("keyboard use keeps the ring and the focus moves @smoke", () => {
     await page.locator("#map-stage").focus();
     await page.keyboard.press("l");
     const popover = page.getByRole("dialog", { name: "Map layers" });
-    await expectRing(popover.getByRole("switch"));
+    const switches = popover.getByRole("switch");
+    await expectRing(switches.first());
+    // Tab walks the remaining layer switches, then reaches Close layers.
+    const switchCount = await switches.count();
+    for (let i = 1; i < switchCount; i += 1) {
+      await page.keyboard.press("Tab");
+      await expect(switches.nth(i)).toBeFocused();
+    }
     await page.keyboard.press("Tab");
     await expect(
       popover.getByRole("button", { name: "Close layers" }),
