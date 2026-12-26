@@ -65,6 +65,7 @@
       "role": "other",
       "location_id": "location:hip-84051-2",
       "journey_timing": {
+        "origin_id": "location:delta-pavonis",
         "departure_date": "2221-04",
         "departure_precision": "month",
         "source_chapter": "2.77",

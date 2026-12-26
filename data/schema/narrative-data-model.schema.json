@@ -247,6 +247,10 @@
         "timing_method": {
           "const": "explicit",
           "description": "Stored timing is explicit only."
+        },
+        "origin_id": {
+          "$ref": "#/$defs/location_id",
+          "description": "ADR-0045: the star-system location of the leg origin as known at the arrival chapter. Explicit timing applies at a Read through only while the leg origin there equals origin_id."
         }
       },
       "additionalProperties": false,

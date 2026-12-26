@@ -84,6 +84,7 @@
         "transit_location_id": "location:bob-transit-to-eta-leporis"
       },
       "journey_timing": {
+        "origin_id": "location:delta-eridani",
         "departure_date": "2296-01",
         "departure_precision": "month",
         "source_chapter": "4.2",

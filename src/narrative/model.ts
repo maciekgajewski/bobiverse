@@ -3437,6 +3437,60 @@ export function travelLegArrivalKeys(
   return keys;
 }
 
+/**
+ * ADR-0045: star-system location of each travel leg origin, keyed
+ * `chapter\u0000appearance index\u0000character`, judged from the chapters up
+ * to and including the arrival chapter, like `travelLegArrivalKeys`. This is
+ * the leg origin as known at the arrival chapter, which `journey_timing.origin_id`
+ * records.
+ */
+export function travelLegOriginIds(
+  corpus: NarrativeCorpus,
+  throughChapters: Iterable<string>,
+): Map<string, string | null> {
+  const origins = new Map<string, string | null>();
+  const ordered = [...corpus.chapters].sort((left, right) =>
+    compareNarrativeChapters(chapterId(left), chapterId(right)),
+  );
+  for (const through of new Set(throughChapters)) {
+    const prefix = ordered.filter(
+      (chapter) => compareNarrativeChapters(chapterId(chapter), through) <= 0,
+    );
+    if (!prefix.some((chapter) => chapterId(chapter) === through)) continue;
+    const prepared = prepareNarrativeCorpus(
+      { ...corpus, chapters: prefix },
+      { skipSemantics: true },
+    );
+    const world = generateNarrativeWorld(prepared, {
+      readThrough: through,
+      softCeiling: "9999",
+    });
+    const systemByAstronomy = new Map<string, string>();
+    for (const entity of world.entities) {
+      if (
+        entity.entity_type === "location" &&
+        entity.kind === "star_system" &&
+        typeof entity.astronomy_object_id === "string" &&
+        !systemByAstronomy.has(entity.astronomy_object_id)
+      )
+        systemByAstronomy.set(entity.astronomy_object_id, entity.id);
+    }
+    for (const [characterId, stops] of projectCharacterTravelHistories(
+      prepared,
+      world,
+    )) {
+      for (const leg of characterTravelLegCandidates(stops)) {
+        if (leg.in_transit || leg.arrival.source_chapter !== through) continue;
+        origins.set(
+          `${through}\u0000${leg.arrival.appearance_index}\u0000${characterId}`,
+          systemByAstronomy.get(leg.from_astronomy_system_id) ?? null,
+        );
+      }
+    }
+  }
+  return origins;
+}
+
 function assertJourneyTiming(
   appearance: NarrativeRecord,
   chapter: NarrativeRecord,
@@ -4248,13 +4302,25 @@ function timedChapters(corpus: NarrativeCorpus): string[] {
 }
 
 function assertJourneyTimingArrivals(corpus: NarrativeCorpus): void {
-  const timed: { chapter: string; index: number }[] = [];
+  const timed: {
+    chapter: string;
+    index: number;
+    character: unknown;
+    timing: NarrativeRecord;
+  }[] = [];
   for (const chapter of corpus.chapters) {
     for (const [index, appearance] of (
       (chapter.appearances as unknown[] | undefined) ?? []
     ).entries()) {
       if (isPlainRecord(appearance) && appearance.journey_timing !== undefined)
-        timed.push({ chapter: chapterId(chapter), index });
+        timed.push({
+          chapter: chapterId(chapter),
+          index,
+          character: appearance.character_id,
+          timing: isPlainRecord(appearance.journey_timing)
+            ? appearance.journey_timing
+            : {},
+        });
     }
   }
   if (timed.length === 0) return;
@@ -4268,6 +4334,23 @@ function assertJourneyTimingArrivals(corpus: NarrativeCorpus): void {
         chapter,
         `/appearances/${index}/journey_timing`,
         "journey_timing is only allowed on the arrival appearance of a travel leg.",
+      );
+  }
+  // ADR-0045: origin_id is the leg origin as known at the arrival chapter.
+  const origins = travelLegOriginIds(
+    corpus,
+    timed.map((entry) => entry.chapter),
+  );
+  for (const { chapter, index, character, timing } of timed) {
+    if (typeof timing.origin_id !== "string") continue;
+    const origin = origins.get(
+      `${chapter}\u0000${index}\u0000${String(character)}`,
+    );
+    if (origin !== timing.origin_id)
+      throw chapterSemanticError(
+        chapter,
+        `/appearances/${index}/journey_timing/origin_id`,
+        `origin_id ${timing.origin_id} is not the leg origin ${origin ?? "(unmapped)"} as known at the arrival chapter ${chapter}.`,
       );
   }
 }

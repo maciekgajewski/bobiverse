@@ -50,6 +50,7 @@
       "role": "lead",
       "location_id": "location:epsilon-indi",
       "journey_timing": {
+        "origin_id": "location:epsilon-eridani",
         "departure_date": "2150-09",
         "departure_precision": "month",
         "duration": {
