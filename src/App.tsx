@@ -1243,6 +1243,11 @@ function AppShell() {
         playbackDiscovery,
         reduced ? Math.floor(position + 1e-9) : position,
       );
+      if (import.meta.env.DEV || import.meta.env.MODE === "test") {
+        const w = window as unknown as { __bobDiscoveryHistory?: number[] };
+        const history = (w.__bobDiscoveryHistory ??= []);
+        if (history.at(-1) !== next.size) history.push(next.size);
+      }
       setDiscoveredIds((previous) =>
         previous !== null &&
         previous.size === next.size &&

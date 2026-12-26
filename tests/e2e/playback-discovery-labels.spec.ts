@@ -63,24 +63,12 @@ test.describe("continuous discovery and event labels", () => {
       /\d+/,
       { timeout: 20_000 },
     );
-    // Record every change of the known-star count, so no step is missed
-    // between samples.
+    // Record every discovery step as the app computes it, so a step is
+    // not lost when React commits two updates together.
     await page.evaluate(() => {
-      const canvas = document.querySelector('[data-testid="star-map-canvas"]');
-      const history: number[] = [];
-      const record = () => {
-        const value = Number(
-          canvas?.getAttribute("data-known-system-count") ?? 0,
-        );
-        if (history.at(-1) !== value) history.push(value);
-      };
-      record();
-      new MutationObserver(record).observe(canvas!, {
-        attributes: true,
-        attributeFilter: ["data-known-system-count"],
-      });
-      (window as unknown as { __knownHistory: number[] }).__knownHistory =
-        history;
+      (
+        window as unknown as { __bobDiscoveryHistory?: number[] }
+      ).__bobDiscoveryHistory = [];
     });
     await transport.getByRole("button", { name: "4×" }).click();
     await transport.getByRole("button", { name: "Play", exact: true }).click();
@@ -93,7 +81,9 @@ test.describe("continuous discovery and event labels", () => {
       )
       .toBe("ended");
     const counts = await page.evaluate(
-      () => (window as unknown as { __knownHistory: number[] }).__knownHistory,
+      () =>
+        (window as unknown as { __bobDiscoveryHistory?: number[] })
+          .__bobDiscoveryHistory ?? [],
     );
     const increases: number[] = [];
     for (let i = 1; i < counts.length; i += 1) {
