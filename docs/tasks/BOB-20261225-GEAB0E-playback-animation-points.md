@@ -233,3 +233,30 @@ during playback or an As of change.
   `docs/chapter-extraction.md` reworded to say the backfill happened once and
   the script was removed. The earlier log entry naming the codemod is kept as
   history. The codemod stays in git history at `5da6e7c`.
+
+## Validation performance fix (2026-12-26)
+
+- Landing the playback stack (tasks 2–7) failed `npm test` because
+  `tests/unit/browser-startup-validation.test.ts` "does not increment the
+  constraint-pass count when the runtime skip is set" timed out at 5000 ms.
+  The `origin_id` check added in the review rework above made
+  `assertJourneyTimingArrivals` call `travelLegOriginIds`, which prepared
+  and generated the same chapter-prefix worlds that `travelLegArrivalKeys`
+  already builds for the same chapters, so every full corpus preparation did
+  that work twice.
+- Fix on the stack tip branch `bob-20261226-playback-map-animation`: a new
+  private `travelLegArrivals` builds each prefix world once and collects both
+  the arrival keys and the origin ids from it. `assertJourneyTimingArrivals`
+  uses it; `travelLegArrivalKeys` and `travelLegOriginIds` stay exported
+  with the same signatures and results. The checks run in the same order, so
+  errors and messages are unchanged. No other duplicate per-chapter prefix
+  world build was added to the validation path by tasks 2–7.
+- Test alone, 3 runs each: before 2319 / 2307 / 2370 ms; after 1232 / 1218 /
+  1189 ms; master `bd60cd4` 1225 / 1245 / 1241 ms.
+- Same test inside the full `npm test`: before 4640 / 4785 ms in diagnostic
+  runs, and 6455–7156 ms (timed out) in the three landing attempts; after
+  2765 ms; master 2795 ms.
+- After the fix: typecheck, lint (only the 2 pre-existing fast-refresh
+  warnings), Prettier, `python3 scripts/tasks.py check` and
+  `git diff --check` pass; `npm test` passes 1372 of 1372 tests in 106
+  files.

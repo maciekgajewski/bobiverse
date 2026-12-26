@@ -3395,59 +3395,23 @@ function shiftByDuration(day: number, value: number, unit: string): number {
   return day + value * (DAYS_PER_UNIT[unit] ?? 1);
 }
 
-/**
- * ADR-0045: arrival appearances of travel legs, keyed
- * `chapter\u0000appearance index`. An appearance's arrival-leg status uses only
- * chapters up to and including its own chapter, with no soft ceiling earlier
- * than the arrival, so prefix corpora agree with the full corpus. Each needed
- * chapter prefix is derived once, with the same leg derivation as the travel
- * histories.
- */
-export function travelLegArrivalKeys(
-  corpus: NarrativeCorpus,
-  throughChapters: Iterable<string>,
-): Set<string> {
-  const keys = new Set<string>();
-  const ordered = [...corpus.chapters].sort((left, right) =>
-    compareNarrativeChapters(chapterId(left), chapterId(right)),
-  );
-  for (const through of new Set(throughChapters)) {
-    const prefix = ordered.filter(
-      (chapter) => compareNarrativeChapters(chapterId(chapter), through) <= 0,
-    );
-    if (!prefix.some((chapter) => chapterId(chapter) === through)) continue;
-    const prepared = prepareNarrativeCorpus(
-      { ...corpus, chapters: prefix },
-      { skipSemantics: true },
-    );
-    const world = generateNarrativeWorld(prepared, {
-      readThrough: through,
-      softCeiling: "9999",
-    });
-    for (const stops of projectCharacterTravelHistories(
-      prepared,
-      world,
-    ).values()) {
-      for (const leg of characterTravelLegCandidates(stops)) {
-        if (leg.in_transit || leg.arrival.source_chapter !== through) continue;
-        keys.add(`${through}\u0000${leg.arrival.appearance_index}`);
-      }
-    }
-  }
-  return keys;
+interface TravelLegArrivals {
+  /** Arrival appearances, keyed `chapter\u0000appearance index`. */
+  keys: Set<string>;
+  /** Leg origin star-system ids, keyed `chapter\u0000appearance index\u0000character`. */
+  origins: Map<string, string | null>;
 }
 
 /**
- * ADR-0045: star-system location of each travel leg origin, keyed
- * `chapter\u0000appearance index\u0000character`, judged from the chapters up
- * to and including the arrival chapter, like `travelLegArrivalKeys`. This is
- * the leg origin as known at the arrival chapter, which `journey_timing.origin_id`
- * records.
+ * Builds each needed chapter prefix once and collects both the arrival keys
+ * (`travelLegArrivalKeys`) and the leg origin ids (`travelLegOriginIds`)
+ * from the same prepared prefix world.
  */
-export function travelLegOriginIds(
+function travelLegArrivals(
   corpus: NarrativeCorpus,
   throughChapters: Iterable<string>,
-): Map<string, string | null> {
+): TravelLegArrivals {
+  const keys = new Set<string>();
   const origins = new Map<string, string | null>();
   const ordered = [...corpus.chapters].sort((left, right) =>
     compareNarrativeChapters(chapterId(left), chapterId(right)),
@@ -3465,6 +3429,13 @@ export function travelLegOriginIds(
       readThrough: through,
       softCeiling: "9999",
     });
+    const histories = projectCharacterTravelHistories(prepared, world);
+    for (const stops of histories.values()) {
+      for (const leg of characterTravelLegCandidates(stops)) {
+        if (leg.in_transit || leg.arrival.source_chapter !== through) continue;
+        keys.add(`${through}\u0000${leg.arrival.appearance_index}`);
+      }
+    }
     const systemByAstronomy = new Map<string, string>();
     for (const entity of world.entities) {
       if (
@@ -3475,10 +3446,7 @@ export function travelLegOriginIds(
       )
         systemByAstronomy.set(entity.astronomy_object_id, entity.id);
     }
-    for (const [characterId, stops] of projectCharacterTravelHistories(
-      prepared,
-      world,
-    )) {
+    for (const [characterId, stops] of histories) {
       for (const leg of characterTravelLegCandidates(stops)) {
         if (leg.in_transit || leg.arrival.source_chapter !== through) continue;
         origins.set(
@@ -3488,7 +3456,36 @@ export function travelLegOriginIds(
       }
     }
   }
-  return origins;
+  return { keys, origins };
+}
+
+/**
+ * ADR-0045: arrival appearances of travel legs, keyed
+ * `chapter\u0000appearance index`. An appearance's arrival-leg status uses only
+ * chapters up to and including its own chapter, with no soft ceiling earlier
+ * than the arrival, so prefix corpora agree with the full corpus. Each needed
+ * chapter prefix is derived once, with the same leg derivation as the travel
+ * histories.
+ */
+export function travelLegArrivalKeys(
+  corpus: NarrativeCorpus,
+  throughChapters: Iterable<string>,
+): Set<string> {
+  return travelLegArrivals(corpus, throughChapters).keys;
+}
+
+/**
+ * ADR-0045: star-system location of each travel leg origin, keyed
+ * `chapter\u0000appearance index\u0000character`, judged from the chapters up
+ * to and including the arrival chapter, like `travelLegArrivalKeys`. This is
+ * the leg origin as known at the arrival chapter, which `journey_timing.origin_id`
+ * records.
+ */
+export function travelLegOriginIds(
+  corpus: NarrativeCorpus,
+  throughChapters: Iterable<string>,
+): Map<string, string | null> {
+  return travelLegArrivals(corpus, throughChapters).origins;
 }
 
 function assertJourneyTiming(
@@ -4329,7 +4326,7 @@ function assertJourneyTimingArrivals(corpus: NarrativeCorpus): void {
     }
   }
   if (timed.length === 0) return;
-  const arrivals = travelLegArrivalKeys(
+  const { keys: arrivals, origins } = travelLegArrivals(
     corpus,
     timed.map((entry) => entry.chapter),
   );
@@ -4342,10 +4339,6 @@ function assertJourneyTimingArrivals(corpus: NarrativeCorpus): void {
       );
   }
   // ADR-0045: origin_id is the leg origin as known at the arrival chapter.
-  const origins = travelLegOriginIds(
-    corpus,
-    timed.map((entry) => entry.chapter),
-  );
   for (const { chapter, index, character, timing } of timed) {
     if (typeof timing.origin_id !== "string") continue;
     const origin = origins.get(
