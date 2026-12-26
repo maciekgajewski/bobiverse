@@ -125,7 +125,6 @@ export function PhonePlaybackControls({
       <button
         type="button"
         className="phone-playback-pill"
-        data-testid="phone-playback-pill"
         aria-label={model.pillLabel}
         disabled={model.status === "preparing"}
         onClick={playback.playPause}

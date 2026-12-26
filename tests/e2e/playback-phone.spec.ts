@@ -44,6 +44,7 @@ async function seed(
 
 const pill = (page: Page) => page.getByTestId("phone-playback-pill");
 const chip = (page: Page) => page.getByTestId("phone-playback-chip");
+const barLabel = (page: Page) => page.getByTestId("phone-playback-bar-label");
 const progress = async (page: Page) =>
   Number(
     (await page
@@ -71,7 +72,7 @@ for (const phone of [
       await expect(page.getByTestId("phone-playback")).toBeVisible();
       await expect(page.getByTestId("playback-transport")).toHaveCount(0);
       await expect(pill(page)).toHaveAccessibleName("Play");
-      await expect(chip(page)).toContainText(/to Read through$/);
+      await expect(barLabel(page)).toContainText(/to Read through$/);
       const box = await pill(page).boundingBox();
       expect(box!.height).toBeGreaterThanOrEqual(44);
 
@@ -196,7 +197,7 @@ test.describe("phone playback with the date-card sheet", () => {
   test("ends at Read through and offers Replay", async ({ page }) => {
     await seed(page, "1.20", "date", null);
     await page.goto("/");
-    await expect(chip(page)).toContainText(/to Read through$/);
+    await expect(barLabel(page)).toContainText(/to Read through$/);
     await pill(page).tap();
     // Task 8: the peek sheet opened by playback covers the pill; the chip
     // shows the finished state.

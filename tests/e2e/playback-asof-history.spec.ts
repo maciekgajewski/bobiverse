@@ -227,7 +227,7 @@ test.describe("phone task 8", () => {
     await expect(sheet).toHaveCount(0);
     await page.waitForTimeout(2500);
     await expect(sheet).toHaveCount(0);
-    await expect(page.getByTestId("phone-playback-chip")).toBeVisible();
+    await expect(page.getByTestId("phone-playback")).toBeVisible();
   });
 
   test("reduced motion on the phone shows settled still frames", async ({

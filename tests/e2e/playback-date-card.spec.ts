@@ -180,9 +180,11 @@ test.describe("phone date-card playback actions", () => {
     });
 
     await expect(pill).toHaveAccessibleName("Replay", { timeout: 80_000 });
-    const chip = page.getByTestId("phone-playback-chip");
-    await expect(chip).toContainText(/Finished · /);
-    await expect(chip.locator(".phone-playback-icon")).toHaveText("▶");
+    // Play from here closes the sheet, so the bottom bar shows the result.
+    await expect(page.getByTestId("phone-playback-bar-label")).toContainText(
+      /Finished · /,
+    );
+    await expect(pill).toHaveText("↻");
 
     // The card shows the range set by the action, kept for Replay.
     const again = await openPhoneCard(page);

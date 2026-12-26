@@ -97,7 +97,12 @@ export function PhonePlaybackBar({
         ‹
       </button>
       <div className="phone-playback-bar-track">
-        <p className="phone-playback-bar-label">{label}</p>
+        <p
+          className="phone-playback-bar-label"
+          data-testid="phone-playback-bar-label"
+        >
+          {label}
+        </p>
         {scrubbing && shown && (
           <div
             className="phone-playback-bar-bubble"
