@@ -3505,6 +3505,11 @@ function assertJourneyTiming(
   };
   if (!isPlainRecord(timing)) fail("", "journey_timing must be an object.");
   const record = timing as NarrativeRecord;
+  if (typeof record.origin_id !== "string")
+    fail(
+      "/origin_id",
+      "journey_timing needs origin_id, the leg origin as known at the arrival chapter.",
+    );
   const source = record.source_chapter;
   if (typeof source !== "string" || !chapterIds.has(source))
     fail(

@@ -247,31 +247,31 @@ function legsOf(
 /**
  * Cheap domain check for explicit journey timing at the current Read through.
  * The timing applies only while the leg's start is consistent with it: the
- * previous sighting at the origin is not after the departure date, and the
- * leg's origin is where the character was last sighted before that departure.
- * A later chapter that re-originates the leg fails this check.
+ * leg origin at this Read through is the `origin_id` recorded for the arrival
+ * chapter, and an authored departure does not fall before the previous
+ * sighting at the origin. A speed-derived departure may fall before that
+ * sighting, as ADR-0045 allows, so the date part applies only to authored
+ * departures. Timing with only an arrival date or only a speed or drive
+ * generation does not depend on the origin and survives reclassification.
  */
 function explicitTimingConsistent(
   stops: readonly CharacterTravelStop[],
   leg: CharacterTravelLeg,
   departureDate: string,
   authoredDeparture: boolean,
+  timing: JourneyTiming,
+  legOrigin: string | null,
 ): boolean {
+  const originBound =
+    typeof timing.departure_date === "string" || timing.duration !== undefined;
+  if (originBound && timing.origin_id !== legOrigin) return false;
   const previous = previousSighting(stops, leg);
-  // Only an authored departure is checked against the previous sighting: a
-  // speed-derived departure may fall before it (ADR-0045, bracketing dates).
   if (
     authoredDeparture &&
     previous &&
     compareStoryDates(previous.effective_date, departureDate) > 0
   )
     return false;
-  const arrivalIndex = stops.indexOf(leg.arrival);
-  for (let index = arrivalIndex - 1; index >= 0; index -= 1) {
-    const stop = stops[index]!;
-    if (compareStoryDates(stop.effective_date, departureDate) < 0)
-      return stop.astronomy_system_id === leg.from_astronomy_system_id;
-  }
   return true;
 }
 
@@ -344,6 +344,7 @@ interface JourneyTiming {
   source_chapter: string;
   cruise_speed_c?: number;
   drive_generation?: string;
+  origin_id?: string;
 }
 
 /** Authored journey_timing keyed by journey ID (arrival appearance). */
@@ -627,6 +628,11 @@ export function buildAnimationChain(
   interface Placed {
     point: AnimationPoint;
     arrivalPoint?: AnimationPoint;
+    entry: LegEntry;
+    previous: CharacterTravelStop | null;
+    launchOrigin: boolean;
+    distance: number | null;
+    arrivalExplicit: boolean;
   }
   const placedDepartures: Placed[] = [];
   const arrivalByJourney = new Map<
@@ -637,7 +643,7 @@ export function buildAnimationChain(
   for (const entry of legs) {
     const { leg, journey } = entry;
     const arrivalChapter = leg.arrival.source_chapter;
-    let timing = timings.get(journey);
+    const timing = timings.get(journey);
     const speed = chooseSpeed(timing, generationSpeeds);
     let arrivalDate = leg.arrival.effective_date;
     let arrivalExplicit = false;
@@ -648,21 +654,18 @@ export function buildAnimationChain(
       arrivalTimingChapter = timing.source_chapter;
     } else if (
       typeof timing?.departure_date === "string" &&
-      timing.duration !== undefined
+      timing.duration !== undefined &&
+      timing.duration_frame !== "ship"
     ) {
-      let days = durationDays(timing.duration.value, timing.duration.unit);
-      if (timing.duration_frame === "ship" && speed.speed)
-        days = days / Math.sqrt(1 - speed.speed * speed.speed);
+      // A ship-frame duration is metadata only and never yields a calendar
+      // date; the arrival then stays the sighting date.
       const anchor = narrativeDateRange(timing.departure_date).start;
-      const end =
-        timing.duration_frame === "ship" ||
-        !Number.isInteger(timing.duration.value)
-          ? anchor + days
-          : addDuration(anchor, timing.duration.value, timing.duration.unit);
+      const end = !Number.isInteger(timing.duration.value)
+        ? anchor + durationDays(timing.duration.value, timing.duration.unit)
+        : addDuration(anchor, timing.duration.value, timing.duration.unit);
       arrivalDate =
         precisionOf(timing.departure_date) === "day" &&
-        timing.duration.unit === "days" &&
-        timing.duration_frame !== "ship"
+        timing.duration.unit === "days"
           ? dayToDay(end)
           : dayToMonth(end);
       arrivalExplicit = true;
@@ -708,30 +711,22 @@ export function buildAnimationChain(
     let departurePrecision: Precision = "month";
     let timingChapter = arrivalChapter;
     const distance = legDistanceLy(entry, options.positions);
+    const calendarDuration =
+      timing?.duration !== undefined && timing.duration_frame !== "ship";
     const hasExplicitDates =
-      typeof timing?.departure_date === "string" ||
-      timing?.duration !== undefined;
+      typeof timing?.departure_date === "string" || calendarDuration;
 
     if (hasExplicitDates && typeof timing?.departure_date === "string") {
       method = "explicit";
       departureDate = timing.departure_date;
       departurePrecision = precisionOf(departureDate);
       timingChapter = timing.source_chapter;
-    } else if (hasExplicitDates && timing?.duration) {
+    } else if (hasExplicitDates && calendarDuration && timing?.duration) {
       method = "explicit";
-      let days = durationDays(timing.duration.value, timing.duration.unit);
-      if (timing.duration_frame === "ship" && speed.speed)
-        days = days / Math.sqrt(1 - speed.speed * speed.speed);
       const anchor = narrativeDateRange(arrivalDate).start;
-      const start =
-        timing.duration_frame === "ship" ||
-        !Number.isInteger(timing.duration.value)
-          ? anchor - days
-          : subtractDuration(
-              anchor,
-              timing.duration.value,
-              timing.duration.unit,
-            );
+      const start = !Number.isInteger(timing.duration.value)
+        ? anchor - durationDays(timing.duration.value, timing.duration.unit)
+        : subtractDuration(anchor, timing.duration.value, timing.duration.unit);
       departureDate = dayToMonth(start);
       departurePrecision = "month";
       timingChapter = timing.source_chapter;
@@ -762,6 +757,8 @@ export function buildAnimationChain(
         leg,
         departureDate,
         method === "explicit",
+        timing,
+        systemLocationForAstronomy(locations, leg.from_astronomy_system_id),
       )
     ) {
       warnings.push(
@@ -769,11 +766,8 @@ export function buildAnimationChain(
           journey +
           ": the leg start at this Read through is inconsistent with its explicit journey_timing; using derived timing.",
       );
-      timing = undefined;
       if (arrivalExplicit) {
         arrivalDate = leg.arrival.effective_date;
-        arrivalExplicit = false;
-        arrivalTimingChapter = arrivalChapter;
         arrivalPoint.story_date = arrivalDate;
         arrivalPoint.date_point = containingOrPrevious(arrivalDate);
         arrivalPoint.timing = {
@@ -832,7 +826,15 @@ export function buildAnimationChain(
     };
     arrivalPoint.pair = departurePoint.id;
     points.push(departurePoint);
-    placedDepartures.push({ point: departurePoint, arrivalPoint });
+    placedDepartures.push({
+      point: departurePoint,
+      arrivalPoint,
+      entry,
+      previous,
+      launchOrigin,
+      distance,
+      arrivalExplicit,
+    });
   }
 
   // Lane openings: one per unordered endpoint pair, at the arrival of the
@@ -943,6 +945,72 @@ export function buildAnimationChain(
     kindIndex.get(left.kind)! - kindIndex.get(right.kind)! ||
     compareNarrativeChapters(left.timing.chapter, right.timing.chapter) ||
     left.id.localeCompare(right.id, "en");
+  points.sort(comparePoints);
+
+  // An explicit day-precision departure that would land after its arrival is
+  // never flattened onto the arrival: the explicit timing is dropped, the
+  // arrival returns to its sighting date when the timing set it, the
+  // departure is derived again, and a warning is logged.
+  for (const placed of placedDepartures) {
+    const { point, arrivalPoint, entry } = placed;
+    if (!arrivalPoint) continue;
+    if (
+      point.timing.source !== "explicit" ||
+      point.timing.precision !== "day" ||
+      comparePoints(point, arrivalPoint) <= 0
+    )
+      continue;
+    const journey = entry.journey;
+    warnings.push(
+      "Journey " +
+        journey +
+        ": the explicit day departure would fall after its arrival; using derived timing.",
+    );
+    departures.explicit -= 1;
+    let arrivalDate = arrivalPoint.story_date;
+    if (placed.arrivalExplicit) {
+      arrivalDate = entry.leg.arrival.effective_date;
+      arrivalPoint.story_date = arrivalDate;
+      arrivalPoint.date_point = containingOrPrevious(arrivalDate);
+      arrivalPoint.timing = {
+        precision: precisionOf(arrivalDate),
+        source: "authored",
+        chapter: entry.leg.arrival.source_chapter,
+      };
+      arrivalByJourney.set(journey, {
+        date: arrivalDate,
+        explicit: false,
+        chapter: entry.leg.arrival.source_chapter,
+      });
+    }
+    const arrivalChapter = entry.leg.arrival.source_chapter;
+    const derivedSpeed = chooseSpeed(undefined, generationSpeeds);
+    let method: DepartureTimingMethod;
+    let departureDate: string;
+    let precision: Precision = "month";
+    if (derivedSpeed.speed !== null && placed.distance !== null) {
+      method = "derived-from-speed";
+      const years = placed.distance / derivedSpeed.speed;
+      const anchor = narrativeDateRange(arrivalDate).start;
+      departureDate = dayToMonth(anchor - years * DAYS_PER_YEAR);
+    } else if (placed.previous) {
+      method = "derived-from-bracketing-dates";
+      departureDate = placed.previous.effective_date;
+      precision = precisionOf(departureDate);
+    } else {
+      method = "fallback";
+      departureDate = arrivalDate;
+      precision = precisionOf(arrivalDate);
+    }
+    departures[method] += 1;
+    point.story_date = departureDate;
+    point.date_point = containingOrPrevious(departureDate);
+    point.timing = {
+      precision,
+      source: method,
+      chapter: arrivalChapter,
+    };
+  }
   points.sort(comparePoints);
 
   // A departure is never placed after its own arrival.

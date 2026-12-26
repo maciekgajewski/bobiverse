@@ -193,7 +193,7 @@
     "journey_timing": {
       "type": "object",
       "description": "ADR-0045: optional explicit journey timing on the arrival appearance that keys a travel leg. Only explicit timing is stored; derived timing is computed at build time. Never copied book text.",
-      "required": ["source_chapter", "timing_method"],
+      "required": ["source_chapter", "timing_method", "origin_id"],
       "properties": {
         "departure_date": { "$ref": "#/$defs/date" },
         "departure_precision": {

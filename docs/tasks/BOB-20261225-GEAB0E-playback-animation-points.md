@@ -197,3 +197,29 @@ during playback or an As of change.
 - **Test timeouts.** `App.test.tsx` timeouts at 5000 ms are getting frequent
   under load (22, then 4 failures in the reviewer's loaded runs). This branch
   does not cause them. Task 9 will look at it if it keeps happening.
+
+## Review rework after BE-36 (2026-12-26)
+
+- Merged `origin/master` (`ad44428`, including the BE-36 journey_timing
+  data) into the branch with a normal merge (`3b87637`), no conflicts.
+- **P1.** Removed the unused assignments in the explicit-timing drop block of
+  `src/narrative/animation-points.ts`. Lint now reports only the 2
+  pre-existing fast-refresh warnings.
+- **P2-a.** `journey_timing.origin_id` is the star-system location of the leg
+  origin as known at the arrival chapter. The schema accepts it, and the
+  validator checks it against that origin; the existing date checks stay.
+  `scripts/fill-journey-timing-origin-id.ts` filled all 18 existing timings
+  with no mismatches; the codemod and data are a separate commit
+  (`5da6e7c`), after which the field became required. At runtime, timing
+  with a departure date or a duration applies only while the leg origin at
+  Read through equals `origin_id`; otherwise it is dropped and a warning is
+  logged. This replaces the earlier previous-sighting origin heuristic.
+  Timing with only an arrival date or only a speed or drive generation
+  survives reclassification, as the contract now states. On the real corpus at
+  Read through 4.67, Bob at 4.3 now keeps its explicit timing; Herschel and
+  Neil at 3.58 are still dropped by the date check.
+- **P2-b.** A ship-frame duration is metadata only and never produces a
+  calendar date. The ordering repair never flattens an explicit day-precision
+  departure; on conflict it drops the timing, derives the departure again and
+  logs a warning.
+- **P3.** The full prefix test asserts a non-empty corpus instead of 281.

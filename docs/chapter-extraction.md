@@ -487,8 +487,11 @@ resolve to a star system. Never infer a kind from an event's name alone.
 appearance (ADR-0038), so the timing goes only on that arrival appearance, never
 on a first appearance or a stop that is not a leg arrival. Arrival-leg status
 is judged from the chapters up to and including the arrival's own chapter. If
-later chapters reclassify the leg, the generator drops the explicit timing for
-that leg, falls back to derived timing, and logs a warning. Store only
+later chapters reclassify the leg, so that its origin at Read through differs
+from `origin_id`, the runtime chain drops the explicit timing for that leg,
+falls back to derived timing, and logs a warning. Timing with only an
+`arrival_date`, or only a `cruise_speed_c` or `drive_generation`, does not
+depend on the origin and deliberately survives such a reclassification. Store only
 timing the text states explicitly (`timing_method: "explicit"`); departure
 times that the text does not give are derived at build time. Read the arrival
 chapter, the chapter of the previous sighting at the origin, and chapters
@@ -510,7 +513,13 @@ between them that describe the trip.
   "years" }`, with `duration_precision` (`exact` or `approximate`) and
   `duration_frame` (`calendar` for Earth/calendar time, `ship` for time
   experienced on board). If the frame is unclear, omit the duration and flag it
-  in the extraction-check summary. Never guess `calendar`.
+  in the extraction-check summary. Never guess `calendar`. A ship-frame
+  duration is metadata only: it never produces a calendar date, so the arrival
+  stays the sighting date unless `arrival_date` is given, and a ship-frame
+  duration alone does not place the departure. The runtime chain never moves an
+  explicit day-precision departure onto its arrival to repair ordering; when
+  such a departure would fall after its arrival, it drops the timing and logs a
+  warning.
 - `cruise_speed_c`: a cruise speed the text states for this leg, as a fraction
   of light speed greater than 0 and less than 1.
 - `drive_generation`: the drive generation of the travelling ship, when the
@@ -522,6 +531,13 @@ between them that describe the trip.
 - `note`: optional, at most 200 characters, a paraphrase in original wording.
   Never copy book text. No quoting in any form, including single-quote
   quotation. Ordinary apostrophes, as in possessives, are fine.
+- `origin_id`: required. The star-system location ID of the leg's origin as
+  known at the arrival chapter, judged from the chapters up to and including
+  that chapter, for example `location:epsilon-eridani` or
+  `location:solar-system`. The validator checks that it equals that origin.
+  The Extractor authors `origin_id` from now on; the 18 timings authored
+  before it was added were filled by
+  `scripts/fill-journey-timing-origin-id.ts`.
 - `timing_method`: always `"explicit"`.
 
 At least one of `departure_date`, `arrival_date`, `duration`,

@@ -19,9 +19,12 @@ const arrival = (corpus: NarrativeCorpus): Record_ =>
     (entry) => entry.character_id === BOB_A,
   )!;
 
+// The fixture leg arriving at beta in 1.3 starts at alpha.
+const ORIGIN = "location:alpha";
+
 function withTiming(timing: Record_): NarrativeCorpus {
   const corpus = corpusWithBobs();
-  arrival(corpus).journey_timing = timing;
+  arrival(corpus).journey_timing = { origin_id: ORIGIN, ...timing };
   return corpus;
 }
 
@@ -210,6 +213,7 @@ describe("review fixes for playback extraction fields", () => {
       (entry) => entry.character_id === BOB_A,
     )!;
     first.journey_timing = {
+      origin_id: "location:solar-system",
       cruise_speed_c: 0.5,
       source_chapter: "1.1",
       timing_method: "explicit",
@@ -360,6 +364,7 @@ describe("review fixes for playback extraction fields", () => {
 });
 
 const timing = (source: string): Record_ => ({
+  origin_id: ORIGIN,
   cruise_speed_c: 0.5,
   source_chapter: source,
   timing_method: "explicit",
@@ -499,5 +504,25 @@ describe("calendar duration arithmetic", () => {
         }),
       ),
     ).toThrow(/does not match the time/);
+  });
+});
+
+describe("journey_timing origin_id", () => {
+  it("rejects a missing origin_id", () => {
+    const corpus = corpusWithBobs();
+    arrival(corpus).journey_timing = { ...valid };
+    expect(() => validateNarrativeCorpus(corpus)).toThrow(/origin_id/);
+  });
+
+  it("rejects an origin_id that is not the leg origin at the arrival chapter", () => {
+    expect(() =>
+      validateNarrativeCorpus(
+        withTiming({ ...valid, origin_id: "location:delta" }),
+      ),
+    ).toThrow(/origin_id location:delta is not the leg origin location:alpha/);
+  });
+
+  it("accepts the leg origin as known at the arrival chapter", () => {
+    expect(() => validateNarrativeCorpus(withTiming(valid))).not.toThrow();
   });
 });

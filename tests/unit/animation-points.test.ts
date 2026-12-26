@@ -117,6 +117,7 @@ describe("animation-point generator", () => {
       departure_precision: "month",
       source_chapter: "1.3",
       timing_method: "explicit",
+      origin_id: "location:alpha",
     };
     const result = generateAnimationPoints(corpus, { positions });
     const departure = result.document.points.find(
@@ -135,6 +136,7 @@ describe("animation-point generator", () => {
       duration_frame: "calendar",
       source_chapter: "1.3",
       timing_method: "explicit",
+      origin_id: "location:alpha",
     };
     const result = generateAnimationPoints(corpus, { positions });
     const departure = result.document.points.find(
@@ -271,6 +273,7 @@ describe("animation-point generator", () => {
       departure_precision: "month",
       source_chapter: "1.3",
       timing_method: "explicit",
+      origin_id: "location:alpha",
     };
     const before = buildAnimationChain(corpus, "1.3", { positions });
     const kept = before.document.points.find(
@@ -367,6 +370,7 @@ describe("animation-point generator", () => {
       arrival_precision: "month",
       source_chapter: "1.3",
       timing_method: "explicit",
+      origin_id: "location:alpha",
     };
     const { document } = buildAnimationChain(corpus, "1.7", { positions });
     const arrival = document.points.find(
@@ -395,6 +399,7 @@ describe("animation-point generator", () => {
       duration_frame: "calendar",
       source_chapter: "1.3",
       timing_method: "explicit",
+      origin_id: "location:alpha",
     };
     const { document } = buildAnimationChain(corpus, "1.7", { positions });
     const arrival = document.points.find(
@@ -415,6 +420,7 @@ describe("animation-point generator", () => {
       arrival_precision: "month",
       source_chapter: "1.3",
       timing_method: "explicit",
+      origin_id: "location:alpha",
     };
     expect(() =>
       buildAnimationChain(corpus, "1.7", { positions }),
@@ -541,6 +547,7 @@ describe("animation-point generator", () => {
       departure_precision: "month",
       source_chapter: "1.3",
       timing_method: "explicit",
+      origin_id: "location:alpha",
     };
     corpus.chapters.push({
       chapter: "1.8",
@@ -573,6 +580,152 @@ describe("animation-point generator", () => {
     ).toBe(true);
   });
 
+  const reclassify = (corpus: ReturnType<typeof corpusWithBobs>) => {
+    corpus.chapters.push({
+      chapter: "1.8",
+      title: "Fixture later reveal",
+      summary: "A fictional later chapter reveals an earlier stop.",
+      date: "2201-06",
+      location_id: "location:delta",
+      appearances: [{ character_id: BOB_A, role: "lead" }],
+    });
+  };
+  const departureOf = (
+    result: ReturnType<typeof buildAnimationChain>,
+  ): AnimationPointLike =>
+    result.document.points.find(
+      (point) => point.id === "departure:character:fixture-bob-a@1.3#0",
+    )!;
+  type AnimationPointLike = ReturnType<
+    typeof buildAnimationChain
+  >["document"]["points"][number];
+
+  it("drops duration-only explicit timing at Read through 1.8 that re-originates the leg", () => {
+    const corpus = corpusWithBobs();
+    arrivalOf(corpus, "1.3", BOB_A).journey_timing = {
+      duration: { value: 6, unit: "months" },
+      duration_precision: "exact",
+      duration_frame: "calendar",
+      source_chapter: "1.3",
+      timing_method: "explicit",
+      origin_id: "location:alpha",
+    };
+    reclassify(corpus);
+    const before = buildAnimationChain(corpus, "1.7", { positions });
+    expect(departureOf(before).timing.source).toBe("explicit");
+    expect(departureOf(before).story_date).toBe("2201-07");
+
+    const after = buildAnimationChain(corpus, "1.8", { positions });
+    expect(departureOf(after).timing.source).not.toBe("explicit");
+    expect(departureOf(after).locations[0]).toBe("location:delta");
+    expect(
+      after.warnings.some(
+        (warning) =>
+          warning.includes("character:fixture-bob-a@1.3#0") &&
+          warning.includes("inconsistent"),
+      ),
+    ).toBe(true);
+  });
+
+  it.each([
+    [
+      "arrival date",
+      {
+        arrival_date: "2201-11",
+        arrival_precision: "month",
+      },
+    ],
+    ["speed", { cruise_speed_c: 0.5 }],
+  ])(
+    "keeps %s-only explicit timing at Read through 1.8 that re-originates the leg",
+    (_name, fields) => {
+      const corpus = corpusWithBobs();
+      arrivalOf(corpus, "1.3", BOB_A).journey_timing = {
+        ...fields,
+        source_chapter: "1.3",
+        timing_method: "explicit",
+        origin_id: "location:alpha",
+      };
+      reclassify(corpus);
+      const plain = corpusWithBobs();
+      reclassify(plain);
+      const after = buildAnimationChain(corpus, "1.8", { positions });
+      const derived = buildAnimationChain(plain, "1.8", { positions });
+      expect(
+        after.warnings.some((warning) => warning.includes("inconsistent")),
+      ).toBe(false);
+      if ("arrival_date" in fields) {
+        const arrival = after.document.points.find(
+          (point) => point.id === "arrival:character:fixture-bob-a@1.3#0",
+        )!;
+        expect(arrival.story_date).toBe("2201-11");
+        expect(arrival.timing.source).toBe("explicit");
+      } else {
+        // A stated leg speed still sets the derived departure.
+        expect(departureOf(after).story_date).not.toBe(
+          departureOf(derived).story_date,
+        );
+      }
+    },
+  );
+
+  it("treats a ship-frame duration as metadata and never flattens an explicit day departure", () => {
+    const corpus = corpusWithBobs();
+    // The fixture arrival in 1.3 is dated 2202, so a day departure inside
+    // 2202 sorts after the year-precision arrival.
+    arrivalOf(corpus, "1.3", BOB_A).journey_timing = {
+      departure_date: "2202-06-10",
+      departure_precision: "day",
+      duration: { value: 2, unit: "days" },
+      duration_precision: "exact",
+      duration_frame: "ship",
+      source_chapter: "1.3",
+      timing_method: "explicit",
+      origin_id: "location:alpha",
+    };
+    const result = buildAnimationChain(corpus, "1.7", { positions });
+    const arrival = result.document.points.find(
+      (point) => point.id === "arrival:character:fixture-bob-a@1.3#0",
+    )!;
+    const departure = departureOf(result);
+    expect(arrival.story_date).toBe("2202");
+    expect(arrival.timing.source).toBe("authored");
+    expect(departure.story_date).not.toBe("2202-06-10");
+    expect(departure.timing.source).not.toBe("explicit");
+    expect(
+      result.warnings.some(
+        (warning) =>
+          warning.includes("character:fixture-bob-a@1.3#0") &&
+          warning.includes("explicit day departure"),
+      ),
+    ).toBe(true);
+    expect(result.document.points.indexOf(departure)).toBeLessThan(
+      result.document.points.indexOf(arrival),
+    );
+  });
+
+  it("keeps an explicit day departure with a ship-frame duration when it precedes the arrival", () => {
+    const corpus = corpusWithBobs();
+    arrivalOf(corpus, "1.3", BOB_A).journey_timing = {
+      departure_date: "2201-06-10",
+      departure_precision: "day",
+      duration: { value: 2, unit: "days" },
+      duration_precision: "exact",
+      duration_frame: "ship",
+      source_chapter: "1.3",
+      timing_method: "explicit",
+      origin_id: "location:alpha",
+    };
+    const result = buildAnimationChain(corpus, "1.7", { positions });
+    const arrival = result.document.points.find(
+      (point) => point.id === "arrival:character:fixture-bob-a@1.3#0",
+    )!;
+    expect(departureOf(result).story_date).toBe("2201-06-10");
+    expect(departureOf(result).timing.source).toBe("explicit");
+    expect(arrival.story_date).toBe("2202");
+    expect(arrival.timing.source).toBe("authored");
+  });
+
   it("keeps day precision for a day departure plus a duration in days", () => {
     const corpus = corpusWithBobs();
     arrivalOf(corpus, "1.3", BOB_A).journey_timing = {
@@ -583,6 +736,7 @@ describe("animation-point generator", () => {
       duration_frame: "calendar",
       source_chapter: "1.3",
       timing_method: "explicit",
+      origin_id: "location:alpha",
     };
     const { document } = buildAnimationChain(corpus, "1.7", { positions });
     const departure = document.points.find(
