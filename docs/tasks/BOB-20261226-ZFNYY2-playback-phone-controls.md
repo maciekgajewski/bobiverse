@@ -96,6 +96,42 @@ this task.
 
 ## Manual browser test checklist (for Maciej)
 
+Use a phone, or a desktop browser with phone emulation (for example 390x844,
+touch on). Use a narrow window below 1200 px.
+
+1. Set Read through to a chapter in book 2 or later and switch to Date mode
+   (As-of pill, Timeline tab, choose a date). A Play pill appears at the
+   bottom centre, with a status chip under the As-of and Search pills that
+   reads "Play from <As of> to Read through". The desktop transport is not
+   shown.
+2. Switch to Chapter mode. The pill and chip disappear. Switch back to Date
+   mode.
+3. Tap Play. The pill becomes Pause, the chip becomes a cyan toggle reading
+   "Playing · <date>", and a thin progress strip under the As-of and Search
+   pills fills as playback advances. On a touch device the chip may first say
+   "Preparing playback…" briefly. The map itself does not animate yet
+   (task 7), and the As-of pill does not move yet (task 8).
+4. Tap the chip. Playback pauses, the chip turns gold and reads
+   "Paused · <date>", and the pill reads Play. Tap the chip again: playback
+   resumes from where it stopped.
+5. Tap Pause on the pill, then Play on the pill. Both controls always show
+   the same state.
+6. While playing, open the As-of pill, go to the Timeline tab and tap
+   Inspect on the current date. The date-card sheet opens at half height and
+   the chip stays visible above it. Tap the sheet grabber to expand it to
+   full height: the toggle chip appears inside the sheet under the grab
+   handle. Tap the grabber again for peek: the chip is back on the map above
+   the sheet. Pause and resume with the chip at each snap.
+7. Let playback run to the end. It stops at Read through, the pill reads
+   Replay and the chip reads "Finished · <date>". Tap Replay to play again.
+8. While playing, change As of or Read through. Playback stops and the
+   controls return to the idle state.
+9. Turn the phone to landscape (or use 844x390). The pill and chip sit at the
+   bottom right, and the progress strip runs along the bottom edge. Play and
+   pause still work.
+10. Widen the window to 1200 px or more. The phone controls disappear and the
+    desktop transport appears.
+
 ## Validation
 
 - `npm run typecheck`
@@ -108,3 +144,11 @@ this task.
 ## Log
 
 - 2026-12-26: Created the branch from task 4 head `2ff38dc`. Wrote the plan.
+- 2026-12-26: Added the phone pill, status chip toggle, progress strip and
+  the chip inside the full-height sheet. Merged the task 4 review fixes
+  (`1620513`) with a normal merge.
+- 2026-12-26: Checks: typecheck, lint (only the 2 pre-existing fast-refresh
+  warnings), Prettier, tasks check and diff check pass. `npm test`: 1353 of
+  1355 passed; the 2 failures were 5000 ms timeouts under load (App.test
+  compact object trail, browser startup validation) and passed when rerun
+  alone (108 of 108). Chromium phone e2e on port 5193: 7 of 7 passed.

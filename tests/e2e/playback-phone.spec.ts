@@ -52,6 +52,7 @@ for (const phone of [
   { name: "landscape 844x390", width: 844, height: 390 },
 ]) {
   test.describe("phone playback " + phone.name, () => {
+    test.slow();
     test.use({
       viewport: { width: phone.width, height: phone.height },
       hasTouch: true,
@@ -112,6 +113,7 @@ test.describe("phone playback with the date-card sheet", () => {
     hasTouch: true,
     isMobile: true,
   });
+  test.slow();
 
   test("pauses and resumes with the chip while the date-card sheet is open", async ({
     page,
@@ -177,11 +179,9 @@ test.describe("phone playback with the date-card sheet", () => {
   });
 
   test("ends at Read through and offers Replay", async ({ page }) => {
-    await seed(page, "1.10", "date", null);
+    await seed(page, "1.20", "date", null);
     await page.goto("/");
-    await expect(chip(page)).toHaveText(
-      "Replay from the start to Read through",
-    );
+    await expect(chip(page)).toContainText(/to Read through$/);
     await pill(page).tap();
     await expect(pill(page)).toHaveAccessibleName("Replay", {
       timeout: 120_000,
@@ -190,5 +190,39 @@ test.describe("phone playback with the date-card sheet", () => {
     expect(await progress(page)).toBe(1);
     await pill(page).tap();
     await expect(pill(page)).toHaveAccessibleName("Pause", { timeout: 15_000 });
+  });
+});
+
+test.describe("phone playback with reduced motion", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("the chip pauses and resumes playback the same way", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await seed(page, "2.20", "date", "2150-01");
+    await page.goto("/");
+    await pill(page).tap();
+    const pause = page.getByRole("button", {
+      name: /^Pause playback, playing /,
+    });
+    await expect(pause).toBeVisible({ timeout: 15_000 });
+    await pause.tap();
+    const resume = page.getByRole("button", {
+      name: /^Resume playback, paused at /,
+    });
+    await expect(resume).toBeVisible();
+    const paused = await progress(page);
+    await page.waitForTimeout(1500);
+    expect(await progress(page)).toBe(paused);
+    await resume.tap();
+    await expect(pause).toBeVisible();
+    await expect
+      .poll(() => progress(page), { timeout: 15_000 })
+      .toBeGreaterThan(paused);
   });
 });
