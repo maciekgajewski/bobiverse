@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AnimationChainStore,
+  type AnimationPointsResult,
   scheduleAnimationChainBuild,
   type PlaybackGeometrySources,
   type PositionPc,
