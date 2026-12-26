@@ -30,7 +30,7 @@ async function seed(page: Page, readThrough: string) {
 const hook = (page: Page) =>
   page.evaluate(() => window.__bobPlaybackMap ?? null);
 
-test.describe("desktop map animation layers", () => {
+test.describe("desktop map animation layers", { tag: "@smoke" }, () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test("ships glide, lanes draw in and events burst during playback", async ({
@@ -99,7 +99,7 @@ test.describe("desktop map animation layers", () => {
   });
 });
 
-test.describe("phone map animation layers", () => {
+test.describe("phone map animation layers", { tag: "@smoke" }, () => {
   test.use({
     viewport: { width: 390, height: 844 },
     hasTouch: true,

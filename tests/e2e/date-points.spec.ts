@@ -61,6 +61,12 @@ const inspector = (page: Page) =>
   page.getByRole("complementary", { name: "Object inspector" });
 
 test.describe("desktop date points", () => {
+  test.beforeEach(({ browserName }, testInfo) => {
+    test.skip(
+      browserName !== "chromium" && !testInfo.tags.includes("@smoke"),
+      "date-card logic e2e runs on Chromium only",
+    );
+  });
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test("Date mode shows evenly spaced date points up to Read through", async ({
@@ -135,52 +141,56 @@ test.describe("desktop date points", () => {
     await expect(track(page).locator(".locked")).toHaveCount(0);
   });
 
-  test("scroll snapping never leaves a label clipped at the track edge", async ({
-    page,
-  }) => {
-    await seed(page, "3.40", "3.40", "date", "2016");
-    await page.goto("/");
-    await expect(track(page)).toBeVisible();
-    const viewport = page.locator(".date-point-viewport");
-    for (const fraction of [0.13, 0.37, 0.5, 0.66]) {
-      await viewport.evaluate((box, f) => {
-        box.scrollLeft = (box.scrollWidth - box.clientWidth) * f + 17;
-      }, fraction);
-      // Wait until scrolling and snapping have settled: the scroll position
-      // stays unchanged for several consecutive frames.
-      await viewport.evaluate(
-        (box) =>
-          new Promise<void>((resolve) => {
-            let last = box.scrollLeft;
-            let stable = 0;
-            let frames = 0;
-            const tick = () => {
-              frames += 1;
-              if (Math.abs(box.scrollLeft - last) < 0.5) stable += 1;
-              else stable = 0;
-              last = box.scrollLeft;
-              if ((stable >= 8 && frames >= 12) || frames > 240) resolve();
-              else requestAnimationFrame(tick);
-            };
-            requestAnimationFrame(tick);
-          }),
-      );
-      const clipped = await viewport.evaluate((box) => {
-        const left = box.getBoundingClientRect().left;
-        const right = box.getBoundingClientRect().right;
-        return [
-          ...box.querySelectorAll(".date-point-label, .date-point-year-marker"),
-        ].some((label) => {
-          const rect = label.getBoundingClientRect();
-          return (
-            (rect.left < left - 0.5 && rect.right > left + 0.5) ||
-            (rect.left < right - 0.5 && rect.right > right + 0.5)
-          );
+  test(
+    "scroll snapping never leaves a label clipped at the track edge",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await seed(page, "3.40", "3.40", "date", "2016");
+      await page.goto("/");
+      await expect(track(page)).toBeVisible();
+      const viewport = page.locator(".date-point-viewport");
+      for (const fraction of [0.13, 0.37, 0.5, 0.66]) {
+        await viewport.evaluate((box, f) => {
+          box.scrollLeft = (box.scrollWidth - box.clientWidth) * f + 17;
+        }, fraction);
+        // Wait until scrolling and snapping have settled: the scroll position
+        // stays unchanged for several consecutive frames.
+        await viewport.evaluate(
+          (box) =>
+            new Promise<void>((resolve) => {
+              let last = box.scrollLeft;
+              let stable = 0;
+              let frames = 0;
+              const tick = () => {
+                frames += 1;
+                if (Math.abs(box.scrollLeft - last) < 0.5) stable += 1;
+                else stable = 0;
+                last = box.scrollLeft;
+                if ((stable >= 8 && frames >= 12) || frames > 240) resolve();
+                else requestAnimationFrame(tick);
+              };
+              requestAnimationFrame(tick);
+            }),
+        );
+        const clipped = await viewport.evaluate((box) => {
+          const left = box.getBoundingClientRect().left;
+          const right = box.getBoundingClientRect().right;
+          return [
+            ...box.querySelectorAll(
+              ".date-point-label, .date-point-year-marker",
+            ),
+          ].some((label) => {
+            const rect = label.getBoundingClientRect();
+            return (
+              (rect.left < left - 0.5 && rect.right > left + 0.5) ||
+              (rect.left < right - 0.5 && rect.right > right + 0.5)
+            );
+          });
         });
-      });
-      expect(clipped).toBe(false);
-    }
-  });
+        expect(clipped).toBe(false);
+      }
+    },
+  );
 
   test("a date point opens its card; stepper, chapter link and Back/Forward", async ({
     page,
@@ -271,6 +281,12 @@ test.describe("desktop date points", () => {
 });
 
 test.describe("phone date points", () => {
+  test.beforeEach(({ browserName }, testInfo) => {
+    test.skip(
+      browserName !== "chromium" && !testInfo.tags.includes("@smoke"),
+      "date-card logic e2e runs on Chromium only",
+    );
+  });
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("Timeline rows are date points, and Inspect opens the date card", async ({
@@ -313,6 +329,12 @@ test.describe("phone date points", () => {
 });
 
 test.describe("date links in info boxes and UI-level date card link audit", () => {
+  test.beforeEach(({ browserName }, testInfo) => {
+    test.skip(
+      browserName !== "chromium" && !testInfo.tags.includes("@smoke"),
+      "date-card logic e2e runs on Chromium only",
+    );
+  });
   test("desktop: date links in entity and event cards open the date card with Back/Forward, and Other events links resolve", async ({
     page,
   }) => {
@@ -483,6 +505,12 @@ async function checkApril2205Summaries(
 }
 
 test.describe("April 2205 summaries at Read through 3.76", () => {
+  test.beforeEach(({ browserName }, testInfo) => {
+    test.skip(
+      browserName !== "chromium" && !testInfo.tags.includes("@smoke"),
+      "date-card logic e2e runs on Chromium only",
+    );
+  });
   test("desktop: summaries show no raw markup and every inline ref opens its card", async ({
     page,
   }) => {
@@ -519,6 +547,12 @@ test.describe("April 2205 summaries at Read through 3.76", () => {
 });
 
 test.describe("date link history across modes", () => {
+  test.beforeEach(({ browserName }, testInfo) => {
+    test.skip(
+      browserName !== "chromium" && !testInfo.tags.includes("@smoke"),
+      "date-card logic e2e runs on Chromium only",
+    );
+  });
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test("chapter card, then a date link, then Back returns to the chapter card in Chapter mode", async ({

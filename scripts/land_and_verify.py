@@ -281,7 +281,11 @@ def merge_master_into_branch(landing: Landing, protect: list[str], dry_run: bool
 
 
 def write_e2e_configs(repo: Path, out: Path) -> tuple[Path, Path]:
-    """Write disposable configs whose embedded servers never use the development port."""
+    """Write disposable configs whose embedded servers never use the development port.
+
+    Chromium runs the full e2e suite; Firefox and WebKit run only the @smoke subset.
+    The CSP suite is small and runs in all three browsers.
+    """
     out.mkdir(parents=True, exist_ok=True)
     root = str(repo.resolve())
     main = out / "playwright-land.config.cjs"
@@ -303,8 +307,8 @@ def write_e2e_configs(repo: Path, out: Path) -> tuple[Path, Path]:
         f"cwd: {root!r}, url: 'http://127.0.0.1:4211', reuseExistingServer: false }},\n"
         "  projects: [\n"
         "    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },\n"
-        "    { name: 'firefox', use: { ...devices['Desktop Firefox'], headless: false } },\n"
-        "    { name: 'webkit', use: { ...devices['Desktop Safari'] } },\n"
+        "    { name: 'firefox', grep: /@smoke/, use: { ...devices['Desktop Firefox'], headless: false } },\n"
+        "    { name: 'webkit', grep: /@smoke/, use: { ...devices['Desktop Safari'] } },\n"
         "  ],\n"
         "});\n",
         encoding="utf-8",

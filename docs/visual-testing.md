@@ -24,6 +24,29 @@ Because the Firefox project is `headless: false`, a bare `npx playwright test` n
 display. On a headless host, use `npm run test:e2e`, or run
 `npm run narrative:manifest` and then `xvfb-run -a npx playwright test`.
 
+## Landing split and the full three-browser run
+
+`scripts/land_and_verify.py --e2e` runs Chromium through the whole e2e
+suite. Firefox and WebKit run only the tests tagged `@smoke`. The smoke
+subset covers each top-level view (map, object browser and search, inspector,
+Read through, What's new, About and the phone menu), date points, playback, and
+the browser-specific checks: scrollbar styling, touch and keyboard focus, back
+navigation, phone scroll and top bar, canvas and screen-space picking, and
+travel-line hover. The CSP suite is small and still runs in all three browsers.
+
+Logic checks whose result does not depend on the browser engine run on Chromium
+only: playback controls, date cards, chapter numbering, location labels and
+part-local chapter numbers. Their Firefox and WebKit runs are skipped.
+
+To run every spec in all three browsers on demand, including the CSP suite:
+
+```bash
+npm run test:e2e:all
+```
+
+CI still runs the full suite in each browser, except for the Chromium-only logic
+checks above.
+
 ## GitHub Actions CI
 
 The `CI` workflow in `.github/workflows/ci.yml` runs on pull requests, pushes to
@@ -138,8 +161,7 @@ iPhone Safari verified working by Maciej, 2026-11-15; desktop Safari still unver
 ## BOB-20260803-G3N1GQ species and system icon assets
 
 Run `npm run test:e2e -- --grep "browser|species"` for the Species-only row-bullet
-contract and `npm run test:e2e -- --grep "icon asset specimen"` for the focused asset
-specimen. The specimen renders all six species masks and all five system-marker masks
+contract. The specimen renders all six species masks and all five system-marker masks
 at 16, 20, and 24 CSS-pixel heights on the application's real dark surface. Each browser run
 keeps a test-result screenshot; Chromium also refreshes the reviewed artifact at
 `docs/design/artifacts/icon-asset-specimen-chromium.png`. The specimen is test-only,

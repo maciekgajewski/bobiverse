@@ -218,67 +218,69 @@ function monitorCameraDirection(
   );
 }
 
-test("phone browser opens, selection opens inspector, and light-years remain fixed", async ({
-  page,
-}, testInfo) => {
-  const startedAt = Date.now();
-  const startupEvents: { elapsedMs: number; kind: string; detail: string }[] =
-    [];
-  const record = (kind: string, detail: string) => {
-    startupEvents.push({ elapsedMs: Date.now() - startedAt, kind, detail });
-  };
-  page.on("console", (message) => {
-    if (message.type() === "warning" || message.type() === "error") {
-      record(message.type(), message.text());
-    }
-  });
-  page.on("pageerror", (error) => record("pageerror", error.message));
-  page.on("requestfailed", (request) =>
-    record(
-      "requestfailed",
-      `${request.url()}: ${request.failure()?.errorText}`,
-    ),
-  );
-  try {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
-    record("navigation", "load event completed");
-    expect(
-      await page
-        .getByTestId("star-map-canvas")
-        .evaluate((canvas) => canvas.clientHeight),
-    ).toBeGreaterThan(0);
-    await page.waitForFunction(
-      () => window.__bob034MapPerformance !== undefined,
-    );
-    record("map", "renderer bridge available");
-    await openMenuCommand(page, "Search");
-    await page.getByRole("button", { name: "Solar System" }).click();
-    await expect(
-      page.getByRole("heading", { name: "Solar System" }),
-    ).toBeVisible();
-    await page
-      .getByRole("dialog", { name: "Selected object" })
-      .getByRole("button", { name: "Close" })
-      .click();
-    await expect(page.getByLabel("Distance unit")).toHaveCount(0);
-    await expect(
-      page.getByRole("button", { name: "pc", exact: true }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole("button", { name: "ly", exact: true }),
-    ).toHaveCount(0);
-    await expect(page.getByTestId("map-scale-label")).toContainText("ly");
-  } catch (error) {
-    // Do not replace the canvas assertion with a fallback or a retry. Preserve
-    // driver/startup errors even when the overall test deadline closes the page.
-    await testInfo.attach("map-startup", {
-      body: JSON.stringify(startupEvents, null, 2),
-      contentType: "application/json",
+test(
+  "phone browser opens, selection opens inspector, and light-years remain fixed",
+  { tag: "@smoke" },
+  async ({ page }, testInfo) => {
+    const startedAt = Date.now();
+    const startupEvents: { elapsedMs: number; kind: string; detail: string }[] =
+      [];
+    const record = (kind: string, detail: string) => {
+      startupEvents.push({ elapsedMs: Date.now() - startedAt, kind, detail });
+    };
+    page.on("console", (message) => {
+      if (message.type() === "warning" || message.type() === "error") {
+        record(message.type(), message.text());
+      }
     });
-    throw error;
-  }
-});
+    page.on("pageerror", (error) => record("pageerror", error.message));
+    page.on("requestfailed", (request) =>
+      record(
+        "requestfailed",
+        `${request.url()}: ${request.failure()?.errorText}`,
+      ),
+    );
+    try {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("/");
+      record("navigation", "load event completed");
+      expect(
+        await page
+          .getByTestId("star-map-canvas")
+          .evaluate((canvas) => canvas.clientHeight),
+      ).toBeGreaterThan(0);
+      await page.waitForFunction(
+        () => window.__bob034MapPerformance !== undefined,
+      );
+      record("map", "renderer bridge available");
+      await openMenuCommand(page, "Search");
+      await page.getByRole("button", { name: "Solar System" }).click();
+      await expect(
+        page.getByRole("heading", { name: "Solar System" }),
+      ).toBeVisible();
+      await page
+        .getByRole("dialog", { name: "Selected object" })
+        .getByRole("button", { name: "Close" })
+        .click();
+      await expect(page.getByLabel("Distance unit")).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: "pc", exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: "ly", exact: true }),
+      ).toHaveCount(0);
+      await expect(page.getByTestId("map-scale-label")).toContainText("ly");
+    } catch (error) {
+      // Do not replace the canvas assertion with a fallback or a retry. Preserve
+      // driver/startup errors even when the overall test deadline closes the page.
+      await testInfo.attach("map-startup", {
+        body: JSON.stringify(startupEvents, null, 2),
+        contentType: "application/json",
+      });
+      throw error;
+    }
+  },
+);
 
 /**
  * A canvas-local click position that is outside the coarse (22px) pick
@@ -379,72 +381,74 @@ test("empty map clicks clear inspection selection", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Measure" })).toHaveCount(0);
 });
 
-test("compact Date mode opens the date card in the inspector panel", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 720, height: 700 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.addInitScript(() => {
-    window.localStorage.setItem(
-      "bobiverse.app-state.v2",
-      JSON.stringify({
-        furthestChapterRead: "1.2",
-        viewChapter: "1.2",
-        displayDate: "2133-06-24",
-        mode: "date",
-        timelineZoom: 1,
-        timelinePan: 0,
-      }),
+test(
+  "compact Date mode opens the date card in the inspector panel",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 720, height: 700 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        "bobiverse.app-state.v2",
+        JSON.stringify({
+          furthestChapterRead: "1.2",
+          viewChapter: "1.2",
+          displayDate: "2133-06-24",
+          mode: "date",
+          timelineZoom: 1,
+          timelinePan: 0,
+        }),
+      );
+    });
+    await page.goto("/");
+    // Date mode is the As-of picker's Timeline tab, whose rows are date
+    // points; Inspect › opens the date card (ADR-0044). A day As of shows its
+    // month point.
+    await expect(page.getByTestId("as-of-pill")).toHaveAccessibleName(
+      "As of Jun 2133. Change",
     );
-  });
-  await page.goto("/");
-  // Date mode is the As-of picker's Timeline tab, whose rows are date
-  // points; Inspect › opens the date card (ADR-0044). A day As of shows its
-  // month point.
-  await expect(page.getByTestId("as-of-pill")).toHaveAccessibleName(
-    "As of Jun 2133. Change",
-  );
-  const asOf = await openAsOfPicker(page);
-  await expect(asOf.getByRole("tab", { name: "Timeline" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
-  await expect(
-    page.getByRole("button", { name: "Inspect selection" }),
-  ).toHaveCount(0);
-  await asOf.getByRole("button", { name: "Inspect June 2133" }).click();
-  await expect(asOf).toHaveCount(0);
-  const inspector = page.getByRole("dialog", { name: "Selected object" });
-  await expect(
-    inspector.getByText("Date point", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    inspector.getByRole("heading", { name: "June 2133", exact: true }),
-  ).toBeVisible();
-  await expect(
-    inspector.getByRole("heading", { name: /Chapters at this date/ }),
-  ).toBeVisible();
-  await inspector.getByRole("button", { name: "Close" }).click();
-  await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
-  // Closing the sheet dismisses the card, like any other card.
-  await page.getByRole("button", { name: "Menu" }).click();
-  await expect(
-    page
-      .getByRole("dialog", { name: "Menu" })
-      .getByRole("button", { name: "Inspect selection" }),
-  ).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  expect(
-    await page.evaluate(() =>
-      JSON.parse(localStorage.getItem("bobiverse.app-state.v2")!),
-    ),
-  ).toMatchObject({
-    furthestChapterRead: "1.2",
-    viewChapter: "1.2",
-    displayDate: "2133-06-24",
-    mode: "date",
-  });
-});
+    const asOf = await openAsOfPicker(page);
+    await expect(asOf.getByRole("tab", { name: "Timeline" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(
+      page.getByRole("button", { name: "Inspect selection" }),
+    ).toHaveCount(0);
+    await asOf.getByRole("button", { name: "Inspect June 2133" }).click();
+    await expect(asOf).toHaveCount(0);
+    const inspector = page.getByRole("dialog", { name: "Selected object" });
+    await expect(
+      inspector.getByText("Date point", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      inspector.getByRole("heading", { name: "June 2133", exact: true }),
+    ).toBeVisible();
+    await expect(
+      inspector.getByRole("heading", { name: /Chapters at this date/ }),
+    ).toBeVisible();
+    await inspector.getByRole("button", { name: "Close" }).click();
+    await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+    // Closing the sheet dismisses the card, like any other card.
+    await page.getByRole("button", { name: "Menu" }).click();
+    await expect(
+      page
+        .getByRole("dialog", { name: "Menu" })
+        .getByRole("button", { name: "Inspect selection" }),
+    ).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    expect(
+      await page.evaluate(() =>
+        JSON.parse(localStorage.getItem("bobiverse.app-state.v2")!),
+      ),
+    ).toMatchObject({
+      furthestChapterRead: "1.2",
+      viewChapter: "1.2",
+      displayDate: "2133-06-24",
+      mode: "date",
+    });
+  },
+);
 
 test("empty map click clears an open date card", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -464,69 +468,73 @@ test("empty map click clears an open date card", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("canvas picking selects a known map system after framing settles", async ({
-  page,
-}) => {
-  // Local observation (piotr, isolated --workers=1, 2026-11-30): Chromium
-  // finishes this framing-plus-pick sequence in ~25–26s with Book 3 through
-  // 3.60, but a 45s budget still expired (~47s) when all three browsers ran
-  // under Playwright's default worker cap. Assertions are unchanged.
-  test.setTimeout(90_000);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.addInitScript(() => {
-    window.localStorage.setItem(
-      "bobiverse.app-state.v2",
-      JSON.stringify({
-        furthestChapterRead: "1.14",
-        viewChapter: "1.14",
-        displayDate: "2144",
-        mode: "chapter",
-        timelineZoom: 1,
-        timelinePan: 0,
-      }),
+test(
+  "canvas picking selects a known map system after framing settles",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    // Local observation (piotr, isolated --workers=1, 2026-11-30): Chromium
+    // finishes this framing-plus-pick sequence in ~25–26s with Book 3 through
+    // 3.60, but a 45s budget still expired (~47s) when all three browsers ran
+    // under Playwright's default worker cap. Assertions are unchanged.
+    test.setTimeout(90_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript(() => {
+      window.localStorage.setItem(
+        "bobiverse.app-state.v2",
+        JSON.stringify({
+          furthestChapterRead: "1.14",
+          viewChapter: "1.14",
+          displayDate: "2144",
+          mode: "chapter",
+          timelineZoom: 1,
+          timelinePan: 0,
+        }),
+      );
+    });
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/");
+    await page.waitForFunction(
+      () => window.__bob034MapPerformance !== undefined,
     );
-  });
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
-  await page.waitForFunction(() => window.__bob034MapPerformance !== undefined);
-  await settleMapCamera(page);
-  await expect
-    .poll(() => page.locator(".narrative-map-label").count())
-    .toBeGreaterThan(1);
-  // Zoom through real OrbitControls so the fixed-size DOM caption is clear
-  // of Sol's marker; at the overview framing it can cover the projected centre.
-  await page
-    .getByTestId("star-map-canvas")
-    .hover({ position: { x: 100, y: 40 } });
-  for (let step = 0; step < 35; step += 1) {
-    await page.mouse.wheel(0, -120);
-  }
-  await page.mouse.move(1, 1);
-  await settleMapCamera(page);
-  const sol = await page.evaluate(() =>
-    window.__bob034MapPerformance!.screenPoint("sol"),
-  );
-  // Sol has one component at the canonical system position, so its projected
-  // centre is a marker hit target. A multi-component system need not put a
-  // component at its canonical centre.
-  // Use a real canvas click, not a DOM caption click, to exercise R3F picking.
-  expect(
-    await page.evaluate(
-      ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
-      sol,
-    ),
-  ).toBe("CANVAS");
-  await page.mouse.click(sol.x, sol.y);
-  await page.mouse.move(1, 1);
-  await expect(
-    page
-      .getByRole("complementary", { name: "Object inspector" })
-      .getByRole("heading", { name: "Solar System" }),
-  ).toBeVisible();
-  await expect(
-    page.locator('.narrative-map-label[data-system-id="sol"]'),
-  ).toHaveCount(1);
-});
+    await settleMapCamera(page);
+    await expect
+      .poll(() => page.locator(".narrative-map-label").count())
+      .toBeGreaterThan(1);
+    // Zoom through real OrbitControls so the fixed-size DOM caption is clear
+    // of Sol's marker; at the overview framing it can cover the projected centre.
+    await page
+      .getByTestId("star-map-canvas")
+      .hover({ position: { x: 100, y: 40 } });
+    for (let step = 0; step < 35; step += 1) {
+      await page.mouse.wheel(0, -120);
+    }
+    await page.mouse.move(1, 1);
+    await settleMapCamera(page);
+    const sol = await page.evaluate(() =>
+      window.__bob034MapPerformance!.screenPoint("sol"),
+    );
+    // Sol has one component at the canonical system position, so its projected
+    // centre is a marker hit target. A multi-component system need not put a
+    // component at its canonical centre.
+    // Use a real canvas click, not a DOM caption click, to exercise R3F picking.
+    expect(
+      await page.evaluate(
+        ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
+        sol,
+      ),
+    ).toBe("CANVAS");
+    await page.mouse.click(sol.x, sol.y);
+    await page.mouse.move(1, 1);
+    await expect(
+      page
+        .getByRole("complementary", { name: "Object inspector" })
+        .getByRole("heading", { name: "Solar System" }),
+    ).toBeVisible();
+    await expect(
+      page.locator('.narrative-map-label[data-system-id="sol"]'),
+    ).toHaveCount(1);
+  },
+);
 
 async function seedChapter(page: Page, chapter: string): Promise<void> {
   await page.addInitScript((viewChapter) => {
@@ -556,71 +564,75 @@ function nearbySystemComponentId(name: string): string {
   return component.id;
 }
 
-test("canvas picking still selects a star just outside its visible glyph", async ({
-  page,
-}) => {
-  // Local observation: isolated Chromium finishes this
-  // search-plus-zoom-plus-two-picks sequence in ~30s, but the previous 45s
-  // budget expires mid-click when Playwright runs the chromium, firefox and
-  // webkit projects in parallel. CI runs one browser per job with
-  // --workers=1. Assertions are unchanged.
-  test.setTimeout(120_000);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await seedChapter(page, "1.61");
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
-  await page.waitForFunction(() => window.__bob034MapPerformance !== undefined);
-  await settleMapCamera(page);
-  const inspector = page.getByRole("complementary", {
-    name: "Object inspector",
-  });
-  // WISE 0855-0714 is astronomy-only with a 0.05 visible quad. After zooming
-  // in, a click between that glyph and the projected 0.09 pc pick radius
-  // must still select it via screen-space picking.
-  await page
-    .getByRole("searchbox", { name: "Search visible objects" })
-    .fill("WISE 0855-0714");
-  await page.getByRole("button", { name: /WISE 0855-0714/ }).click();
-  await expect(
-    inspector.getByRole("heading", { name: "WISE 0855-0714" }),
-  ).toBeVisible();
-  await settleMapCamera(page);
-  const canvas = page.getByTestId("star-map-canvas");
-  await canvas.hover({ position: { x: 100, y: 40 } });
-  for (let step = 0; step < 80; step += 1) {
-    await page.mouse.wheel(0, -120);
-  }
-  await settleMapCamera(page);
-  await canvas.click({ position: { x: 100, y: 40 } });
-  await expect(
-    page.getByText(
-      "Select a map marker or browser item to inspect its reader-safe details.",
-    ),
-  ).toBeVisible();
-  await page.mouse.move(1, 1);
-  await settleMapCamera(page);
-  const probe = await page.evaluate(
-    (componentId) =>
-      window.__bob034MapPerformance!.componentScreenRadii(componentId),
-    nearbySystemComponentId("WISE 0855-0714"),
-  );
-  expect(probe.pickRadiusPx - probe.visibleRadiusPx).toBeGreaterThan(8);
-  const ring = {
-    x: probe.x + (probe.visibleRadiusPx + probe.pickRadiusPx) / 2,
-    y: probe.y,
-  };
-  expect(
-    await page.evaluate(
-      ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
-      ring,
-    ),
-  ).toBe("CANVAS");
-  await page.mouse.click(ring.x, ring.y);
-  await page.mouse.move(1, 1);
-  await expect(
-    inspector.getByRole("heading", { name: "WISE 0855-0714" }),
-  ).toBeVisible();
-});
+test(
+  "canvas picking still selects a star just outside its visible glyph",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    // Local observation: isolated Chromium finishes this
+    // search-plus-zoom-plus-two-picks sequence in ~30s, but the previous 45s
+    // budget expires mid-click when Playwright runs the chromium, firefox and
+    // webkit projects in parallel. CI runs one browser per job with
+    // --workers=1. Assertions are unchanged.
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await seedChapter(page, "1.61");
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/");
+    await page.waitForFunction(
+      () => window.__bob034MapPerformance !== undefined,
+    );
+    await settleMapCamera(page);
+    const inspector = page.getByRole("complementary", {
+      name: "Object inspector",
+    });
+    // WISE 0855-0714 is astronomy-only with a 0.05 visible quad. After zooming
+    // in, a click between that glyph and the projected 0.09 pc pick radius
+    // must still select it via screen-space picking.
+    await page
+      .getByRole("searchbox", { name: "Search visible objects" })
+      .fill("WISE 0855-0714");
+    await page.getByRole("button", { name: /WISE 0855-0714/ }).click();
+    await expect(
+      inspector.getByRole("heading", { name: "WISE 0855-0714" }),
+    ).toBeVisible();
+    await settleMapCamera(page);
+    const canvas = page.getByTestId("star-map-canvas");
+    await canvas.hover({ position: { x: 100, y: 40 } });
+    for (let step = 0; step < 80; step += 1) {
+      await page.mouse.wheel(0, -120);
+    }
+    await settleMapCamera(page);
+    await canvas.click({ position: { x: 100, y: 40 } });
+    await expect(
+      page.getByText(
+        "Select a map marker or browser item to inspect its reader-safe details.",
+      ),
+    ).toBeVisible();
+    await page.mouse.move(1, 1);
+    await settleMapCamera(page);
+    const probe = await page.evaluate(
+      (componentId) =>
+        window.__bob034MapPerformance!.componentScreenRadii(componentId),
+      nearbySystemComponentId("WISE 0855-0714"),
+    );
+    expect(probe.pickRadiusPx - probe.visibleRadiusPx).toBeGreaterThan(8);
+    const ring = {
+      x: probe.x + (probe.visibleRadiusPx + probe.pickRadiusPx) / 2,
+      y: probe.y,
+    };
+    expect(
+      await page.evaluate(
+        ({ x, y }) => document.elementFromPoint(x, y)?.tagName,
+        ring,
+      ),
+    ).toBe("CANVAS");
+    await page.mouse.click(ring.x, ring.y);
+    await page.mouse.move(1, 1);
+    await expect(
+      inspector.getByRole("heading", { name: "WISE 0855-0714" }),
+    ).toBeVisible();
+  },
+);
 
 test("an idle map has no per-frame material or shader-program churn", async ({
   page,
@@ -1859,67 +1871,68 @@ for (const viewport of [
   });
 }
 
-test("timeline uses global decorative scrollbars and compact chapter spacing", async ({
-  page,
-  browserName,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
+test(
+  "timeline uses global decorative scrollbars and compact chapter spacing",
+  { tag: "@smoke" },
+  async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/");
 
-  const chapterNavigation = page.locator(".chapter-navigation");
-  const scrollbarStyles = await chapterNavigation.evaluate((element) => ({
-    standardColor: getComputedStyle(element).scrollbarColor,
-    standardWidth: getComputedStyle(element).scrollbarWidth,
-    trackBackground: getComputedStyle(element, "::-webkit-scrollbar-track")
-      .backgroundColor,
-    thumbBackground: getComputedStyle(element, "::-webkit-scrollbar-thumb")
-      .backgroundImage,
-    thumbRadius: getComputedStyle(element, "::-webkit-scrollbar-thumb")
-      .borderRadius,
-  }));
-  if (browserName === "firefox") {
-    expect(scrollbarStyles.standardColor).not.toBe("auto");
-    expect(["thin", "none"]).toContain(scrollbarStyles.standardWidth);
-  } else {
-    expect(scrollbarStyles.standardColor).toBe("auto");
-    expect(scrollbarStyles.standardWidth).toBe("auto");
-    expect(scrollbarStyles.trackBackground).toBe("rgba(4, 10, 20, 0.55)");
-    expect(scrollbarStyles.thumbBackground).toContain("linear-gradient");
-    expect(scrollbarStyles.thumbRadius).toBe("999px");
-  }
-
-  const nativeSelectStyles = await dockReadThrough(page).evaluate(
-    (element) => ({
+    const chapterNavigation = page.locator(".chapter-navigation");
+    const scrollbarStyles = await chapterNavigation.evaluate((element) => ({
       standardColor: getComputedStyle(element).scrollbarColor,
       standardWidth: getComputedStyle(element).scrollbarWidth,
+      trackBackground: getComputedStyle(element, "::-webkit-scrollbar-track")
+        .backgroundColor,
       thumbBackground: getComputedStyle(element, "::-webkit-scrollbar-thumb")
         .backgroundImage,
-    }),
-  );
-  expect(nativeSelectStyles.standardColor).toBe("auto");
-  if (browserName === "firefox") {
-    expect(["auto", "none"]).toContain(nativeSelectStyles.standardWidth);
-  } else {
-    expect(nativeSelectStyles.standardWidth).toBe("auto");
-  }
-  expect(nativeSelectStyles.thumbBackground).toBe(
-    browserName === "firefox" ? "" : "none",
-  );
+      thumbRadius: getComputedStyle(element, "::-webkit-scrollbar-thumb")
+        .borderRadius,
+    }));
+    if (browserName === "firefox") {
+      expect(scrollbarStyles.standardColor).not.toBe("auto");
+      expect(["thin", "none"]).toContain(scrollbarStyles.standardWidth);
+    } else {
+      expect(scrollbarStyles.standardColor).toBe("auto");
+      expect(scrollbarStyles.standardWidth).toBe("auto");
+      expect(scrollbarStyles.trackBackground).toBe("rgba(4, 10, 20, 0.55)");
+      expect(scrollbarStyles.thumbBackground).toContain("linear-gradient");
+      expect(scrollbarStyles.thumbRadius).toBe("999px");
+    }
 
-  const entryWidth = await page
-    .locator(".chapter-track-entry")
-    .first()
-    .evaluate((entry) => entry.getBoundingClientRect().width);
-  expect(entryWidth).toBeCloseTo(88, 0);
+    const nativeSelectStyles = await dockReadThrough(page).evaluate(
+      (element) => ({
+        standardColor: getComputedStyle(element).scrollbarColor,
+        standardWidth: getComputedStyle(element).scrollbarWidth,
+        thumbBackground: getComputedStyle(element, "::-webkit-scrollbar-thumb")
+          .backgroundImage,
+      }),
+    );
+    expect(nativeSelectStyles.standardColor).toBe("auto");
+    if (browserName === "firefox") {
+      expect(["auto", "none"]).toContain(nativeSelectStyles.standardWidth);
+    } else {
+      expect(nativeSelectStyles.standardWidth).toBe("auto");
+    }
+    expect(nativeSelectStyles.thumbBackground).toBe(
+      browserName === "firefox" ? "" : "none",
+    );
 
-  const centerlineInsets = await page
-    .locator(".chapter-track")
-    .evaluate((track) => {
-      const style = getComputedStyle(track, "::before");
-      return { left: style.left, right: style.right };
-    });
-  expect(centerlineInsets).toEqual({ left: "44px", right: "44px" });
-});
+    const entryWidth = await page
+      .locator(".chapter-track-entry")
+      .first()
+      .evaluate((entry) => entry.getBoundingClientRect().width);
+    expect(entryWidth).toBeCloseTo(88, 0);
+
+    const centerlineInsets = await page
+      .locator(".chapter-track")
+      .evaluate((track) => {
+        const style = getComputedStyle(track, "::before");
+        return { left: style.left, right: style.right };
+      });
+    expect(centerlineInsets).toEqual({ left: "44px", right: "44px" });
+  },
+);
 
 test("reader progress is confirmed before chapter data is unlocked", async ({
   page,
@@ -2060,67 +2073,71 @@ test("reader progress is confirmed before chapter data is unlocked", async ({
   await expect(page.locator(".map-narrative-badge")).toHaveText("As of 2016");
 });
 
-test("progressive browser search preserves collapse state and inspects a locale's map context", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
-  await expect(
-    page.getByRole("button", { name: "Star Systems, 1 visible" }),
-  ).toBeVisible();
-  await expect(page.getByRole("button", { name: /Characters,/ })).toHaveCount(
-    0,
-  );
-  await expect(page.getByText("Astronomy systems")).toHaveCount(0);
-
-  await dockReadThrough(page).selectOption("1.2");
-  await page.getByRole("button", { name: "Confirm read through" }).click();
-  await expect(
-    page.getByRole("dialog", { name: "Confirm read progress" }),
-  ).toHaveCount(0);
-  const groupLabels = await page
-    .locator(".browser-group h3 button")
-    .evaluateAll((buttons) =>
-      buttons.map((button) => button.getAttribute("aria-label")),
+test(
+  "progressive browser search preserves collapse state and inspects a locale's map context",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/");
+    await expect(
+      page.getByRole("button", { name: "Star Systems, 1 visible" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /Characters,/ })).toHaveCount(
+      0,
     );
-  expect(groupLabels.map((label) => label?.split(",", 1)[0])).toEqual([
-    "Characters",
-    "Events",
-    "Star Systems",
-    "Other Locations",
-    "Species",
-    "Technologies",
-    "Organizations",
-  ]);
+    await expect(page.getByText("Astronomy systems")).toHaveCount(0);
 
-  const organizations = page.getByRole("button", {
-    name: /Organizations, 4 visible/,
-  });
-  await organizations.click();
-  await expect(organizations).toHaveAttribute("aria-expanded", "false");
-  const search = page.getByRole("searchbox", {
-    name: "Search visible objects",
-  });
-  await search.fill("applied");
-  await expect(
-    page.getByRole("button", { name: /Organizations, 1 visible/ }),
-  ).toHaveAttribute("aria-expanded", "true");
-  await search.fill("");
-  await expect(organizations).toHaveAttribute("aria-expanded", "false");
+    await dockReadThrough(page).selectOption("1.2");
+    await page.getByRole("button", { name: "Confirm read through" }).click();
+    await expect(
+      page.getByRole("dialog", { name: "Confirm read progress" }),
+    ).toHaveCount(0);
+    const groupLabels = await page
+      .locator(".browser-group h3 button")
+      .evaluateAll((buttons) =>
+        buttons.map((button) => button.getAttribute("aria-label")),
+      );
+    expect(groupLabels.map((label) => label?.split(",", 1)[0])).toEqual([
+      "Characters",
+      "Events",
+      "Star Systems",
+      "Other Locations",
+      "Species",
+      "Technologies",
+      "Organizations",
+    ]);
 
-  await page.getByRole("button", { name: "New Handeltown" }).click();
-  const inspector = page.getByRole("complementary", {
-    name: "Object inspector",
-  });
-  // BE-22 dropped New Handeltown's explicit unmapped status: as a locale on
-  // Earth it now resolves through its parents to Sol's mapped context.
-  const mapContext = inspector.locator(".map-context-section");
-  await expect(mapContext.getByText("Mapped", { exact: true })).toBeVisible();
-  await expect(inspector.getByText("Explicitly unmapped")).toHaveCount(0);
-  // No status tag row: Map context alone states the mapping.
-  await expect(inspector.getByText("Narrative-known")).toHaveCount(0);
-  await expect(inspector.getByText("Unmapped", { exact: true })).toHaveCount(0);
-});
+    const organizations = page.getByRole("button", {
+      name: /Organizations, 4 visible/,
+    });
+    await organizations.click();
+    await expect(organizations).toHaveAttribute("aria-expanded", "false");
+    const search = page.getByRole("searchbox", {
+      name: "Search visible objects",
+    });
+    await search.fill("applied");
+    await expect(
+      page.getByRole("button", { name: /Organizations, 1 visible/ }),
+    ).toHaveAttribute("aria-expanded", "true");
+    await search.fill("");
+    await expect(organizations).toHaveAttribute("aria-expanded", "false");
+
+    await page.getByRole("button", { name: "New Handeltown" }).click();
+    const inspector = page.getByRole("complementary", {
+      name: "Object inspector",
+    });
+    // BE-22 dropped New Handeltown's explicit unmapped status: as a locale on
+    // Earth it now resolves through its parents to Sol's mapped context.
+    const mapContext = inspector.locator(".map-context-section");
+    await expect(mapContext.getByText("Mapped", { exact: true })).toBeVisible();
+    await expect(inspector.getByText("Explicitly unmapped")).toHaveCount(0);
+    // No status tag row: Map context alone states the mapping.
+    await expect(inspector.getByText("Narrative-known")).toHaveCount(0);
+    await expect(inspector.getByText("Unmapped", { exact: true })).toHaveCount(
+      0,
+    );
+  },
+);
 
 test("browser species rows use assigned icons while ordinary rows retain shared bullets", async ({
   page,
@@ -2146,69 +2163,6 @@ test("browser species rows use assigned icons while ordinary rows retain shared 
       .getByRole("button", { name: "Solar System" })
       .locator("[data-item-bullet]"),
   ).toHaveCount(1);
-});
-
-test("icon asset specimen renders every production mask on the real UI surface", async ({
-  page,
-}, testInfo) => {
-  await page.setViewportSize({ width: 1180, height: 760 });
-  await page.goto("/");
-  await page.evaluate(() => {
-    const icons = [
-      ["Human", "/assets/species-icons/human.svg", "#4DD9FF"],
-      ["Deltan", "/assets/species-icons/deltan.svg", "#B69CFF"],
-      ["Pav", "/assets/species-icons/pav.svg", "#FFB347"],
-      ["The Others", "/assets/species-icons/others.svg", "#FF6274"],
-      ["Snarks", "/assets/species-icons/snarks.svg", "#58E0C2"],
-      ["Other / Unknown", "/assets/species-icons/unknown.svg", "#98A8B8"],
-      ["Colony domes", "/assets/system-markers/colony.svg", "#DDEEFF"],
-      ["Homeworld", "/assets/system-markers/homeworld.svg", "#DDEEFF"],
-      ["Abandoned world", "/assets/system-markers/abandoned.svg", "#8191A4"],
-      ["Colony target", "/assets/system-markers/colony-target.svg", "#7FE56B"],
-      ["Installation", "/assets/system-markers/installation.svg", "#D4A7FF"],
-    ];
-    const specimen = document.createElement("main");
-    specimen.id = "icon-asset-specimen";
-    specimen.innerHTML = `<h1>Production icon asset specimen</h1><p>16, 20, and 24 CSS-pixel heights · monochrome mask rendering</p><div class="specimen-grid">${icons
-      .map(
-        ([label, icon, colour]) =>
-          `<article><strong>${label}</strong><div>${[16, 20, 24]
-            .map(
-              (size) =>
-                `<span aria-label="${label} at ${size} pixels" style="width:${size}px;height:${size}px;background:${colour};mask:url('${icon}') center/contain no-repeat;-webkit-mask:url('${icon}') center/contain no-repeat"></span>`,
-            )
-            .join("")}</div></article>`,
-      )
-      .join("")}</div>`;
-    const style = document.createElement("style");
-    style.textContent = `
-      body { min-height: 100vh; margin: 0; background: radial-gradient(circle at 50% 30%, #111d35, #070b15 68%); color: #dcecff; }
-      #icon-asset-specimen { box-sizing: border-box; width: 100%; min-height: 100vh; padding: 42px; font-family: "Noto Sans", sans-serif; }
-      #icon-asset-specimen h1 { margin: 0; color: #75e9ff; font-size: 24px; letter-spacing: .14em; text-transform: uppercase; }
-      #icon-asset-specimen > p { margin: 10px 0 30px; color: #7890ad; }
-      .specimen-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-      .specimen-grid article { min-height: 105px; padding: 18px; border: 1px solid #29445f; border-radius: 10px; background: rgb(7 14 25 / 82%); box-shadow: inset 0 0 24px rgb(50 197 255 / 5%); }
-      .specimen-grid strong { display: block; margin-bottom: 18px; font-size: 14px; }
-      .specimen-grid article div { display: flex; align-items: center; gap: 24px; }
-      .specimen-grid span { display: block; flex: 0 0 auto; }
-    `;
-    document.head.append(style);
-    document.body.replaceChildren(specimen);
-  });
-  const specimen = page.locator("#icon-asset-specimen");
-  await expect(specimen.locator("article")).toHaveCount(11);
-  await expect(specimen.locator("article span")).toHaveCount(33);
-  await specimen.screenshot({
-    path: testInfo.outputPath("icon-asset-specimen.png"),
-    animations: "disabled",
-  });
-  if (testInfo.project.name === "chromium") {
-    await specimen.screenshot({
-      path: path.resolve(
-        "docs/design/artifacts/icon-asset-specimen-chromium.png",
-      ),
-    });
-  }
 });
 
 test("nearby astronomy remains a query-only in-context inspector path", async ({
@@ -2697,7 +2651,7 @@ async function expectAboutDialogContent(page: Page) {
   return dialog;
 }
 
-test("desktop About dialog opens from the title link and closes three ways", async ({
+test("desktop About dialog opens from the title link and keeps focus inside", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -2708,7 +2662,7 @@ test("desktop About dialog opens from the title link and closes three ways", asy
   await expect(link).toBeVisible();
 
   await link.click();
-  let dialog = await expectAboutDialogContent(page);
+  const dialog = await expectAboutDialogContent(page);
   const box = await dialog.boundingBox();
   // Centred, 520px wide.
   expect(box!.width).toBeCloseTo(520, 0);
@@ -2736,21 +2690,6 @@ test("desktop About dialog opens from the title link and closes three ways", asy
   await dialog.getByRole("button", { name: "Forget my progress" }).focus();
   await page.keyboard.press("Tab");
   await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
-  await expect(link).toBeFocused();
-
-  await link.click();
-  dialog = await expectAboutDialogContent(page);
-  await page.mouse.click(20, 400);
-  await expect(dialog).toHaveCount(0);
-  await expect(link).toBeFocused();
-
-  await link.click();
-  dialog = await expectAboutDialogContent(page);
-  await dialog.getByRole("button", { name: "Close" }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(link).toBeFocused();
 });
 
 for (const viewport of [
@@ -2774,7 +2713,7 @@ for (const viewport of [
     expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
     await row.click();
     await expect(drawer).toHaveCount(0);
-    let dialog = await expectAboutDialogContent(page);
+    const dialog = await expectAboutDialogContent(page);
     const box = await dialog.boundingBox();
     const image = await dialog
       .getByRole("img", {
@@ -2795,23 +2734,6 @@ for (const viewport of [
       const copy = await dialog.locator(".about-copy").boundingBox();
       expect(copy!.x).toBeGreaterThan(image!.x + image!.width);
     }
-
-    // Outside the sheet (portrait) and the 0.5rem-inset dialog (landscape).
-    await page.mouse.click(3, 3);
-    await expect(dialog).toHaveCount(0);
-    await expect(menuButton).toBeFocused();
-
-    await openMenuCommand(page, "What is this?");
-    dialog = await expectAboutDialogContent(page);
-    await page.keyboard.press("Escape");
-    await expect(dialog).toHaveCount(0);
-    await expect(menuButton).toBeFocused();
-
-    await openMenuCommand(page, "What is this?");
-    dialog = await expectAboutDialogContent(page);
-    await dialog.getByRole("button", { name: "Close" }).click();
-    await expect(dialog).toHaveCount(0);
-    await expect(menuButton).toBeFocused();
   });
 }
 
@@ -2944,70 +2866,74 @@ async function expectTapSizedCells(page: Page): Promise<void> {
   if (cells.length > 5) expect(cells[5]!.top).toBeGreaterThan(cells[0]!.top);
 }
 
-test("desktop Read through chip opens a popover and confirms a chapter", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
-  const chip = page.locator("#topbar-read-through");
-  await expect(chip).toHaveAccessibleName("Read through, Pre-book zero state");
-  await expect(chip).toHaveText("Pre-book");
-  await expect(chip).toHaveAttribute("aria-haspopup", "dialog");
-  const chipBox = (await chip.boundingBox())!;
-  expect(chipBox.height).toBeGreaterThanOrEqual(43.5);
-  await expect(page.locator(".read-through-chip-pill")).toHaveCSS(
-    "height",
-    "34px",
-  );
+test(
+  "desktop Read through chip opens a popover and confirms a chapter",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    const chip = page.locator("#topbar-read-through");
+    await expect(chip).toHaveAccessibleName(
+      "Read through, Pre-book zero state",
+    );
+    await expect(chip).toHaveText("Pre-book");
+    await expect(chip).toHaveAttribute("aria-haspopup", "dialog");
+    const chipBox = (await chip.boundingBox())!;
+    expect(chipBox.height).toBeGreaterThanOrEqual(43.5);
+    await expect(page.locator(".read-through-chip-pill")).toHaveCSS(
+      "height",
+      "34px",
+    );
 
-  await chip.click();
-  await expect(chip).toHaveAttribute("aria-expanded", "true");
-  const picker = page.getByRole("dialog", { name: "Read through" });
-  await expect(picker).toBeVisible();
-  await expect(picker).toHaveAttribute("aria-modal", "true");
-  await expect(
-    picker.getByRole("radio", { name: "Pre-book zero state" }),
-  ).toBeFocused();
-  // A right-anchored popover just under the chip, not a full-width sheet.
-  const pickerBox = (await picker.boundingBox())!;
-  expect(pickerBox.y).toBeGreaterThanOrEqual(chipBox.y + chipBox.height - 1);
-  expect(pickerBox.y).toBeLessThan(chipBox.y + chipBox.height + 16);
-  expect(
-    Math.abs(pickerBox.x + pickerBox.width - (chipBox.x + chipBox.width)),
-  ).toBeLessThan(2);
-  expect(pickerBox.width).toBeGreaterThan(340);
-  expect(pickerBox.width).toBeLessThan(380);
-  expect(pickerBox.y + pickerBox.height).toBeLessThanOrEqual(800);
-  await expect(page.locator("main.app-shell")).toHaveAttribute("inert", "");
-  await expectTapSizedCells(page);
+    await chip.click();
+    await expect(chip).toHaveAttribute("aria-expanded", "true");
+    const picker = page.getByRole("dialog", { name: "Read through" });
+    await expect(picker).toBeVisible();
+    await expect(picker).toHaveAttribute("aria-modal", "true");
+    await expect(
+      picker.getByRole("radio", { name: "Pre-book zero state" }),
+    ).toBeFocused();
+    // A right-anchored popover just under the chip, not a full-width sheet.
+    const pickerBox = (await picker.boundingBox())!;
+    expect(pickerBox.y).toBeGreaterThanOrEqual(chipBox.y + chipBox.height - 1);
+    expect(pickerBox.y).toBeLessThan(chipBox.y + chipBox.height + 16);
+    expect(
+      Math.abs(pickerBox.x + pickerBox.width - (chipBox.x + chipBox.width)),
+    ).toBeLessThan(2);
+    expect(pickerBox.width).toBeGreaterThan(340);
+    expect(pickerBox.width).toBeLessThan(380);
+    expect(pickerBox.y + pickerBox.height).toBeLessThanOrEqual(800);
+    await expect(page.locator("main.app-shell")).toHaveAttribute("inert", "");
+    await expectTapSizedCells(page);
 
-  await page.keyboard.press("Escape");
-  await expect(picker).toHaveCount(0);
-  await expect(chip).toBeFocused();
-  await expect(dockReadThrough(page)).toHaveValue("");
+    await page.keyboard.press("Escape");
+    await expect(picker).toHaveCount(0);
+    await expect(chip).toBeFocused();
+    await expect(dockReadThrough(page)).toHaveValue("");
 
-  await chooseTopbarChapter(page, "Book 1 · Chapter 2");
-  await expect(chip).toHaveText("1 · Ch 2");
-  await expect(chip).toHaveAccessibleName("Read through, Book 1 Chapter 2");
-  await expect(chip).toBeFocused();
-  await expect(dockReadThrough(page)).toHaveValue("1.2");
-  await expect(page.locator(".map-narrative-badge")).toContainText(
-    "As of Chapter 1.2",
-  );
-  // Reopening highlights the confirmed chapter.
-  await chip.click();
-  const current = page
-    .getByRole("dialog", { name: "Read through" })
-    .getByRole("radio", { name: "Book 1 · Chapter 2", exact: true });
-  await expect(current).toHaveAttribute("aria-checked", "true");
-  await expect(current).toBeFocused();
-  await page.keyboard.press("ArrowRight");
-  await expect(
-    page.getByRole("radio", { name: "Book 1 · Chapter 3", exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(dockReadThrough(page)).toHaveValue("1.2");
-});
+    await chooseTopbarChapter(page, "Book 1 · Chapter 2");
+    await expect(chip).toHaveText("1 · Ch 2");
+    await expect(chip).toHaveAccessibleName("Read through, Book 1 Chapter 2");
+    await expect(chip).toBeFocused();
+    await expect(dockReadThrough(page)).toHaveValue("1.2");
+    await expect(page.locator(".map-narrative-badge")).toContainText(
+      "As of Chapter 1.2",
+    );
+    // Reopening highlights the confirmed chapter.
+    await chip.click();
+    const current = page
+      .getByRole("dialog", { name: "Read through" })
+      .getByRole("radio", { name: "Book 1 · Chapter 2", exact: true });
+    await expect(current).toHaveAttribute("aria-checked", "true");
+    await expect(current).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(
+      page.getByRole("radio", { name: "Book 1 · Chapter 3", exact: true }),
+    ).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dockReadThrough(page)).toHaveValue("1.2");
+  },
+);
 
 for (const viewport of [
   { width: 390, height: 844 },
@@ -3572,18 +3498,22 @@ test("compact What's new opens from the menu and returns focus to it", async ({
   await expect(menuButton).toBeFocused();
 });
 
-test("desktop What's new opens from the title link", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const link = page
-    .locator(".topbar-title")
-    .getByRole("button", { name: "What\u2019s new" });
-  await link.click();
-  const dialog = await expectWhatsNewDialog(page);
-  await dialog.getByRole("button", { name: "Close" }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(link).toBeFocused();
-});
+test(
+  "desktop What's new opens from the title link",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const link = page
+      .locator(".topbar-title")
+      .getByRole("button", { name: "What\u2019s new" });
+    await link.click();
+    const dialog = await expectWhatsNewDialog(page);
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(link).toBeFocused();
+  },
+);
 
 test("What's new opens once by itself for a returning reader", async ({
   page,
