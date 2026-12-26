@@ -29,6 +29,12 @@ import {
   type PreparedNarrativeCorpus,
 } from "./model";
 import { datePointKey, deriveDatePoints, type DatePoint } from "./date-points";
+import { entityEarliestDates } from "./ceiling";
+import {
+  discoveryRevealIndex,
+  type EventLabel,
+  type StarDiscovery,
+} from "../playback/discovery";
 import { travelLegId } from "./journey-id";
 import { polylineLength, travelRouteGeometry } from "../domain/travel-path";
 import { LIGHT_YEARS_PER_PARSEC } from "../domain/units";
@@ -119,6 +125,9 @@ export interface AnimationPointsResult {
   coverage: AnimationPointCoverage;
   warnings: string[];
   geometry: PlaybackGeometrySources;
+  /** Task B: star discovery positions and event labels, once per Read through. */
+  discovery: readonly StarDiscovery[];
+  eventLabels: readonly EventLabel[];
 }
 
 export interface PositionPc {
@@ -560,6 +569,8 @@ export function buildAnimationChain(
       coverage: emptyCoverage(),
       warnings,
       geometry: emptyGeometry(),
+      discovery: [],
+      eventLabels: [],
     };
   const scoped: NarrativeCorpus = {
     ...corpus,
@@ -575,6 +586,8 @@ export function buildAnimationChain(
       coverage: emptyCoverage(),
       warnings,
       geometry: emptyGeometry(),
+      discovery: [],
+      eventLabels: [],
     };
   const prepared = prepareNarrativeCorpus(scoped, { skipSemantics: true });
   const last = readThrough;
@@ -1108,7 +1121,85 @@ export function buildAnimationChain(
       })),
       astronomyByLocation,
     },
+    discovery: starDiscoveries(
+      fullWorld,
+      entityEarliestDates(chapters, readThrough),
+      ordered as AnimationPoint[],
+      astronomyByLocation,
+    ),
+    eventLabels: eventLabelsOf(
+      fullWorld,
+      ordered as AnimationPoint[],
+      astronomyByLocation,
+    ),
   };
+}
+
+/**
+ * Task B: each mapped star system known at Read through, with the chain index
+ * at which it becomes known. Systems without an earliest date are known from
+ * the start.
+ */
+function starDiscoveries(
+  world: { entities: NarrativeEntity[] },
+  earliest: ReadonlyMap<string, string>,
+  points: readonly AnimationPoint[],
+  astronomyByLocation: ReadonlyMap<string, string>,
+): StarDiscovery[] {
+  const out: StarDiscovery[] = [];
+  const seen = new Set<string>();
+  for (const entity of world.entities) {
+    if (entity.entity_type !== "location" || entity.kind !== "star_system")
+      continue;
+    const astronomyId = astronomyByLocation.get(entity.id);
+    if (astronomyId === undefined || seen.has(astronomyId)) continue;
+    seen.add(astronomyId);
+    out.push({
+      astronomyId,
+      revealIndex: discoveryRevealIndex(points, earliest.get(entity.id)),
+    });
+  }
+  return out;
+}
+
+const labelledEventKinds = new Set([
+  "battle",
+  "destruction",
+  "star_destruction",
+]);
+
+/** Task B: labelled major events from the filtered chain, named as at Read through. */
+function eventLabelsOf(
+  world: { entities: NarrativeEntity[] },
+  points: readonly AnimationPoint[],
+  astronomyByLocation: ReadonlyMap<string, string>,
+): EventLabel[] {
+  const names = new Map<string, string>();
+  for (const entity of world.entities) {
+    if (entity.entity_type === "event" && typeof entity.name === "string")
+      names.set(entity.id, entity.name);
+  }
+  const out: EventLabel[] = [];
+  points.forEach((point, index) => {
+    if (!labelledEventKinds.has(point.kind)) return;
+    const eventId = point.entities.find((id) => id.startsWith("event:"));
+    const location = point.locations[0];
+    const astronomyId =
+      location === undefined ? undefined : astronomyByLocation.get(location);
+    if (eventId === undefined || astronomyId === undefined) return;
+    const name = names.get(eventId);
+    if (name === undefined) return;
+    out.push({
+      index,
+      kind: point.kind as EventLabel["kind"],
+      eventId,
+      name,
+      datePoint: point.date_point,
+      chapter: point.timing.chapter,
+      astronomyId,
+    });
+  });
+  return out;
 }
 
 /** Stable serialization: fixed key order, two-space indent, trailing newline. */

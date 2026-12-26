@@ -4159,3 +4159,18 @@ h2 {
     min-height: var(--tap);
   }
 }
+
+/* ADR-0045 amendment (26 Dec 2026), task B: major-event labels on the map. */
+.playback-event-label {
+  min-width: max-content;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid rgb(255 160 90 / 0.7);
+  border-radius: 0.4rem;
+  background: rgb(20 10 6 / 0.72);
+  color: #ffd9b8;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-shadow: 0 2px 8px #000;
+  transform: translateY(-2.4rem);
+  pointer-events: none;
+}

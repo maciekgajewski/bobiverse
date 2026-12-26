@@ -135,6 +135,7 @@ import { phonePlaybackModel } from "./playback/phone-playback-model";
 import { isSideDrawer } from "./domain/sheet-snap";
 import { datePointForDateLink } from "./narrative/date-points";
 import { usePlaybackController } from "./playback/usePlaybackController";
+import { discoveredAt } from "./playback/discovery";
 import type { PositionPc } from "./narrative/animation-points";
 import "./styles.css";
 
@@ -782,17 +783,39 @@ function AppShell() {
   };
   // ADR-0045 task 7: leg paths and star-system mapping come from the chain
   // store (built once per Read through alongside the chain).
+  const labelChain = playback.labelChain ?? null;
+  const labelGeometry = playback.labelGeometry ?? null;
+  const playbackOutside = useMemo(
+    () => ({
+      mode:
+        progress.mode === "chapter" ? ("chapter" as const) : ("date" as const),
+      asOfDatePoint: playbackAsOfDatePoint,
+      viewChapter: progress.viewChapter,
+    }),
+    [progress.mode, playbackAsOfDatePoint, progress.viewChapter],
+  );
+  const playbackEventLabels = playback.eventLabels;
+  // Task B: the layers also mount outside playback, so an event's settled
+  // effect and label can show while its chapter or date is active.
   const playbackLayers = useMemo(
     () =>
-      playback.enabled && playback.chain && playback.geometry
+      labelChain && labelGeometry
         ? {
-            chain: playback.chain,
+            chain: labelChain,
             engineRef: playback.engineRef,
-            legs: playback.geometry.legs,
-            astronomyByLocation: playback.geometry.astronomyByLocation,
+            legs: labelGeometry.legs,
+            astronomyByLocation: labelGeometry.astronomyByLocation,
+            eventLabels: playbackEventLabels,
+            outside: playbackOutside,
           }
         : undefined,
-    [playback.enabled, playback.chain, playback.engineRef, playback.geometry],
+    [
+      labelChain,
+      labelGeometry,
+      playback.engineRef,
+      playbackEventLabels,
+      playbackOutside,
+    ],
   );
   const desktopPlayback = playback.enabled && !compactLayout;
   // Phones play at 1x (ADR-0045 default 13). A speed chosen on the desktop
@@ -891,6 +914,57 @@ function AppShell() {
       ? applicationProjection.chapterDetail
       : null;
   const mapProjection = applicationProjection.map;
+  // Task B: during playback the known stars follow continuous discovery,
+  // bounded by the playhead. The set changes React state only when a star is
+  // discovered or hidden again.
+  const playbackDiscovery = playback.discovery;
+  const [discoveredIds, setDiscoveredIds] =
+    useState<ReadonlySet<string> | null>(null);
+  const subscribePlaybackFrame = playback.subscribeFrame;
+  const playbackEngineRef = playback.engineRef;
+  const playbackSnapshot = playback.snapshot;
+  useEffect(() => {
+    const update = () => {
+      const engine = playbackEngineRef.current;
+      const status = engine?.currentStatus ?? "idle";
+      if (
+        !playback.enabled ||
+        !engine ||
+        status === "idle" ||
+        !playbackDiscovery ||
+        playbackDiscovery.length === 0
+      ) {
+        setDiscoveredIds((previous) => (previous === null ? previous : null));
+        return;
+      }
+      const next = discoveredAt(playbackDiscovery, engine.view().position);
+      setDiscoveredIds((previous) =>
+        previous !== null &&
+        previous.size === next.size &&
+        [...next].every((id) => previous.has(id))
+          ? previous
+          : next,
+      );
+    };
+    update();
+    return subscribePlaybackFrame(update);
+  }, [
+    playback.enabled,
+    playbackDiscovery,
+    playbackEngineRef,
+    playbackSnapshot,
+    subscribePlaybackFrame,
+  ]);
+  const mapKnownSystemIds = useMemo(() => {
+    if (discoveredIds === null || !playbackDiscovery)
+      return mapProjection.knownSystemIds;
+    const listed = new Set(playbackDiscovery.map((star) => star.astronomyId));
+    const next = new Set<string>();
+    for (const id of mapProjection.knownSystemIds)
+      if (!listed.has(id)) next.add(id);
+    for (const id of discoveredIds) next.add(id);
+    return next;
+  }, [discoveredIds, playbackDiscovery, mapProjection.knownSystemIds]);
   const speciesPresentations = useMemo(
     () =>
       narrativeCorpus
@@ -2316,7 +2390,7 @@ function AppShell() {
                   playbackLayers={playbackLayers}
                   systems={mapProjection.contextSystems}
                   selectedId={selectedMapId}
-                  knownSystemIds={mapProjection.knownSystemIds}
+                  knownSystemIds={mapKnownSystemIds}
                   systemStatuses={mapProjection.systemStatuses}
                   speciesPresentations={speciesPresentations}
                   activeSystemIds={mapProjection.activeSystemIds}
