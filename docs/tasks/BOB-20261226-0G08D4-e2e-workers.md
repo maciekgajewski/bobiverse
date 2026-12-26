@@ -86,3 +86,25 @@ generated artifacts are committed.
   7.9-11.6 at the start, and other Chromium e2e runs (playback-3d-effects and
   a review worktree) overlapped part of it. Chromium atlas.spec.ts took
   14.7 min.
+- 2026-12-26: 3 workers, run 2, 12:35-12:52 CET, on master `5d4b051`:
+  255 passed, 6 skipped, 0 failed, wall 1024 s (17.1 min). Chromium
+  atlas.spec.ts took 12.3 min. Host load average was about 10-15.
+- 2026-12-26: 4 workers, run 1, 12:55-13:09 CET: 255 passed, 6 skipped, 0
+  failed, wall 886 s (14.8 min). Chromium atlas.spec.ts took 14.5 min. Load
+  average was 1.3 at the start.
+- 2026-12-26: 4 workers, run 2, 13:12-13:26 CET: 255 passed, 6 skipped, 0
+  failed, wall 878 s (14.6 min). Chromium atlas.spec.ts took 14.4 min. Noisy
+  sample: load average was about 19 during the run because other work ran in
+  parallel.
+- 2026-12-26: Result: no failures or flakes in any run. Neither 3 nor 4
+  workers reached 12 minutes. With `fullyParallel: false`, the tests in
+  Chromium atlas.spec.ts run one after another, and that file alone took
+  12.3-14.7 min, so more workers cannot bring the landing split under
+  12 min. The landing worker count stays at 2. The fallback, splitting
+  atlas.spec.ts, is reported and not implemented here.
+- 2026-12-26: Also fixed the landing branch cleanup, as requested by the
+  Piotr Developer Manager. After master was merged into the local review
+  branch, `git branch -d` refused to delete it. The cleanup now checks that
+  the reviewed head (`--expect-head`, or the branch tip at start) is an
+  ancestor of the pushed master, deletes the remote branch, then deletes the
+  local branch with `-D`. Two Python tests cover this.
