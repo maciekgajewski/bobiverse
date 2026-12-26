@@ -99,7 +99,7 @@ Use Date mode with some chapters marked read. Reload once first if an older save
 ### Phone landscape (about 844x390)
 
 1. The bar sits along the bottom. Play, pause, the steps and the slider work as in portrait.
-2. Open a date card. It shows as a right-hand drawer, and the bar stays visible beside it.
+2. Open a date card. It shows as a right-hand drawer, and the bar sits beside the drawer, not under it.
 3. Open Layers and turn Label-icon legend on. The legend fits the landscape layout and lists only the kinds present.
 
 ### Desktop

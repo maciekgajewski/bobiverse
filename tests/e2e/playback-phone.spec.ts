@@ -252,3 +252,34 @@ test.describe("phone playback with reduced motion", () => {
     await expect(resume).toBeVisible();
   });
 });
+
+test.describe("phone playback landscape with the drawer open", () => {
+  test.use({
+    viewport: { width: 844, height: 390 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("keeps the bar beside the right-hand drawer", async ({ page }) => {
+    await seed(page, "2.20", "date", "2150-01");
+    await page.goto("/");
+    const bar = page.getByTestId("phone-playback");
+    await expect(bar).toBeVisible();
+    await page.getByTestId("as-of-pill").tap();
+    const picker = page.getByRole("dialog", { name: "As of" });
+    await picker.getByRole("tab", { name: "Timeline" }).tap();
+    await picker.getByRole("button", { name: /^Inspect / }).tap();
+    const drawer = page.locator(".detail-sheet");
+    await expect(drawer).toBeVisible();
+    await expect(bar).toBeVisible();
+    const [barBox, drawerBox] = await Promise.all([
+      bar.boundingBox(),
+      drawer.boundingBox(),
+    ]);
+    expect(barBox!.x + barBox!.width).toBeLessThanOrEqual(drawerBox!.x);
+    await expect(bar.getByTestId("phone-playback-pill")).toBeVisible();
+    await expect(
+      page.getByRole("slider", { name: "Playback date" }),
+    ).toBeVisible();
+  });
+});
