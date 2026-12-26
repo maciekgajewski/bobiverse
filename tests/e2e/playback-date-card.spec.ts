@@ -50,18 +50,6 @@ async function openDesktopCard(page: Page, index: number) {
 
 // Card previous/next also moves As of, which stops playback, so tests read
 // the range from the handles and step only while playback is not checked.
-async function stepCard(
-  card: ReturnType<Page["locator"]>,
-  direction: "Previous" | "Next",
-  times = 1,
-) {
-  for (let i = 0; i < times; i += 1)
-    await card
-      .getByRole("button", {
-        name: new RegExp("^" + direction + " date point, "),
-      })
-      .click();
-}
 
 test.describe("desktop date-card playback actions", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
@@ -122,11 +110,12 @@ test.describe("desktop date-card playback actions", () => {
     await expect(inHandle).toHaveAttribute("aria-valuenow", "3");
     await expect(transport).not.toHaveAttribute("data-status", "idle");
 
-    // Task 8: a card click mid-play pauses first; previous/next then move
-    // As of, which stops playback. Step while paused.
+    // Task 8 (ADR-0045 §8): the card follows the playhead while playing, so
+    // pausing may land past point 3. Open point 5 explicitly from the track
+    // (which stops playback while keeping IN=3) and set OUT there.
     await transport.getByRole("button", { name: "Pause", exact: true }).click();
     await expect(transport).toHaveAttribute("data-status", "paused");
-    await stepCard(card, "Next", 2);
+    await page.locator("button.date-point").nth(4).click();
     await card.getByRole("button", { name: "Play to here" }).click();
     await expect(inHandle).toHaveAttribute("aria-valuenow", "3");
     await expect(outHandle).toHaveAttribute("aria-valuenow", "5");
@@ -252,7 +241,9 @@ test.describe("phone date-card playback actions", () => {
     expect((await cardKey(sheet))! >= firstKey!).toBe(true);
     for (let i = 0; i < 20; i += 1) {
       if ((await cardKey(sheet)) === firstKey) break;
-      const prev = sheet.getByRole("button", { name: /^Previous date point, / });
+      const prev = sheet.getByRole("button", {
+        name: /^Previous date point, /,
+      });
       if (await prev.isDisabled()) break;
       await prev.tap();
     }
@@ -269,12 +260,23 @@ test.describe("phone date-card playback actions", () => {
     await sheet.getByRole("button", { name: "Play to here" }).tap();
     await expect(sheet).toHaveCount(0);
 
+    // Task 8 (ADR-0045 §8): As of follows the playhead forward from earlier
+    // toward firstKey, so pause if still playing and step back to earlier.
+    await expect(pill).toHaveAccessibleName(/^(Pause|Replay)$/, {
+      timeout: 15_000,
+    });
+    if ((await pill.getAttribute("aria-label")) === "Pause") await pill.tap();
     sheet = await openPhoneCard(page);
     for (let i = 0; i < 20; i += 1) {
-      if ((await cardKey(sheet)) === earlier) break;
-      const next = sheet.getByRole("button", { name: /^Next date point, / });
-      if (await next.isDisabled()) break;
-      await next.tap();
+      const current = await cardKey(sheet);
+      if (current === earlier) break;
+      const dir =
+        current !== null && earlier !== null && current > earlier
+          ? /^Previous date point, /
+          : /^Next date point, /;
+      const step = sheet.getByRole("button", { name: dir });
+      if (await step.isDisabled()) break;
+      await step.tap();
     }
     expect(await cardKey(sheet)).toBe(earlier);
     // Play to here starts from the existing IN, which is after the earlier

@@ -1,3 +1,7 @@
+import {
+  stepReducedMotion,
+  type ReducedMotionState,
+} from "../playback/reduced-motion";
 import { memo, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
@@ -123,8 +127,10 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const shownReduced = useRef(reducedMotion.current);
-  const shownIndex = useRef<number | null>(null);
+  const reducedState = useRef<ReducedMotionState>({
+    shownReduced: reducedMotion.current,
+    shownIndex: null,
+  });
   useEffect(() => {
     if (typeof window.matchMedia !== "function") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -141,26 +147,15 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     const engine = engineRef.current;
     const status = engine?.currentStatus ?? "idle";
     const active = engine !== null && status !== "idle";
-    if (active && engine) {
-      const view = engine.view();
-      const index = Math.floor(view.position + 1e-9);
-      if (shownReduced.current !== reducedMotion.current) {
-        const nextPoint =
-          shownIndex.current === null || index !== shownIndex.current;
-        if (nextPoint)
-          shownReduced.current = reducedMotion.current;
-      }
-      shownIndex.current = index;
-      // One still frame per animation point: the settled state at the point
-      // reached, held until the next point.
-      sampleMapAnimation(
-        model,
-        shownReduced.current ? index : view.position,
-        frame,
-      );
-    } else {
-      shownIndex.current = null;
-      shownReduced.current = reducedMotion.current;
+    const stepped = stepReducedMotion(
+      reducedState.current,
+      active && engine !== null,
+      engine ? engine.view().position : 0,
+      reducedMotion.current,
+    );
+    reducedState.current = stepped.state;
+    if (stepped.sampledPosition !== null) {
+      sampleMapAnimation(model, stepped.sampledPosition, frame);
     }
     frame.ships.forEach((ship, i) => {
       const group = ships.current[i];
@@ -208,13 +203,8 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     if (import.meta.env.DEV || import.meta.env.MODE === "test") {
       const summary = {
         status,
-        reducedMotion: shownReduced.current,
-        sampledPosition:
-          active && engine
-            ? shownReduced.current
-              ? Math.floor(engine.view().position + 1e-9)
-              : engine.view().position
-            : null,
+        reducedMotion: reducedState.current.shownReduced,
+        sampledPosition: stepped.sampledPosition,
         position: engine ? engine.view().position : null,
         ships: frame.ships
           .filter((ship) => active && ship.visible)

@@ -129,3 +129,46 @@ Phone, or phone emulation at 390x844:
 - 2026-12-26: Created the branch from task 7 review-fix head `661edd8`.
   Implemented reduced-motion still frames, As of and card following, and the
   history behaviour.
+
+- 2026-12-26: Merged `origin/master` (`a27c830`) into the branch. Removed
+  temporary `playwright.t8.config.ts`.
+- 2026-12-26: Diagnosed and resolved all 5 failing e2e tests from the earlier
+  run (`t8-e2e2.log`):
+  - **Code regressions fixed:**
+    1. Landscape phone (`844x390`): the right-hand detail drawer opened by
+       task 8 covered the bottom-right status chip. Updated `phoneChipInSheet`
+       in `src/App.tsx` to place the active toggle chip in the sheet header
+       whenever `sideDrawer` is true (as well as `sheetSnap === "full"`),
+       only while `playing` or `paused` so the static `Finished` chip stays
+       visible after playback ends.
+    2. `DetailSheet` card-click capture: `onClickCapture` was on the outer
+       sheet wrapper, so tapping the sheet grabber, Close button, or in-sheet
+       toggle chip paused/double-toggled playback. Moved `onClickCapture` to
+       `.sheet-body` in `src/components/DetailSheet.tsx`.
+  - **E2E expectations updated for ADR-0045 §8:**
+    3. Desktop `Play to here sets OUT, and ends on the wrong side swap`
+       (`tests/e2e/playback-date-card.spec.ts`): because the card now follows
+       the playhead during playback, pausing after `Play from here` at point 3
+       could land at point 4, making 2 Next steps land on point 6 instead of 5.
+       Updated to open point 5 directly from the track before clicking
+       `Play to here`.
+    4. Phone `a new range from a date card replaces the old one`
+       (`tests/e2e/playback-date-card.spec.ts`): because As of now moves forward
+       with the playhead after `Play to here` at the earlier point, the card
+       opened at or past `earlier`, so stepping Next moved away from it.
+       Updated to pause if still playing and step in the direction of `earlier`.
+    5. Phone `pauses and resumes with the chip while the date-card sheet is
+       open` and `ends at Read through and offers Replay`
+       (`tests/e2e/playback-phone.spec.ts`): fixed the snap-cycle loop guard
+       (`snap !== "full"`) and closed the peek sheet (which stays on OUT per
+       ADR-0045 §8) to tap the `Replay` pill underneath instead of tapping the
+       static `Finished` chip.
+- 2026-12-26: Extracted `stepReducedMotion` to `src/playback/reduced-motion.ts`
+  and added unit/component tests in `tests/unit/playback-reduced-motion.test.ts`
+  (4 tests) and `tests/component/PlaybackTask8.test.tsx` (4 tests).
+- 2026-12-26: Verified: `npm run typecheck` (17.8 s), `npm run lint` (7.8 s,
+  0 errors, 2 known fast-refresh warnings), Prettier check on all changed files,
+  `python3 scripts/tasks.py check` (174 tasks, 47 ADRs), `git diff --check`,
+  full unit suite `npm run test` (108 files, 1380 tests passed in 157 s), and
+  Chromium playback e2e across all 5 playback specs (24 tests passed in 206 s;
+  no `@smoke` tags exist on `origin/master` yet).

@@ -30,7 +30,8 @@ async function seed(page: Page, readThrough: string) {
 const hook = (page: Page) =>
   page.evaluate(() => window.__bobPlaybackMap ?? null);
 
-const historyLength = (page: Page) => page.evaluate(() => window.history.length);
+const historyLength = (page: Page) =>
+  page.evaluate(() => window.history.length);
 
 async function settledSamples(page: Page, ms: number) {
   const samples: {
@@ -129,7 +130,9 @@ test.describe("desktop task 8", () => {
     expect(await historyLength(page)).toBe(lengthBefore);
 
     // A click on the card mid-play pauses first.
-    await rail.locator(".date-point-details").click({ position: { x: 5, y: 5 } });
+    await rail
+      .locator(".date-point-details")
+      .click({ position: { x: 5, y: 5 } });
     await expect(transport).toHaveAttribute("data-status", "paused");
     await expect(rail.locator(".date-point-details")).toBeVisible();
     expect(await historyLength(page)).toBe(lengthBefore);

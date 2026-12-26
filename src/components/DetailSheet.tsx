@@ -132,7 +132,6 @@ export function DetailSheet({
       className="mobile-panel inspector detail-sheet"
       data-snap={snap}
       data-following={following ? "true" : undefined}
-      onClickCapture={onClickCapture}
       data-dragging={dragHeight === null ? undefined : "true"}
       style={dragHeight === null ? undefined : { height: `${dragHeight}px` }}
       tabIndex={-1}
@@ -166,7 +165,7 @@ export function DetailSheet({
         </button>
         <div className="compact-panel-header sheet-header">{header}</div>
       </div>
-      <div ref={body} className="sheet-body">
+      <div ref={body} className="sheet-body" onClickCapture={onClickCapture}>
         {children}
       </div>
     </div>

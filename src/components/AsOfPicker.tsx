@@ -100,7 +100,9 @@ export function AsOfPill({
   if (!progress.furthestChapterRead)
     return (
       <span
-        className={"as-of-pill is-static" + (following ? " playback-following" : "")}
+        className={
+          "as-of-pill is-static" + (following ? " playback-following" : "")
+        }
         data-testid="as-of-pill"
         hidden={hidden}
       >

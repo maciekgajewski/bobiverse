@@ -910,11 +910,10 @@ function AppShell() {
         target,
         () => true,
       );
-      const views = pushed.history.entries.map(
-        (_, index) =>
-          index === pushed.history.index
-            ? view
-            : (inspectorHistory.views?.[index] ?? view),
+      const views = pushed.history.entries.map((_, index) =>
+        index === pushed.history.index
+          ? view
+          : (inspectorHistory.views?.[index] ?? view),
       );
       setInspectorHistory({ ...pushed.history, views });
     } else {
@@ -929,8 +928,7 @@ function AppShell() {
   useEffect(() => {
     const previous = previousPlaybackStatus.current;
     previousPlaybackStatus.current = playbackStatus;
-    const active =
-      playbackStatus === "playing" || playbackStatus === "paused";
+    const active = playbackStatus === "playing" || playbackStatus === "paused";
     if (active && !followSession.current) {
       followSession.current = {
         before: selectionRef.current,
@@ -1041,13 +1039,14 @@ function AppShell() {
     if (phonePlayback && playbackSpeed !== 1) setPlaybackSpeed(1);
   }, [phonePlayback, playbackSpeed, setPlaybackSpeed]);
   const sideDrawer = useSideDrawer();
-  // At the full snap the portrait sheet covers the map chrome, so the toggle
-  // chip moves into the sheet under the grab handle.
+  // At the full snap the portrait sheet covers the map chrome, and on
+  // landscape phones the right-hand drawer covers the bottom-right chip,
+  // so the active toggle chip moves into the sheet header.
   const phoneChipInSheet =
     phonePlayback &&
     mobilePanel === "inspector" &&
-    sheetSnap === "full" &&
-    !sideDrawer;
+    (sheetSnap === "full" || sideDrawer) &&
+    (playbackStatus === "playing" || playbackStatus === "paused");
   const phonePlaybackStatus = phonePlayback
     ? (playback.snapshot?.status ?? "idle")
     : "idle";
@@ -1097,7 +1096,9 @@ function AppShell() {
   const selectedDatePoint: DatePointCardData | null = (() => {
     if (inspectorSelection?.kind !== "date" || !narrativeCorpus) return null;
     const points = applicationProjection.datePoints;
-    const index = points.findIndex((point) => point.key === inspectorSelection.id);
+    const index = points.findIndex(
+      (point) => point.key === inspectorSelection.id,
+    );
     if (index < 0) return null;
     const point = points[index]!;
     return {
@@ -2859,7 +2860,9 @@ function AppShell() {
           onClickCapture={pauseForCardClick}
           onSnapChange={setSheetSnap}
           onKeyDown={containPanelFocus}
-          scrollResetKey={selection ? JSON.stringify(selection) : ""}
+          scrollResetKey={
+            inspectorSelection ? JSON.stringify(inspectorSelection) : ""
+          }
           header={
             <>
               {phoneChipInSheet && (

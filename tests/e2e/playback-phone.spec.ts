@@ -158,7 +158,7 @@ test.describe("phone playback with the date-card sheet", () => {
           sheetBox!.y + 1,
         );
       else expect(await toggle.getAttribute("data-placement")).toBe("sheet");
-      if (snap !== "peek") await grabber.tap();
+      if (snap !== "full") await grabber.tap();
     }
     // Back to peek for the pause and resume checks.
     await grabber.tap();
@@ -196,7 +196,10 @@ test.describe("phone playback with the date-card sheet", () => {
     await expect(pill(page)).toHaveAccessibleName("Replay");
     await expect(chip(page)).toContainText(/Finished · /);
     expect(await progress(page)).toBe(1);
-    await chip(page).tap();
+    // Close the peek sheet (which stays on OUT after playback ends) to reach
+    // the Replay pill underneath.
+    await page.getByRole("button", { name: "Close" }).tap();
+    await pill(page).tap();
     await expect(pill(page)).toHaveAccessibleName("Pause", { timeout: 15_000 });
   });
 });
