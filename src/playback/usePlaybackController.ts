@@ -184,8 +184,7 @@ export function usePlaybackController(options: {
 
   // The range readout counts animation points, so setting a range builds the
   // chain on demand if the idle build has not run (or was skipped).
-  const hasRangeNow =
-    range.inDatePoint !== null || range.outDatePoint !== null;
+  const hasRangeNow = range.inDatePoint !== null || range.outDatePoint !== null;
   useEffect(() => {
     if (!store || !enabled || readThrough === null || !hasRangeNow) return;
     if (store.status(readThrough) === "ready") return;
