@@ -223,3 +223,13 @@ during playback or an As of change.
   departure; on conflict it drops the timing, derives the departure again and
   logs a warning.
 - **P3.** The full prefix test asserts a non-empty corpus instead of 281.
+
+## Review approval (2026-12-26)
+
+- The review of `3e411bf` approved the rework. Its one P3 asked to delete the
+  one-off codemod `scripts/fill-journey-timing-origin-id.ts`, because the
+  backfill is done and `origin_id` is now required, so the codemod can no
+  longer run on data without it. Deleted, and the mention in
+  `docs/chapter-extraction.md` reworded to say the backfill happened once and
+  the script was removed. The earlier log entry naming the codemod is kept as
+  history. The codemod stays in git history at `5da6e7c`.

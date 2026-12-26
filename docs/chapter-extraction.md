@@ -536,8 +536,8 @@ between them that describe the trip.
   that chapter, for example `location:epsilon-eridani` or
   `location:solar-system`. The validator checks that it equals that origin.
   The Extractor authors `origin_id` from now on; the 18 timings authored
-  before it was added were filled by
-  `scripts/fill-journey-timing-origin-id.ts`.
+  before it was added were backfilled once, and the backfill script was
+  removed afterwards.
 - `timing_method`: always `"explicit"`.
 
 At least one of `departure_date`, `arrival_date`, `duration`,
