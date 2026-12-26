@@ -156,7 +156,7 @@ export function usePlaybackController(options: {
       discovery: built.discovery,
       eventLabels: built.eventLabels,
     };
-  }, [store, enabled, readThrough, dateKeys, chainVersion]);
+  }, [store, readThrough, dateKeys, chainVersion]);
   // Playback itself only uses the chain in Date mode; outside playback the
   // chain still supplies event labels (chapter mode included).
   const chain = enabled ? (ready?.chain ?? null) : null;
