@@ -619,6 +619,14 @@ function useSideDrawer(): boolean {
   );
 }
 
+// Task B: chapter header dates, for undated events shown outside playback.
+const narrativeChapterDates = new Map<string, string>(
+  (narrativeCorpus?.chapters ?? []).map((chapter) => [
+    String(chapter.chapter),
+    String(chapter.date),
+  ]),
+);
+
 export default function App() {
   return (
     <ChapterNumberingProvider numbering={narrativeChapterNumbering}>
@@ -824,17 +832,7 @@ function AppShell() {
       narrativeCorpus
         ? eventDatingChapters(narrativeCorpus, progress.furthestChapterRead)
         : new Map<string, string>(),
-    [narrativeCorpus, progress.furthestChapterRead],
-  );
-  const chapterDates = useMemo(
-    () =>
-      new Map<string, string>(
-        (narrativeCorpus?.chapters ?? []).map((chapter) => [
-          String(chapter.chapter),
-          String(chapter.date),
-        ]),
-      ),
-    [narrativeCorpus],
+    [progress.furthestChapterRead],
   );
   const outsideLabels = useMemo(
     () =>
@@ -842,9 +840,9 @@ function AppShell() {
         narrativeWorld,
         eventDating,
         playbackDatePoints,
-        chapterDates,
+        narrativeChapterDates,
       ),
-    [narrativeWorld, eventDating, playbackDatePoints, chapterDates],
+    [narrativeWorld, eventDating, playbackDatePoints],
   );
   const outsideEventLayers = useMemo(
     () => ({
