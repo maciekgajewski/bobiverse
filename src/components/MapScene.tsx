@@ -3,6 +3,10 @@ import {
   PlaybackMapLayers,
   type PlaybackMapLayersProps,
 } from "./PlaybackMapLayers";
+import {
+  OutsideEventLayers,
+  type OutsideEventLayersProps,
+} from "./OutsideEventLayers";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   memo,
@@ -127,6 +131,8 @@ interface MapSceneProps {
   onScaleChange: (scale: MapScale) => void;
   /** ADR-0045 task 7: playback animation layers, when playback is available. */
   playbackLayers?: Omit<PlaybackMapLayersProps, "systems">;
+  /** Task B: event labels and settled effects outside playback. */
+  outsideEventLayers?: Omit<OutsideEventLayersProps, "systems">;
 }
 
 /** The travel line under a fine pointer, with the pointer's position. */
@@ -1609,6 +1615,7 @@ function Scene({
   onReady,
   onScaleChange,
   playbackLayers,
+  outsideEventLayers,
   interactionsLocked,
   isInteractionLocked,
   onCameraRestoringChange,
@@ -1930,6 +1937,9 @@ function Scene({
       )}
       {!zoomed && playbackLayers && (
         <PlaybackMapLayers {...playbackLayers} systems={travelSystems} />
+      )}
+      {!zoomed && outsideEventLayers && (
+        <OutsideEventLayers {...outsideEventLayers} systems={travelSystems} />
       )}
       {!zoomed && travelLegs.length > 0 && (
         <TravelRoutes

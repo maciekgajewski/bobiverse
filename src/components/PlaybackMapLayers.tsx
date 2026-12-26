@@ -25,12 +25,7 @@ import type { PlaybackTravelLeg } from "../narrative/animation-points";
 import type { PlaybackEngine } from "../narrative/playback-engine";
 import type { PreparedPlaybackChain } from "../narrative/playback-engine";
 import type { StellarSystem } from "../domain/types";
-import {
-  eventLabelOpacity,
-  eventLabelShownOutside,
-  type EventLabel,
-  type OutsidePlaybackContext,
-} from "../playback/discovery";
+import { eventLabelOpacity, type EventLabel } from "../playback/discovery";
 
 /**
  * ADR-0045 task 7: map animation layers. Lanes draw in at their opening,
@@ -48,17 +43,10 @@ export interface PlaybackMapLayersProps {
   systems: readonly StellarSystem[];
   /** Task B: event labels precomputed with the chain. */
   eventLabels?: readonly EventLabel[];
-  /** Task B: what is active outside playback (As of date point or chapter). */
-  outside?: OutsidePlaybackContext;
 }
 
 const ignoreRaycast = () => undefined;
 const noEventLabels: readonly EventLabel[] = [];
-const outsideIdle: OutsidePlaybackContext = {
-  mode: "date",
-  asOfDatePoint: null,
-  viewChapter: null,
-};
 
 function prefersReducedMotion(): boolean {
   return (
@@ -100,7 +88,6 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
   astronomyByLocation,
   systems,
   eventLabels = noEventLabels,
-  outside = outsideIdle,
 }: PlaybackMapLayersProps) {
   const model = useMemo<MapAnimationModel | null>(() => {
     if (!chain) return null;
@@ -151,12 +138,6 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     );
     return eventLabels.map((label) => byId.get(label.astronomyId) ?? null);
   }, [eventLabels, systems]);
-  const labelByEffect = useMemo(() => {
-    const map = new Map<string, EventLabel>();
-    for (const label of eventLabels)
-      map.set(label.kind + ":" + label.index, label);
-    return map;
-  }, [eventLabels]);
 
   useFrame(() => {
     if (!model || !frame) return;
@@ -186,17 +167,9 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     frame.effects.forEach((effect, i) => {
       const group = effects.current[i];
       if (!group) return;
-      // Outside playback, a major event's settled effect shows while its
-      // chapter or date is active (ADR-0045 amendment, 26 December 2026).
-      const outsideLabel = active
-        ? undefined
-        : labelByEffect.get(effect.kind + ":" + model.effects[i]!.index);
-      const outsideShown =
-        outsideLabel !== undefined &&
-        eventLabelShownOutside(outsideLabel, outside);
-      group.visible = (active && effect.visible) || outsideShown;
+      group.visible = active && effect.visible;
       if (!group.visible) return;
-      const p = outsideShown ? 1 : effect.progress;
+      const p = effect.progress;
       const finale = effect.kind === "star_destruction";
       // The effect meshes sit inside a camera-facing Billboard (outer group,
       // then its rotated inner group).
@@ -224,11 +197,10 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
     const labelState: { index: number; opacity: number }[] = [];
     eventLabels.forEach((label, i) => {
       const node = labelNodes.current[i];
+      // Outside playback, OutsideEventLayers shows the labels instead.
       const opacity = active
         ? eventLabelOpacity(k, label.index, reducedMotion)
-        : eventLabelShownOutside(label, outside)
-          ? 1
-          : 0;
+        : 0;
       if (opacity > 0)
         labelState.push({
           index: label.index,

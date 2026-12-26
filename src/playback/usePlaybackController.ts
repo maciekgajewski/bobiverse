@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AnimationChainStore,
-  IDLE_BUILD_TIMEOUT_MS,
-  isCoarsePointerDevice,
   scheduleAnimationChainBuild,
   type PlaybackGeometrySources,
   type PositionPc,
@@ -52,9 +50,6 @@ export interface PlaybackController {
   /** Task B: discovery positions and event labels built with the chain. */
   readonly discovery?: readonly StarDiscovery[];
   readonly eventLabels?: readonly EventLabel[];
-  /** Task B: the prepared chain and geometry whenever built, also outside playback. */
-  readonly labelChain?: PreparedPlaybackChain | null;
-  readonly labelGeometry?: PlaybackGeometrySources | null;
   /** The live engine, read by the map layers and ref-driven UI each frame without React state. */
   readonly engineRef: { readonly current: PlaybackEngine | null };
   /** Subscribe to per-frame playback ticks for ref-driven DOM updates without React re-renders. */
@@ -147,7 +142,7 @@ export function usePlaybackController(options: {
 
   const ready = useMemo(() => {
     void chainVersion;
-    if (!store || readThrough === null) return null;
+    if (!store || !enabled || readThrough === null) return null;
     if (store.status(readThrough) !== "ready") return null;
     const built = store.demand(readThrough);
     return {
@@ -156,7 +151,7 @@ export function usePlaybackController(options: {
       discovery: built.discovery,
       eventLabels: built.eventLabels,
     };
-  }, [store, readThrough, dateKeys, chainVersion]);
+  }, [store, enabled, readThrough, dateKeys, chainVersion]);
   // Playback itself only uses the chain in Date mode; outside playback the
   // chain still supplies event labels (chapter mode included).
   const chain = enabled ? (ready?.chain ?? null) : null;
@@ -253,20 +248,13 @@ export function usePlaybackController(options: {
   }, [publish, stopClock]);
 
   // Idle build on desktop; coarse-pointer devices skip it (task 2).
-  // Task B: the chain is also built outside playback, in chapter mode too, so
-  // event labels can show when a chapter or date is active. On coarse-pointer
-  // devices that build waits until after the first paint.
   useEffect(() => {
-    if (!store || readThrough === null) return;
+    if (!store || !enabled || readThrough === null) return;
     if (store.status(readThrough) === "ready") return;
-    const build = () => {
+    return scheduleAnimationChainBuild(() => {
       store.demand(readThrough);
       setChainVersion((value) => value + 1);
-    };
-    if (enabled || !isCoarsePointerDevice())
-      return scheduleAnimationChainBuild(build);
-    const timer = window.setTimeout(build, IDLE_BUILD_TIMEOUT_MS);
-    return () => window.clearTimeout(timer);
+    });
   }, [store, enabled, readThrough]);
 
   const resetPlayback = useCallback(() => {
@@ -614,8 +602,6 @@ export function usePlaybackController(options: {
     geometry,
     discovery,
     eventLabels,
-    labelChain: ready?.chain ?? null,
-    labelGeometry: ready?.geometry ?? null,
     engineRef: engine,
     subscribeFrame,
     snapshot: snapshot ?? (chain ? idleSnapshot : null),

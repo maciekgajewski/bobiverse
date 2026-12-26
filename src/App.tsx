@@ -136,6 +136,10 @@ import { isSideDrawer } from "./domain/sheet-snap";
 import { datePointForDateLink } from "./narrative/date-points";
 import { usePlaybackController } from "./playback/usePlaybackController";
 import { discoveredAt } from "./playback/discovery";
+import {
+  eventDatingChapters,
+  outsideEventLabels,
+} from "./playback/outside-labels";
 import type { PositionPc } from "./narrative/animation-points";
 import "./styles.css";
 
@@ -783,8 +787,6 @@ function AppShell() {
   };
   // ADR-0045 task 7: leg paths and star-system mapping come from the chain
   // store (built once per Read through alongside the chain).
-  const labelChain = playback.labelChain ?? null;
-  const labelGeometry = playback.labelGeometry ?? null;
   const playbackOutside = useMemo(
     () => ({
       mode:
@@ -795,27 +797,62 @@ function AppShell() {
     [progress.mode, playbackAsOfDatePoint, progress.viewChapter],
   );
   const playbackEventLabels = playback.eventLabels;
-  // Task B: the layers also mount outside playback, so an event's settled
-  // effect and label can show while its chapter or date is active.
   const playbackLayers = useMemo(
     () =>
-      labelChain && labelGeometry
+      playback.enabled && playback.chain && playback.geometry
         ? {
-            chain: labelChain,
+            chain: playback.chain,
             engineRef: playback.engineRef,
-            legs: labelGeometry.legs,
-            astronomyByLocation: labelGeometry.astronomyByLocation,
+            legs: playback.geometry.legs,
+            astronomyByLocation: playback.geometry.astronomyByLocation,
             eventLabels: playbackEventLabels,
-            outside: playbackOutside,
           }
         : undefined,
     [
-      labelChain,
-      labelGeometry,
+      playback.enabled,
+      playback.chain,
+      playback.geometry,
       playback.engineRef,
       playbackEventLabels,
-      playbackOutside,
     ],
+  );
+  // Task B: outside playback, event labels and settled effects come from the
+  // world already projected for the current As of or chapter, plus the
+  // chapter records; no chain build and no extra world.
+  const eventDating = useMemo(
+    () =>
+      narrativeCorpus
+        ? eventDatingChapters(narrativeCorpus, progress.furthestChapterRead)
+        : new Map<string, string>(),
+    [narrativeCorpus, progress.furthestChapterRead],
+  );
+  const chapterDates = useMemo(
+    () =>
+      new Map<string, string>(
+        (narrativeCorpus?.chapters ?? []).map((chapter) => [
+          String(chapter.chapter),
+          String(chapter.date),
+        ]),
+      ),
+    [narrativeCorpus],
+  );
+  const outsideLabels = useMemo(
+    () =>
+      outsideEventLabels(
+        narrativeWorld,
+        eventDating,
+        playbackDatePoints,
+        chapterDates,
+      ),
+    [narrativeWorld, eventDating, playbackDatePoints, chapterDates],
+  );
+  const outsideEventLayers = useMemo(
+    () => ({
+      labels: outsideLabels,
+      outside: playbackOutside,
+      engineRef: playback.engineRef,
+    }),
+    [outsideLabels, playbackOutside, playback.engineRef],
   );
   const desktopPlayback = playback.enabled && !compactLayout;
   // Phones play at 1x (ADR-0045 default 13). A speed chosen on the desktop
@@ -2388,6 +2425,7 @@ function AppShell() {
               {webgl === "ready" && (
                 <StarMap
                   playbackLayers={playbackLayers}
+                  outsideEventLayers={outsideEventLayers}
                   systems={mapProjection.contextSystems}
                   selectedId={selectedMapId}
                   knownSystemIds={mapKnownSystemIds}

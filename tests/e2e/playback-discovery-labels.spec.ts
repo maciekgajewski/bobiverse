@@ -99,7 +99,7 @@ test.describe("continuous discovery and event labels", () => {
     expect(samples.at(-1)!).toBeGreaterThan(samples[0]!);
   });
 
-  test("an event label shows outside playback on its date", async ({
+  test("an event label shows outside playback on its date @smoke", async ({
     page,
   }) => {
     test.setTimeout(120_000);
