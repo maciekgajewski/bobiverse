@@ -194,3 +194,13 @@ milliseconds).
   Status set to In progress. Added src/narrative/playback-engine.ts and
   tests/unit/playback-engine.test.ts. Not wired into the app, so no visible
   change.
+
+## Review notes (2026-12-26)
+
+The review of `c76b404` approved task 3. Two notes:
+
+- **Step forward from idle.** Step forward before playback starts pauses at
+  the first animation point. This is intended and kept.
+- **`view()` allocation.** `view()` allocates a new object on every call.
+  This is deferred to the task 9 performance work, unless task 7 calls
+  `view()` every frame; in that case task 7 makes it reuse one object.
