@@ -1324,13 +1324,21 @@ export function parseNarrativeDate(value: string): ParsedNarrativeDate {
   };
 }
 
+const longMonthFormat = new Intl.DateTimeFormat("en", {
+  month: "long",
+  timeZone: "UTC",
+});
+const shortMonthFormat = new Intl.DateTimeFormat("en", {
+  month: "short",
+  timeZone: "UTC",
+});
+
 export function formatNarrativeDate(value: string): string {
   const date = parseNarrativeDate(value);
   if (date.precision === "year") return String(date.year);
-  const month = new Intl.DateTimeFormat("en", {
-    month: "long",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(date.year, date.month! - 1, 1)));
+  const month = longMonthFormat.format(
+    new Date(Date.UTC(date.year, date.month! - 1, 1)),
+  );
   return date.precision === "month"
     ? `${month} ${date.year}`
     : `${date.day} ${month} ${date.year}`;
@@ -1344,10 +1352,9 @@ export function formatNarrativeDate(value: string): string {
 export function formatNarrativeDateShort(value: string): string {
   const date = parseNarrativeDate(value);
   if (date.precision === "year") return String(date.year);
-  const month = new Intl.DateTimeFormat("en", {
-    month: "short",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(date.year, date.month! - 1, 1)));
+  const month = shortMonthFormat.format(
+    new Date(Date.UTC(date.year, date.month! - 1, 1)),
+  );
   return date.precision === "month"
     ? `${month} ${date.year}`
     : `${date.day} ${month} ${date.year}`;

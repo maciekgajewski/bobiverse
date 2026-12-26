@@ -6,6 +6,8 @@ import {
   type PositionPc,
 } from "../narrative/animation-points";
 import type { EventLabel, StarDiscovery } from "./discovery";
+import { buildAnimationChainInWorker } from "./animation-chain-worker-client";
+import { narrativeCorpus } from "../narrative/runtime";
 import type { DatePoint } from "../narrative/date-points";
 import type { NarrativeCorpus } from "../narrative/model";
 import {
@@ -131,7 +133,16 @@ export function usePlaybackController(options: {
 }): PlaybackController {
   const { enabled, corpus, positions, readThrough, datePoints, mode } = options;
   const store = useMemo(
-    () => (corpus ? new AnimationChainStore(corpus, { positions }) : null),
+    () =>
+      corpus
+        ? new AnimationChainStore(
+            corpus,
+            { positions },
+            corpus === narrativeCorpus
+              ? buildAnimationChainInWorker
+              : undefined,
+          )
+        : null,
     [corpus, positions],
   );
   const [chainVersion, setChainVersion] = useState(0);
@@ -272,10 +283,16 @@ export function usePlaybackController(options: {
   useEffect(() => {
     if (!store || !enabled || readThrough === null) return;
     if (store.status(readThrough) === "ready") return;
-    return scheduleAnimationChainBuild(() => {
-      store.demand(readThrough);
-      setChainVersion((value) => value + 1);
+    let cancelled = false;
+    const cancel = scheduleAnimationChainBuild(() => {
+      void store.demandAsync(readThrough).then(() => {
+        if (!cancelled) setChainVersion((value) => value + 1);
+      });
     });
+    return () => {
+      cancelled = true;
+      cancel();
+    };
   }, [store, enabled, readThrough]);
 
   const resetPlayback = useCallback(() => {
@@ -295,11 +312,16 @@ export function usePlaybackController(options: {
   useEffect(() => {
     if (!store || !enabled || readThrough === null || !hasRangeNow) return;
     if (store.status(readThrough) === "ready") return;
+    let cancelled = false;
     const timer = window.setTimeout(() => {
-      store.demand(readThrough);
-      setChainVersion((value) => value + 1);
+      void store.demandAsync(readThrough).then(() => {
+        if (!cancelled) setChainVersion((value) => value + 1);
+      });
     }, 0);
-    return () => window.clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [store, enabled, readThrough, hasRangeNow]);
 
   // Changing Read through or the timeline mode stops playback. A new Read
@@ -420,12 +442,14 @@ export function usePlaybackController(options: {
     pendingPlayTimer.current = window.setTimeout(() => {
       pendingPlayTimer.current = null;
       if (!pendingPlay.current) return;
-      pendingPlay.current = false;
-      const built = store.demand(readThrough).document.points;
-      const prepared = preparePlaybackChain(built, dateKeys);
-      setChainVersion((value) => value + 1);
-      setPreparing(false);
-      startResolved(prepared);
+      void store.demandAsync(readThrough).then((result) => {
+        if (!pendingPlay.current) return;
+        pendingPlay.current = false;
+        const prepared = preparePlaybackChain(result.document.points, dateKeys);
+        setChainVersion((value) => value + 1);
+        setPreparing(false);
+        startResolved(prepared);
+      });
     }, 0);
   }, [
     store,
@@ -489,15 +513,20 @@ export function usePlaybackController(options: {
       setPreparing(true);
       pendingPlayTimer.current = window.setTimeout(() => {
         pendingPlayTimer.current = null;
-        const action = pendingCardAction.current;
-        if (!pendingPlay.current || !action) return;
-        pendingPlay.current = false;
-        pendingCardAction.current = null;
-        const built = store.demand(readThrough).document.points;
-        const prepared = preparePlaybackChain(built, dateKeys);
-        setChainVersion((value) => value + 1);
-        setPreparing(false);
-        startCardAction(prepared, action);
+        if (!pendingPlay.current || !pendingCardAction.current) return;
+        void store.demandAsync(readThrough).then((result) => {
+          const action = pendingCardAction.current;
+          if (!pendingPlay.current || !action) return;
+          pendingPlay.current = false;
+          pendingCardAction.current = null;
+          const prepared = preparePlaybackChain(
+            result.document.points,
+            dateKeys,
+          );
+          setChainVersion((value) => value + 1);
+          setPreparing(false);
+          startCardAction(prepared, action);
+        });
       }, 0);
       return true;
     },

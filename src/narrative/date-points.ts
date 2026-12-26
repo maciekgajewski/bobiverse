@@ -61,9 +61,16 @@ function compareCalendar(left: string, right: string): number {
   return calendarPart(left).localeCompare(calendarPart(right), "en");
 }
 
+const derivedDatePointsCache = new WeakMap<
+  readonly MeaningfulDateOption[],
+  readonly DatePoint[]
+>();
+
 export function deriveDatePoints(
   options: readonly MeaningfulDateOption[],
 ): readonly DatePoint[] {
+  const cached = derivedDatePointsCache.get(options);
+  if (cached) return cached;
   const groups = new Map<
     string,
     { dates: string[]; sources: Set<string>; includesDays: boolean }
@@ -112,11 +119,13 @@ export function deriveDatePoints(
   }
   // Story order: by the start of the point's range. A year-only point starts
   // on 1 January, before that year's months.
-  return points.sort((left, right) => {
+  const sorted = points.sort((left, right) => {
     const a = left.precision === "year" ? `${left.key}-00` : left.key;
     const b = right.precision === "year" ? `${right.key}-00` : right.key;
     return a.localeCompare(b, "en");
   });
+  derivedDatePointsCache.set(options, sorted);
+  return sorted;
 }
 
 /**

@@ -86,4 +86,38 @@ describe("label icon legend kinds", () => {
     const kinds = legendKinds(statuses, new Set(["known"]), species);
     expect(kinds.map((kind) => kind.name)).toEqual(["Human colony"]);
   });
+
+  it("excludes icon kinds from stars not yet revealed by playback discovery", () => {
+    const statuses = new Map<string, NarrativeSystemStatus>([
+      [
+        "early",
+        {
+          pairs: [{ speciesId: "species:human", role: "colony" }],
+          overflowCount: 0,
+          possibleColonyTarget: false,
+          neutralProminentInstallation: false,
+        },
+      ],
+      [
+        "later",
+        {
+          pairs: [{ speciesId: "species:human", role: "abandoned_homeworld" }],
+          overflowCount: 0,
+          possibleColonyTarget: true,
+          neutralProminentInstallation: true,
+        },
+      ],
+    ]);
+    // Before "later" reaches its discovery position, only "early" is known.
+    const before = legendKinds(statuses, new Set(["early"]), species);
+    expect(before.map((kind) => kind.name)).toEqual(["Human colony"]);
+    // Once "later" is revealed, its kinds appear.
+    const after = legendKinds(statuses, new Set(["early", "later"]), species);
+    expect(after.map((kind) => kind.name)).toEqual([
+      "Human colony",
+      "Human abandoned homeworld",
+      "Prominent installation",
+      "Possible colony target",
+    ]);
+  });
 });

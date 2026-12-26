@@ -1233,11 +1233,15 @@ export type AnimationChainStatus = "preparing" | "ready";
  */
 export class AnimationChainStore {
   private readonly cache = new Map<string, AnimationPointsResult>();
+  private readonly inflight = new Map<string, Promise<AnimationPointsResult>>();
   private builds = 0;
 
   constructor(
     private readonly corpus: NarrativeCorpus,
     private readonly options: GenerateAnimationPointsOptions,
+    private readonly buildAsync?: (
+      readThrough: string | null,
+    ) => Promise<AnimationPointsResult> | null,
   ) {}
 
   get buildCount(): number {
@@ -1257,6 +1261,30 @@ export class AnimationChainStore {
     this.builds += 1;
     this.cache.set(key, built);
     return built;
+  }
+
+  demandAsync(readThrough: string | null): Promise<AnimationPointsResult> {
+    const key = readThrough ?? "";
+    const hit = this.cache.get(key);
+    if (hit) return Promise.resolve(hit);
+    const pending = this.inflight.get(key);
+    if (pending) return pending;
+    const workerPromise = this.buildAsync?.(readThrough) ?? null;
+    if (!workerPromise) return Promise.resolve(this.demand(readThrough));
+    const task = workerPromise
+      .then((built) => {
+        if (!this.cache.has(key)) {
+          this.builds += 1;
+          this.cache.set(key, built);
+        }
+        return this.cache.get(key)!;
+      })
+      .catch(() => this.demand(readThrough))
+      .finally(() => {
+        this.inflight.delete(key);
+      });
+    this.inflight.set(key, task);
+    return task;
   }
 }
 

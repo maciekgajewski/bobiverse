@@ -484,4 +484,32 @@ describe("ceiling on the built chain (real corpus sample)", () => {
       expect(total).toBeGreaterThan(0);
     },
   );
+
+  it("clamps jumpToDatePoint to the Read-through playback range end", () => {
+    const corpus = narrativeCorpus!;
+    const readThrough = "2.20";
+    const built = buildAnimationChain(corpus, readThrough, {
+      positions: realPositions,
+    });
+    const keys = deriveDatePoints(
+      meaningfulNarrativeDateOptions(corpus, readThrough),
+    ).map((point) => point.key);
+    const chain = preparePlaybackChain(built.document.points, keys);
+    const resolved = resolveTransportPlay({
+      chain,
+      asOfDatePoint: keys[0]!,
+      readThroughDatePoint: keys.at(-1)!,
+      range: noRange,
+    });
+    const engine = new PlaybackEngine(chain);
+    engine.start(resolved, keys[0]!);
+    // Attempting to seek past Read through clamps to the last known point.
+    engine.jumpToDatePoint("2999-12");
+    expect(engine.view().index).toBe(resolved.endIndex);
+    expect(engine.currentStatus).toBe("ended");
+    // Seeking before the start clamps to the first point in range.
+    engine.jumpToDatePoint("1900-01");
+    expect(engine.view().index).toBe(resolved.startIndex);
+    expect(engine.currentStatus).toBe("paused");
+  });
 });
