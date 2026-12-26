@@ -49,6 +49,14 @@ Sixth revision, 25 December 2026 (manager): on phones the date-card sheet covers
 the bottom Pause pill, so the top "Playing · <date>" chip becomes a Pause/Play
 toggle that stays visible above the sheet (§1).
 
+Seventh revision, 26 December 2026: Maciej's feedback on the LAN playback build
+(10:35, relayed by the Piotr Developer Manager as his decisions). Star effects
+must be 3D and camera-independent, discovery must advance continuously during
+playback, and major events get map labels that fade. The manager approved the
+plan and its recommendations. Recorded as an amendment in §2a, §4, §5, §6, §7
+and the task breakdown. Mobile playback access (fewer taps) waits for the UI
+Designer's proposal and Maciej's approval, so it is not changed here.
+
 Maciej Gajewski approved ADR-0045 on 2026-12-25 at 15:22 (Europe/Warsaw).
 The status is now Accepted.
 
@@ -590,6 +598,13 @@ Other proposed details, from the mock-ups, for review:
   on it while they play.
 - **Step back / forward** move to the previous or next animation point.
 
+- **Event labels (amendment, 26 December 2026).** Major events (battles,
+  destructions and the star destruction) get a map label with the event name at
+  their star system. The label appears together with the burst and fades out
+  over the next 2 transitions as time moves on. The same effect and label also
+  show outside playback when that chapter or date is active: As of on the
+  event's date point, or the date or chapter card.
+
 ### 2b. Range handles, IN/OUT and date-card actions
 
 The range, IN/OUT and the date-card actions map onto positions in the chain.
@@ -649,6 +664,15 @@ scene with Three.js primitives already in use:
 - labels and chips ("Now" list, event chips) are DOM overlays, like the existing
   map captions.
 
+**Amendment, 26 December 2026: camera-facing effects.** The task 7 build drew
+bursts, arrival pulses and the finale as flat rings fixed in one plane, so they
+shrank or disappeared when the camera orbited to look along that plane. Every
+playback effect, arrival pulses included, is now drawn inside a camera-facing
+group using drei `Billboard` (already a dependency), so it looks the same from
+every camera angle and stays fixed at its star system. Event labels are DOM
+overlays anchored at the star, like the existing map captions. No new
+dependency is added.
+
 This keeps the CSP unchanged (no `eval`, no workers, no external fetches), adds
 no bundle weight, and reuses the reduced-motion handling of the travel pulses.
 
@@ -698,6 +722,16 @@ Options compared:
   animation point, so the map shows the world as of that date with knowledge up
   to Read through, exactly as moving As of by hand does. A lane appears only when
   playback reaches its lane-opening point.
+- **Continuous discovery (amendment, 26 December 2026).** During playback the
+  reveal of star systems advances continuously instead of in date-point steps:
+  a star system and its name appear as playback reaches the moment the system
+  is discovered. Each star system's earliest known story date is placed on the
+  chain between the neighbouring animation points, using only dates known at
+  Read through. A star never appears before its discovery date is reached at
+  the playhead, and nothing past the playhead or past Read through is shown.
+  Star systems that share a discovery month appear together. The As of badge
+  and the info card still step through date points, so §8 is unchanged.
+  Outside playback, discovery stays as it is today.
 - Event chips and the "Now" list name only events visible at the current point.
 - Date-card actions appear only on date points up to Read through, since later
   points do not exist (ADR-0044).
@@ -732,6 +766,9 @@ are expected to drop nonessential animation.
   takes effect at the next animation point.
 - There is no in-app motion setting today; if one is added later, playback follows
   it as well.
+- **Event labels (amendment, 26 December 2026):** with reduced motion, an event
+  label shows only on the still frame of the event's own animation point, with
+  no fade.
 
 ### 7. Performance budgets
 
@@ -741,6 +778,13 @@ are expected to drop nonessential animation.
   the playhead label and info card update only when the current animation point
   changes.
 - The filtered chain is computed once per Read through and cached.
+- **Amendment, 26 December 2026:** billboarded effects add no draw calls; each
+  visible effect updates one group orientation per frame. Event labels and
+  discovery fades add DOM overlays only for events and stars visible at the
+  playhead, update them only when their opacity changes, and add no React state
+  update per frame. Discovery positions are computed once per Read through
+  with the chain build. The frame budgets above still apply on desktop and
+  phone viewports.
 - Proposed budget: playback keeps the existing map frame budgets (ADR-0019 for
   the software renderer: median frame interval at most 33.4 ms, no raw interval
   above 100 ms) on desktop and on a phone-sized viewport, measured with the
@@ -940,6 +984,11 @@ day), M (one to two days), L (several days).
 | 6 | **Date-card Play from here / Play to here** on desktop and the phone sheet | 3, 4, 5 | M | Rules 4–8 tested, including swap, Read through disabled state, phone range persistence for Replay, and a new phone range replacing the old one |
 | 7 | **Map animation layers**: glides and arrivals for every character's legs, lane openings for all 33 corridors, battles, destructions, finale | 3 | L | Ships glide smoothly from departure to arrival across intermediate points; lanes draw in at their opening point; tagged events burst or explode at their star system; nothing whose arrival or event is past Read through renders |
 | 8 | **Reduced motion, info card, history and As of** | 4, 5, 6, 7 | M | One still frame per animation point with reduced motion; card follows the linked date point on desktop and phone peek sheet; stays on the playhead's date card when paused or stopped, OUT at the end; throttled updates; no history entry per change; Back stops playback then goes back |
+| A | **3D star effects** (amendment, 26 December 2026): bursts, arrival pulses and the finale face the camera | 7 | S | Effects stay visible from every camera angle, including with the camera orbited about 90° to where the old flat ring was edge-on; one Chromium-only pixel e2e; no new dependency |
+| B | **Continuous discovery and event labels** (amendment, 26 December 2026) | A | M | Star names and labels appear as each star is discovered during playback, never past the playhead or Read through; major events show a label that appears with the burst and fades over the next 2 transitions, also outside playback when that chapter or date is active; reduced motion shows a label only on the event's own still frame |
 | 9 | **Spoiler audit, performance and full e2e** | all | M | Corpus-wide ceiling audit across Read through values, including departures, timing, lanes, counts, positions, range readouts and the following info card; playback frame budget on desktop and phone viewports; full 3-browser e2e and CSP pass |
 
 Tasks 4 and 5 can be reviewed in parallel once 3 lands.
+
+Mobile playback access (fewer taps to reach playback) is deferred until the UI
+Designer's proposal is approved by Maciej. Tasks A and B come before task 9.
