@@ -119,3 +119,24 @@ Use a desktop window at least 1200 px wide.
 
 - 2026-12-26: Started from task 3 head `9bc7806`. Added the transport bar,
   range tool, playhead, component tests and desktop Chromium e2e.
+
+## Review fixes (2026-12-26)
+
+The review of `2ff38dc` approved task 4. Five P3s are fixed:
+
+- **Pending Play timeout.** The first-Play build timer is kept in a ref and
+  cleared on unmount, so it cannot start playback after the view is gone.
+- **Handles and the pointer.** Range handles have `pointer-events: none`
+  unless the Range tool is on, so with Range off they no longer sit over the
+  date points.
+- **Overlay outside the list.** The range overlay is no longer an extra
+  `<li>` in the date-point list. It sits beside the list in a
+  `.date-point-track-shell` wrapper that spans the full track width.
+  The `aria-hidden={undefined}` attribute is gone.
+- **Readout announcements.** The primary readout line ("Preparing
+  playback…", "Playing · <date>", "Paused at <date>") is a polite live
+  region. The secondary line with the "n of m" counts and the range summary
+  is outside it, so per-frame updates are not announced.
+- **Step e2e.** The playhead exposes its chain position as
+  `data-position`. The step test now asserts that step forward moves
+  it to the next animation point, and `void before` is removed.

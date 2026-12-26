@@ -127,6 +127,20 @@ describe("PlaybackTransport", () => {
   });
 });
 
+it("announces the primary status politely, but not the secondary counts", () => {
+  render(
+    <PlaybackTransport
+      playback={controller({
+        preparing: true,
+        readout: { primary: "Preparing playback…", secondary: "1 of 4" },
+      })}
+    />,
+  );
+  const primary = screen.getByText("Preparing playback…");
+  expect(primary.getAttribute("aria-live")).toBe("polite");
+  expect(screen.getByText("1 of 4").getAttribute("aria-live")).toBe("off");
+});
+
 describe("DatePointTrack range handles", () => {
   it("draws IN/OUT handles as sliders and moves them with the keyboard", () => {
     const playback = controller({
@@ -154,6 +168,64 @@ describe("DatePointTrack range handles", () => {
     expect(playback.moveHandle).toHaveBeenCalledWith("out", "2016");
     fireEvent.keyDown(inHandle, { key: "End" });
     expect(playback.moveHandle).toHaveBeenCalledWith("in", "2334-05");
+  });
+
+  it("keeps the range overlay outside the date-point list", () => {
+    const { container } = render(
+      <DatePointTrack
+        points={points}
+        selectedKey={null}
+        eventCounts={new Map()}
+        onOpen={() => undefined}
+        playback={controller({
+          hasRange: true,
+          range: { inDatePoint: "2016", outDatePoint: "2334-05" },
+        })}
+      />,
+    );
+    const layer = screen.getByTestId("playback-range-layer");
+    expect(layer.closest("ol")).toBeNull();
+    expect(container.querySelectorAll("ol > li")).toHaveLength(points.length);
+    expect(container.querySelector(".playback-range-host")).toBeNull();
+  });
+
+  it("marks the overlay with range-mode only while Range is on", () => {
+    const { rerender } = render(
+      <DatePointTrack
+        points={points}
+        selectedKey={null}
+        eventCounts={new Map()}
+        onOpen={() => undefined}
+        playback={controller({
+          hasRange: true,
+          rangeMode: false,
+          range: { inDatePoint: "2016", outDatePoint: "2334-05" },
+        })}
+      />,
+    );
+    expect(
+      screen
+        .getByTestId("playback-range-layer")
+        .classList.contains("range-mode"),
+    ).toBe(false);
+    rerender(
+      <DatePointTrack
+        points={points}
+        selectedKey={null}
+        eventCounts={new Map()}
+        onOpen={() => undefined}
+        playback={controller({
+          hasRange: true,
+          rangeMode: true,
+          range: { inDatePoint: "2016", outDatePoint: "2334-05" },
+        })}
+      />,
+    );
+    expect(
+      screen
+        .getByTestId("playback-range-layer")
+        .classList.contains("range-mode"),
+    ).toBe(true);
   });
 
   it("draws no handles without a range, and no overlay without playback", () => {
