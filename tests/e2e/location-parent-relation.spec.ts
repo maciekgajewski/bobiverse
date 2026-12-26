@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.beforeEach(({ browserName }) => {
+  test.skip(browserName !== "chromium", "logic e2e runs on Chromium only");
+});
+
 // Location inspector: parent_relation label in place of "Parent"
 // (BOB-20261207-AZK3A1).
 

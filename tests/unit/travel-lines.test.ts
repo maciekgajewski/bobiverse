@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  COARSE_POINTER_TRAVEL_PICK_RADIUS_PX,
   FINE_POINTER_TRAVEL_PICK_RADIUS_PX,
   distanceToPolylinePx,
   nearestTravelPick,
@@ -10,7 +9,6 @@ import {
   type ScreenTravelCandidate,
 } from "../../src/domain/star-picking";
 import {
-  EXPLORATION_MUTED_EMPHASIS,
   createTravelPulseClock,
   explorationCorridorAge,
   travelBeamOpacity,
@@ -125,8 +123,6 @@ describe("ADR-0038 journey IDs", () => {
 
 describe("ADR-0038 picking tiers", () => {
   it("uses 6 px for a mouse and 14 px for touch", () => {
-    expect(FINE_POINTER_TRAVEL_PICK_RADIUS_PX).toBe(6);
-    expect(COARSE_POINTER_TRAVEL_PICK_RADIUS_PX).toBe(14);
     expect(travelLinePickRadiusPx(false)).toBe(6);
     expect(travelLinePickRadiusPx(true)).toBe(14);
   });
@@ -238,7 +234,6 @@ describe("ADR-0038 shared beam", () => {
   });
 
   it("mutes under a visible route to 45% and highlights at full strength", () => {
-    expect(EXPLORATION_MUTED_EMPHASIS).toBe(0.45);
     expect(travelBeamOpacity(1, 1, false)).toBeCloseTo(travelRouteOpacity(1));
     expect(travelBeamOpacity(0.5, 0.45, false)).toBeCloseTo(
       travelRouteOpacity(0.5) * 0.45,

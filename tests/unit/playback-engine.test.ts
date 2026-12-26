@@ -14,7 +14,6 @@ import { nearbySystems } from "../../src/domain/data";
 import { narrativeCorpus } from "../../src/narrative/runtime";
 import {
   PlaybackEngine,
-  TRANSITION_MS_AT_1X,
   inIndexForDatePoint,
   outIndexForDatePoint,
   preparePlaybackChain,
@@ -201,7 +200,6 @@ describe("transport Play and date-card rules", () => {
 
 describe("clock, state and speed", () => {
   it("uses 1.2 s per transition at 1x", () => {
-    expect(TRANSITION_MS_AT_1X).toBe(1200);
     const engine = new PlaybackEngine(chain);
     engine.start(resolveTransportPlay(context("2334-05")));
     engine.advance(600);

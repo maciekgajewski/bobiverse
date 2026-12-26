@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { NEWEST_RELEASE_NOTES_VERSION } from "../../src/release-notes";
 
+test.beforeEach(({ browserName }) => {
+  test.skip(browserName !== "chromium", "logic e2e runs on Chromium only");
+});
+
 // Part-local chapter numbers (BOB-20261206-C74S5X): in a book with parts,
 // a read chapter 4.35 is shown as "Book 4 · Chapter 2.1" (part.chapter). IDs stay 4.35.
 // Unread picker cells use part-local numbers and hide their titles.

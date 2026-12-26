@@ -10,7 +10,7 @@ import { NEWEST_RELEASE_NOTES_VERSION } from "../../src/release-notes";
 const STARFIELD = /galactic-starfield[^/]*\.avif/;
 const FONT = /NotoSans-Regular[^/]*\.ttf/;
 
-test("the app stays responsive while the map scene assets load", async ({
+test("the app stays responsive while the map scene assets load @smoke", async ({
   page,
 }) => {
   await page.addInitScript((version) => {

@@ -86,7 +86,7 @@ async function captionPointAwayFromStars(page: Page): Promise<{
   });
 }
 
-test.describe("screen-space picking on a phone", () => {
+test.describe("screen-space picking on a phone @smoke", () => {
   test.use({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -145,7 +145,7 @@ test.describe("screen-space picking on a phone", () => {
   });
 });
 
-test.describe("screen-space picking with a mouse", () => {
+test.describe("screen-space picking with a mouse @smoke", () => {
   test("a drag over the threshold does not pick the star under the pointer", async ({
     page,
   }) => {

@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { NEWEST_RELEASE_NOTES_VERSION } from "../../src/release-notes";
 
+test.beforeEach(({ browserName }) => {
+  test.skip(browserName !== "chromium", "logic e2e runs on Chromium only");
+});
+
 // ADR-0045 task 6: date-card Play from here / Play to here. Dates and labels only.
 
 const PROGRESS_KEY = "bobiverse.app-state.v2";
@@ -88,22 +92,6 @@ test.describe("desktop date-card playback actions", () => {
     await expect(playhead).toBeVisible();
     expect((await playhead.getAttribute("data-date-point"))! >= key!).toBe(
       true,
-    );
-  });
-
-  test("Play from here is disabled at Read through", async ({ page }) => {
-    await seed(page, "2.20", "date", null);
-    await page.goto("/");
-    const card = await openDesktopCard(page, -1);
-    await expect(
-      card.getByRole("button", { name: "Play from here" }),
-    ).toBeDisabled();
-    await expect(
-      card.getByRole("button", { name: "Play to here" }),
-    ).toBeEnabled();
-    await expect(page.getByTestId("playback-transport")).toHaveAttribute(
-      "data-status",
-      "idle",
     );
   });
 

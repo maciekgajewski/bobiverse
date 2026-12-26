@@ -6,11 +6,9 @@ import { NEWEST_RELEASE_NOTES_VERSION } from "../../src/release-notes";
 // ran under the browser's bottom bar.
 
 const WHATS_NEW_KEY = "bobiverse.whats-new.last-seen";
-const PHONES = [
-  { name: "390x844", width: 390, height: 844 },
-  { name: "Pixel 7 412x915", width: 412, height: 915 },
-  { name: "small Android 360x800", width: 360, height: 800 },
-] as const;
+// The top-bar and What's new sheet checks do not depend on the phone size,
+// so they run at one phone size.
+const PHONES = [{ name: "390x844", width: 390, height: 844 }] as const;
 
 // A returning reader who has not seen the newest notes, so What's new opens by
 // itself, as it did on Maciej's phone. Seeded once per test, so a reload sees
@@ -58,7 +56,7 @@ async function expectTopBarOnScreen(page: Page) {
 }
 
 for (const phone of PHONES) {
-  test.describe(`phone ${phone.name}`, () => {
+  test.describe(`phone ${phone.name} @smoke`, () => {
     test.use({
       viewport: { width: phone.width, height: phone.height },
       hasTouch: true,
@@ -138,7 +136,7 @@ for (const phone of PHONES) {
 // than the visible page while the bar shows. This stands in for it with an
 // extra-tall body and checks that nothing can scroll the top bar away, even a
 // wheel scroll chained out of the What's new sheet.
-test("a large-viewport body cannot scroll the phone top bar away", async ({
+test("a large-viewport body cannot scroll the phone top bar away @smoke", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 412, height: 839 });
@@ -192,7 +190,7 @@ test("What is this? in the release notes opens About", async ({ page }) => {
 // iPhone Safari scrolls a focused input into view when the keyboard opens.
 // The top bar's snap-back must not fight that: the Search box stays in view
 // and the top bar stays put.
-test.describe("iPhone Search focus", () => {
+test.describe("iPhone Search focus @smoke", () => {
   const iPhone = devices["iPhone 13"];
   test.use({
     viewport: iPhone.viewport,

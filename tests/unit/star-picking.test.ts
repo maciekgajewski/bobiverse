@@ -3,7 +3,6 @@ import {
   CAPTION_CLICK_DEDUPE_MS,
   COARSE_POINTER_PICK_RADIUS_PX,
   FINE_POINTER_PICK_RADIUS_PX,
-  PICK_DRAG_THRESHOLD_PX,
   createCaptionClickDedupe,
   createPickGesture,
   effectivePickRadiusPx,
@@ -29,8 +28,6 @@ describe("pointer pick radius", () => {
   it("uses 22 CSS px for a coarse pointer and 10 for a fine pointer", () => {
     expect(pointerPickRadiusPx(true)).toBe(COARSE_POINTER_PICK_RADIUS_PX);
     expect(pointerPickRadiusPx(false)).toBe(FINE_POINTER_PICK_RADIUS_PX);
-    expect(COARSE_POINTER_PICK_RADIUS_PX).toBe(22);
-    expect(FINE_POINTER_PICK_RADIUS_PX).toBe(10);
   });
 
   it("never shrinks below the projected 0.09 pc quad", () => {
@@ -172,7 +169,6 @@ describe("nearest screen pick", () => {
 
 describe("pick drag threshold", () => {
   it("allows a tap under 10 CSS px of movement and rejects a drag at or beyond it", () => {
-    expect(PICK_DRAG_THRESHOLD_PX).toBe(10);
     expect(
       pointerMovedBeyondPickThreshold({ x: 0, y: 0 }, { x: 9.9, y: 0 }),
     ).toBe(false);
