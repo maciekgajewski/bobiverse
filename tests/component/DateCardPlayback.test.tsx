@@ -100,4 +100,28 @@ describe("date-card playback actions (ADR-0045 task 6)", () => {
       "Preparing playback…",
     );
   });
+
+  it("reads Finished after playback ends", () => {
+    renderCard(
+      actions({
+        range: { inDatePoint: "2133-06", outDatePoint: "2144-08" },
+        status: "ended",
+      }),
+    );
+    expect(screen.getByTestId("date-card-playback-status").textContent).toBe(
+      "Finished · June 2133 → August 2144",
+    );
+  });
+
+  it("reads Paused while playback is paused", () => {
+    renderCard(
+      actions({
+        range: { inDatePoint: "2133-06", outDatePoint: "2144-08" },
+        status: "paused",
+      }),
+    );
+    expect(screen.getByTestId("date-card-playback-status").textContent).toBe(
+      "Paused · June 2133 → August 2144",
+    );
+  });
 });

@@ -26,6 +26,7 @@ function controller(
     range: { inDatePoint: null, outDatePoint: null },
     hasRange: false,
     chain: null,
+    engineRef: { current: null },
     snapshot: null,
     readout: { primary: "", secondary: null },
     toggleRangeMode: vi.fn(),

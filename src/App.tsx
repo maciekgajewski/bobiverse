@@ -135,6 +135,7 @@ import { phonePlaybackModel } from "./playback/phone-playback-model";
 import { isSideDrawer } from "./domain/sheet-snap";
 import { datePointForDateLink } from "./narrative/date-points";
 import { usePlaybackController } from "./playback/usePlaybackController";
+import { playbackGeometrySources } from "./narrative/animation-points";
 import type { PositionPc } from "./narrative/animation-points";
 import "./styles.css";
 
@@ -768,14 +769,39 @@ function AppShell() {
   const phoneDateCardPlayback: DateCardPlaybackActions = {
     ...dateCardPlayback,
     playFromHere: (datePoint: string) => {
-      playback.playFromHere(datePoint);
-      closePhoneSheetForPlayback();
+      // Close the sheet only when playback started or was queued; a tap
+      // dropped while a build is pending leaves the sheet open.
+      const started = playback.playFromHere(datePoint);
+      if (started) closePhoneSheetForPlayback();
+      return started;
     },
     playToHere: (datePoint: string) => {
-      playback.playToHere(datePoint);
-      closePhoneSheetForPlayback();
+      const started = playback.playToHere(datePoint);
+      if (started) closePhoneSheetForPlayback();
+      return started;
     },
   };
+  // ADR-0045 task 7: leg paths and star-system mapping for the map layers,
+  // derived once per Read through, only once the chain is ready.
+  const playbackSources = useMemo(
+    () =>
+      playback.chain && narrativeCorpus
+        ? playbackGeometrySources(narrativeCorpus, progress.furthestChapterRead)
+        : null,
+    [playback.chain, progress.furthestChapterRead],
+  );
+  const playbackLayers = useMemo(
+    () =>
+      playback.enabled && playback.chain && playbackSources
+        ? {
+            chain: playback.chain,
+            engineRef: playback.engineRef,
+            legs: playbackSources.legs,
+            astronomyByLocation: playbackSources.astronomyByLocation,
+          }
+        : undefined,
+    [playback.enabled, playback.chain, playback.engineRef, playbackSources],
+  );
   const desktopPlayback = playback.enabled && !compactLayout;
   // Phones play at 1x (ADR-0045 default 13). A speed chosen on the desktop
   // transport does not carry over to the compact layout.
@@ -2295,6 +2321,7 @@ function AppShell() {
               )}
               {webgl === "ready" && (
                 <StarMap
+                  playbackLayers={playbackLayers}
                   systems={mapProjection.contextSystems}
                   selectedId={selectedMapId}
                   knownSystemIds={mapProjection.knownSystemIds}

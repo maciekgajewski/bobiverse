@@ -41,6 +41,15 @@ interface Bob034MapPerformanceBridge {
 }
 
 interface Window {
+  /** ADR-0045 task 7: playback map layers, for e2e. */
+  __bobPlaybackMap?: {
+    status: string;
+    position: number | null;
+    ships: { journey: string; progress: number; position: number[] }[];
+    lanes: { corridor: string; drawn: number }[];
+    effects: { kind: string; progress: number }[];
+  };
+
   /** PDM-33 Bob exploration layer, for e2e. */
   __bobExplorationLayerPresentation?: {
     corridorCount: number;

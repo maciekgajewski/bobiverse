@@ -1185,3 +1185,60 @@ export function scheduleAnimationChainBuild(
     (schedule.clearTimeout ?? clearTimeout)(timer as never);
   };
 }
+
+/** A travel leg of the Read-through corpus, keyed by its journey ID. */
+export interface PlaybackTravelLeg {
+  readonly journey: string;
+  readonly characterId: string;
+  readonly leg: CharacterTravelLeg;
+}
+
+export interface PlaybackGeometrySources {
+  readonly legs: readonly PlaybackTravelLeg[];
+  /** Narrative star-system location ID to astronomy system ID. */
+  readonly astronomyByLocation: ReadonlyMap<string, string>;
+}
+
+/**
+ * ADR-0045 task 7: the travel legs and star-system mapping the map animation
+ * layers draw, derived exactly as `buildAnimationChain` derives them: the
+ * corpus cut at Read through, with no As of cut. Nothing past Read through
+ * is included.
+ */
+export function playbackGeometrySources(
+  corpus: NarrativeCorpus,
+  readThrough: string | null,
+): PlaybackGeometrySources {
+  if (readThrough === null) return { legs: [], astronomyByLocation: new Map() };
+  const scoped: NarrativeCorpus = {
+    ...corpus,
+    chapters: corpus.chapters.filter(
+      (chapter) =>
+        compareNarrativeChapters(chapterIdOf(chapter), readThrough) <= 0,
+    ),
+  };
+  if (scoped.chapters.length === 0)
+    return { legs: [], astronomyByLocation: new Map() };
+  const prepared = prepareNarrativeCorpus(scoped, { skipSemantics: true });
+  const world = generateNarrativeWorld(prepared, {
+    readThrough,
+    softCeiling: "9999",
+  });
+  const astronomyByLocation = new Map<string, string>();
+  for (const entity of world.entities) {
+    if (
+      entity.entity_type === "location" &&
+      entity.kind === "star_system" &&
+      typeof entity.astronomy_object_id === "string"
+    )
+      astronomyByLocation.set(entity.id, entity.astronomy_object_id);
+  }
+  return {
+    legs: legsOf(prepared, world).map(({ journey, characterId, leg }) => ({
+      journey,
+      characterId,
+      leg,
+    })),
+    astronomyByLocation,
+  };
+}

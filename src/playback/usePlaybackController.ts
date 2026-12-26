@@ -40,6 +40,8 @@ export interface PlaybackController {
   readonly range: DateRange;
   readonly hasRange: boolean;
   readonly chain: PreparedPlaybackChain | null;
+  /** The live engine, read by the map layers each frame without React state. */
+  readonly engineRef: { readonly current: PlaybackEngine | null };
   readonly snapshot: PlaybackSnapshot | null;
   readonly readout: { primary: string; secondary: string | null };
   toggleRangeMode: () => void;
@@ -53,9 +55,9 @@ export interface PlaybackController {
   /** The last date point at Read through. */
   readonly readThroughDatePoint: string | null;
   /** Date-card Play from here (rules 5, 7, 8). */
-  playFromHere: (datePoint: string) => void;
+  playFromHere: (datePoint: string) => boolean;
   /** Date-card Play to here (rules 6, 7, 8). */
-  playToHere: (datePoint: string) => void;
+  playToHere: (datePoint: string) => boolean;
 }
 
 const idleSnapshot: PlaybackSnapshot = {
@@ -345,7 +347,7 @@ export function usePlaybackController(options: {
         action.kind === "from"
           ? resolvePlayFromHere(context, action.datePoint)
           : resolvePlayToHere(context, action.datePoint);
-      if (!resolved.enabled) return;
+      if (!resolved.enabled) return false;
       stopClock();
       setRangeState(resolved.range);
       const current = new PlaybackEngine(prepared);
@@ -354,25 +356,23 @@ export function usePlaybackController(options: {
       current.start(resolved, asOf);
       publish();
       if ((current.currentStatus as string) === "playing") runClock();
+      return true;
     },
     [asOf, readThroughDatePoint, range, speed, stopClock, publish, runClock],
   );
 
   const cardAction = useCallback(
-    (kind: "from" | "to", datePoint: string) => {
-      if (!store || !enabled || readThrough === null) return;
+    (kind: "from" | "to", datePoint: string): boolean => {
+      if (!store || !enabled || readThrough === null) return false;
       if (
         kind === "from" &&
         readThroughDatePoint !== null &&
         orderKey(datePoint) >= orderKey(readThroughDatePoint)
       )
-        return;
-      if (chain) {
-        startCardAction(chain, { kind, datePoint });
-        return;
-      }
+        return false;
+      if (chain) return startCardAction(chain, { kind, datePoint });
       // First demand on coarse-pointer devices: build behind "Preparing…".
-      if (pendingPlay.current) return;
+      if (pendingPlay.current) return false;
       pendingPlay.current = true;
       pendingCardAction.current = { kind, datePoint };
       setPreparing(true);
@@ -388,6 +388,7 @@ export function usePlaybackController(options: {
         setPreparing(false);
         startCardAction(prepared, action);
       }, 0);
+      return true;
     },
     [
       store,
@@ -529,6 +530,7 @@ export function usePlaybackController(options: {
     range,
     hasRange,
     chain,
+    engineRef: engine,
     snapshot: snapshot ?? (chain ? idleSnapshot : null),
     readout,
     toggleRangeMode: () => setRangeMode((value) => !value),

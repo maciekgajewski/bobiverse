@@ -36,8 +36,9 @@ export interface DateCardPlaybackActions {
   readonly status: "idle" | "playing" | "paused" | "ended";
   readonly readThroughDatePoint: string | null;
   readonly datePoints: readonly DatePoint[];
-  playFromHere: (datePoint: string) => void;
-  playToHere: (datePoint: string) => void;
+  /** Returns true when playback started or was queued behind a build. */
+  playFromHere: (datePoint: string) => boolean;
+  playToHere: (datePoint: string) => boolean;
 }
 
 function orderKey(key: string): string {
@@ -270,9 +271,11 @@ function DateCardPlayback({
     statusLine =
       (playback.status === "playing"
         ? "Playing "
-        : started
-          ? "Paused · "
-          : "Range ") + rangeText;
+        : playback.status === "ended"
+          ? "Finished · "
+          : started
+            ? "Paused · "
+            : "Range ") + rangeText;
   return (
     <div className="date-card-playback" data-testid="date-card-playback">
       {(isIn || isOut) && (

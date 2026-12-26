@@ -308,6 +308,9 @@ export class PlaybackEngine {
 
   constructor(readonly chain: PreparedPlaybackChain) {}
 
+  /** Reused by every `view()` call, so per-frame reads allocate nothing. */
+  private cachedView: PlayheadView | null = null;
+
   get currentStatus(): PlaybackStatus {
     return this.status;
   }
@@ -417,7 +420,10 @@ export class PlaybackEngine {
       this.status = "paused";
   }
 
-  /** Current view. O(legs) to refresh progress, no chain scan. */
+  /**
+   * Current view. O(legs) to refresh progress, no chain scan. The returned
+   * object is reused by the next call, so read it before calling again.
+   */
   view(): PlayheadView {
     const points = this.chain.points;
     const n = points.length;
@@ -442,21 +448,24 @@ export class PlaybackEngine {
       asOf = this.outDatePoint ?? current?.date_point ?? null;
     else if (this.status === "idle") asOf = this.asOfBeforeStart;
     else asOf = current?.date_point ?? null;
-    return {
-      status: this.status,
-      speed: this.speed,
-      position: k,
-      index,
-      startIndex: this.startIndex,
-      endIndex: this.endIndex,
-      datePoint: current?.date_point ?? null,
-      storyDate: current?.story_date ?? null,
-      storyDatePrecision: current?.timing.precision ?? null,
-      nextDatePoint: next?.date_point ?? null,
-      transitionFraction: next ? fraction : 0,
-      asOfDatePoint: asOf,
-      reachedCount: n === 0 ? 0 : index + 1,
-      legs: this.chain.legs,
+    const view = (this.cachedView ?? {}) as {
+      -readonly [K in keyof PlayheadView]: PlayheadView[K];
     };
+    view.status = this.status;
+    view.speed = this.speed;
+    view.position = k;
+    view.index = index;
+    view.startIndex = this.startIndex;
+    view.endIndex = this.endIndex;
+    view.datePoint = current?.date_point ?? null;
+    view.storyDate = current?.story_date ?? null;
+    view.storyDatePrecision = current?.timing.precision ?? null;
+    view.nextDatePoint = next?.date_point ?? null;
+    view.transitionFraction = next ? fraction : 0;
+    view.asOfDatePoint = asOf;
+    view.reachedCount = n === 0 ? 0 : index + 1;
+    view.legs = this.chain.legs;
+    this.cachedView = view;
+    return view;
   }
 }
