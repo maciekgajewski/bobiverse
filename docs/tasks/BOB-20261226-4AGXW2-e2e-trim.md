@@ -37,7 +37,9 @@ Approved by Maciej and relayed by the Piotr Developer Manager on 26 December
 
 ## Out of scope
 
-- Changing CI, which keeps the full suite in all three browsers.
+- Changing which browsers CI launches. Through the Chromium-only skips, CI
+  runs the full suite in Chromium, and in Firefox and WebKit every spec except
+  the logic checks that are not browser-specific.
 - Removing spoiler-safety, data-contract or validator guards.
 - Landing and deploy.
 
@@ -45,7 +47,8 @@ Approved by Maciej and relayed by the Piotr Developer Manager on 26 December
 
 1. Landing e2e runs Chromium fully and Firefox and WebKit on `@smoke`.
 2. The smoke subset covers the areas listed above.
-3. An on-demand script runs the full suite in all three browsers.
+3. An on-demand script runs the full suite in Chromium, and in Firefox and
+   WebKit every spec except the Chromium-only logic checks.
 4. The audit items are applied, or kept with reasons.
 5. Landing e2e takes 12 minutes or less.
 
@@ -57,11 +60,24 @@ Approved by Maciej and relayed by the Piotr Developer Manager on 26 December
 
 ## Manual browser test checklist (for Maciej)
 
-1. In a checkout of this branch, run `npm run test:e2e:all`. Chromium,
-   Firefox and WebKit should each run every spec.
+1. In a checkout of this branch, run `npm run test:e2e:all`. Chromium should
+   run every spec. Firefox and WebKit should run every spec except the
+   Chromium-only logic checks (playback controls, date cards, chapter
+   numbering, location labels and part-local chapter numbers), which should
+   show as skipped there.
 2. Run the landing split command from `docs/visual-testing.md`. Firefox and
    WebKit should run only the `@smoke` tests, and the run should finish in
    about 12 minutes or less.
+
+## Browser coverage
+
+Logic that isn't browser-specific runs in Chromium only, in every run
+(Maciej's rule), through the Chromium-only skips in the specs. CI and
+`npm run test:e2e:all` run the full suite in Chromium, and in Firefox and
+WebKit every spec except those Chromium-only logic checks: the
+browser-specific checks, the `@smoke` tests and the other specs that are not
+Chromium-only. The landing split runs the full suite in Chromium plus the
+`@smoke` tests in Firefox and WebKit.
 
 ## Log
 
@@ -107,3 +123,14 @@ Approved by Maciej and relayed by the Piotr Developer Manager on 26 December
   layout, picking, playback map layers and views) exceed that share.
 - 2026-12-26: Status stays "In progress": the task conventions have no
   separate review status, and "Done" means the PR has merged.
+- 2026-12-26: The independent reviewer approved `e50079b`, relayed by the
+  Piotr Developer Manager (ask-qvzcrx). P2 decision: the Chromium-only
+  `beforeEach` skips also apply in CI and in `npm run test:e2e:all`, and stay
+  as they are, because Maciej's rule is that logic that isn't browser-specific
+  shouldn't be re-tested in other browsers in any run. The docs now state the
+  browser coverage explicitly (see above). One correction to the decision's
+  wording: in CI and `test:e2e:all`, Firefox and WebKit run every spec except
+  the Chromium-only logic checks, which is more than the browser-specific and
+  `@smoke` tests (about 130 of the 168 listed tests per browser are not
+  43 `@smoke` tests). The optional removal of non-browser-specific smoke tests
+  was not applied. Status stays "In progress" until the landing merges.

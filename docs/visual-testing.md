@@ -35,17 +35,22 @@ navigation, phone scroll and top bar, canvas and screen-space picking, and
 travel-line hover. The CSP suite is small and still runs in all three browsers.
 
 Logic checks whose result does not depend on the browser engine run on Chromium
-only: playback controls, date cards, chapter numbering, location labels and
-part-local chapter numbers. Their Firefox and WebKit runs are skipped.
+only, in every run (Maciej's rule): playback controls, date cards, chapter
+numbering, location labels and part-local chapter numbers. Chromium-only skips
+in the specs skip their Firefox and WebKit runs, in CI, in
+`npm run test:e2e:all` and in the landing split alike.
 
-To run every spec in all three browsers on demand, including the CSP suite:
+To run the on-demand full run, including the CSP suite:
 
 ```bash
 npm run test:e2e:all
 ```
 
-CI still runs the full suite in each browser, except for the Chromium-only logic
-checks above.
+CI and `npm run test:e2e:all` run the full suite in Chromium. In Firefox and
+WebKit they run every spec except the Chromium-only logic checks: the
+browser-specific checks, the `@smoke` tests and the other specs that are not
+Chromium-only. The landing split runs the full suite in Chromium plus the
+`@smoke` tests in Firefox and WebKit.
 
 ## GitHub Actions CI
 
