@@ -87,7 +87,12 @@ is authorized by this task.
 
 ## Timing
 
-Pending: e2e runs are paused while a LAN deploy is in progress.
+Serial Chromium atlas.spec, workers 1, fullyParallel false, ports 4291/4292.
+
+- Before (master `f26455e`): 8.6 min (wall 516 s), 63 passed, 3 skipped.
+- After (`0fe3abd`): 8.4 min (wall 502 s), 62 passed, 3 skipped.
+
+Both are under 12 minutes, so the file is not split.
 
 ## Validation
 
@@ -97,7 +102,14 @@ Pending: e2e runs are paused while a LAN deploy is in progress.
 - Chromium e2e: `tests/e2e/atlas.spec.ts` (after the deploy pause ends)
 - `python3 scripts/tasks.py check`
 
+## Results
+
+- Typecheck, lint (two existing warnings in unrelated files), unit tests
+  (1415 passed) and `scripts/tasks.py check` passed.
+- Chromium atlas.spec after the change: 62 passed, 3 skipped.
+
 ## Log
 
 - 2026-12-26: Branched from `f26455e`. Audited atlas.spec; deleted one test
   and trimmed constant/CSS assertions in three kept tests.
+- 2026-12-26: Timed before and after; no split needed. Checks passed.
