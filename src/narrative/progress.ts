@@ -190,10 +190,35 @@ export interface ReaderProgress {
 
 /** PDM-33: which optional map overlays are on. */
 export interface MapLayerState {
-  bobTravels: boolean;
+  bobTravels?: boolean;
+  /** Default on. Stored only as an explicit false. */
+  starNames?: false;
+  /** Default on. Stored only as an explicit false. */
+  starLabels?: false;
+  /** Default on. Stored only as an explicit false. */
+  playbackControls?: false;
+  /** Default off. Stored only as an explicit true. */
+  labelIconLegend?: true;
 }
 
-/** Only an explicit `true` turns a layer on; absent when every layer is off. */
+export type MapLayerName =
+  | "bobTravels"
+  | "starNames"
+  | "starLabels"
+  | "playbackControls"
+  | "labelIconLegend";
+
+function compactMapLayers(layers: MapLayerState): MapLayerState | undefined {
+  const next: MapLayerState = {};
+  if (layers.bobTravels === true) next.bobTravels = true;
+  if (layers.starNames === false) next.starNames = false;
+  if (layers.starLabels === false) next.starLabels = false;
+  if (layers.playbackControls === false) next.playbackControls = false;
+  if (layers.labelIconLegend === true) next.labelIconLegend = true;
+  return Object.keys(next).length > 0 ? next : undefined;
+}
+
+/** Keeps only explicit non-default layer values. */
 export function normalizeMapLayerState(
   candidate: unknown,
 ): MapLayerState | undefined {
@@ -201,7 +226,41 @@ export function normalizeMapLayerState(
     candidate && typeof candidate === "object" && !Array.isArray(candidate)
       ? (candidate as Record<string, unknown>)
       : {};
-  return record.bobTravels === true ? { bobTravels: true } : undefined;
+  return compactMapLayers({
+    bobTravels: record.bobTravels === true,
+    starNames: record.starNames === false ? false : undefined,
+    starLabels: record.starLabels === false ? false : undefined,
+    playbackControls: record.playbackControls === false ? false : undefined,
+    labelIconLegend: record.labelIconLegend === true ? true : undefined,
+  });
+}
+
+export function mapLayerOn(
+  layers: MapLayerState | undefined,
+  name: MapLayerName,
+): boolean {
+  if (name === "bobTravels" || name === "labelIconLegend")
+    return layers?.[name] === true;
+  return layers?.[name] !== false;
+}
+
+/** Sets one layer and keeps the others. Never moves a ceiling. */
+export function setMapLayer(
+  progress: ReaderProgress,
+  name: MapLayerName,
+  on: boolean,
+): ReaderProgress {
+  const current: MapLayerState = { ...(progress.mapLayers ?? {}) };
+  if (name === "bobTravels" || name === "labelIconLegend") {
+    if (on) current[name] = true;
+    else delete current[name];
+  } else if (on) delete current[name];
+  else current[name] = false;
+  const next: ReaderProgress = { ...progress };
+  delete next.mapLayers;
+  const stored = compactMapLayers(current);
+  if (stored) next.mapLayers = stored;
+  return next;
 }
 
 /** The progress with the Bob travels layer on or off; never moves a ceiling. */
@@ -209,10 +268,7 @@ export function setBobTravelsLayer(
   progress: ReaderProgress,
   bobTravels: boolean,
 ): ReaderProgress {
-  const next: ReaderProgress = { ...progress };
-  delete next.mapLayers;
-  if (bobTravels) next.mapLayers = { bobTravels: true };
-  return next;
+  return setMapLayer(progress, "bobTravels", bobTravels);
 }
 
 export interface CharacterInspectorSectionState {
@@ -305,7 +361,7 @@ export function isDefaultReaderProgress(progress: ReaderProgress): boolean {
       JSON.stringify(empty.browserGroups) &&
     JSON.stringify(progress.characterInspectorSections) ===
       JSON.stringify(empty.characterInspectorSections) &&
-    !progress.mapLayers?.bobTravels
+    !progress.mapLayers
   );
 }
 
@@ -463,9 +519,7 @@ export function returnToZeroState(current?: ReaderProgress): ReaderProgress {
       ? { ...current.characterInspectorSections }
       : defaultCharacterInspectorSectionState(),
     // A map layer is a display preference, not reading progress.
-    ...(current?.mapLayers?.bobTravels
-      ? { mapLayers: { bobTravels: true } }
-      : {}),
+    ...(current?.mapLayers ? { mapLayers: { ...current.mapLayers } } : {}),
   };
 }
 

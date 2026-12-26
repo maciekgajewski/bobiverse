@@ -79,6 +79,7 @@ export interface PlaybackController {
   acknowledgeAsOf: (datePoint: string | null) => void;
   stepBack: () => void;
   stepForward: () => void;
+  seekDatePoint?: (datePoint: string) => void;
   /** The last date point at Read through. */
   readonly readThroughDatePoint: string | null;
   /** Date-card Play from here (rules 5, 7, 8). */
@@ -658,6 +659,12 @@ export function usePlaybackController(options: {
     acknowledgeAsOf,
     stepBack: () => step(-1),
     stepForward: () => step(1),
+    seekDatePoint: (datePoint: string) => {
+      const current = engine.current;
+      if (!current || current.currentStatus === "idle") return;
+      current.jumpToDatePoint(datePoint);
+      publish();
+    },
     readThroughDatePoint,
     playFromHere: (datePoint: string) => cardAction("from", datePoint),
     playToHere: (datePoint: string) => cardAction("to", datePoint),

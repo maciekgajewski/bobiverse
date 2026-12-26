@@ -114,9 +114,22 @@ function suppressMapTap(): void {
 export function LayersControl({
   bobTravels,
   onBobTravelsChange,
+  starNames = true,
+  starLabels = true,
+  labelIconLegend = false,
+  playbackControls = true,
+  onLayerChange,
 }: {
   bobTravels: boolean;
   onBobTravelsChange: (on: boolean) => void;
+  starNames?: boolean;
+  starLabels?: boolean;
+  labelIconLegend?: boolean;
+  playbackControls?: boolean;
+  onLayerChange?: (
+    name: "starNames" | "starLabels" | "labelIconLegend" | "playbackControls",
+    on: boolean,
+  ) => void;
 }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -270,8 +283,93 @@ export function LayersControl({
               <span className="layers-switch-thumb" aria-hidden="true" />
             </button>
           </div>
+          <p className="eyebrow layers-group">Map labels</p>
+          <LayerRow
+            title="Star names"
+            checked={starNames}
+            icon="names"
+            onChange={(on) => onLayerChange?.("starNames", on)}
+          />
+          <LayerRow
+            title="Star labels"
+            checked={starLabels}
+            icon="labels"
+            onChange={(on) => onLayerChange?.("starLabels", on)}
+          />
+          <p className="eyebrow layers-group">Overlays</p>
+          <LayerRow
+            title="Label-icon legend"
+            checked={starLabels && labelIconLegend}
+            icon="legend"
+            disabled={!starLabels}
+            description="Turn on Star labels to use the legend."
+            onChange={(on) => onLayerChange?.("labelIconLegend", on)}
+          />
+          <LayerRow
+            title="Playback controls"
+            checked={playbackControls}
+            icon="playback"
+            onChange={(on) => onLayerChange?.("playbackControls", on)}
+          />
         </div>
       )}
+    </div>
+  );
+}
+
+function LayerRow({
+  title,
+  checked,
+  icon,
+  disabled = false,
+  description,
+  onChange,
+}: {
+  title: string;
+  checked: boolean;
+  icon: "names" | "labels" | "legend" | "playback";
+  disabled?: boolean;
+  description?: string;
+  onChange: (on: boolean) => void;
+}) {
+  const titleId = useId();
+  const descriptionId = useId();
+  return (
+    <div className={"layers-row" + (disabled ? " is-disabled" : "")}>
+      <span className="layers-row-glyph" aria-hidden="true">
+        {icon === "names"
+          ? "T"
+          : icon === "labels"
+            ? "▣"
+            : icon === "legend"
+              ? "☰"
+              : "▶"}
+      </span>
+      <div className="layers-row-text">
+        <span id={titleId} className="layers-row-title">
+          {title}
+        </span>
+        {disabled && description && (
+          <span id={descriptionId} className="visually-hidden">
+            {description}
+          </span>
+        )}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        className="layers-switch"
+        aria-checked={checked}
+        aria-labelledby={titleId}
+        aria-disabled={disabled || undefined}
+        aria-describedby={disabled && description ? descriptionId : undefined}
+        onClick={() => {
+          if (disabled) return;
+          onChange(!checked);
+        }}
+      >
+        <span className="layers-switch-thumb" aria-hidden="true" />
+      </button>
     </div>
   );
 }
