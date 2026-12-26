@@ -3856,3 +3856,306 @@ h2 {
   font-weight: 500;
   vertical-align: middle;
 }
+
+/* ADR-0045 task 4: desktop transport bar and range tool. */
+.playback-transport {
+  position: absolute;
+  z-index: 5;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 42px;
+  max-width: calc(100% - 22rem);
+  flex-wrap: wrap;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #365173;
+  border-radius: 10px;
+  background: #070d1af2;
+  color: #dbe7f5;
+  font-size: 0.78rem;
+}
+.playback-transport button {
+  height: 28px;
+  padding: 0 0.55rem;
+  border: 1px solid #365173;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.playback-transport button.playback-primary {
+  border-color: #7de9ff;
+  color: #7de9ff;
+}
+.playback-transport button.active,
+.playback-transport button[aria-pressed="true"] {
+  background: #7de9ff26;
+  color: #7de9ff;
+}
+.playback-speeds {
+  display: flex;
+  gap: 2px;
+}
+.playback-readout {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0.3rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.playback-readout .playing {
+  color: #7de9ff;
+}
+.playback-readout small {
+  color: #9fb3c8;
+  font-size: 0.68rem;
+}
+.playback-range-layer {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.date-point-track-shell {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+}
+.playback-range-layer.range-mode {
+  z-index: 3;
+  pointer-events: auto;
+  cursor: crosshair;
+}
+.playback-range-band {
+  position: absolute;
+  top: calc(50% - 27px);
+  height: 54px;
+  border-top: 2px solid #ffd26d;
+  border-bottom: 2px solid #ffd26d;
+  background: #ffd26d1f;
+  pointer-events: none;
+}
+.playback-range-handle {
+  position: absolute;
+  top: calc(50% - 27px);
+  width: 12px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: #ffd26d;
+  pointer-events: none;
+  cursor: ew-resize;
+}
+.playback-range-tag {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffd26d;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+.playback-playhead {
+  position: absolute;
+  top: calc(50% - 30px);
+  width: 2px;
+  height: 60px;
+  background: #7de9ff;
+  pointer-events: none;
+}
+.date-point-viewport[data-playback-range="true"]
+  button.date-point.selected
+  .date-point-dot {
+  border-color: var(--line-accent);
+}
+
+/* ADR-0045 task 5: phone Play/Pause pill, status chip and progress strip. */
+.phone-playback {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.phone-playback[hidden] {
+  display: none;
+}
+.phone-playback-strip {
+  position: absolute;
+  top: calc(0.6rem + var(--tap) + 6px);
+  left: 0.75rem;
+  right: 4.2rem;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(54 81 115 / 55%);
+}
+.phone-playback-strip-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: #7de9ff;
+}
+.phone-playback-chip {
+  position: absolute;
+  top: calc(0.6rem + var(--tap) + 18px);
+  left: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: calc(100% - 4.6rem);
+  margin: 0;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid #365173;
+  border-radius: 999px;
+  background: #070d1af2;
+  color: #cdeeff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phone-playback-chip.is-toggle {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  height: var(--tap);
+  padding: 0 1rem 0 0.8rem;
+  color: #7de9ff;
+  border-color: #4f7fa8;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.phone-playback-chip.is-toggle.is-paused {
+  color: #ffd26d;
+  border-color: #ffd26d;
+  background: #0d1220f5;
+}
+.phone-playback-chip.is-toggle:focus-visible {
+  outline: 3px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+.phone-playback-icon {
+  font-size: 0.7rem;
+}
+.phone-playback-pill {
+  position: absolute;
+  bottom: calc(1.6rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 7.5rem;
+  height: 52px;
+  padding: 0 1.3rem;
+  border: 1px solid #4f7fa8;
+  border-radius: 999px;
+  background: #0b2a3df2;
+  color: #bff3ff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.phone-playback-pill:focus-visible {
+  outline: 3px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+.phone-playback-pill:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+.detail-sheet .phone-playback-chip[data-placement="sheet"] {
+  position: static;
+  align-self: flex-start;
+  margin: 0 0 0.4rem 0.75rem;
+}
+/* Landscape phones: pill and chip at the bottom-right, strip along the bottom. */
+@media (max-width: 1199px) and (max-height: 500px) {
+  .phone-playback-pill {
+    right: 0.75rem;
+    left: auto;
+    bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    transform: none;
+  }
+  .phone-playback-chip {
+    top: auto;
+    right: 0.75rem;
+    left: auto;
+    bottom: calc(0.6rem + 52px + 8px + env(safe-area-inset-bottom, 0px));
+  }
+  .phone-playback-strip {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 0;
+  }
+}
+
+/* Handles take the pointer only while the Range tool is on. */
+.playback-range-layer.range-mode .playback-range-handle {
+  pointer-events: auto;
+}
+
+/* ADR-0045 task 6: date-card Play from here / Play to here. */
+.date-card-playback {
+  margin: 0.6rem 0 0.2rem;
+}
+.date-card-playback-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.date-card-playback-actions button {
+  flex: 1 1 0;
+  min-height: 36px;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #365173;
+  border-radius: 8px;
+  background: #13233a;
+  color: #eaf1ff;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.date-card-playback-actions button:hover:not(:disabled),
+.date-card-playback-actions button:focus-visible {
+  border-color: #7de9ff;
+}
+.date-card-playback-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.date-card-range-chips {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 0 0.4rem;
+}
+.date-card-range-chip {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid #ffd26d;
+  border-radius: 999px;
+  color: #ffd26d;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.date-card-playback-status {
+  margin: 0.4rem 0 0;
+  color: #9fd8ea;
+  font-size: 0.78rem;
+}
+@media (max-width: 1199px) {
+  .date-card-playback-actions button {
+    min-height: var(--tap);
+  }
+}

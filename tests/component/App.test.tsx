@@ -1123,7 +1123,12 @@ describe("atlas shell", () => {
       screen.getByRole("button", { name: /^Solar System(?:Active)?$/ }),
     );
     await user.click(screen.getByRole("button", { name: "Date mode" }));
-    expect(generate).toHaveBeenCalledTimes(++expectedCalls);
+    // ADR-0045 task 4: entering Date mode on the wide layout also builds the
+    // animation chain at idle, which generates one more world.
+    expectedCalls += 1;
+    await vi.waitFor(() =>
+      expect(generate).toHaveBeenCalledTimes(++expectedCalls),
+    );
 
     await user.click(screen.getByRole("button", { name: "Chapter mode" }));
     expect(generate).toHaveBeenCalledTimes(++expectedCalls);
@@ -1738,7 +1743,10 @@ describe("atlas shell", () => {
     expect(
       within(trail).getByRole("button", { name: "Epsilon Eridani" }),
     ).toBeInTheDocument();
-  });
+    // Load-sensitive integration test: about 2s alone, but 2108-5179 ms in
+    // full-suite runs, timing out at the default 5s budget under load.
+    // Assertions unchanged; 15s follows the other slow App tests above.
+  }, 15_000);
 
   it("opens About from the desktop title link and returns focus to it", async () => {
     const user = userEvent.setup();

@@ -68,7 +68,10 @@ import {
   eventsAtDatePoint,
   type DatePoint,
 } from "./narrative/date-points";
-import type { DatePointCardData } from "./components/DatePointCard";
+import type {
+  DateCardPlaybackActions,
+  DatePointCardData,
+} from "./components/DatePointCard";
 import type { SheetSnap } from "./domain/sheet-snap";
 import type { StellarSystem } from "./domain/types";
 import { DISPLAY_DISTANCE_UNIT } from "./domain/units";
@@ -123,6 +126,16 @@ import { chapterLabel } from "./narrative/chapter-numbering";
 import { ChapterNumberingProvider } from "./components/ChapterNumberingContext";
 import { resolveSpeciesPresentations } from "./narrative/species-presentation";
 import { ENABLE_ENTER_SYSTEM } from "./features";
+import { PlaybackTransport } from "./components/PlaybackTransport";
+import {
+  PhonePlaybackChip,
+  PhonePlaybackControls,
+} from "./components/PhonePlaybackControls";
+import { phonePlaybackModel } from "./playback/phone-playback-model";
+import { isSideDrawer } from "./domain/sheet-snap";
+import { datePointForDateLink } from "./narrative/date-points";
+import { usePlaybackController } from "./playback/usePlaybackController";
+import type { PositionPc } from "./narrative/animation-points";
 import "./styles.css";
 
 const EMPTY_SYSTEMS: StellarSystem[] = [];
@@ -579,6 +592,28 @@ function useCompactLayout(): boolean {
   );
 }
 
+function isSideDrawerLayout(): boolean {
+  return typeof window.matchMedia === "function" && isSideDrawer();
+}
+
+function subscribeSideDrawer(onChange: () => void): () => void {
+  if (typeof window.matchMedia !== "function") return () => undefined;
+  const query = window.matchMedia(
+    "(max-width: 1199px) and (max-height: 500px)",
+  );
+  query.addEventListener?.("change", onChange);
+  return () => query.removeEventListener?.("change", onChange);
+}
+
+/** Landscape phones show the detail sheet as a right-hand drawer. */
+function useSideDrawer(): boolean {
+  return useSyncExternalStore(
+    subscribeSideDrawer,
+    isSideDrawerLayout,
+    () => false,
+  );
+}
+
 export default function App() {
   return (
     <ChapterNumberingProvider numbering={narrativeChapterNumbering}>
@@ -651,6 +686,20 @@ function AppShell() {
   const [readThroughPickerRequest, setReadThroughPickerRequest] = useState(0);
   const asOfPill = useRef<HTMLButtonElement>(null);
   const compactLayout = useCompactLayout();
+  const playbackPositions = useMemo(
+    () =>
+      new Map<string, PositionPc>(
+        systems.map((system) => [
+          system.id,
+          {
+            x: system.position_pc.xg,
+            y: system.position_pc.yg,
+            z: system.position_pc.zg,
+          },
+        ]),
+      ),
+    [systems],
+  );
   // About, What's new, the Read through picker and the As-of picker make the
   // shell inert. Focus goes back to their opener once the close has
   // committed and the shell can take focus again, not on a timer
@@ -681,6 +730,112 @@ function AppShell() {
     [meaningfulDateOptions],
   );
   const narrativeWorld = applicationProjection.world;
+  // ADR-0045 tasks 4 and 5: desktop transport on the wide layout, phone
+  // controls on compact layouts, both in Date mode only.
+  const playbackDatePoints = applicationProjection.datePoints;
+  const playbackAsOfDatePoint =
+    datePointForDate(playbackDatePoints, progress.displayDate)?.key ??
+    datePointForDateLink(playbackDatePoints, progress.displayDate)?.key ??
+    null;
+  const playback = usePlaybackController({
+    enabled:
+      progress.mode === "date" &&
+      progress.furthestChapterRead !== null &&
+      playbackDatePoints.length > 0,
+    corpus: narrativeCorpus,
+    positions: playbackPositions,
+    readThrough: progress.furthestChapterRead,
+    datePoints: playbackDatePoints,
+    asOfDatePoint: playbackAsOfDatePoint,
+    mode: progress.mode,
+  });
+  const phonePlayback = playback.enabled && compactLayout;
+  // ADR-0045 task 6: date-card Play from here / Play to here.
+  const dateCardPlayback: DateCardPlaybackActions = {
+    range: playback.range,
+    preparing: playback.preparing,
+    status: playback.snapshot?.status ?? "idle",
+    readThroughDatePoint: playback.readThroughDatePoint,
+    datePoints: playbackDatePoints,
+    playFromHere: playback.playFromHere,
+    playToHere: playback.playToHere,
+  };
+  // On phones, starting playback from a date card closes the sheet so the
+  // map is visible (ADR-0045 §3). The selection and history stay as they are.
+  const closePhoneSheetForPlayback = () => {
+    if (mobilePanel === "inspector") setMobilePanel(null);
+  };
+  const phoneDateCardPlayback: DateCardPlaybackActions = {
+    ...dateCardPlayback,
+    playFromHere: (datePoint: string) => {
+      // Close the sheet only when playback started or was queued; a tap
+      // dropped while a build is pending leaves the sheet open.
+      const started = playback.playFromHere(datePoint);
+      if (started) closePhoneSheetForPlayback();
+      return started;
+    },
+    playToHere: (datePoint: string) => {
+      const started = playback.playToHere(datePoint);
+      if (started) closePhoneSheetForPlayback();
+      return started;
+    },
+  };
+  // ADR-0045 task 7: leg paths and star-system mapping come from the chain
+  // store (built once per Read through alongside the chain).
+  const playbackLayers = useMemo(
+    () =>
+      playback.enabled && playback.chain && playback.geometry
+        ? {
+            chain: playback.chain,
+            engineRef: playback.engineRef,
+            legs: playback.geometry.legs,
+            astronomyByLocation: playback.geometry.astronomyByLocation,
+          }
+        : undefined,
+    [playback.enabled, playback.chain, playback.engineRef, playback.geometry],
+  );
+  const desktopPlayback = playback.enabled && !compactLayout;
+  // Phones play at 1x (ADR-0045 default 13). A speed chosen on the desktop
+  // transport does not carry over to the compact layout.
+  const playbackSpeed = playback.snapshot?.speed ?? 1;
+  const setPlaybackSpeed = playback.setSpeed;
+  useEffect(() => {
+    if (phonePlayback && playbackSpeed !== 1) setPlaybackSpeed(1);
+  }, [phonePlayback, playbackSpeed, setPlaybackSpeed]);
+  const sideDrawer = useSideDrawer();
+  // At the full snap the portrait sheet covers the map chrome, so the toggle
+  // chip moves into the sheet under the grab handle.
+  const phoneChipInSheet =
+    phonePlayback &&
+    mobilePanel === "inspector" &&
+    sheetSnap === "full" &&
+    !sideDrawer;
+  const phonePlaybackStatus = phonePlayback
+    ? (playback.snapshot?.status ?? "idle")
+    : "idle";
+  const previousPhoneStatus = useRef(phonePlaybackStatus);
+  useEffect(() => {
+    const previous = previousPhoneStatus.current;
+    previousPhoneStatus.current = phonePlaybackStatus;
+    if (previous === phonePlaybackStatus) return;
+    if (phonePlaybackStatus === "paused" && previous === "playing")
+      setSelectionStatus(
+        "Paused at " +
+          phonePlaybackModel({
+            playback,
+            datePoints: playbackDatePoints,
+            asOfDatePoint: playbackAsOfDatePoint,
+          }).dateLabel +
+          ".",
+      );
+    else if (phonePlaybackStatus === "playing" && previous === "paused")
+      setSelectionStatus("Playback resumed.");
+  }, [
+    phonePlaybackStatus,
+    playback,
+    playbackDatePoints,
+    playbackAsOfDatePoint,
+  ]);
   // ADR-0044: event counts under the date points, and the open date card.
   const datePointEventCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -2158,6 +2313,7 @@ function AppShell() {
               )}
               {webgl === "ready" && (
                 <StarMap
+                  playbackLayers={playbackLayers}
                   systems={mapProjection.contextSystems}
                   selectedId={selectedMapId}
                   knownSystemIds={mapProjection.knownSystemIds}
@@ -2279,6 +2435,20 @@ function AppShell() {
               />
             </div>
           </div>
+          {desktopPlayback && <PlaybackTransport playback={playback} />}
+          {phonePlayback && (
+            <PhonePlaybackControls
+              playback={playback}
+              datePoints={playbackDatePoints}
+              asOfDatePoint={playbackAsOfDatePoint}
+              chipInSheet={phoneChipInSheet}
+              hidden={
+                Boolean(systemMode) ||
+                Boolean(mobilePanel && mobilePanel !== "inspector") ||
+                (asOfPickerOpen && compactLayout)
+              }
+            />
+          )}
           <div className="map-overlay">
             <span
               className="scale-line"
@@ -2344,6 +2514,7 @@ function AppShell() {
             narrativeItem={selectedNarrativeItem}
             chapterDetail={selectedChapterDetail}
             datePoint={selectedDatePoint}
+            dateCardPlayback={desktopPlayback ? dateCardPlayback : undefined}
             datePoints={applicationProjection.datePoints}
             onDatePointSelect={(point) => openDatePoint(point, true)}
             dateModeAsOf={
@@ -2422,6 +2593,7 @@ function AppShell() {
         onChapterMode={returnToChapterMode}
         onZoom={zoomTimeline}
         onPan={panTimeline}
+        playback={desktopPlayback ? playback : undefined}
       />
       {mobilePanel === "inspector" && (
         <DetailSheet
@@ -2433,6 +2605,17 @@ function AppShell() {
           scrollResetKey={selection ? JSON.stringify(selection) : ""}
           header={
             <>
+              {phoneChipInSheet && (
+                <PhonePlaybackChip
+                  model={phonePlaybackModel({
+                    playback,
+                    datePoints: playbackDatePoints,
+                    asOfDatePoint: playbackAsOfDatePoint,
+                  })}
+                  onToggle={playback.playPause}
+                  placement="sheet"
+                />
+              )}
               {/* Matches ObjectInspector: history shows for a selection.
                   DOM order follows the visual
                   order (history, trail, X); the sheet itself takes
@@ -2477,6 +2660,7 @@ function AppShell() {
             narrativeItem={selectedNarrativeItem}
             chapterDetail={selectedChapterDetail}
             datePoint={selectedDatePoint}
+            dateCardPlayback={phonePlayback ? phoneDateCardPlayback : undefined}
             datePoints={applicationProjection.datePoints}
             onDatePointSelect={(point) => openDatePoint(point, true)}
             dateModeAsOf={

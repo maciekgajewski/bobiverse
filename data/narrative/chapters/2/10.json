@@ -43,6 +43,7 @@
       "character_id": "character:mario",
       "role": "lead",
       "journey_timing": {
+        "origin_id": "location:beta-hydri",
         "duration": {
           "value": 7,
           "unit": "years"

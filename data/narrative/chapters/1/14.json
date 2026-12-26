@@ -10,6 +10,7 @@
       "role": "lead",
       "location_id": "location:epsilon-eridani",
       "journey_timing": {
+        "origin_id": "location:solar-system",
         "departure_date": "2133-08-17",
         "departure_precision": "day",
         "duration": {

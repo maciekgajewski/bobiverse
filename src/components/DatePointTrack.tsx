@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { DatePoint } from "../narrative/date-points";
 import { nearestUnclippedScroll } from "../narrative/date-point-scroll";
+import { PlaybackRangeOverlay } from "./PlaybackRangeOverlay";
+import type { PlaybackController } from "../playback/usePlaybackController";
 
 /**
  * Date-mode track of evenly spaced date points (ADR-0044, Option A). It
@@ -12,11 +14,14 @@ export function DatePointTrack({
   selectedKey,
   eventCounts,
   onOpen,
+  playback,
 }: {
   points: readonly DatePoint[];
   selectedKey: string | null;
   eventCounts: ReadonlyMap<string, number>;
   onOpen: (point: DatePoint) => void;
+  /** ADR-0045 task 4: desktop range tool and playhead, when playback is shown. */
+  playback?: PlaybackController;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const selected = useRef<HTMLButtonElement>(null);
@@ -144,54 +149,81 @@ export function DatePointTrack({
         className="date-point-viewport"
         role="group"
         aria-label="Story date points"
+        data-playback-range={playback?.hasRange ? "true" : undefined}
       >
-        <ol className="date-point-track">
-          {points.map((point, index) => {
-            const newYear =
-              index === 0 || points[index - 1]!.year !== point.year;
-            const isSelected = point.key === selectedKey;
-            const count = eventCounts.get(point.key) ?? 0;
-            return (
-              <li className="date-point-entry" key={point.key}>
-                {newYear && index > 0 && (
-                  <span className="date-point-year-marker" aria-hidden="true">
-                    {point.year}
-                  </span>
-                )}
-                <button
-                  type="button"
-                  ref={isSelected ? selected : undefined}
-                  className={`date-point${isSelected ? " selected" : ""}${
-                    point.precision === "year" ? " year-only" : ""
-                  }`}
-                  data-date-point={point.key}
-                  aria-current={isSelected ? "true" : undefined}
-                  aria-label={`${point.label}${
-                    point.precision === "year" ? ", year only" : ""
-                  }${count > 0 ? `, ${count} ${count === 1 ? "event" : "events"}` : ""}`}
-                  onClick={() => onOpen(point)}
-                  onKeyDown={(event) => {
-                    if (event.key === "ArrowRight") {
-                      event.preventDefault();
-                      moveFocus(event.currentTarget, 1);
-                    } else if (event.key === "ArrowLeft") {
-                      event.preventDefault();
-                      moveFocus(event.currentTarget, -1);
+        <div className="date-point-track-shell">
+          <ol className="date-point-track">
+            {points.map((point, index) => {
+              const newYear =
+                index === 0 || points[index - 1]!.year !== point.year;
+              const isSelected = point.key === selectedKey;
+              const count = eventCounts.get(point.key) ?? 0;
+              return (
+                <li className="date-point-entry" key={point.key}>
+                  {newYear && index > 0 && (
+                    <span className="date-point-year-marker" aria-hidden="true">
+                      {point.year}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    ref={isSelected ? selected : undefined}
+                    className={`date-point${isSelected ? " selected" : ""}${
+                      point.precision === "year" ? " year-only" : ""
+                    }`}
+                    data-date-point={point.key}
+                    aria-current={isSelected ? "true" : undefined}
+                    aria-label={`${point.label}${
+                      point.precision === "year" ? ", year only" : ""
+                    }${count > 0 ? `, ${count} ${count === 1 ? "event" : "events"}` : ""}`}
+                    onClick={() => onOpen(point)}
+                    onKeyDown={(event) => {
+                      if (event.key === "ArrowRight") {
+                        event.preventDefault();
+                        moveFocus(event.currentTarget, 1);
+                      } else if (event.key === "ArrowLeft") {
+                        event.preventDefault();
+                        moveFocus(event.currentTarget, -1);
+                      }
+                    }}
+                  >
+                    <span className="date-point-label">{point.label}</span>
+                    <span className="date-point-dot" aria-hidden="true" />
+                    <span className="date-point-events" aria-hidden="true">
+                      {count > 0
+                        ? `${count} ${count === 1 ? "event" : "events"}`
+                        : ""}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          {playback && (
+            <PlaybackRangeOverlay
+              viewportRef={viewport}
+              points={points}
+              rangeMode={playback.rangeMode}
+              range={playback.range}
+              playhead={
+                playback.snapshot &&
+                playback.snapshot.status !== "idle" &&
+                playback.snapshot.datePoint
+                  ? {
+                      datePoint: playback.snapshot.datePoint,
+                      nextDatePoint: playback.snapshot.nextDatePoint,
+                      fraction: playback.snapshot.transitionFraction,
+                      position: playback.snapshot.position,
                     }
-                  }}
-                >
-                  <span className="date-point-label">{point.label}</span>
-                  <span className="date-point-dot" aria-hidden="true" />
-                  <span className="date-point-events" aria-hidden="true">
-                    {count > 0
-                      ? `${count} ${count === 1 ? "event" : "events"}`
-                      : ""}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+                  : null
+              }
+              engineRef={playback.engineRef}
+              subscribeFrame={playback.subscribeFrame}
+              onSetRange={playback.setRange}
+              onMoveHandle={playback.moveHandle}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

@@ -32,6 +32,7 @@
       "role": "lead",
       "location_id": "location:sol",
       "journey_timing": {
+        "origin_id": "location:delta-pavonis",
         "departure_date": "2227-10",
         "departure_precision": "month",
         "duration": {
@@ -50,6 +51,7 @@
       "role": "other",
       "location_id": "location:sol",
       "journey_timing": {
+        "origin_id": "location:delta-pavonis",
         "departure_date": "2227-10",
         "departure_precision": "month",
         "duration": {

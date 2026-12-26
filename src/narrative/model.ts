@@ -3395,19 +3395,24 @@ function shiftByDuration(day: number, value: number, unit: string): number {
   return day + value * (DAYS_PER_UNIT[unit] ?? 1);
 }
 
+interface TravelLegArrivals {
+  /** Arrival appearances, keyed `chapter\u0000appearance index`. */
+  keys: Set<string>;
+  /** Leg origin star-system ids, keyed `chapter\u0000appearance index\u0000character`. */
+  origins: Map<string, string | null>;
+}
+
 /**
- * ADR-0045: arrival appearances of travel legs, keyed
- * `chapter\u0000appearance index`. An appearance's arrival-leg status uses only
- * chapters up to and including its own chapter, with no soft ceiling earlier
- * than the arrival, so prefix corpora agree with the full corpus. Each needed
- * chapter prefix is derived once, with the same leg derivation as the travel
- * histories.
+ * Builds each needed chapter prefix once and collects both the arrival keys
+ * (`travelLegArrivalKeys`) and the leg origin ids (`travelLegOriginIds`)
+ * from the same prepared prefix world.
  */
-export function travelLegArrivalKeys(
+function travelLegArrivals(
   corpus: NarrativeCorpus,
   throughChapters: Iterable<string>,
-): Set<string> {
+): TravelLegArrivals {
   const keys = new Set<string>();
+  const origins = new Map<string, string | null>();
   const ordered = [...corpus.chapters].sort((left, right) =>
     compareNarrativeChapters(chapterId(left), chapterId(right)),
   );
@@ -3424,17 +3429,63 @@ export function travelLegArrivalKeys(
       readThrough: through,
       softCeiling: "9999",
     });
-    for (const stops of projectCharacterTravelHistories(
-      prepared,
-      world,
-    ).values()) {
+    const histories = projectCharacterTravelHistories(prepared, world);
+    for (const stops of histories.values()) {
       for (const leg of characterTravelLegCandidates(stops)) {
         if (leg.in_transit || leg.arrival.source_chapter !== through) continue;
         keys.add(`${through}\u0000${leg.arrival.appearance_index}`);
       }
     }
+    const systemByAstronomy = new Map<string, string>();
+    for (const entity of world.entities) {
+      if (
+        entity.entity_type === "location" &&
+        entity.kind === "star_system" &&
+        typeof entity.astronomy_object_id === "string" &&
+        !systemByAstronomy.has(entity.astronomy_object_id)
+      )
+        systemByAstronomy.set(entity.astronomy_object_id, entity.id);
+    }
+    for (const [characterId, stops] of histories) {
+      for (const leg of characterTravelLegCandidates(stops)) {
+        if (leg.in_transit || leg.arrival.source_chapter !== through) continue;
+        origins.set(
+          `${through}\u0000${leg.arrival.appearance_index}\u0000${characterId}`,
+          systemByAstronomy.get(leg.from_astronomy_system_id) ?? null,
+        );
+      }
+    }
   }
-  return keys;
+  return { keys, origins };
+}
+
+/**
+ * ADR-0045: arrival appearances of travel legs, keyed
+ * `chapter\u0000appearance index`. An appearance's arrival-leg status uses only
+ * chapters up to and including its own chapter, with no soft ceiling earlier
+ * than the arrival, so prefix corpora agree with the full corpus. Each needed
+ * chapter prefix is derived once, with the same leg derivation as the travel
+ * histories.
+ */
+export function travelLegArrivalKeys(
+  corpus: NarrativeCorpus,
+  throughChapters: Iterable<string>,
+): Set<string> {
+  return travelLegArrivals(corpus, throughChapters).keys;
+}
+
+/**
+ * ADR-0045: star-system location of each travel leg origin, keyed
+ * `chapter\u0000appearance index\u0000character`, judged from the chapters up
+ * to and including the arrival chapter, like `travelLegArrivalKeys`. This is
+ * the leg origin as known at the arrival chapter, which `journey_timing.origin_id`
+ * records.
+ */
+export function travelLegOriginIds(
+  corpus: NarrativeCorpus,
+  throughChapters: Iterable<string>,
+): Map<string, string | null> {
+  return travelLegArrivals(corpus, throughChapters).origins;
 }
 
 function assertJourneyTiming(
@@ -3451,6 +3502,11 @@ function assertJourneyTiming(
   };
   if (!isPlainRecord(timing)) fail("", "journey_timing must be an object.");
   const record = timing as NarrativeRecord;
+  if (typeof record.origin_id !== "string")
+    fail(
+      "/origin_id",
+      "journey_timing needs origin_id, the leg origin as known at the arrival chapter.",
+    );
   const source = record.source_chapter;
   if (typeof source !== "string" || !chapterIds.has(source))
     fail(
@@ -4248,17 +4304,29 @@ function timedChapters(corpus: NarrativeCorpus): string[] {
 }
 
 function assertJourneyTimingArrivals(corpus: NarrativeCorpus): void {
-  const timed: { chapter: string; index: number }[] = [];
+  const timed: {
+    chapter: string;
+    index: number;
+    character: unknown;
+    timing: NarrativeRecord;
+  }[] = [];
   for (const chapter of corpus.chapters) {
     for (const [index, appearance] of (
       (chapter.appearances as unknown[] | undefined) ?? []
     ).entries()) {
       if (isPlainRecord(appearance) && appearance.journey_timing !== undefined)
-        timed.push({ chapter: chapterId(chapter), index });
+        timed.push({
+          chapter: chapterId(chapter),
+          index,
+          character: appearance.character_id,
+          timing: isPlainRecord(appearance.journey_timing)
+            ? appearance.journey_timing
+            : {},
+        });
     }
   }
   if (timed.length === 0) return;
-  const arrivals = travelLegArrivalKeys(
+  const { keys: arrivals, origins } = travelLegArrivals(
     corpus,
     timed.map((entry) => entry.chapter),
   );
@@ -4268,6 +4336,19 @@ function assertJourneyTimingArrivals(corpus: NarrativeCorpus): void {
         chapter,
         `/appearances/${index}/journey_timing`,
         "journey_timing is only allowed on the arrival appearance of a travel leg.",
+      );
+  }
+  // ADR-0045: origin_id is the leg origin as known at the arrival chapter.
+  for (const { chapter, index, character, timing } of timed) {
+    if (typeof timing.origin_id !== "string") continue;
+    const origin = origins.get(
+      `${chapter}\u0000${index}\u0000${String(character)}`,
+    );
+    if (origin !== timing.origin_id)
+      throw chapterSemanticError(
+        chapter,
+        `/appearances/${index}/journey_timing/origin_id`,
+        `origin_id ${timing.origin_id} is not the leg origin ${origin ?? "(unmapped)"} as known at the arrival chapter ${chapter}.`,
       );
   }
 }

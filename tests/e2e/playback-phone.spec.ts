@@ -1,0 +1,228 @@
+import { expect, test, type Page } from "@playwright/test";
+import { NEWEST_RELEASE_NOTES_VERSION } from "../../src/release-notes";
+
+// ADR-0045 task 5: phone Play/Pause replay. Dates and labels only.
+
+const PROGRESS_KEY = "bobiverse.app-state.v2";
+
+async function seed(
+  page: Page,
+  readThrough: string,
+  mode: "chapter" | "date",
+  displayDate: string | null,
+) {
+  await page.addInitScript(
+    ([key, version, furthest, m, date]) => {
+      if (window.sessionStorage.getItem("playback-seeded")) return;
+      window.sessionStorage.setItem("playback-seeded", "1");
+      window.localStorage.setItem("bobiverse.whats-new.last-seen", version);
+      window.localStorage.setItem(
+        key,
+        JSON.stringify({
+          furthestChapterRead: furthest,
+          viewChapter: furthest,
+          displayDate: date === "" ? null : date,
+          mode: m === "date" ? "date" : "chapter",
+          timelineZoom: 1,
+          timelinePan: 0,
+        }),
+      );
+    },
+    [
+      PROGRESS_KEY,
+      NEWEST_RELEASE_NOTES_VERSION,
+      readThrough,
+      mode,
+      displayDate ?? "",
+    ],
+  );
+}
+
+const pill = (page: Page) => page.getByTestId("phone-playback-pill");
+const chip = (page: Page) => page.getByTestId("phone-playback-chip");
+const progress = async (page: Page) =>
+  Number(
+    (await page
+      .getByTestId("phone-playback-progress")
+      .getAttribute("data-progress")) ?? "0",
+  );
+
+for (const phone of [
+  { name: "portrait 390x844", width: 390, height: 844 },
+  { name: "landscape 844x390", width: 844, height: 390 },
+]) {
+  test.describe("phone playback " + phone.name, () => {
+    test.slow();
+    test.use({
+      viewport: { width: phone.width, height: phone.height },
+      hasTouch: true,
+      isMobile: true,
+    });
+
+    test("plays, pauses and resumes from the pill, with no desktop transport", async ({
+      page,
+    }) => {
+      await seed(page, "2.20", "date", "2150-01");
+      await page.goto("/");
+      await expect(page.getByTestId("phone-playback")).toBeVisible();
+      await expect(page.getByTestId("playback-transport")).toHaveCount(0);
+      await expect(pill(page)).toHaveAccessibleName("Play");
+      await expect(chip(page)).toContainText(/to Read through$/);
+      const box = await pill(page).boundingBox();
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+
+      await pill(page).tap();
+      await expect(pill(page)).toHaveAccessibleName("Pause", {
+        timeout: 15_000,
+      });
+      await expect(chip(page)).toHaveAccessibleName(
+        /^Pause playback, playing /,
+      );
+      await expect(page.getByTestId("phone-playback-strip")).toBeVisible();
+      const chipBox = await chip(page).boundingBox();
+      expect(chipBox!.height).toBeGreaterThanOrEqual(44);
+
+      await pill(page).tap();
+      await expect(pill(page)).toHaveAccessibleName("Play");
+      await expect(chip(page)).toHaveAccessibleName(
+        /^Resume playback, paused at /,
+      );
+      const paused = await progress(page);
+      await page.waitForTimeout(1500);
+      expect(await progress(page)).toBe(paused);
+
+      await pill(page).tap();
+      await expect(pill(page)).toHaveAccessibleName("Pause");
+      await expect
+        .poll(() => progress(page), { timeout: 15_000 })
+        .toBeGreaterThan(paused);
+    });
+
+    test("hides the phone controls in Chapter mode", async ({ page }) => {
+      await seed(page, "2.20", "chapter", null);
+      await page.goto("/");
+      await expect(page.getByTestId("as-of-pill")).toBeVisible();
+      await expect(page.getByTestId("phone-playback")).toHaveCount(0);
+    });
+  });
+}
+
+test.describe("phone playback with the date-card sheet", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  test.slow();
+
+  test("pauses and resumes with the chip while the date-card sheet is open", async ({
+    page,
+  }) => {
+    await seed(page, "2.20", "date", "2150-01");
+    await page.goto("/");
+    await pill(page).tap();
+    await expect(pill(page)).toHaveAccessibleName("Pause", { timeout: 15_000 });
+
+    // Open the viewed date point's card from the As-of picker, without
+    // changing As of.
+    await page.getByTestId("as-of-pill").tap();
+    const picker = page.getByRole("dialog", { name: "As of" });
+    await picker.getByRole("tab", { name: "Timeline" }).tap();
+    await picker.getByRole("button", { name: /^Inspect / }).tap();
+    const sheet = page.getByRole("dialog", { name: "Selected object" });
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toHaveAttribute("data-snap", "half");
+
+    const grabber = sheet.locator("button.sheet-grabber");
+    for (const snap of ["half", "full", "peek"]) {
+      await expect(sheet).toHaveAttribute("data-snap", snap);
+      const toggle = page.getByRole("button", {
+        name: /^(Pause|Resume) playback, /,
+      });
+      await expect(toggle).toHaveCount(1);
+      await expect(toggle).toBeVisible();
+      const [chipBox, sheetBox] = await Promise.all([
+        toggle.boundingBox(),
+        sheet.boundingBox(),
+      ]);
+      expect(chipBox!.height).toBeGreaterThanOrEqual(44);
+      if (snap !== "full")
+        expect(chipBox!.y + chipBox!.height).toBeLessThanOrEqual(
+          sheetBox!.y + 1,
+        );
+      else expect(await toggle.getAttribute("data-placement")).toBe("sheet");
+      if (snap !== "peek") await grabber.tap();
+    }
+    // Back to half for the pause and resume checks.
+    await grabber.tap();
+    await expect(sheet).toHaveAttribute("data-snap", "half");
+
+    const toggle = page.getByRole("button", {
+      name: /^Pause playback, playing /,
+    });
+    await toggle.tap();
+    const resume = page.getByRole("button", {
+      name: /^Resume playback, paused at /,
+    });
+    await expect(resume).toBeVisible();
+    const paused = await progress(page);
+    await page.waitForTimeout(1500);
+    expect(await progress(page)).toBe(paused);
+
+    await resume.tap();
+    await expect(
+      page.getByRole("button", { name: /^Pause playback, playing / }),
+    ).toBeVisible();
+    await expect
+      .poll(() => progress(page), { timeout: 15_000 })
+      .toBeGreaterThan(paused);
+  });
+
+  test("ends at Read through and offers Replay", async ({ page }) => {
+    await seed(page, "1.20", "date", null);
+    await page.goto("/");
+    await expect(chip(page)).toContainText(/to Read through$/);
+    await pill(page).tap();
+    await expect(pill(page)).toHaveAccessibleName("Replay", {
+      timeout: 120_000,
+    });
+    await expect(chip(page)).toContainText(/Finished · /);
+    expect(await progress(page)).toBe(1);
+    await pill(page).tap();
+    await expect(pill(page)).toHaveAccessibleName("Pause", { timeout: 15_000 });
+  });
+});
+
+test.describe("phone playback with reduced motion", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("the chip pauses and resumes playback the same way", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await seed(page, "2.20", "date", "2150-01");
+    await page.goto("/");
+    await pill(page).tap();
+    const pause = page.getByRole("button", {
+      name: /^Pause playback, playing /,
+    });
+    await expect(pause).toBeVisible({ timeout: 15_000 });
+    await pause.tap();
+    const resume = page.getByRole("button", {
+      name: /^Resume playback, paused at /,
+    });
+    await expect(resume).toBeVisible();
+    const paused = await progress(page);
+    await page.waitForTimeout(1500);
+    expect(await progress(page)).toBe(paused);
+    await resume.tap();
+    await expect(pause).toBeVisible();
+    await expect
+      .poll(() => progress(page), { timeout: 15_000 })
+      .toBeGreaterThan(paused);
+  });
+});

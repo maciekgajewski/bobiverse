@@ -83,6 +83,7 @@
       "role": "lead",
       "location_id": "location:omicron2-eridani",
       "journey_timing": {
+        "origin_id": "location:solar-system",
         "departure_date": "2171-04",
         "departure_precision": "month",
         "source_chapter": "1.58",
@@ -105,6 +106,7 @@
       "role": "other",
       "location_id": "location:omicron2-eridani",
       "journey_timing": {
+        "origin_id": "location:solar-system",
         "departure_date": "2171-04",
         "departure_precision": "month",
         "source_chapter": "1.58",

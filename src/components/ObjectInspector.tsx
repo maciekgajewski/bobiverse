@@ -51,7 +51,11 @@ import type { ChronicleView } from "../narrative/chronicle";
 import type { SystemViewEntry } from "../system-view";
 import { ENABLE_ENTER_SYSTEM } from "../features";
 import { ChapterStepper } from "./ChapterStepper";
-import { DatePointCard, type DatePointCardData } from "./DatePointCard";
+import {
+  DatePointCard,
+  type DateCardPlaybackActions,
+  type DatePointCardData,
+} from "./DatePointCard";
 import { DateLink } from "./DateLink";
 import { datePointForDateLink, type DatePoint } from "../narrative/date-points";
 import { useChapterNumbering } from "./ChapterNumberingContext";
@@ -1236,6 +1240,7 @@ export function ObjectInspector({
   narrativeItem,
   chapterDetail,
   datePoint = null,
+  dateCardPlayback,
   datePoints,
   onDatePointSelect,
   dateModeAsOf = null,
@@ -1274,6 +1279,8 @@ export function ObjectInspector({
   chapterDetail?: NarrativeChapterDetail | null;
   /** ADR-0044: the open date card, when the selection is a date point. */
   datePoint?: DatePointCardData | null;
+  /** ADR-0045 task 6: Play from here / Play to here on the date card. */
+  dateCardPlayback?: DateCardPlaybackActions;
   /** Available date points up to Read through, for date links inside cards. */
   datePoints?: readonly DatePoint[];
   /** A date link inside a card: opens that date card as one history step. */
@@ -1359,6 +1366,7 @@ export function ObjectInspector({
     return withHistory(
       <DatePointCard
         data={datePoint}
+        playback={dateCardPlayback}
         headingId={headingId}
         onSelect={onSelect}
         onChapterSelect={onChapterSelect}

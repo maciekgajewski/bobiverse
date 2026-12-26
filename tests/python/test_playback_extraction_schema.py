@@ -33,6 +33,7 @@ VALID_TIMING = {
     "cruise_speed_c": 0.5,
     "drive_generation": "fixture-generation",
     "timing_method": "explicit",
+    "origin_id": "location:alpha",
 }
 
 
@@ -70,12 +71,17 @@ class PlaybackExtractionSchemaTest(unittest.TestCase):
         self.assertValid("journey_timing", VALID_TIMING)
         self.assertValid(
             "journey_timing",
-            {"cruise_speed_c": 0.75, "source_chapter": "2.1", "timing_method": "explicit"},
+            {"cruise_speed_c": 0.75, "source_chapter": "2.1", "timing_method": "explicit", "origin_id": "location:alpha"},
         )
         self.assertValid(
             "appearance",
             {"character_id": "character:fixture", "role": "lead", "journey_timing": VALID_TIMING},
         )
+
+    def test_journey_timing_requires_origin_id(self) -> None:
+        timing = copy.deepcopy(VALID_TIMING)
+        del timing["origin_id"]
+        self.assertInvalid("journey_timing", timing)
 
     def test_invalid_journey_timing(self) -> None:
         cases = {
@@ -92,6 +98,7 @@ class PlaybackExtractionSchemaTest(unittest.TestCase):
             "duration extra": {"duration": {"value": 1, "unit": "days", "x": 1}},
             "bad frame": {"duration_frame": "proper"},
             "generation slug": {"drive_generation": "Gen One"},
+            "bad origin": {"origin_id": "alpha"},
             "long note": {"note": "x" * 201},
             "empty note": {"note": ""},
         }

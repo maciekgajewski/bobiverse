@@ -193,7 +193,7 @@
     "journey_timing": {
       "type": "object",
       "description": "ADR-0045: optional explicit journey timing on the arrival appearance that keys a travel leg. Only explicit timing is stored; derived timing is computed at build time. Never copied book text.",
-      "required": ["source_chapter", "timing_method"],
+      "required": ["source_chapter", "timing_method", "origin_id"],
       "properties": {
         "departure_date": { "$ref": "#/$defs/date" },
         "departure_precision": {
@@ -247,6 +247,10 @@
         "timing_method": {
           "const": "explicit",
           "description": "Stored timing is explicit only."
+        },
+        "origin_id": {
+          "$ref": "#/$defs/location_id",
+          "description": "ADR-0045: the star-system location of the leg origin as known at the arrival chapter. Explicit timing applies at a Read through only while the leg origin there equals origin_id."
         }
       },
       "additionalProperties": false,

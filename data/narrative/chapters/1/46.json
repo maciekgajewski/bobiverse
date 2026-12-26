@@ -68,6 +68,7 @@
       "role": "lead",
       "location_id": "location:82-eridani",
       "journey_timing": {
+        "origin_id": "location:omicron2-eridani",
         "departure_date": "2153-02",
         "departure_precision": "month",
         "source_chapter": "1.23",

@@ -27,6 +27,7 @@ FAST_CHECKS = (
     ("typecheck", ["npm", "run", "typecheck"]),
     ("narrative:manifest", ["npm", "run", "narrative:manifest"]),
     ("test", ["npm", "test"]),
+    ("animation-prefix-full", ["npm", "run", "test:animation-prefix-full"]),
     ("data:test", ["npm", "run", "data:test"]),
     ("data:validate", ["npm", "run", "data:validate"]),
     ("narrative:validate", ["npm", "run", "narrative:validate"]),

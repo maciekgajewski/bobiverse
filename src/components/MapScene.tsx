@@ -1,4 +1,8 @@
 import { Billboard, Html, Line, OrbitControls, Text } from "@react-three/drei";
+import {
+  PlaybackMapLayers,
+  type PlaybackMapLayersProps,
+} from "./PlaybackMapLayers";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   memo,
@@ -121,6 +125,8 @@ interface MapSceneProps {
   onDeselect: () => void;
   onReady: () => void;
   onScaleChange: (scale: MapScale) => void;
+  /** ADR-0045 task 7: playback animation layers, when playback is available. */
+  playbackLayers?: Omit<PlaybackMapLayersProps, "systems">;
 }
 
 /** The travel line under a fine pointer, with the pointer's position. */
@@ -1602,6 +1608,7 @@ function Scene({
   onDeselect,
   onReady,
   onScaleChange,
+  playbackLayers,
   interactionsLocked,
   isInteractionLocked,
   onCameraRestoringChange,
@@ -1920,6 +1927,9 @@ function Scene({
           clock={pulseClock}
           reducedMotion={reducedMotion}
         />
+      )}
+      {!zoomed && playbackLayers && (
+        <PlaybackMapLayers {...playbackLayers} systems={travelSystems} />
       )}
       {!zoomed && travelLegs.length > 0 && (
         <TravelRoutes
