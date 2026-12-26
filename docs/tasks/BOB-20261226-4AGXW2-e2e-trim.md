@@ -132,6 +132,5 @@ Chromium-only. The landing split runs the full suite in Chromium plus the
   wording: in CI and `test:e2e:all`, Firefox and WebKit run every spec except
   the Chromium-only logic checks, which is more than the browser-specific and
   `@smoke` tests (about 130 of the 168 listed tests per browser are not
-  Chromium-only, against 43 `@smoke` tests). The optional removal of
-  non-browser-specific smoke tests
-  was not applied. Status stays "In progress" until the landing merges.
+  Chromium-only, against 43 `@smoke` tests). The optional removal of non-browser-specific
+  smoke tests was not applied. Status stays "In progress" until the landing merges.
