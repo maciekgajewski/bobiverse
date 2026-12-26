@@ -208,11 +208,24 @@ export function DatePointTrack({
               playhead={
                 playback.snapshot &&
                 playback.snapshot.status !== "idle" &&
-                playback.snapshot.datePoint
+                (playback.snapshot.status === "ended"
+                  ? (playback.snapshot.asOfDatePoint ??
+                    playback.snapshot.datePoint)
+                  : playback.snapshot.datePoint)
                   ? {
-                      datePoint: playback.snapshot.datePoint,
-                      nextDatePoint: playback.snapshot.nextDatePoint,
-                      fraction: playback.snapshot.transitionFraction,
+                      datePoint:
+                        playback.snapshot.status === "ended"
+                          ? (playback.snapshot.asOfDatePoint ??
+                            playback.snapshot.datePoint!)
+                          : playback.snapshot.datePoint!,
+                      nextDatePoint:
+                        playback.snapshot.status === "ended"
+                          ? null
+                          : playback.snapshot.nextDatePoint,
+                      fraction:
+                        playback.snapshot.status === "ended"
+                          ? 0
+                          : playback.snapshot.transitionFraction,
                       position: playback.snapshot.position,
                     }
                   : null
