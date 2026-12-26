@@ -62,3 +62,69 @@ describe("date-card actions report whether playback started", () => {
     }
   });
 });
+
+describe("playback controller per-frame render budget (ADR-0045 task 7)", () => {
+  it("does not re-render per frame during a transition, only on discrete changes", () => {
+    vi.useFakeTimers();
+    let now = 1000;
+    const rafQueue: FrameRequestCallback[] = [];
+    const origRaf = window.requestAnimationFrame;
+    const origCancel = window.cancelAnimationFrame;
+    const origNow = performance.now.bind(performance);
+    window.requestAnimationFrame = (cb) => {
+      rafQueue.push(cb);
+      return rafQueue.length;
+    };
+    window.cancelAnimationFrame = () => undefined;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    try {
+      const datePoints = deriveDatePoints(
+        meaningfulNarrativeDateOptions(narrativeCorpus!, "2.20"),
+      );
+      let renders = 0;
+      const { result } = renderHook(() => {
+        renders += 1;
+        return usePlaybackController({
+          enabled: true,
+          corpus: narrativeCorpus!,
+          positions,
+          readThrough: "2.20",
+          datePoints,
+          asOfDatePoint: datePoints[0]!.key,
+          mode: "date",
+        });
+      });
+      // Build the chain and start playback.
+      act(() => {
+        result.current.playFromHere(datePoints[0]!.key);
+        vi.runAllTimers();
+      });
+      expect(result.current.chain).not.toBeNull();
+      expect(result.current.snapshot?.status).toBe("playing");
+      const rendersAfterStart = renders;
+      const startIndex = result.current.snapshot!.index;
+      // Drive 8 frames of 50 ms each (400 ms < 1200 ms transition at 1x).
+      for (let i = 0; i < 8; i += 1) {
+        now += 50;
+        const cb = rafQueue.shift();
+        if (cb) act(() => cb(now));
+      }
+      expect(result.current.engineRef.current!.view().position).toBeGreaterThan(
+        startIndex + 0.25,
+      );
+      expect(renders).toBe(rendersAfterStart);
+      // Advance past the 1200 ms transition into the next animation point.
+      now += 900;
+      const cb = rafQueue.shift();
+      if (cb) act(() => cb(now));
+      expect(result.current.snapshot!.index).toBe(startIndex + 1);
+      expect(renders).toBe(rendersAfterStart + 1);
+    } finally {
+      window.requestAnimationFrame = origRaf;
+      window.cancelAnimationFrame = origCancel;
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+      void origNow;
+    }
+  });
+});

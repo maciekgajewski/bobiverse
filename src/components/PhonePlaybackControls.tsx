@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { DatePoint } from "../narrative/date-points";
 import type { PlaybackController } from "../playback/usePlaybackController";
 import {
@@ -68,6 +69,30 @@ export function PhonePlaybackControls({
   hidden: boolean;
 }) {
   const model = phonePlaybackModel({ playback, datePoints, asOfDatePoint });
+  const progressRef = useRef<HTMLSpanElement | null>(null);
+  const { subscribeFrame, engineRef } = playback;
+  useEffect(() => {
+    if (!subscribeFrame || !engineRef) return;
+    return subscribeFrame(() => {
+      const el = progressRef.current;
+      const current = engineRef.current;
+      if (!el || !current) return;
+      const view = current.view();
+      if (
+        view.status === "idle" ||
+        view.startIndex === null ||
+        view.endIndex === null
+      )
+        return;
+      const span = view.endIndex - view.startIndex;
+      const progress =
+        view.status === "ended" || span <= 0
+          ? 1
+          : Math.min(1, Math.max(0, (view.position - view.startIndex) / span));
+      el.dataset.progress = progress.toFixed(4);
+      el.style.width = (progress * 100).toFixed(2) + "%";
+    });
+  }, [subscribeFrame, engineRef]);
   return (
     <div
       className="phone-playback"
@@ -82,6 +107,7 @@ export function PhonePlaybackControls({
           aria-hidden="true"
         >
           <span
+            ref={progressRef}
             className="phone-playback-strip-fill"
             data-testid="phone-playback-progress"
             data-progress={(model.progress ?? 0).toFixed(4)}

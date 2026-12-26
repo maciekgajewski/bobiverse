@@ -135,7 +135,6 @@ import { phonePlaybackModel } from "./playback/phone-playback-model";
 import { isSideDrawer } from "./domain/sheet-snap";
 import { datePointForDateLink } from "./narrative/date-points";
 import { usePlaybackController } from "./playback/usePlaybackController";
-import { playbackGeometrySources } from "./narrative/animation-points";
 import type { PositionPc } from "./narrative/animation-points";
 import "./styles.css";
 
@@ -781,26 +780,19 @@ function AppShell() {
       return started;
     },
   };
-  // ADR-0045 task 7: leg paths and star-system mapping for the map layers,
-  // derived once per Read through, only once the chain is ready.
-  const playbackSources = useMemo(
-    () =>
-      playback.chain && narrativeCorpus
-        ? playbackGeometrySources(narrativeCorpus, progress.furthestChapterRead)
-        : null,
-    [playback.chain, progress.furthestChapterRead],
-  );
+  // ADR-0045 task 7: leg paths and star-system mapping come from the chain
+  // store (built once per Read through alongside the chain).
   const playbackLayers = useMemo(
     () =>
-      playback.enabled && playback.chain && playbackSources
+      playback.enabled && playback.chain && playback.geometry
         ? {
             chain: playback.chain,
             engineRef: playback.engineRef,
-            legs: playbackSources.legs,
-            astronomyByLocation: playbackSources.astronomyByLocation,
+            legs: playback.geometry.legs,
+            astronomyByLocation: playback.geometry.astronomyByLocation,
           }
         : undefined,
-    [playback.enabled, playback.chain, playback.engineRef, playbackSources],
+    [playback.enabled, playback.chain, playback.engineRef, playback.geometry],
   );
   const desktopPlayback = playback.enabled && !compactLayout;
   // Phones play at 1x (ADR-0045 default 13). A speed chosen on the desktop

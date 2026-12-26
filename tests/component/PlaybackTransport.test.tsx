@@ -20,7 +20,9 @@ function controller(
     range: { inDatePoint: null, outDatePoint: null },
     hasRange: false,
     chain: null,
+    geometry: null,
     engineRef: { current: null },
+    subscribeFrame: () => () => undefined,
     snapshot: null,
     readout: {
       primary: "Drag across the dates to set a range",

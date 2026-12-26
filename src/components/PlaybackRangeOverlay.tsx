@@ -9,7 +9,7 @@ import {
   type RefObject,
 } from "react";
 import type { DatePoint } from "../narrative/date-points";
-import type { DateRange } from "../narrative/playback-engine";
+import type { DateRange, PlaybackEngine } from "../narrative/playback-engine";
 
 interface Box {
   left: number;
@@ -28,6 +28,8 @@ export function PlaybackRangeOverlay({
   rangeMode,
   range,
   playhead,
+  engineRef,
+  subscribeFrame,
   onSetRange,
   onMoveHandle,
 }: {
@@ -43,6 +45,8 @@ export function PlaybackRangeOverlay({
     /** Chain position, exposed for tests. */
     position: number;
   } | null;
+  engineRef?: { readonly current: PlaybackEngine | null };
+  subscribeFrame?: (listener: () => void) => () => void;
   onSetRange: (fromKey: string, toKey: string) => void;
   onMoveHandle: (handle: "in" | "out", key: string) => void;
 }) {
@@ -75,7 +79,8 @@ export function PlaybackRangeOverlay({
 
   useLayoutEffect(() => {
     measure();
-  }, [measure, range, playhead]);
+  }, [measure, range]);
+  const playheadRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     window.addEventListener("resize", measure);
@@ -175,6 +180,30 @@ export function PlaybackRangeOverlay({
           right: index * 100 + 100,
           centre: index * 100 + 50,
         }));
+  useEffect(() => {
+    if (!subscribeFrame || !engineRef) return;
+    return subscribeFrame(() => {
+      const el = playheadRef.current;
+      const current = engineRef.current;
+      if (!el || !current) return;
+      const view = current.view();
+      if (view.status === "idle" || !view.datePoint) return;
+      const at = points.findIndex((pt) => pt.key === view.datePoint);
+      if (at < 0 || !slots[at]) return;
+      const next = view.nextDatePoint
+        ? points.findIndex((pt) => pt.key === view.nextDatePoint)
+        : -1;
+      const x =
+        next >= 0 && slots[next]
+          ? slots[at]!.centre +
+            (slots[next]!.centre - slots[at]!.centre) * view.transitionFraction
+          : slots[at]!.centre;
+      el.style.left = x + "px";
+      el.dataset.datePoint = view.datePoint;
+      el.dataset.position = String(view.position);
+    });
+  }, [subscribeFrame, engineRef, points, slots]);
+
   if (points.length === 0) {
     return rangeMode ? (
       <div
@@ -262,6 +291,7 @@ export function PlaybackRangeOverlay({
       )}
       {playheadX !== null && (
         <div
+          ref={playheadRef}
           className="playback-playhead"
           data-testid="playback-playhead"
           data-date-point={playhead?.datePoint}

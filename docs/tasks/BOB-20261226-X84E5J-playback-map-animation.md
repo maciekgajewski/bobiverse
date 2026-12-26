@@ -120,3 +120,32 @@ Phone, or phone emulation at 390x844:
   playback e2e on port 5197: 18 of 18 passed, including the 2 map-layer tests.
   On desktop the chain was still not built 8 s after load, so the layers mount
   on the first Play; the idle map is unchanged either way.
+- 2026-12-26: Follow-up on the desktop idle build: `requestIdleCallback` was
+  called without a timeout and starved under R3F's continuous WebGL
+  `requestAnimationFrame` loop in software WebGL. Added
+  `IDLE_BUILD_TIMEOUT_MS = 2000` to `scheduleAnimationChainBuild`, plus a
+  unit assertion and a desktop e2e check that the chain reaches `idle`
+  without Play. Unit/component (4 files, 67 tests), targeted Chromium e2e on
+  port 5198 (6 of 6), typecheck, lint, Prettier, tasks check and diff check
+  all pass.
+- 2026-12-26: Review fixes for `4508410`:
+  - P2-1: added `IDLE_BUILD_TIMEOUT_MS = 2000` to `requestIdleCallback` in
+    `scheduleAnimationChainBuild` so R3F's continuous WebGL `rAF` loop cannot
+    starve the desktop idle build; added a unit check and desktop e2e check
+    that the chain reaches `idle` without Play.
+  - P2-2: `usePlaybackController` now commits `snapshot` state only on
+    discrete changes (`status`, `speed`, `index`, `startIndex`, `endIndex`,
+    `datePoint`) and notifies ref-driven subscribers (`PlaybackRangeOverlay`
+    playhead, `PhonePlaybackControls` progress strip) per frame without React
+    re-renders; memoized `PlaybackMapLayers` and replaced `new Color(...)`
+    with a colour string; added a render-budget test.
+  - P2-3: subdivided lane polylines to at least 32 segments
+    (`LANE_MIN_SEGMENTS`) with `laneDrawVertexCount` so straight lanes draw
+    in smoothly; added a unit test verifying `drawn = 0.5` draws half length.
+  - P3: `buildAnimationChain` / `AnimationChainStore` now return `geometry`
+    (`legs`, `astronomyByLocation`) alongside the chain, removing the
+    duplicate `playbackGeometrySources` world rebuild.
+  - Validation: typecheck, lint (0 errors, 2 pre-existing warnings),
+    Prettier, tasks check and diff check pass. `npm test`: 1371 of 1372
+    passed; the 1 timeout in `App.test` passed when rerun alone (102 of 102).
+    Targeted Chromium playback e2e on port 5199: 18 of 18 passed.

@@ -41,8 +41,16 @@ test.describe("desktop map animation layers", () => {
     await page.goto("/");
     const transport = page.getByTestId("playback-transport");
     await expect(transport).toBeVisible();
-    // The idle chain build can lag, so the layers mount on the first Play.
-    expect(await hook(page)).toBeNull();
+    // Desktop (fine pointer) builds the chain on idle without pressing Play.
+    await expect
+      .poll(async () => (await hook(page))?.status ?? "none", {
+        timeout: 15_000,
+      })
+      .toBe("idle");
+    expect((await hook(page))!.ships).toHaveLength(0);
+    expect((await hook(page))!.lanes.every((lane) => lane.drawn === 0)).toBe(
+      true,
+    );
     await transport.getByRole("button", { name: "4×" }).click();
     await transport.getByRole("button", { name: "Play", exact: true }).click();
 

@@ -217,6 +217,8 @@ export function DatePointTrack({
                     }
                   : null
               }
+              engineRef={playback.engineRef}
+              subscribeFrame={playback.subscribeFrame}
               onSetRange={playback.setRange}
               onMoveHandle={playback.moveHandle}
             />

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
   AdditiveBlending,
@@ -6,7 +6,6 @@ import {
   BufferGeometry,
   Line,
   LineBasicMaterial,
-  Color,
   DoubleSide,
   type Group,
   type Mesh,
@@ -16,6 +15,7 @@ import {
 import {
   buildMapAnimationModel,
   createMapAnimationFrame,
+  laneDrawVertexCount,
   sampleMapAnimation,
   type MapAnimationModel,
   type Point3,
@@ -47,7 +47,7 @@ const UP = new Vector3(0, 1, 0);
 interface LaneLine {
   object: Line;
   geometry: BufferGeometry;
-  segments: number;
+  vertices: number;
 }
 
 function laneGeometry(points: readonly Point3[]): LaneLine {
@@ -65,10 +65,10 @@ function laneGeometry(points: readonly Point3[]): LaneLine {
   const object = new Line(geometry, material);
   object.raycast = ignoreRaycast;
   object.renderOrder = -3;
-  return { object, geometry, segments: Math.max(0, points.length - 1) };
+  return { object, geometry, vertices: points.length };
 }
 
-export function PlaybackMapLayers({
+export const PlaybackMapLayers = memo(function PlaybackMapLayers({
   chain,
   engineRef,
   legs,
@@ -138,10 +138,7 @@ export function PlaybackMapLayers({
       const line = laneLines[i];
       if (!line) return;
       const drawn = active ? lane.drawn : 0;
-      line.geometry.setDrawRange(
-        0,
-        Math.ceil(drawn * line.segments) + (drawn > 0 ? 1 : 0),
-      );
+      line.geometry.setDrawRange(0, laneDrawVertexCount(line.vertices, drawn));
     });
     frame.effects.forEach((effect, i) => {
       const group = effects.current[i];
@@ -268,7 +265,7 @@ export function PlaybackMapLayers({
           <mesh raycast={ignoreRaycast} renderOrder={4} visible={false}>
             <ringGeometry args={[0.45, 0.6, 40]} />
             <meshBasicMaterial
-              color={new Color("#c9b6ff")}
+              color="#c9b6ff"
               transparent
               opacity={0.7}
               side={DoubleSide}
@@ -280,4 +277,4 @@ export function PlaybackMapLayers({
       ))}
     </group>
   );
-}
+});

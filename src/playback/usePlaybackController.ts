@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AnimationChainStore,
   scheduleAnimationChainBuild,
+  type PlaybackGeometrySources,
   type PositionPc,
 } from "../narrative/animation-points";
 import type { DatePoint } from "../narrative/date-points";
@@ -40,8 +41,12 @@ export interface PlaybackController {
   readonly range: DateRange;
   readonly hasRange: boolean;
   readonly chain: PreparedPlaybackChain | null;
-  /** The live engine, read by the map layers each frame without React state. */
+  /** Leg paths and star-system mapping built alongside the chain (no second world build). */
+  readonly geometry: PlaybackGeometrySources | null;
+  /** The live engine, read by the map layers and ref-driven UI each frame without React state. */
   readonly engineRef: { readonly current: PlaybackEngine | null };
+  /** Subscribe to per-frame playback ticks for ref-driven DOM updates without React re-renders. */
+  subscribeFrame: (listener: () => void) => () => void;
   readonly snapshot: PlaybackSnapshot | null;
   readonly readout: { primary: string; secondary: string | null };
   toggleRangeMode: () => void;
@@ -128,38 +133,87 @@ export function usePlaybackController(options: {
   const asOf =
     options.asOfDatePoint ?? dateKeys[0] ?? readThroughDatePoint ?? "";
 
-  const chain = useMemo(() => {
+  const ready = useMemo(() => {
     void chainVersion;
     if (!store || !enabled || readThrough === null) return null;
     if (store.status(readThrough) !== "ready") return null;
-    const built = store.demand(readThrough).document.points;
-    return preparePlaybackChain(built, dateKeys);
+    const built = store.demand(readThrough);
+    return {
+      chain: preparePlaybackChain(built.document.points, dateKeys),
+      geometry: built.geometry,
+    };
   }, [store, enabled, readThrough, dateKeys, chainVersion]);
+  const chain = ready?.chain ?? null;
+  const geometry = ready?.geometry ?? null;
 
   const stopClock = useCallback(() => {
     if (frame.current) cancelAnimationFrame(frame.current);
     frame.current = 0;
   }, []);
 
-  const publish = useCallback(() => {
-    const current = engine.current;
-    if (!current) {
-      setSnapshot(null);
-      return;
-    }
-    const view = current.view();
-    setSnapshot({
-      status: view.status,
-      speed: view.speed,
-      position: view.position,
-      index: view.index,
-      startIndex: view.startIndex,
-      endIndex: view.endIndex,
-      datePoint: view.datePoint,
-      nextDatePoint: view.nextDatePoint,
-      transitionFraction: view.transitionFraction,
-    });
+  const lastDiscrete = useRef<{
+    status: PlaybackStatus;
+    speed: PlaybackSpeed;
+    index: number;
+    startIndex: number | null;
+    endIndex: number | null;
+    datePoint: string | null;
+  } | null>(null);
+  const frameListeners = useRef(new Set<() => void>());
+  const subscribeFrame = useCallback((listener: () => void) => {
+    frameListeners.current.add(listener);
+    return () => {
+      frameListeners.current.delete(listener);
+    };
   }, []);
+  const notifyFrame = useCallback(() => {
+    for (const listener of frameListeners.current) listener();
+  }, []);
+
+  const publish = useCallback(
+    (force = true) => {
+      const current = engine.current;
+      if (!current) {
+        lastDiscrete.current = null;
+        setSnapshot(null);
+        notifyFrame();
+        return;
+      }
+      const view = current.view();
+      notifyFrame();
+      const prev = lastDiscrete.current;
+      const discreteChanged =
+        force ||
+        !prev ||
+        prev.status !== view.status ||
+        prev.speed !== view.speed ||
+        prev.index !== view.index ||
+        prev.startIndex !== view.startIndex ||
+        prev.endIndex !== view.endIndex ||
+        prev.datePoint !== view.datePoint;
+      if (!discreteChanged) return;
+      lastDiscrete.current = {
+        status: view.status,
+        speed: view.speed,
+        index: view.index,
+        startIndex: view.startIndex,
+        endIndex: view.endIndex,
+        datePoint: view.datePoint,
+      };
+      setSnapshot({
+        status: view.status,
+        speed: view.speed,
+        position: view.position,
+        index: view.index,
+        startIndex: view.startIndex,
+        endIndex: view.endIndex,
+        datePoint: view.datePoint,
+        nextDatePoint: view.nextDatePoint,
+        transitionFraction: view.transitionFraction,
+      });
+    },
+    [notifyFrame],
+  );
 
   const runClock = useCallback(() => {
     stopClock();
@@ -172,7 +226,7 @@ export function usePlaybackController(options: {
       }
       current.advance(now - last);
       last = now;
-      publish();
+      publish(false);
       if (current.currentStatus === "playing")
         frame.current = requestAnimationFrame(tick);
       else frame.current = 0;
@@ -194,10 +248,12 @@ export function usePlaybackController(options: {
     stopClock();
     pendingPlay.current = false;
     pendingCardAction.current = null;
+    lastDiscrete.current = null;
     engine.current?.reset();
     setSnapshot(null);
     setPreparing(false);
-  }, [stopClock]);
+    notifyFrame();
+  }, [stopClock, notifyFrame]);
 
   // The range readout counts animation points, so setting a range builds the
   // chain on demand if the idle build has not run (or was skipped).
@@ -530,7 +586,9 @@ export function usePlaybackController(options: {
     range,
     hasRange,
     chain,
+    geometry,
     engineRef: engine,
+    subscribeFrame,
     snapshot: snapshot ?? (chain ? idleSnapshot : null),
     readout,
     toggleRangeMode: () => setRangeMode((value) => !value),

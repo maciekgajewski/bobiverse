@@ -101,10 +101,24 @@ export interface AnimationPointCoverage {
   points: number;
 }
 
+/** A travel leg of the Read-through corpus, keyed by its journey ID. */
+export interface PlaybackTravelLeg {
+  readonly journey: string;
+  readonly characterId: string;
+  readonly leg: CharacterTravelLeg;
+}
+
+export interface PlaybackGeometrySources {
+  readonly legs: readonly PlaybackTravelLeg[];
+  /** Narrative star-system location ID to astronomy system ID. */
+  readonly astronomyByLocation: ReadonlyMap<string, string>;
+}
+
 export interface AnimationPointsResult {
   document: AnimationPointsDocument;
   coverage: AnimationPointCoverage;
   warnings: string[];
+  geometry: PlaybackGeometrySources;
 }
 
 export interface PositionPc {
@@ -536,11 +550,16 @@ export function buildAnimationChain(
   options: GenerateAnimationPointsOptions,
 ): AnimationPointsResult {
   const warnings: string[] = [];
+  const emptyGeometry = (): PlaybackGeometrySources => ({
+    legs: [],
+    astronomyByLocation: new Map(),
+  });
   if (readThrough === null)
     return {
       document: { version: 1, points: [] },
       coverage: emptyCoverage(),
       warnings,
+      geometry: emptyGeometry(),
     };
   const scoped: NarrativeCorpus = {
     ...corpus,
@@ -555,6 +574,7 @@ export function buildAnimationChain(
       document: { version: 1, points: [] },
       coverage: emptyCoverage(),
       warnings,
+      geometry: emptyGeometry(),
     };
   const prepared = prepareNarrativeCorpus(scoped, { skipSemantics: true });
   const last = readThrough;
@@ -1067,10 +1087,27 @@ export function buildAnimationChain(
     events: eventCounts,
     points: points.length,
   };
+  const astronomyByLocation = new Map<string, string>();
+  for (const entity of fullWorld.entities) {
+    if (
+      entity.entity_type === "location" &&
+      entity.kind === "star_system" &&
+      typeof entity.astronomy_object_id === "string"
+    )
+      astronomyByLocation.set(entity.id, entity.astronomy_object_id);
+  }
   return {
     document: { version: 1, points: ordered as AnimationPoint[] },
     coverage,
     warnings,
+    geometry: {
+      legs: legs.map(({ journey, characterId, leg }) => ({
+        journey,
+        characterId,
+        leg,
+      })),
+      astronomyByLocation,
+    },
   };
 }
 
@@ -1154,10 +1191,20 @@ export function isCoarsePointerDevice(
  * On coarse-pointer or phone devices the idle build is skipped. The chain is
  * then built only on first demand, behind the store's `preparing` state.
  */
+/**
+ * Fallback deadline for `requestIdleCallback`, so a continuous WebGL
+ * `requestAnimationFrame` loop (for example software WebGL) cannot starve the
+ * desktop idle build indefinitely, while still keeping it off the first paint.
+ */
+export const IDLE_BUILD_TIMEOUT_MS = 2000;
+
 export function scheduleAnimationChainBuild(
   build: () => void,
   schedule: {
-    requestIdleCallback?: (callback: () => void) => number;
+    requestIdleCallback?: (
+      callback: () => void,
+      options?: { timeout?: number },
+    ) => number;
     cancelIdleCallback?: (handle: number) => void;
     setTimeout?: (callback: () => void, ms: number) => number;
     clearTimeout?: (handle: number) => void;
@@ -1173,7 +1220,9 @@ export function scheduleAnimationChainBuild(
     build();
   };
   if (typeof schedule.requestIdleCallback === "function") {
-    const handle = schedule.requestIdleCallback(run);
+    const handle = schedule.requestIdleCallback(run, {
+      timeout: IDLE_BUILD_TIMEOUT_MS,
+    });
     return () => {
       done = true;
       schedule.cancelIdleCallback?.(handle);
@@ -1183,62 +1232,5 @@ export function scheduleAnimationChainBuild(
   return () => {
     done = true;
     (schedule.clearTimeout ?? clearTimeout)(timer as never);
-  };
-}
-
-/** A travel leg of the Read-through corpus, keyed by its journey ID. */
-export interface PlaybackTravelLeg {
-  readonly journey: string;
-  readonly characterId: string;
-  readonly leg: CharacterTravelLeg;
-}
-
-export interface PlaybackGeometrySources {
-  readonly legs: readonly PlaybackTravelLeg[];
-  /** Narrative star-system location ID to astronomy system ID. */
-  readonly astronomyByLocation: ReadonlyMap<string, string>;
-}
-
-/**
- * ADR-0045 task 7: the travel legs and star-system mapping the map animation
- * layers draw, derived exactly as `buildAnimationChain` derives them: the
- * corpus cut at Read through, with no As of cut. Nothing past Read through
- * is included.
- */
-export function playbackGeometrySources(
-  corpus: NarrativeCorpus,
-  readThrough: string | null,
-): PlaybackGeometrySources {
-  if (readThrough === null) return { legs: [], astronomyByLocation: new Map() };
-  const scoped: NarrativeCorpus = {
-    ...corpus,
-    chapters: corpus.chapters.filter(
-      (chapter) =>
-        compareNarrativeChapters(chapterIdOf(chapter), readThrough) <= 0,
-    ),
-  };
-  if (scoped.chapters.length === 0)
-    return { legs: [], astronomyByLocation: new Map() };
-  const prepared = prepareNarrativeCorpus(scoped, { skipSemantics: true });
-  const world = generateNarrativeWorld(prepared, {
-    readThrough,
-    softCeiling: "9999",
-  });
-  const astronomyByLocation = new Map<string, string>();
-  for (const entity of world.entities) {
-    if (
-      entity.entity_type === "location" &&
-      entity.kind === "star_system" &&
-      typeof entity.astronomy_object_id === "string"
-    )
-      astronomyByLocation.set(entity.id, entity.astronomy_object_id);
-  }
-  return {
-    legs: legsOf(prepared, world).map(({ journey, characterId, leg }) => ({
-      journey,
-      characterId,
-      leg,
-    })),
-    astronomyByLocation,
   };
 }

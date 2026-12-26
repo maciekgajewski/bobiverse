@@ -6,6 +6,7 @@ import {
   AnimationChainStore,
   buildAnimationChain,
   isCoarsePointerDevice,
+  IDLE_BUILD_TIMEOUT_MS,
   scheduleAnimationChainBuild,
   serializeAnimationPoints,
   type PositionPc,
@@ -452,17 +453,20 @@ describe("animation-point generator", () => {
   it("schedules the build on idle and falls back to a timer", () => {
     const calls: string[] = [];
     let idle: (() => void) | undefined;
+    let idleOptions: { timeout?: number } | undefined;
     const cancel = scheduleAnimationChainBuild(
       () => calls.push("idle"),
       {
-        requestIdleCallback: (callback) => {
+        requestIdleCallback: (callback, options) => {
           idle = callback;
+          idleOptions = options;
           return 1;
         },
         cancelIdleCallback: () => undefined,
       },
       { coarsePointer: false },
     );
+    expect(idleOptions).toEqual({ timeout: IDLE_BUILD_TIMEOUT_MS });
     expect(calls).toEqual([]);
     idle?.();
     expect(calls).toEqual(["idle"]);

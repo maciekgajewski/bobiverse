@@ -216,9 +216,13 @@ test.describe("phone date-card playback actions", () => {
       if (await prev.isDisabled()) break;
       await prev.tap();
     }
-    await expect(reopened.getByTestId("date-card-playback-status")).toHaveText(
-      rangeText,
+    const rangeSpan = rangeText.replace(
+      /^(Playing |Paused · |Finished · |Range )/,
+      "",
     );
+    await expect(
+      reopened.getByTestId("date-card-playback-status"),
+    ).toContainText(rangeSpan);
   });
 
   test("a new range from a date card replaces the old one", async ({

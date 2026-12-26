@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { AnimationPoint } from "../../src/narrative/animation-points";
-import { playbackGeometrySources } from "../../src/narrative/animation-points";
 import { preparePlaybackChain } from "../../src/narrative/playback-engine";
 import { buildAnimationChain } from "../../src/narrative/animation-points";
 import { narrativeCorpus } from "../../src/narrative/runtime";
 import { nearbySystems } from "../../src/domain/data";
 import {
   buildMapAnimationModel,
+  LANE_MIN_SEGMENTS,
   createMapAnimationFrame,
+  laneDrawVertexCount,
   reachedProgress,
   sampleMapAnimation,
   type Point3,
 } from "../../src/playback/map-animation";
 import type { PlaybackTravelLeg } from "../../src/narrative/animation-points";
 import type { CharacterTravelLeg } from "../../src/narrative/model";
+import { polylineLength } from "../../src/domain/travel-path";
 
 function point(
   id: string,
@@ -133,6 +135,17 @@ describe("map animation model (ADR-0045 task 7)", () => {
     expect(reachedProgress(0, 0)).toBe(1);
   });
 
+  it("subdivides straight lanes so drawn=0.5 shows about half the length", () => {
+    const lane = model.lanes[0]!;
+    expect(lane.points.length).toBeGreaterThanOrEqual(LANE_MIN_SEGMENTS + 1);
+    const total = polylineLength(lane.points);
+    const halfCount = laneDrawVertexCount(lane.points.length, 0.5);
+    const drawnLength = polylineLength(lane.points.slice(0, halfCount));
+    expect(drawnLength / total).toBeCloseTo(0.5, 2);
+    expect(laneDrawVertexCount(lane.points.length, 0)).toBe(0);
+    expect(laneDrawVertexCount(lane.points.length, 1)).toBe(lane.points.length);
+  });
+
   it("plays bursts during the transition that reaches their point", () => {
     const frame = createMapAnimationFrame(model);
     sampleMapAnimation(model, 0.5, frame);
@@ -170,7 +183,7 @@ describe("map animation model (ADR-0045 task 7)", () => {
         ]),
       ),
     });
-    const sources = playbackGeometrySources(narrativeCorpus!, "4.67");
+    const sources = built.geometry;
     const render = new Map<string, Point3>(
       (nearbySystems?.systems ?? []).map((system) => [
         system.id,

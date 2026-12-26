@@ -82,6 +82,49 @@ export interface MapAnimationFrame {
   effects: EffectSample[];
 }
 
+/** Minimum segments per lane so straight corridors draw in smoothly. */
+export const LANE_MIN_SEGMENTS = 32;
+
+/** Subdivides a polyline to at least `minSegments` equal-arc-length segments. */
+export function subdividePolyline(
+  points: readonly Point3[],
+  minSegments = LANE_MIN_SEGMENTS,
+): Point3[] {
+  if (points.length < 2 || points.length - 1 >= minSegments)
+    return points.map((pt) => [pt[0], pt[1], pt[2]]);
+  const cumulative = cumulativeLengths(points);
+  const total = cumulative[cumulative.length - 1] ?? 0;
+  if (total === 0) return points.map((pt) => [pt[0], pt[1], pt[2]]);
+  const out: Point3[] = [];
+  for (let i = 0; i <= minSegments; i += 1) {
+    const target = (i / minSegments) * total;
+    let seg = 1;
+    while (seg < points.length - 1 && cumulative[seg]! < target) seg += 1;
+    const a = points[seg - 1]!;
+    const b = points[seg]!;
+    const start = cumulative[seg - 1]!;
+    const span = cumulative[seg]! - start;
+    const f = span > 0 ? Math.min(1, Math.max(0, (target - start) / span)) : 0;
+    out.push([
+      a[0] + (b[0] - a[0]) * f,
+      a[1] + (b[1] - a[1]) * f,
+      a[2] + (b[2] - a[2]) * f,
+    ]);
+  }
+  return out;
+}
+
+/** Number of lane vertices to draw for draw fraction `drawn` (0-1). */
+export function laneDrawVertexCount(
+  vertexCount: number,
+  drawn: number,
+): number {
+  const clamped = Math.min(1, Math.max(0, drawn));
+  if (clamped <= 0 || vertexCount < 2) return 0;
+  const segments = vertexCount - 1;
+  return Math.min(vertexCount, Math.max(2, Math.round(clamped * segments) + 1));
+}
+
 function cumulativeLengths(points: readonly Point3[]): number[] {
   const out = [0];
   for (let i = 1; i < points.length; i += 1) {
@@ -150,7 +193,11 @@ export function buildMapAnimationModel(
     } else if (point.kind === "lane_opening" && point.corridor !== undefined) {
       const points = pathOf(point.journey);
       if (points)
-        lanes.push({ corridor: point.corridor, openingIndex: index, points });
+        lanes.push({
+          corridor: point.corridor,
+          openingIndex: index,
+          points: subdividePolyline(points),
+        });
     } else if (
       point.kind === "battle" ||
       point.kind === "destruction" ||
