@@ -4,6 +4,7 @@ import {
 } from "../playback/reduced-motion";
 import { memo, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { Billboard } from "@react-three/drei";
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -180,8 +181,11 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
       if (!group.visible) return;
       const p = effect.progress;
       const finale = effect.kind === "star_destruction";
-      const ring = group.children[0] as Mesh | undefined;
-      const core = group.children[1] as Mesh | undefined;
+      // The effect meshes sit inside a camera-facing Billboard (outer group,
+      // then its rotated inner group).
+      const parts = group.children[0]?.children[0]?.children ?? [];
+      const ring = parts[0] as Mesh | undefined;
+      const core = parts[1] as Mesh | undefined;
       if (ring) {
         const size = 0.08 + p * (finale ? 1.6 : 0.7);
         ring.scale.setScalar(size);
@@ -196,7 +200,7 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
         core.scale.setScalar(p >= 1 && finale ? 0.1 : swell);
         core.visible = !(p >= 1 && finale);
       }
-      const remnant = group.children[2] as Mesh | undefined;
+      const remnant = parts[2] as Mesh | undefined;
       if (remnant) remnant.visible = finale && p >= 1;
     });
 
@@ -268,46 +272,52 @@ export const PlaybackMapLayers = memo(function PlaybackMapLayers({
             effects.current[i] = node;
           }}
         >
-          <mesh raycast={ignoreRaycast} renderOrder={4}>
-            <ringGeometry args={[0.7, 1, 40]} />
-            <meshBasicMaterial
-              color={
-                effect.kind === "star_destruction"
-                  ? "#c9b6ff"
-                  : effect.kind === "arrival"
-                    ? "#7de9ff"
-                    : "#ff7a3d"
-              }
-              transparent
-              opacity={0.8}
-              side={DoubleSide}
-              blending={AdditiveBlending}
-              depthWrite={false}
-              toneMapped={false}
-            />
-          </mesh>
-          <mesh raycast={ignoreRaycast} renderOrder={4}>
-            <sphereGeometry args={[1, 16, 12]} />
-            <meshBasicMaterial
-              color={effect.kind === "star_destruction" ? "#ffffff" : "#fff4d6"}
-              transparent
-              opacity={0.85}
-              blending={AdditiveBlending}
-              depthWrite={false}
-              toneMapped={false}
-            />
-          </mesh>
-          <mesh raycast={ignoreRaycast} renderOrder={4} visible={false}>
-            <ringGeometry args={[0.45, 0.6, 40]} />
-            <meshBasicMaterial
-              color="#c9b6ff"
-              transparent
-              opacity={0.7}
-              side={DoubleSide}
-              depthWrite={false}
-              toneMapped={false}
-            />
-          </mesh>
+          {/* ADR-0045 amendment (26 Dec 2026): effects face the camera, so a
+              burst or arrival pulse stays visible from every camera angle. */}
+          <Billboard follow raycast={ignoreRaycast}>
+            <mesh raycast={ignoreRaycast} renderOrder={4}>
+              <ringGeometry args={[0.7, 1, 40]} />
+              <meshBasicMaterial
+                color={
+                  effect.kind === "star_destruction"
+                    ? "#c9b6ff"
+                    : effect.kind === "arrival"
+                      ? "#7de9ff"
+                      : "#ff7a3d"
+                }
+                transparent
+                opacity={0.8}
+                side={DoubleSide}
+                blending={AdditiveBlending}
+                depthWrite={false}
+                toneMapped={false}
+              />
+            </mesh>
+            <mesh raycast={ignoreRaycast} renderOrder={4}>
+              <sphereGeometry args={[1, 16, 12]} />
+              <meshBasicMaterial
+                color={
+                  effect.kind === "star_destruction" ? "#ffffff" : "#fff4d6"
+                }
+                transparent
+                opacity={0.85}
+                blending={AdditiveBlending}
+                depthWrite={false}
+                toneMapped={false}
+              />
+            </mesh>
+            <mesh raycast={ignoreRaycast} renderOrder={4} visible={false}>
+              <ringGeometry args={[0.45, 0.6, 40]} />
+              <meshBasicMaterial
+                color="#c9b6ff"
+                transparent
+                opacity={0.7}
+                side={DoubleSide}
+                depthWrite={false}
+                toneMapped={false}
+              />
+            </mesh>
+          </Billboard>
         </group>
       ))}
     </group>
