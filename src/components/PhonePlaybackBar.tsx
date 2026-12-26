@@ -71,13 +71,14 @@ export function PhonePlaybackBar({
         (paused ? " is-paused" : "") +
         (status === "playing" ? " is-playing" : "")
       }
-      data-testid="phone-playback-bar"
+      data-testid="phone-playback"
       data-status={status}
       hidden={hidden}
     >
       <button
         type="button"
         className="phone-playback-bar-play"
+        data-testid="phone-playback-pill"
         aria-label={model.pillLabel}
         disabled={status === "preparing"}
         onClick={playback.playPause}

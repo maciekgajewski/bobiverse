@@ -96,7 +96,7 @@ export function PhonePlaybackControls({
   return (
     <div
       className="phone-playback"
-      data-testid="phone-playback"
+      data-testid="phone-playback-legacy"
       data-status={model.status}
       hidden={hidden}
     >

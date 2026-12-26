@@ -23,9 +23,11 @@ export function LabelIconLegend({
   speciesPresentations: ReadonlyMap<string, ResolvedSpeciesPresentation>;
 }) {
   const [open, setOpen] = useState(false);
-  useEffect(() => {
+  const [wasEnabled, setWasEnabled] = useState(enabled);
+  if (enabled !== wasEnabled) {
+    setWasEnabled(enabled);
     if (!enabled) setOpen(false);
-  }, [enabled]);
+  }
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
