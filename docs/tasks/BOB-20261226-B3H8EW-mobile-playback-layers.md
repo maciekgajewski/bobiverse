@@ -76,6 +76,9 @@ No landing or deploy is authorized by this task.
 - Scrubbing or stepping sets As of without opening the date card, so the bar
   stays visible.
 
+- The discovery e2e keeps `window.__bobDiscoveryHistory`. `data-known-system-count` and visible star names are written only when React commits, and two discovery updates can commit together, so a visible assertion can skip a step. The history records each computed step.
+
 ## Log
 
 - 2026-12-26: Branched from origin/master `8ebf8ac`.
+- 2026-12-26: Recorded the scrub preview decision and kept the discovery history hook.

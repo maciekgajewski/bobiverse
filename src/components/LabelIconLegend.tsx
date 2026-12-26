@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
-import {
-  LegendIcon,
-  legendKinds,
-  type LegendKind,
-} from "../playback/label-legend";
+import { LegendIcon } from "../playback/label-legend";
+import { legendKinds, type LegendKind } from "../playback/label-legend-kinds";
 import type { NarrativeSystemStatus } from "../narrative/map";
 import type { ResolvedSpeciesPresentation } from "../narrative/species-presentation";
 
