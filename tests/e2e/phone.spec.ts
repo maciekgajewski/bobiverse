@@ -56,7 +56,7 @@ async function expectTopBarOnScreen(page: Page) {
 }
 
 for (const phone of PHONES) {
-  test.describe(`phone ${phone.name}`, { tag: "@smoke" }, () => {
+  test.describe(`phone ${phone.name} @smoke`, () => {
     test.use({
       viewport: { width: phone.width, height: phone.height },
       hasTouch: true,
@@ -136,37 +136,31 @@ for (const phone of PHONES) {
 // than the visible page while the bar shows. This stands in for it with an
 // extra-tall body and checks that nothing can scroll the top bar away, even a
 // wheel scroll chained out of the What's new sheet.
-test(
-  "a large-viewport body cannot scroll the phone top bar away",
-  { tag: "@smoke" },
-  async ({ page }) => {
-    await page.setViewportSize({ width: 412, height: 839 });
-    await seedReturningReader(page);
-    await page.addInitScript(() => {
-      document.addEventListener("DOMContentLoaded", () => {
-        const style = document.createElement("style");
-        style.textContent =
-          "body { min-height: calc(100vh + 56px) !important; }";
-        document.head.append(style);
-      });
+test("a large-viewport body cannot scroll the phone top bar away @smoke", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 412, height: 839 });
+  await seedReturningReader(page);
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const style = document.createElement("style");
+      style.textContent = "body { min-height: calc(100vh + 56px) !important; }";
+      document.head.append(style);
     });
-    await page.goto("/");
-    const dialog = page.getByRole("dialog", { name: "What\u2019s new" });
-    await expect(dialog).toBeVisible();
-    const sheet = (await dialog.boundingBox())!;
-    await page.mouse.move(
-      sheet.x + sheet.width / 2,
-      sheet.y + sheet.height / 2,
-    );
-    for (let step = 0; step < 8; step += 1) {
-      await page.mouse.wheel(0, 400);
-      await page.waitForTimeout(50);
-    }
-    await page.keyboard.press("Escape");
-    await expect(dialog).toHaveCount(0);
-    await expectTopBarOnScreen(page);
-  },
-);
+  });
+  await page.goto("/");
+  const dialog = page.getByRole("dialog", { name: "What\u2019s new" });
+  await expect(dialog).toBeVisible();
+  const sheet = (await dialog.boundingBox())!;
+  await page.mouse.move(sheet.x + sheet.width / 2, sheet.y + sheet.height / 2);
+  for (let step = 0; step < 8; step += 1) {
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(50);
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expectTopBarOnScreen(page);
+});
 
 test("What is this? in the release notes opens About", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -196,7 +190,7 @@ test("What is this? in the release notes opens About", async ({ page }) => {
 // iPhone Safari scrolls a focused input into view when the keyboard opens.
 // The top bar's snap-back must not fight that: the Search box stays in view
 // and the top bar stays put.
-test.describe("iPhone Search focus", { tag: "@smoke" }, () => {
+test.describe("iPhone Search focus @smoke", () => {
   const iPhone = devices["iPhone 13"];
   test.use({
     viewport: iPhone.viewport,

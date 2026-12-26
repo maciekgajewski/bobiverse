@@ -141,56 +141,52 @@ test.describe("desktop date points", () => {
     await expect(track(page).locator(".locked")).toHaveCount(0);
   });
 
-  test(
-    "scroll snapping never leaves a label clipped at the track edge",
-    { tag: "@smoke" },
-    async ({ page }) => {
-      await seed(page, "3.40", "3.40", "date", "2016");
-      await page.goto("/");
-      await expect(track(page)).toBeVisible();
-      const viewport = page.locator(".date-point-viewport");
-      for (const fraction of [0.13, 0.37, 0.5, 0.66]) {
-        await viewport.evaluate((box, f) => {
-          box.scrollLeft = (box.scrollWidth - box.clientWidth) * f + 17;
-        }, fraction);
-        // Wait until scrolling and snapping have settled: the scroll position
-        // stays unchanged for several consecutive frames.
-        await viewport.evaluate(
-          (box) =>
-            new Promise<void>((resolve) => {
-              let last = box.scrollLeft;
-              let stable = 0;
-              let frames = 0;
-              const tick = () => {
-                frames += 1;
-                if (Math.abs(box.scrollLeft - last) < 0.5) stable += 1;
-                else stable = 0;
-                last = box.scrollLeft;
-                if ((stable >= 8 && frames >= 12) || frames > 240) resolve();
-                else requestAnimationFrame(tick);
-              };
-              requestAnimationFrame(tick);
-            }),
-        );
-        const clipped = await viewport.evaluate((box) => {
-          const left = box.getBoundingClientRect().left;
-          const right = box.getBoundingClientRect().right;
-          return [
-            ...box.querySelectorAll(
-              ".date-point-label, .date-point-year-marker",
-            ),
-          ].some((label) => {
-            const rect = label.getBoundingClientRect();
-            return (
-              (rect.left < left - 0.5 && rect.right > left + 0.5) ||
-              (rect.left < right - 0.5 && rect.right > right + 0.5)
-            );
-          });
+  test("scroll snapping never leaves a label clipped at the track edge @smoke", async ({
+    page,
+  }) => {
+    await seed(page, "3.40", "3.40", "date", "2016");
+    await page.goto("/");
+    await expect(track(page)).toBeVisible();
+    const viewport = page.locator(".date-point-viewport");
+    for (const fraction of [0.13, 0.37, 0.5, 0.66]) {
+      await viewport.evaluate((box, f) => {
+        box.scrollLeft = (box.scrollWidth - box.clientWidth) * f + 17;
+      }, fraction);
+      // Wait until scrolling and snapping have settled: the scroll position
+      // stays unchanged for several consecutive frames.
+      await viewport.evaluate(
+        (box) =>
+          new Promise<void>((resolve) => {
+            let last = box.scrollLeft;
+            let stable = 0;
+            let frames = 0;
+            const tick = () => {
+              frames += 1;
+              if (Math.abs(box.scrollLeft - last) < 0.5) stable += 1;
+              else stable = 0;
+              last = box.scrollLeft;
+              if ((stable >= 8 && frames >= 12) || frames > 240) resolve();
+              else requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }),
+      );
+      const clipped = await viewport.evaluate((box) => {
+        const left = box.getBoundingClientRect().left;
+        const right = box.getBoundingClientRect().right;
+        return [
+          ...box.querySelectorAll(".date-point-label, .date-point-year-marker"),
+        ].some((label) => {
+          const rect = label.getBoundingClientRect();
+          return (
+            (rect.left < left - 0.5 && rect.right > left + 0.5) ||
+            (rect.left < right - 0.5 && rect.right > right + 0.5)
+          );
         });
-        expect(clipped).toBe(false);
-      }
-    },
-  );
+      });
+      expect(clipped).toBe(false);
+    }
+  });
 
   test("a date point opens its card; stepper, chapter link and Back/Forward", async ({
     page,

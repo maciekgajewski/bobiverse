@@ -88,7 +88,7 @@ const asOfDialog = (page: Page) => page.getByRole("dialog", { name: "As of" });
 const layersButton = (page: Page) =>
   page.getByRole("button", { name: "Map layers" });
 
-test.describe("touch taps paint no focus ring", { tag: "@smoke" }, () => {
+test.describe("touch taps paint no focus ring @smoke", () => {
   test.use({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -232,178 +232,170 @@ test.describe("touch taps paint no focus ring", { tag: "@smoke" }, () => {
   });
 });
 
-test.describe(
-  "keyboard use keeps the ring and the focus moves",
-  { tag: "@smoke" },
-  () => {
-    test.use({ viewport: { width: 390, height: 844 } });
+test.describe("keyboard use keeps the ring and the focus moves @smoke", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
 
-    test.beforeEach(async ({ page }) => {
-      await seed(page);
-      await page.goto("/");
-      await expect(menuButton(page)).toBeVisible();
-    });
+  test.beforeEach(async ({ page }) => {
+    await seed(page);
+    await page.goto("/");
+    await expect(menuButton(page)).toBeVisible();
+  });
 
-    test("Menu: Enter opens, Tab reaches the X with a ring, Shift+Tab wraps, Enter and Escape return focus with a ring", async ({
-      page,
-    }) => {
-      await menuButton(page).focus();
-      await page.keyboard.press("Enter");
-      const menu = menuDialog(page);
-      await expectContainerFocus(menu);
-      const close = menu.getByRole("button", { name: "Close" });
-      await page.keyboard.press("Tab");
-      await expectRing(close);
-      // Shift+Tab from the X wraps to the last control; Tab wraps back.
-      await page.keyboard.press("Shift+Tab");
-      // The last control is the credits link after the menu rows
-      // (BOB-20261224-HFGMBN).
-      await expect(
-        menu.getByRole("link", { name: /Astronomy backdrop:/ }),
-      ).toBeFocused();
-      await page.keyboard.press("Tab");
-      await expect(close).toBeFocused();
-      await page.keyboard.press("Enter");
-      await expect(menu).toHaveCount(0);
-      await expectRing(menuButton(page));
+  test("Menu: Enter opens, Tab reaches the X with a ring, Shift+Tab wraps, Enter and Escape return focus with a ring", async ({
+    page,
+  }) => {
+    await menuButton(page).focus();
+    await page.keyboard.press("Enter");
+    const menu = menuDialog(page);
+    await expectContainerFocus(menu);
+    const close = menu.getByRole("button", { name: "Close" });
+    await page.keyboard.press("Tab");
+    await expectRing(close);
+    // Shift+Tab from the X wraps to the last control; Tab wraps back.
+    await page.keyboard.press("Shift+Tab");
+    // The last control is the credits link after the menu rows
+    // (BOB-20261224-HFGMBN).
+    await expect(
+      menu.getByRole("link", { name: /Astronomy backdrop:/ }),
+    ).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(close).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(menu).toHaveCount(0);
+    await expectRing(menuButton(page));
 
-      await page.keyboard.press("Enter");
-      await expectContainerFocus(menu);
-      // Shift+Tab straight from the container wraps to the last control.
-      await page.keyboard.press("Shift+Tab");
-      // The last control is the credits link after the menu rows
-      // (BOB-20261224-HFGMBN).
-      await expect(
-        menu.getByRole("link", { name: /Astronomy backdrop:/ }),
-      ).toBeFocused();
-      await page.keyboard.press("Escape");
-      await expect(menu).toHaveCount(0);
-      await expectRing(menuButton(page));
-    });
+    await page.keyboard.press("Enter");
+    await expectContainerFocus(menu);
+    // Shift+Tab straight from the container wraps to the last control.
+    await page.keyboard.press("Shift+Tab");
+    // The last control is the credits link after the menu rows
+    // (BOB-20261224-HFGMBN).
+    await expect(
+      menu.getByRole("link", { name: /Astronomy backdrop:/ }),
+    ).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expectRing(menuButton(page));
+  });
 
-    test("Search from Menu, then Escape returns to Menu", async ({ page }) => {
-      await menuButton(page).focus();
-      await page.keyboard.press("Enter");
-      await menuDialog(page).getByRole("button", { name: "Search" }).focus();
-      await page.keyboard.press("Enter");
-      const search = searchDialog(page);
-      await expectContainerFocus(search);
-      await page.keyboard.press("Tab");
-      await expectRing(search.getByRole("button", { name: "Close" }));
-      await page.keyboard.press("Escape");
-      await expect(search).toHaveCount(0);
-      await expectRing(menuButton(page));
-    });
+  test("Search from Menu, then Escape returns to Menu", async ({ page }) => {
+    await menuButton(page).focus();
+    await page.keyboard.press("Enter");
+    await menuDialog(page).getByRole("button", { name: "Search" }).focus();
+    await page.keyboard.press("Enter");
+    const search = searchDialog(page);
+    await expectContainerFocus(search);
+    await page.keyboard.press("Tab");
+    await expectRing(search.getByRole("button", { name: "Close" }));
+    await page.keyboard.press("Escape");
+    await expect(search).toHaveCount(0);
+    await expectRing(menuButton(page));
+  });
 
-    test("the info card: Enter on a result focuses the sheet, Tab reaches the X, Escape returns", async ({
-      page,
-    }) => {
-      await mapSearch(page).focus();
-      await page.keyboard.press("Enter");
-      await expectContainerFocus(searchDialog(page));
-      await searchDialog(page)
-        .getByRole("button", { name: "Bob Active" })
-        .focus();
-      await page.keyboard.press("Enter");
-      const sheet = page.getByRole("dialog", { name: "Selected object" });
-      await expectContainerFocus(sheet);
-      await page.keyboard.press("Shift+Tab");
-      // Shift+Tab from the sheet wraps inside it, never behind it.
-      expect(
-        await sheet.evaluate((element) =>
-          element.contains(document.activeElement),
-        ),
-      ).toBe(true);
-      await sheet.focus();
-      await page.keyboard.press("Escape");
-      await expect(sheet).toHaveCount(0);
-      await expectRing(menuButton(page));
-    });
+  test("the info card: Enter on a result focuses the sheet, Tab reaches the X, Escape returns", async ({
+    page,
+  }) => {
+    await mapSearch(page).focus();
+    await page.keyboard.press("Enter");
+    await expectContainerFocus(searchDialog(page));
+    await searchDialog(page)
+      .getByRole("button", { name: "Bob Active" })
+      .focus();
+    await page.keyboard.press("Enter");
+    const sheet = page.getByRole("dialog", { name: "Selected object" });
+    await expectContainerFocus(sheet);
+    await page.keyboard.press("Shift+Tab");
+    // Shift+Tab from the sheet wraps inside it, never behind it.
+    expect(
+      await sheet.evaluate((element) =>
+        element.contains(document.activeElement),
+      ),
+    ).toBe(true);
+    await sheet.focus();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+    await expectRing(menuButton(page));
+  });
 
-    test("About: Tab reaches the X with a ring, Escape returns to Menu", async ({
-      page,
-    }) => {
-      await menuButton(page).focus();
-      await page.keyboard.press("Enter");
-      await menuDialog(page)
-        .getByRole("button", { name: "What is this?" })
-        .focus();
-      await page.keyboard.press("Enter");
-      const about = page.getByRole("dialog", { name: "What is this?" });
-      await expectContainerFocus(about);
-      await page.keyboard.press("Tab");
-      await expectRing(about.getByRole("button", { name: "Close" }));
-      await page.keyboard.press("Shift+Tab");
-      expect(
-        await about.evaluate((element) =>
-          element.contains(document.activeElement),
-        ),
-      ).toBe(true);
-      await page.keyboard.press("Escape");
-      await expect(about).toHaveCount(0);
-      await expectRing(menuButton(page));
-    });
+  test("About: Tab reaches the X with a ring, Escape returns to Menu", async ({
+    page,
+  }) => {
+    await menuButton(page).focus();
+    await page.keyboard.press("Enter");
+    await menuDialog(page)
+      .getByRole("button", { name: "What is this?" })
+      .focus();
+    await page.keyboard.press("Enter");
+    const about = page.getByRole("dialog", { name: "What is this?" });
+    await expectContainerFocus(about);
+    await page.keyboard.press("Tab");
+    await expectRing(about.getByRole("button", { name: "Close" }));
+    await page.keyboard.press("Shift+Tab");
+    expect(
+      await about.evaluate((element) =>
+        element.contains(document.activeElement),
+      ),
+    ).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(about).toHaveCount(0);
+    await expectRing(menuButton(page));
+  });
 
-    test("As of picker: Enter opens on the active row with a ring, Escape returns to the pill", async ({
-      page,
-    }) => {
-      await asOfPill(page).focus();
-      await page.keyboard.press("Enter");
-      const picker = asOfDialog(page);
-      await expectRing(
-        picker.getByRole("radio", { name: "Book 1, Chapter 12" }),
-      );
-      await page.keyboard.press("ArrowDown");
-      await expectRing(
-        picker.getByRole("radio", { name: "Book 1, Chapter 13" }),
-      );
-      await page.keyboard.press("Escape");
-      await expect(picker).toHaveCount(0);
-      await expectRing(asOfPill(page));
-    });
+  test("As of picker: Enter opens on the active row with a ring, Escape returns to the pill", async ({
+    page,
+  }) => {
+    await asOfPill(page).focus();
+    await page.keyboard.press("Enter");
+    const picker = asOfDialog(page);
+    await expectRing(picker.getByRole("radio", { name: "Book 1, Chapter 12" }));
+    await page.keyboard.press("ArrowDown");
+    await expectRing(picker.getByRole("radio", { name: "Book 1, Chapter 13" }));
+    await page.keyboard.press("Escape");
+    await expect(picker).toHaveCount(0);
+    await expectRing(asOfPill(page));
+  });
 
-    test("Read through picker: Enter opens, Escape returns to the chip with a ring", async ({
-      page,
-    }) => {
-      const chip = page.locator("#topbar-read-through");
-      await chip.focus();
-      await page.keyboard.press("Enter");
-      const picker = page.locator(".chapter-picker:not(.as-of-picker)");
-      await expect(picker).toBeVisible();
-      await expectRing(picker.locator(":focus"));
-      await page.keyboard.press("Escape");
-      await expect(picker).toHaveCount(0);
-      await expectRing(chip, CHIP_PILL);
-    });
+  test("Read through picker: Enter opens, Escape returns to the chip with a ring", async ({
+    page,
+  }) => {
+    const chip = page.locator("#topbar-read-through");
+    await chip.focus();
+    await page.keyboard.press("Enter");
+    const picker = page.locator(".chapter-picker:not(.as-of-picker)");
+    await expect(picker).toBeVisible();
+    await expectRing(picker.locator(":focus"));
+    await page.keyboard.press("Escape");
+    await expect(picker).toHaveCount(0);
+    await expectRing(chip, CHIP_PILL);
+  });
 
-    test("Layers: L opens on the switch with a ring, Escape returns to the button", async ({
-      page,
-    }) => {
-      await page.locator("#map-stage").focus();
-      await page.keyboard.press("l");
-      const popover = page.getByRole("dialog", { name: "Map layers" });
-      await expectRing(popover.getByRole("switch"));
-      await page.keyboard.press("Tab");
-      await expect(
-        popover.getByRole("button", { name: "Close layers" }),
-      ).toBeFocused();
-      await page.keyboard.press("Escape");
-      await expect(popover).toHaveCount(0);
-      await expectRing(layersButton(page));
-    });
+  test("Layers: L opens on the switch with a ring, Escape returns to the button", async ({
+    page,
+  }) => {
+    await page.locator("#map-stage").focus();
+    await page.keyboard.press("l");
+    const popover = page.getByRole("dialog", { name: "Map layers" });
+    await expectRing(popover.getByRole("switch"));
+    await page.keyboard.press("Tab");
+    await expect(
+      popover.getByRole("button", { name: "Close layers" }),
+    ).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(popover).toHaveCount(0);
+    await expectRing(layersButton(page));
+  });
 
-    test("astronomy credits: Enter opens, Escape closes and keeps focus on the chip with a ring", async ({
-      page,
-    }) => {
-      // The chip is desktop-only now; compact layouts list the credits in the menu.
-      await page.setViewportSize({ width: 1280, height: 800 });
-      const chip = page.locator(".astronomy-notice-chip");
-      await chip.focus();
-      await page.keyboard.press("Enter");
-      await expect(chip).toHaveAttribute("aria-expanded", "true");
-      await page.keyboard.press("Escape");
-      await expect(chip).toHaveAttribute("aria-expanded", "false");
-      await expectRing(chip);
-    });
-  },
-);
+  test("astronomy credits: Enter opens, Escape closes and keeps focus on the chip with a ring", async ({
+    page,
+  }) => {
+    // The chip is desktop-only now; compact layouts list the credits in the menu.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const chip = page.locator(".astronomy-notice-chip");
+    await chip.focus();
+    await page.keyboard.press("Enter");
+    await expect(chip).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(chip).toHaveAttribute("aria-expanded", "false");
+    await expectRing(chip);
+  });
+});
